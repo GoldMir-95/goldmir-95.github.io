@@ -76,11 +76,17 @@ check("config analytics.enabled=false (기본 비활성)", an.get("enabled") is 
 check("config analytics.ga4_id 빈값", str(an.get("ga4_id") or "").strip() == "", repr(an.get("ga4_id")))
 check("config analytics.cloudflare_token 빈값", str(an.get("cloudflare_token") or "").strip() == "")
 check("config verification.google 빈값", str(ver.get("google") or "").strip() == "")
-check("config verification.naver 빈값", str(ver.get("naver") or "").strip() == "")
+# 211-A: 네이버 소유확인은 빈값 또는 실제 토큰(소문자 hex) — config 값을 그대로 신뢰하지 않고 형식으로 파생 검증.
+_naver_token = str(ver.get("naver") or "").strip()
+check("config verification.naver 형식(빈값 또는 토큰)",
+      _naver_token == "" or re.fullmatch(r"[0-9a-f]{16,64}", _naver_token) is not None, repr(_naver_token))
 check("config verification.bing 빈값", str(ver.get("bing") or "").strip() == "")
 check("config verification.google_html_file 토큰", ver.get("google_html_file") == "googlee88fcb860325bbc7", repr(ver.get("google_html_file")))
 check("config adsense 무변경(활성·client)", ads.get("enabled") is True and str(ads.get("client", "")).startswith("ca-pub-"))
-check("config site_origin 운영 호스트", CONFIG.get("site_origin") == "https://goldmir-95.github.io", repr(CONFIG.get("site_origin")))
+# 211-A: site_origin 하드코딩 폐기 — https 호스트 형식(끝슬래시 없음)이면 통과.
+_site_origin = str(CONFIG.get("site_origin") or "")
+check("config site_origin 운영 호스트(https 형식)",
+      re.fullmatch(r"https://[a-z0-9.-]+", _site_origin) is not None, repr(_site_origin))
 check("config search_index_path 고정 주소", CONFIG.get("search_index_path") == "/assets/data/search.json")
 
 # ================================================================== 3. GA4 로더 게이트 (build.py)
@@ -205,10 +211,22 @@ else:
     check("dist 기본 빌드: googletagmanager 0건", not any("googletagmanager" in t for t in html_texts.values()))
     check("dist 기본 빌드: nx-consent 0건", not any("nx-consent" in t for t in html_texts.values()))
     gsv = [p for p, t in html_texts.items() if "google-site-verification" in t]
-    check("dist 기본 빌드: google-site-verification 은 소유확인 파일 1곳뿐",
-          len(gsv) == 1 and gsv[0].name == "googlee88fcb860325bbc7.html", str([p.name for p in gsv]))
-    check("dist 기본 빌드: naver-site-verification·msvalidate.01 0건",
-          not any("naver-site-verification" in t or "msvalidate.01" in t for t in html_texts.values()))
+    _google_token = str(ver.get("google") or "").strip()
+    _naver_token = str(ver.get("naver") or "").strip()
+    if _google_token:
+        check("dist 기본 빌드: google-site-verification 메타가 config 토큰으로 반영",
+              any(f'name="google-site-verification" content="{_google_token}"' in t for t in html_texts.values()))
+    else:
+        check("dist 기본 빌드: google-site-verification 은 소유확인 파일 1곳뿐",
+              len(gsv) == 1 and gsv[0].name == "googlee88fcb860325bbc7.html", str([p.name for p in gsv]))
+    if _naver_token:
+        _nmeta = [p for p, t in html_texts.items() if f'name="naver-site-verification" content="{_naver_token}"' in t]
+        check("dist 기본 빌드: naver-site-verification 메타가 config 토큰으로 반영", len(_nmeta) >= 1, f"pages={len(_nmeta)}")
+        check("dist 기본 빌드: msvalidate.01 0건(bing 빈값)",
+              not any("msvalidate.01" in t for t in html_texts.values()))
+    else:
+        check("dist 기본 빌드: naver-site-verification·msvalidate.01 0건",
+              not any("naver-site-verification" in t or "msvalidate.01" in t for t in html_texts.values()))
     gfile = DIST / "googlee88fcb860325bbc7.html"
     check("dist: Google 소유확인 HTML 파일 내용",
           gfile.exists() and gfile.read_text(encoding="utf-8").strip() == "google-site-verification: googlee88fcb860325bbc7.html")

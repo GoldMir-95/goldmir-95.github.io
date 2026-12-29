@@ -6,12 +6,31 @@
 ```
 data/tft/
   meta.json                        정규화 스냅샷(아래 스키마) — 이 폴더의 SSOT
+  items.json                       (211-A) 재료 8종 · 완성템 36종 정규화 — Data Dragon id·한글명·별칭·초성·조합·덱 사용
   deck_map.json(선택)              덱 id → OP.GG 조합 id 수동 매핑 오버라이드
   sources/
-    ddragon_16.24.1.json           Data Dragon 16.24.1 ko_KR 발췌(tft-champion 94 · champion id · tft-item id→이름 · tft-trait 50종)
+    ddragon_16.24.1.json           Data Dragon 16.24.1 ko_KR 발췌(tft-champion 93 · champion id 173 · tft-item 170 · tft-trait 50종)  # 211-A: 94→93 정정
     opgg_comps_2026-12-26.json     OP.GG TFT 추천 조합 파싱 스냅샷(조합 45개·4지표·3성·유닛·특성)
     link_audit_2026-12-26.json     아이콘 URL 전수 실측 HTTP 검사 결과(120개 URL = 유닛 55 + 아이템 44 + 시너지 21 · 200 OK 120 · 깨짐 0)
 ```
+
+## items.json (211-A — 아이템 ID·한글명·별칭·초성 검색 SSOT)
+
+`site/extra/tft/index.html` `#tft-data` 의 `components(8)`·`items(36)` 에 Data Dragon `tft_items` 의
+**공식 ID** 와 검색용 **별칭·초성** 을 붙인 정규화 파일. `sync_tft_meta.py` 가 `meta.json` 만 다시 쓰므로
+이 파일은 스냅샷 갱신으로 사라지지 않는다(값은 `meta.json`·`sources/` 에서만 파생).
+
+- `components[]`: `key`(bf·bow·rod·tear·vest·cloak·belt·glove) · `id`(Data Dragon tft-item ID, 예 `DA_Component_BFSword`) ·
+  `name`(한글명) · `slug` · `stat` · `icon` · `aliases`(예 `대검`·`비에프`) · `name_initials`(정식명 초성) ·
+  `initials`(이름+별칭 초성) · `search`(정규화 검색 키: 이름·별칭·id·slug) · `builds`(이 재료로 만드는 완성템 id, 사용 많은 순) ·
+  `decks`(그 완성템을 쓰는 메타 덱 id)
+- `items[]`: `id`(Data Dragon tft-item ID, 예 `DA_Deathblade`) · `name` · `hub_key`(허브 `#tft-data.items[].i` 구 slug —
+  **Data Dragon ID 가 아니다**) · `components`(재료 key 2개) · `component_ids` · `icon` · `aliases`(예 `죽검`·`무대`) ·
+  `name_initials` · `initials` · `search` · `decks`(이 아이템을 유닛에 쓰는 덱 id) · `use_count`(덱 유닛 아이템 칸 등장 횟수)
+- 조회 우선순위(211-B 권장): ① `search` 정확 일치 → ② `name_initials`(정식명 초성) → ③ `initials`(별칭 초성 후보).
+  `search` 키와 `name_initials` 는 44종 전체에서 충돌 0. 별칭 초성은 짧은 약칭 때문에 일부 공유된다(예 `ㅈㄱ` — 정식명 초성 우선 규칙으로 구분).
+- `audit`: 개수·조합 36쌍·아이콘 200 OK(44/44)·검색 키 충돌 0·정식명 초성 충돌 0. 별칭은 수치가 아닌 편집 검색 동의어다.
+- 검증: `python3 -m pytest tests/211a/test_211a_tft_data_audit.py -v`
 
 ## meta.json 스키마 (schema_version 1.0)
 

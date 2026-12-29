@@ -1,0 +1,2047 @@
+{
+  "schema_version": "1.0",
+  "game": "tft",
+  "patch_version": "19.2",
+  "ddragon_version": "16.24.1",
+  "generated_at": "2026-12-29",
+  "basis": [
+    "site/extra/tft/index.html #tft-data components(8)·items(36) — 126-A 스냅샷",
+    "data/tft/sources/ddragon_16.24.1.json tft_items — id↔한글명 대조",
+    "data/tft/sources/link_audit_2026-12-26.json — 아이콘 URL 44종 HTTP 200 실측",
+    "data/tft/meta.json decks[].units[].items — 덱 사용 아이템·덱 매핑"
+  ],
+  "component_keys": [
+    "bf",
+    "bow",
+    "rod",
+    "tear",
+    "vest",
+    "cloak",
+    "belt",
+    "glove"
+  ],
+  "components": [
+    {
+      "key": "bf",
+      "id": "DA_Component_BFSword",
+      "name": "B.F. 대검",
+      "slug": "bfsword",
+      "stat": "공격력",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_BFSword.png",
+      "icon_status": 200,
+      "aliases": [
+        "BF",
+        "BF검",
+        "비에프",
+        "비에프대검",
+        "대검",
+        "bf sword"
+      ],
+      "name_initials": [
+        "bfㄷㄱ",
+        "ㄷㄱ"
+      ],
+      "initials": [
+        "bfㄷㄱ",
+        "ㄷㄱ",
+        "bf",
+        "bfㄱ",
+        "ㅂㅇㅍ",
+        "ㅂㅇㅍㄷㄱ",
+        "bfsword"
+      ],
+      "search": [
+        "bf",
+        "bfsword",
+        "bf검",
+        "bf대검",
+        "da_component_bfsword",
+        "대검",
+        "비에프",
+        "비에프대검"
+      ],
+      "builds": [
+        "DA_SpearOfShojin",
+        "DA_InfinityEdge",
+        "DA_SteraksGage",
+        "DA_Deathblade",
+        "DA_Bloodthirster",
+        "DA_EdgeOfNight",
+        "DA_HextechGunblade",
+        "DA_GiantSlayer"
+      ],
+      "decks": [
+        "viego",
+        "qiyana",
+        "draven",
+        "jax",
+        "ahri",
+        "ashe",
+        "jhin",
+        "kayle",
+        "morde",
+        "malzahar",
+        "vayne"
+      ]
+    },
+    {
+      "key": "bow",
+      "id": "DA_Component_RecurveBow",
+      "name": "곡궁",
+      "slug": "recurvebow",
+      "stat": "공격 속도",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_RecurveBow.png",
+      "icon_status": 200,
+      "aliases": [
+        "활",
+        "recurve bow"
+      ],
+      "name_initials": [
+        "ㄱㄱ"
+      ],
+      "initials": [
+        "ㄱㄱ",
+        "recurvebow"
+      ],
+      "search": [
+        "bow",
+        "da_component_recurvebow",
+        "recurvebow",
+        "곡궁",
+        "활"
+      ],
+      "builds": [
+        "DA_LastWhisper",
+        "DA_VoidStaff",
+        "DA_TitansResolve",
+        "DA_GuinsoosRageblade",
+        "DA_KrakensFury",
+        "DA_GiantSlayer",
+        "DA_NashorsTooth",
+        "DA_RedBuff"
+      ],
+      "decks": [
+        "kayle",
+        "morde",
+        "draven",
+        "jax",
+        "vayne",
+        "ashe",
+        "viego",
+        "jhin",
+        "qiyana",
+        "malzahar"
+      ]
+    },
+    {
+      "key": "rod",
+      "id": "DA_Component_NeedlesslyLargeRod",
+      "name": "쓸데없이 큰 지팡이",
+      "slug": "needlesslylargerod",
+      "stat": "주문력",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_NeedlesslyLargeRod.png",
+      "icon_status": 200,
+      "aliases": [
+        "쓸큰지",
+        "큰지팡이",
+        "빅로드",
+        "지팡이",
+        "로드",
+        "needlessly large rod"
+      ],
+      "name_initials": [
+        "ㅆㄷㅇㅇㅋㅈㅍㅇ"
+      ],
+      "initials": [
+        "ㅆㄷㅇㅇㅋㅈㅍㅇ",
+        "ㅆㅋㅈ",
+        "ㅋㅈㅍㅇ",
+        "ㅂㄹㄷ",
+        "ㅈㅍㅇ",
+        "ㄹㄷ",
+        "needlesslylargerod"
+      ],
+      "search": [
+        "da_component_needlesslylargerod",
+        "needlesslylargerod",
+        "rod",
+        "로드",
+        "빅로드",
+        "쓸데없이큰지팡이",
+        "쓸큰지",
+        "지팡이",
+        "큰지팡이"
+      ],
+      "builds": [
+        "DA_Crownguard",
+        "DA_JeweledGauntlet",
+        "DA_Morellonomicon",
+        "DA_GuinsoosRageblade",
+        "DA_ArchangelsStaff",
+        "DA_RabadonsDeathcap",
+        "DA_HextechGunblade",
+        "DA_IonicSpark"
+      ],
+      "decks": [
+        "kayle",
+        "malzahar",
+        "ahri",
+        "morde",
+        "ashe",
+        "jhin",
+        "draven",
+        "jax",
+        "qiyana",
+        "vayne"
+      ]
+    },
+    {
+      "key": "tear",
+      "id": "DA_Component_TearOfTheGoddess",
+      "name": "여신의 눈물",
+      "slug": "tearofthegoddess",
+      "stat": "마나",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_TearOfTheGoddess.png",
+      "icon_status": 200,
+      "aliases": [
+        "여눈",
+        "눈물",
+        "티어",
+        "tear of the goddess"
+      ],
+      "name_initials": [
+        "ㅇㅅㅇㄴㅁ"
+      ],
+      "initials": [
+        "ㅇㅅㅇㄴㅁ",
+        "ㅇㄴ",
+        "ㄴㅁ",
+        "ㅌㅇ",
+        "tearofthegoddess"
+      ],
+      "search": [
+        "da_component_tearofthegoddess",
+        "tear",
+        "tearofthegoddess",
+        "눈물",
+        "여눈",
+        "여신의눈물",
+        "티어"
+      ],
+      "builds": [
+        "DA_SpearOfShojin",
+        "DA_VoidStaff",
+        "DA_SpiritVisage",
+        "DA_HandOfJustice",
+        "DA_ProtectorsVow",
+        "DA_BlueBuff",
+        "DA_ArchangelsStaff",
+        "DA_AdaptiveHelm"
+      ],
+      "decks": [
+        "ashe",
+        "jax",
+        "malzahar",
+        "jhin",
+        "kayle",
+        "qiyana",
+        "morde",
+        "draven",
+        "ahri",
+        "vayne",
+        "viego"
+      ]
+    },
+    {
+      "key": "vest",
+      "id": "DA_Component_ChainVest",
+      "name": "쇠사슬 조끼",
+      "slug": "chainvest",
+      "stat": "방어력",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_ChainVest.png",
+      "icon_status": 200,
+      "aliases": [
+        "쇠조",
+        "조끼",
+        "chain vest"
+      ],
+      "name_initials": [
+        "ㅅㅅㅅㅈㄲ"
+      ],
+      "initials": [
+        "ㅅㅅㅅㅈㄲ",
+        "ㅅㅈ",
+        "ㅈㄲ",
+        "chainvest"
+      ],
+      "search": [
+        "chainvest",
+        "da_component_chainvest",
+        "vest",
+        "쇠사슬조끼",
+        "쇠조",
+        "조끼"
+      ],
+      "builds": [
+        "DA_GargoyleStoneplate",
+        "DA_Crownguard",
+        "DA_TitansResolve",
+        "DA_EdgeOfNight",
+        "DA_ProtectorsVow",
+        "DA_SunfireCape",
+        "DA_SteadfastHeart",
+        "DA_BrambleVest"
+      ],
+      "decks": [
+        "qiyana",
+        "viego",
+        "ashe",
+        "kayle",
+        "morde",
+        "draven",
+        "jax",
+        "vayne",
+        "jhin",
+        "malzahar",
+        "ahri"
+      ]
+    },
+    {
+      "key": "cloak",
+      "id": "DA_Component_NegatronCloak",
+      "name": "음전자 망토",
+      "slug": "negatroncloak",
+      "stat": "마법 저항력",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_NegatronCloak.png",
+      "icon_status": 200,
+      "aliases": [
+        "음전자",
+        "음망",
+        "망토",
+        "negatron cloak"
+      ],
+      "name_initials": [
+        "ㅇㅈㅈㅁㅌ"
+      ],
+      "initials": [
+        "ㅇㅈㅈㅁㅌ",
+        "ㅇㅈㅈ",
+        "ㅇㅁ",
+        "ㅁㅌ",
+        "negatroncloak"
+      ],
+      "search": [
+        "cloak",
+        "da_component_negatroncloak",
+        "negatroncloak",
+        "망토",
+        "음망",
+        "음전자",
+        "음전자망토"
+      ],
+      "builds": [
+        "DA_GargoyleStoneplate",
+        "DA_Bloodthirster",
+        "DA_KrakensFury",
+        "DA_Quicksilver",
+        "DA_DragonsClaw",
+        "DA_IonicSpark",
+        "DA_Evenshroud",
+        "DA_AdaptiveHelm"
+      ],
+      "decks": [
+        "ashe",
+        "kayle",
+        "morde",
+        "draven",
+        "viego",
+        "vayne",
+        "jhin",
+        "qiyana",
+        "jax",
+        "malzahar",
+        "ahri"
+      ]
+    },
+    {
+      "key": "belt",
+      "id": "DA_Component_GiantsBelt",
+      "name": "거인의 허리띠",
+      "slug": "giantsbelt",
+      "stat": "체력",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_GiantsBelt.png",
+      "icon_status": 200,
+      "aliases": [
+        "거허",
+        "허리띠",
+        "벨트",
+        "giants belt"
+      ],
+      "name_initials": [
+        "ㄱㅇㅇㅎㄹㄸ"
+      ],
+      "initials": [
+        "ㄱㅇㅇㅎㄹㄸ",
+        "ㄱㅎ",
+        "ㅎㄹㄸ",
+        "ㅂㅌ",
+        "giantsbelt"
+      ],
+      "search": [
+        "belt",
+        "da_component_giantsbelt",
+        "giantsbelt",
+        "거인의허리띠",
+        "거허",
+        "벨트",
+        "허리띠"
+      ],
+      "builds": [
+        "DA_Morellonomicon",
+        "DA_SteraksGage",
+        "DA_SpiritVisage",
+        "DA_WarmogsArmor",
+        "DA_StrikersFlail",
+        "DA_SunfireCape",
+        "DA_NashorsTooth",
+        "DA_Evenshroud"
+      ],
+      "decks": [
+        "kayle",
+        "viego",
+        "malzahar",
+        "vayne",
+        "ashe",
+        "jhin",
+        "morde",
+        "jax",
+        "ahri"
+      ]
+    },
+    {
+      "key": "glove",
+      "id": "DA_Component_SparringGloves",
+      "name": "연습용 장갑",
+      "slug": "sparringgloves",
+      "stat": "치명타",
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Component_SparringGloves.png",
+      "icon_status": 200,
+      "aliases": [
+        "연습장갑",
+        "장갑",
+        "글러브",
+        "sparring gloves"
+      ],
+      "name_initials": [
+        "ㅇㅅㅇㅈㄱ"
+      ],
+      "initials": [
+        "ㅇㅅㅇㅈㄱ",
+        "ㅇㅅㅈㄱ",
+        "ㅈㄱ",
+        "ㄱㄹㅂ",
+        "sparringgloves"
+      ],
+      "search": [
+        "da_component_sparringgloves",
+        "glove",
+        "sparringgloves",
+        "글러브",
+        "연습용장갑",
+        "연습장갑",
+        "장갑"
+      ],
+      "builds": [
+        "DA_JeweledGauntlet",
+        "DA_LastWhisper",
+        "DA_InfinityEdge",
+        "DA_HandOfJustice",
+        "DA_StrikersFlail",
+        "DA_ThiefsGloves",
+        "DA_SteadfastHeart",
+        "DA_Quicksilver"
+      ],
+      "decks": [
+        "qiyana",
+        "morde",
+        "viego",
+        "ahri",
+        "vayne",
+        "ashe",
+        "jhin",
+        "kayle",
+        "draven",
+        "malzahar"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "DA_Deathblade",
+      "name": "죽음의 검",
+      "hub_key": "tft_item_deathblade",
+      "components": [
+        "bf",
+        "bf"
+      ],
+      "component_ids": [
+        "DA_Component_BFSword",
+        "DA_Component_BFSword"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Deathblade.png",
+      "icon_status": 200,
+      "aliases": [
+        "죽검"
+      ],
+      "name_initials": [
+        "ㅈㅇㅇㄱ"
+      ],
+      "initials": [
+        "ㅈㅇㅇㄱ",
+        "ㅈㄱ"
+      ],
+      "search": [
+        "da_deathblade",
+        "tft_item_deathblade",
+        "죽검",
+        "죽음의검"
+      ],
+      "decks": [
+        "jhin",
+        "qiyana",
+        "draven",
+        "viego"
+      ],
+      "use_count": 4
+    },
+    {
+      "id": "DA_GiantSlayer",
+      "name": "거인 학살자",
+      "hub_key": "tft_item_madredsbloodrazor",
+      "components": [
+        "bf",
+        "bow"
+      ],
+      "component_ids": [
+        "DA_Component_BFSword",
+        "DA_Component_RecurveBow"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_GiantSlayer.png",
+      "icon_status": 200,
+      "aliases": [
+        "거학"
+      ],
+      "name_initials": [
+        "ㄱㅇㅎㅅㅈ"
+      ],
+      "initials": [
+        "ㄱㅇㅎㅅㅈ",
+        "ㄱㅎ"
+      ],
+      "search": [
+        "da_giantslayer",
+        "tft_item_madredsbloodrazor",
+        "거인학살자",
+        "거학"
+      ],
+      "decks": [],
+      "use_count": 0
+    },
+    {
+      "id": "DA_HextechGunblade",
+      "name": "마법공학 총검",
+      "hub_key": "tft_item_hextechgunblade",
+      "components": [
+        "bf",
+        "rod"
+      ],
+      "component_ids": [
+        "DA_Component_BFSword",
+        "DA_Component_NeedlesslyLargeRod"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_HextechGunblade.png",
+      "icon_status": 200,
+      "aliases": [
+        "총검",
+        "마공총검",
+        "헥스텍",
+        "hextech gunblade"
+      ],
+      "name_initials": [
+        "ㅁㅂㄱㅎㅊㄱ"
+      ],
+      "initials": [
+        "ㅁㅂㄱㅎㅊㄱ",
+        "ㅊㄱ",
+        "ㅁㄱㅊㄱ",
+        "ㅎㅅㅌ",
+        "hextechgunblade"
+      ],
+      "search": [
+        "da_hextechgunblade",
+        "hextechgunblade",
+        "tft_item_hextechgunblade",
+        "마공총검",
+        "마법공학총검",
+        "총검",
+        "헥스텍"
+      ],
+      "decks": [
+        "malzahar"
+      ],
+      "use_count": 1
+    },
+    {
+      "id": "DA_SpearOfShojin",
+      "name": "쇼진의 창",
+      "hub_key": "tft_item_spearofshojin",
+      "components": [
+        "bf",
+        "tear"
+      ],
+      "component_ids": [
+        "DA_Component_BFSword",
+        "DA_Component_TearOfTheGoddess"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SpearOfShojin.png",
+      "icon_status": 200,
+      "aliases": [
+        "쇼진",
+        "쇼진창",
+        "spear of shojin"
+      ],
+      "name_initials": [
+        "ㅅㅈㅇㅊ"
+      ],
+      "initials": [
+        "ㅅㅈㅇㅊ",
+        "ㅅㅈ",
+        "ㅅㅈㅊ",
+        "spearofshojin"
+      ],
+      "search": [
+        "da_spearofshojin",
+        "spearofshojin",
+        "tft_item_spearofshojin",
+        "쇼진",
+        "쇼진의창",
+        "쇼진창"
+      ],
+      "decks": [
+        "ashe",
+        "draven",
+        "jax",
+        "malzahar",
+        "ahri"
+      ],
+      "use_count": 7
+    },
+    {
+      "id": "DA_EdgeOfNight",
+      "name": "밤의 끝자락",
+      "hub_key": "tft_item_guardianangel",
+      "components": [
+        "bf",
+        "vest"
+      ],
+      "component_ids": [
+        "DA_Component_BFSword",
+        "DA_Component_ChainVest"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_EdgeOfNight.png",
+      "icon_status": 200,
+      "aliases": [
+        "밤끝"
+      ],
+      "name_initials": [
+        "ㅂㅇㄲㅈㄹ"
+      ],
+      "initials": [
+        "ㅂㅇㄲㅈㄹ",
+        "ㅂㄲ"
+      ],
+      "search": [
+        "da_edgeofnight",
+        "tft_item_guardianangel",
+        "밤끝",
+        "밤의끝자락"
+      ],
+      "decks": [
+        "qiyana",
+        "morde",
+        "viego"
+      ],
+      "use_count": 3
+    },
+    {
+      "id": "DA_Bloodthirster",
+      "name": "피바라기",
+      "hub_key": "tft_item_bloodthirster",
+      "components": [
+        "bf",
+        "cloak"
+      ],
+      "component_ids": [
+        "DA_Component_BFSword",
+        "DA_Component_NegatronCloak"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Bloodthirster.png",
+      "icon_status": 200,
+      "aliases": [
+        "피바",
+        "피바칼",
+        "bloodthirster"
+      ],
+      "name_initials": [
+        "ㅍㅂㄹㄱ"
+      ],
+      "initials": [
+        "ㅍㅂㄹㄱ",
+        "ㅍㅂ",
+        "ㅍㅂㅋ",
+        "bloodthirster"
+      ],
+      "search": [
+        "bloodthirster",
+        "da_bloodthirster",
+        "tft_item_bloodthirster",
+        "피바",
+        "피바라기",
+        "피바칼"
+      ],
+      "decks": [
+        "kayle",
+        "morde",
+        "jax",
+        "viego"
+      ],
+      "use_count": 4
+    },
+    {
+      "id": "DA_SteraksGage",
+      "name": "스테락의 도전",
+      "hub_key": "tft_item_steraksgage",
+      "components": [
+        "bf",
+        "belt"
+      ],
+      "component_ids": [
+        "DA_Component_BFSword",
+        "DA_Component_GiantsBelt"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SteraksGage.png",
+      "icon_status": 200,
+      "aliases": [
+        "스테락",
+        "sterak"
+      ],
+      "name_initials": [
+        "ㅅㅌㄹㅇㄷㅈ"
+      ],
+      "initials": [
+        "ㅅㅌㄹㅇㄷㅈ",
+        "ㅅㅌㄹ",
+        "sterak"
+      ],
+      "search": [
+        "da_steraksgage",
+        "sterak",
+        "tft_item_steraksgage",
+        "스테락",
+        "스테락의도전"
+      ],
+      "decks": [
+        "kayle",
+        "viego",
+        "ahri",
+        "vayne"
+      ],
+      "use_count": 5
+    },
+    {
+      "id": "DA_InfinityEdge",
+      "name": "무한의 대검",
+      "hub_key": "tft_item_infinityedge",
+      "components": [
+        "bf",
+        "glove"
+      ],
+      "component_ids": [
+        "DA_Component_BFSword",
+        "DA_Component_SparringGloves"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_InfinityEdge.png",
+      "icon_status": 200,
+      "aliases": [
+        "무대",
+        "무한대검",
+        "인피",
+        "IE",
+        "infinity edge"
+      ],
+      "name_initials": [
+        "ㅁㅎㅇㄷㄱ"
+      ],
+      "initials": [
+        "ㅁㅎㅇㄷㄱ",
+        "ㅁㄷ",
+        "ㅁㅎㄷㄱ",
+        "ㅇㅍ",
+        "ie",
+        "infinityedge"
+      ],
+      "search": [
+        "da_infinityedge",
+        "ie",
+        "infinityedge",
+        "tft_item_infinityedge",
+        "무대",
+        "무한대검",
+        "무한의대검",
+        "인피"
+      ],
+      "decks": [
+        "ashe",
+        "jhin",
+        "qiyana",
+        "draven",
+        "viego"
+      ],
+      "use_count": 5
+    },
+    {
+      "id": "DA_RedBuff",
+      "name": "붉은 덩굴정령",
+      "hub_key": "tft_item_rapidfirecannon",
+      "components": [
+        "bow",
+        "bow"
+      ],
+      "component_ids": [
+        "DA_Component_RecurveBow",
+        "DA_Component_RecurveBow"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_RedBuff.png",
+      "icon_status": 200,
+      "aliases": [
+        "붉덩",
+        "붉은덩굴",
+        "레드버프",
+        "red buff"
+      ],
+      "name_initials": [
+        "ㅂㅇㄷㄱㅈㄹ"
+      ],
+      "initials": [
+        "ㅂㅇㄷㄱㅈㄹ",
+        "ㅂㄷ",
+        "ㅂㅇㄷㄱ",
+        "ㄹㄷㅂㅍ",
+        "redbuff"
+      ],
+      "search": [
+        "da_redbuff",
+        "redbuff",
+        "tft_item_rapidfirecannon",
+        "레드버프",
+        "붉덩",
+        "붉은덩굴",
+        "붉은덩굴정령"
+      ],
+      "decks": [],
+      "use_count": 0
+    },
+    {
+      "id": "DA_GuinsoosRageblade",
+      "name": "구인수의 격노검",
+      "hub_key": "tft_item_guinsoosrageblade",
+      "components": [
+        "bow",
+        "rod"
+      ],
+      "component_ids": [
+        "DA_Component_RecurveBow",
+        "DA_Component_NeedlesslyLargeRod"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_GuinsoosRageblade.png",
+      "icon_status": 200,
+      "aliases": [
+        "구인수",
+        "격노검",
+        "rageblade"
+      ],
+      "name_initials": [
+        "ㄱㅇㅅㅇㄱㄴㄱ"
+      ],
+      "initials": [
+        "ㄱㅇㅅㅇㄱㄴㄱ",
+        "ㄱㅇㅅ",
+        "ㄱㄴㄱ",
+        "rageblade"
+      ],
+      "search": [
+        "da_guinsoosrageblade",
+        "rageblade",
+        "tft_item_guinsoosrageblade",
+        "격노검",
+        "구인수",
+        "구인수의격노검"
+      ],
+      "decks": [
+        "kayle",
+        "morde",
+        "draven",
+        "vayne"
+      ],
+      "use_count": 4
+    },
+    {
+      "id": "DA_VoidStaff",
+      "name": "공허의 지팡이",
+      "hub_key": "tft_item_voidstaff",
+      "components": [
+        "bow",
+        "tear"
+      ],
+      "component_ids": [
+        "DA_Component_RecurveBow",
+        "DA_Component_TearOfTheGoddess"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_VoidStaff.png",
+      "icon_status": 200,
+      "aliases": [
+        "공허지",
+        "공허",
+        "void staff"
+      ],
+      "name_initials": [
+        "ㄱㅎㅇㅈㅍㅇ"
+      ],
+      "initials": [
+        "ㄱㅎㅇㅈㅍㅇ",
+        "ㄱㅎㅈ",
+        "ㄱㅎ",
+        "voidstaff"
+      ],
+      "search": [
+        "da_voidstaff",
+        "tft_item_voidstaff",
+        "voidstaff",
+        "공허",
+        "공허의지팡이",
+        "공허지"
+      ],
+      "decks": [
+        "kayle",
+        "morde",
+        "jax",
+        "malzahar"
+      ],
+      "use_count": 5
+    },
+    {
+      "id": "DA_TitansResolve",
+      "name": "거인의 결의",
+      "hub_key": "tft_item_titansresolve",
+      "components": [
+        "bow",
+        "vest"
+      ],
+      "component_ids": [
+        "DA_Component_RecurveBow",
+        "DA_Component_ChainVest"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_TitansResolve.png",
+      "icon_status": 200,
+      "aliases": [
+        "거결",
+        "타이탄",
+        "titans resolve"
+      ],
+      "name_initials": [
+        "ㄱㅇㅇㄱㅇ"
+      ],
+      "initials": [
+        "ㄱㅇㅇㄱㅇ",
+        "ㄱㄱ",
+        "ㅌㅇㅌ",
+        "titansresolve"
+      ],
+      "search": [
+        "da_titansresolve",
+        "tft_item_titansresolve",
+        "titansresolve",
+        "거결",
+        "거인의결의",
+        "타이탄"
+      ],
+      "decks": [
+        "kayle",
+        "jax",
+        "viego"
+      ],
+      "use_count": 4
+    },
+    {
+      "id": "DA_KrakensFury",
+      "name": "크라켄의 분노",
+      "hub_key": "tft_item_krakenslayer",
+      "components": [
+        "bow",
+        "cloak"
+      ],
+      "component_ids": [
+        "DA_Component_RecurveBow",
+        "DA_Component_NegatronCloak"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_KrakensFury.png",
+      "icon_status": 200,
+      "aliases": [
+        "크라켄",
+        "크분",
+        "kraken"
+      ],
+      "name_initials": [
+        "ㅋㄹㅋㅇㅂㄴ"
+      ],
+      "initials": [
+        "ㅋㄹㅋㅇㅂㄴ",
+        "ㅋㄹㅋ",
+        "ㅋㅂ",
+        "kraken"
+      ],
+      "search": [
+        "da_krakensfury",
+        "kraken",
+        "tft_item_krakenslayer",
+        "크라켄",
+        "크라켄의분노",
+        "크분"
+      ],
+      "decks": [
+        "ashe",
+        "draven",
+        "vayne"
+      ],
+      "use_count": 3
+    },
+    {
+      "id": "DA_NashorsTooth",
+      "name": "내셔의 이빨",
+      "hub_key": "tft_item_leviathan",
+      "components": [
+        "bow",
+        "belt"
+      ],
+      "component_ids": [
+        "DA_Component_RecurveBow",
+        "DA_Component_GiantsBelt"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_NashorsTooth.png",
+      "icon_status": 200,
+      "aliases": [
+        "내셔",
+        "nashor"
+      ],
+      "name_initials": [
+        "ㄴㅅㅇㅇㅃ"
+      ],
+      "initials": [
+        "ㄴㅅㅇㅇㅃ",
+        "ㄴㅅ",
+        "nashor"
+      ],
+      "search": [
+        "da_nashorstooth",
+        "nashor",
+        "tft_item_leviathan",
+        "내셔",
+        "내셔의이빨"
+      ],
+      "decks": [],
+      "use_count": 0
+    },
+    {
+      "id": "DA_LastWhisper",
+      "name": "최후의 속삭임",
+      "hub_key": "tft_item_lastwhisper",
+      "components": [
+        "bow",
+        "glove"
+      ],
+      "component_ids": [
+        "DA_Component_RecurveBow",
+        "DA_Component_SparringGloves"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_LastWhisper.png",
+      "icon_status": 200,
+      "aliases": [
+        "최속",
+        "속삭임",
+        "라스트위스퍼",
+        "last whisper"
+      ],
+      "name_initials": [
+        "ㅊㅎㅇㅅㅅㅇ"
+      ],
+      "initials": [
+        "ㅊㅎㅇㅅㅅㅇ",
+        "ㅊㅅ",
+        "ㅅㅅㅇ",
+        "ㄹㅅㅌㅇㅅㅍ",
+        "lastwhisper"
+      ],
+      "search": [
+        "da_lastwhisper",
+        "lastwhisper",
+        "tft_item_lastwhisper",
+        "라스트위스퍼",
+        "속삭임",
+        "최속",
+        "최후의속삭임"
+      ],
+      "decks": [
+        "ashe",
+        "jhin",
+        "qiyana",
+        "draven",
+        "viego",
+        "vayne"
+      ],
+      "use_count": 6
+    },
+    {
+      "id": "DA_RabadonsDeathcap",
+      "name": "라바돈의 죽음모자",
+      "hub_key": "tft_item_rabadonsdeathcap",
+      "components": [
+        "rod",
+        "rod"
+      ],
+      "component_ids": [
+        "DA_Component_NeedlesslyLargeRod",
+        "DA_Component_NeedlesslyLargeRod"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_RabadonsDeathcap.png",
+      "icon_status": 200,
+      "aliases": [
+        "라바",
+        "라바돈",
+        "죽모",
+        "데캡",
+        "deathcap"
+      ],
+      "name_initials": [
+        "ㄹㅂㄷㅇㅈㅇㅁㅈ"
+      ],
+      "initials": [
+        "ㄹㅂㄷㅇㅈㅇㅁㅈ",
+        "ㄹㅂ",
+        "ㄹㅂㄷ",
+        "ㅈㅁ",
+        "ㄷㅋ",
+        "deathcap"
+      ],
+      "search": [
+        "da_rabadonsdeathcap",
+        "deathcap",
+        "tft_item_rabadonsdeathcap",
+        "데캡",
+        "라바",
+        "라바돈",
+        "라바돈의죽음모자",
+        "죽모"
+      ],
+      "decks": [
+        "ahri"
+      ],
+      "use_count": 1
+    },
+    {
+      "id": "DA_ArchangelsStaff",
+      "name": "대천사의 지팡이",
+      "hub_key": "tft_item_archangelsstaff",
+      "components": [
+        "rod",
+        "tear"
+      ],
+      "component_ids": [
+        "DA_Component_NeedlesslyLargeRod",
+        "DA_Component_TearOfTheGoddess"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ArchangelsStaff.png",
+      "icon_status": 200,
+      "aliases": [
+        "대천",
+        "대천사",
+        "세라프",
+        "archangel"
+      ],
+      "name_initials": [
+        "ㄷㅊㅅㅇㅈㅍㅇ"
+      ],
+      "initials": [
+        "ㄷㅊㅅㅇㅈㅍㅇ",
+        "ㄷㅊ",
+        "ㄷㅊㅅ",
+        "ㅅㄹㅍ",
+        "archangel"
+      ],
+      "search": [
+        "archangel",
+        "da_archangelsstaff",
+        "tft_item_archangelsstaff",
+        "대천",
+        "대천사",
+        "대천사의지팡이",
+        "세라프"
+      ],
+      "decks": [
+        "ashe"
+      ],
+      "use_count": 1
+    },
+    {
+      "id": "DA_Crownguard",
+      "name": "크라운가드",
+      "hub_key": "tft_item_crownguard",
+      "components": [
+        "rod",
+        "vest"
+      ],
+      "component_ids": [
+        "DA_Component_NeedlesslyLargeRod",
+        "DA_Component_ChainVest"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Crownguard.png",
+      "icon_status": 200,
+      "aliases": [
+        "크가",
+        "크라운",
+        "crownguard"
+      ],
+      "name_initials": [
+        "ㅋㄹㅇㄱㄷ"
+      ],
+      "initials": [
+        "ㅋㄹㅇㄱㄷ",
+        "ㅋㄱ",
+        "ㅋㄹㅇ",
+        "crownguard"
+      ],
+      "search": [
+        "crownguard",
+        "da_crownguard",
+        "tft_item_crownguard",
+        "크가",
+        "크라운",
+        "크라운가드"
+      ],
+      "decks": [
+        "ashe",
+        "jhin",
+        "kayle",
+        "qiyana",
+        "draven",
+        "jax",
+        "malzahar"
+      ],
+      "use_count": 7
+    },
+    {
+      "id": "DA_IonicSpark",
+      "name": "이온 충격기",
+      "hub_key": "tft_item_ionicspark",
+      "components": [
+        "rod",
+        "cloak"
+      ],
+      "component_ids": [
+        "DA_Component_NeedlesslyLargeRod",
+        "DA_Component_NegatronCloak"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_IonicSpark.png",
+      "icon_status": 200,
+      "aliases": [
+        "이온",
+        "이온충",
+        "ionic spark"
+      ],
+      "name_initials": [
+        "ㅇㅇㅊㄱㄱ"
+      ],
+      "initials": [
+        "ㅇㅇㅊㄱㄱ",
+        "ㅇㅇ",
+        "ㅇㅇㅊ",
+        "ionicspark"
+      ],
+      "search": [
+        "da_ionicspark",
+        "ionicspark",
+        "tft_item_ionicspark",
+        "이온",
+        "이온충",
+        "이온충격기"
+      ],
+      "decks": [],
+      "use_count": 0
+    },
+    {
+      "id": "DA_Morellonomicon",
+      "name": "모렐로노미콘",
+      "hub_key": "tft_item_morellonomicon",
+      "components": [
+        "rod",
+        "belt"
+      ],
+      "component_ids": [
+        "DA_Component_NeedlesslyLargeRod",
+        "DA_Component_GiantsBelt"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Morellonomicon.png",
+      "icon_status": 200,
+      "aliases": [
+        "모렐",
+        "모렐로",
+        "morellonomicon"
+      ],
+      "name_initials": [
+        "ㅁㄹㄹㄴㅁㅋ"
+      ],
+      "initials": [
+        "ㅁㄹㄹㄴㅁㅋ",
+        "ㅁㄹ",
+        "ㅁㄹㄹ",
+        "morellonomicon"
+      ],
+      "search": [
+        "da_morellonomicon",
+        "morellonomicon",
+        "tft_item_morellonomicon",
+        "모렐",
+        "모렐로",
+        "모렐로노미콘"
+      ],
+      "decks": [
+        "jhin",
+        "kayle",
+        "jax",
+        "malzahar",
+        "ahri"
+      ],
+      "use_count": 5
+    },
+    {
+      "id": "DA_JeweledGauntlet",
+      "name": "보석 건틀릿",
+      "hub_key": "tft_item_jeweledgauntlet",
+      "components": [
+        "rod",
+        "glove"
+      ],
+      "component_ids": [
+        "DA_Component_NeedlesslyLargeRod",
+        "DA_Component_SparringGloves"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_JeweledGauntlet.png",
+      "icon_status": 200,
+      "aliases": [
+        "보건",
+        "보건틀",
+        "보석장갑",
+        "jeweled gauntlet"
+      ],
+      "name_initials": [
+        "ㅂㅅㄱㅌㄹ"
+      ],
+      "initials": [
+        "ㅂㅅㄱㅌㄹ",
+        "ㅂㄱ",
+        "ㅂㄱㅌ",
+        "ㅂㅅㅈㄱ",
+        "jeweledgauntlet"
+      ],
+      "search": [
+        "da_jeweledgauntlet",
+        "jeweledgauntlet",
+        "tft_item_jeweledgauntlet",
+        "보건",
+        "보건틀",
+        "보석건틀릿",
+        "보석장갑"
+      ],
+      "decks": [
+        "kayle",
+        "morde",
+        "malzahar",
+        "ahri"
+      ],
+      "use_count": 6
+    },
+    {
+      "id": "DA_BlueBuff",
+      "name": "푸른 파수꾼",
+      "hub_key": "tft_item_bluebuff",
+      "components": [
+        "tear",
+        "tear"
+      ],
+      "component_ids": [
+        "DA_Component_TearOfTheGoddess",
+        "DA_Component_TearOfTheGoddess"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_BlueBuff.png",
+      "icon_status": 200,
+      "aliases": [
+        "파블",
+        "블루",
+        "블루버프",
+        "blue buff"
+      ],
+      "name_initials": [
+        "ㅍㄹㅍㅅㄲ"
+      ],
+      "initials": [
+        "ㅍㄹㅍㅅㄲ",
+        "ㅍㅂ",
+        "ㅂㄹ",
+        "ㅂㄹㅂㅍ",
+        "bluebuff"
+      ],
+      "search": [
+        "bluebuff",
+        "da_bluebuff",
+        "tft_item_bluebuff",
+        "블루",
+        "블루버프",
+        "파블",
+        "푸른파수꾼"
+      ],
+      "decks": [
+        "ashe",
+        "jhin"
+      ],
+      "use_count": 2
+    },
+    {
+      "id": "DA_ProtectorsVow",
+      "name": "수호자의 맹세",
+      "hub_key": "tft_item_frozenheart",
+      "components": [
+        "tear",
+        "vest"
+      ],
+      "component_ids": [
+        "DA_Component_TearOfTheGoddess",
+        "DA_Component_ChainVest"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ProtectorsVow.png",
+      "icon_status": 200,
+      "aliases": [
+        "수맹",
+        "수호자",
+        "protectors vow"
+      ],
+      "name_initials": [
+        "ㅅㅎㅈㅇㅁㅅ"
+      ],
+      "initials": [
+        "ㅅㅎㅈㅇㅁㅅ",
+        "ㅅㅁ",
+        "ㅅㅎㅈ",
+        "protectorsvow"
+      ],
+      "search": [
+        "da_protectorsvow",
+        "protectorsvow",
+        "tft_item_frozenheart",
+        "수맹",
+        "수호자",
+        "수호자의맹세"
+      ],
+      "decks": [
+        "qiyana",
+        "draven",
+        "vayne"
+      ],
+      "use_count": 3
+    },
+    {
+      "id": "DA_AdaptiveHelm",
+      "name": "적응형 투구",
+      "hub_key": "tft_item_adaptivehelm",
+      "components": [
+        "tear",
+        "cloak"
+      ],
+      "component_ids": [
+        "DA_Component_TearOfTheGoddess",
+        "DA_Component_NegatronCloak"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_AdaptiveHelm.png",
+      "icon_status": 200,
+      "aliases": [
+        "적투",
+        "적응형",
+        "adaptive helm"
+      ],
+      "name_initials": [
+        "ㅈㅇㅎㅌㄱ"
+      ],
+      "initials": [
+        "ㅈㅇㅎㅌㄱ",
+        "ㅈㅌ",
+        "ㅈㅇㅎ",
+        "adaptivehelm"
+      ],
+      "search": [
+        "adaptivehelm",
+        "da_adaptivehelm",
+        "tft_item_adaptivehelm",
+        "적응형",
+        "적응형투구",
+        "적투"
+      ],
+      "decks": [],
+      "use_count": 0
+    },
+    {
+      "id": "DA_SpiritVisage",
+      "name": "정령의 형상",
+      "hub_key": "tft_item_spiritvisagerr",
+      "components": [
+        "tear",
+        "belt"
+      ],
+      "component_ids": [
+        "DA_Component_TearOfTheGoddess",
+        "DA_Component_GiantsBelt"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SpiritVisage.png",
+      "icon_status": 200,
+      "aliases": [
+        "정령",
+        "정형",
+        "비사지",
+        "spirit visage"
+      ],
+      "name_initials": [
+        "ㅈㄹㅇㅎㅅ"
+      ],
+      "initials": [
+        "ㅈㄹㅇㅎㅅ",
+        "ㅈㄹ",
+        "ㅈㅎ",
+        "ㅂㅅㅈ",
+        "spiritvisage"
+      ],
+      "search": [
+        "da_spiritvisage",
+        "spiritvisage",
+        "tft_item_spiritvisagerr",
+        "비사지",
+        "정령",
+        "정령의형상",
+        "정형"
+      ],
+      "decks": [
+        "ashe",
+        "jhin",
+        "kayle",
+        "jax",
+        "malzahar"
+      ],
+      "use_count": 5
+    },
+    {
+      "id": "DA_HandOfJustice",
+      "name": "정의의 손길",
+      "hub_key": "tft_item_unstableconcoction",
+      "components": [
+        "tear",
+        "glove"
+      ],
+      "component_ids": [
+        "DA_Component_TearOfTheGoddess",
+        "DA_Component_SparringGloves"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_HandOfJustice.png",
+      "icon_status": 200,
+      "aliases": [
+        "정의",
+        "정손",
+        "정의손길",
+        "hand of justice"
+      ],
+      "name_initials": [
+        "ㅈㅇㅇㅅㄱ"
+      ],
+      "initials": [
+        "ㅈㅇㅇㅅㄱ",
+        "ㅈㅇ",
+        "ㅈㅅ",
+        "ㅈㅇㅅㄱ",
+        "handofjustice"
+      ],
+      "search": [
+        "da_handofjustice",
+        "handofjustice",
+        "tft_item_unstableconcoction",
+        "정손",
+        "정의",
+        "정의손길",
+        "정의의손길"
+      ],
+      "decks": [
+        "qiyana",
+        "viego",
+        "vayne"
+      ],
+      "use_count": 4
+    },
+    {
+      "id": "DA_BrambleVest",
+      "name": "덤불 조끼",
+      "hub_key": "tft_item_bramblevest",
+      "components": [
+        "vest",
+        "vest"
+      ],
+      "component_ids": [
+        "DA_Component_ChainVest",
+        "DA_Component_ChainVest"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_BrambleVest.png",
+      "icon_status": 200,
+      "aliases": [
+        "덤불",
+        "덤조",
+        "bramble vest"
+      ],
+      "name_initials": [
+        "ㄷㅂㅈㄲ"
+      ],
+      "initials": [
+        "ㄷㅂㅈㄲ",
+        "ㄷㅂ",
+        "ㄷㅈ",
+        "bramblevest"
+      ],
+      "search": [
+        "bramblevest",
+        "da_bramblevest",
+        "tft_item_bramblevest",
+        "덤불",
+        "덤불조끼",
+        "덤조"
+      ],
+      "decks": [],
+      "use_count": 0
+    },
+    {
+      "id": "DA_GargoyleStoneplate",
+      "name": "가고일 돌갑옷",
+      "hub_key": "tft_item_gargoylestoneplate",
+      "components": [
+        "vest",
+        "cloak"
+      ],
+      "component_ids": [
+        "DA_Component_ChainVest",
+        "DA_Component_NegatronCloak"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_GargoyleStoneplate.png",
+      "icon_status": 200,
+      "aliases": [
+        "가고일",
+        "가갑",
+        "돌갑",
+        "gargoyle"
+      ],
+      "name_initials": [
+        "ㄱㄱㅇㄷㄱㅇ"
+      ],
+      "initials": [
+        "ㄱㄱㅇㄷㄱㅇ",
+        "ㄱㄱㅇ",
+        "ㄱㄱ",
+        "ㄷㄱ",
+        "gargoyle"
+      ],
+      "search": [
+        "da_gargoylestoneplate",
+        "gargoyle",
+        "tft_item_gargoylestoneplate",
+        "가갑",
+        "가고일",
+        "가고일돌갑옷",
+        "돌갑"
+      ],
+      "decks": [
+        "ashe",
+        "jhin",
+        "kayle",
+        "qiyana",
+        "morde",
+        "draven",
+        "viego",
+        "malzahar",
+        "ahri",
+        "vayne"
+      ],
+      "use_count": 12
+    },
+    {
+      "id": "DA_SunfireCape",
+      "name": "태양불꽃 망토",
+      "hub_key": "tft_item_redbuff",
+      "components": [
+        "vest",
+        "belt"
+      ],
+      "component_ids": [
+        "DA_Component_ChainVest",
+        "DA_Component_GiantsBelt"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SunfireCape.png",
+      "icon_status": 200,
+      "aliases": [
+        "태불",
+        "태불망",
+        "태양불꽃",
+        "sunfire"
+      ],
+      "name_initials": [
+        "ㅌㅇㅂㄲㅁㅌ"
+      ],
+      "initials": [
+        "ㅌㅇㅂㄲㅁㅌ",
+        "ㅌㅂ",
+        "ㅌㅂㅁ",
+        "ㅌㅇㅂㄲ",
+        "sunfire"
+      ],
+      "search": [
+        "da_sunfirecape",
+        "sunfire",
+        "tft_item_redbuff",
+        "태불",
+        "태불망",
+        "태양불꽃",
+        "태양불꽃망토"
+      ],
+      "decks": [
+        "morde",
+        "viego",
+        "vayne"
+      ],
+      "use_count": 3
+    },
+    {
+      "id": "DA_SteadfastHeart",
+      "name": "굳건한 심장",
+      "hub_key": "tft_item_nightharvester",
+      "components": [
+        "vest",
+        "glove"
+      ],
+      "component_ids": [
+        "DA_Component_ChainVest",
+        "DA_Component_SparringGloves"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_SteadfastHeart.png",
+      "icon_status": 200,
+      "aliases": [
+        "굳심",
+        "steadfast heart"
+      ],
+      "name_initials": [
+        "ㄱㄱㅎㅅㅈ"
+      ],
+      "initials": [
+        "ㄱㄱㅎㅅㅈ",
+        "ㄱㅅ",
+        "steadfastheart"
+      ],
+      "search": [
+        "da_steadfastheart",
+        "steadfastheart",
+        "tft_item_nightharvester",
+        "굳건한심장",
+        "굳심"
+      ],
+      "decks": [],
+      "use_count": 0
+    },
+    {
+      "id": "DA_DragonsClaw",
+      "name": "용의 발톱",
+      "hub_key": "tft_item_dragonsclaw",
+      "components": [
+        "cloak",
+        "cloak"
+      ],
+      "component_ids": [
+        "DA_Component_NegatronCloak",
+        "DA_Component_NegatronCloak"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_DragonsClaw.png",
+      "icon_status": 200,
+      "aliases": [
+        "용발",
+        "드래곤",
+        "dragons claw"
+      ],
+      "name_initials": [
+        "ㅇㅇㅂㅌ"
+      ],
+      "initials": [
+        "ㅇㅇㅂㅌ",
+        "ㅇㅂ",
+        "ㄷㄹㄱ",
+        "dragonsclaw"
+      ],
+      "search": [
+        "da_dragonsclaw",
+        "dragonsclaw",
+        "tft_item_dragonsclaw",
+        "드래곤",
+        "용발",
+        "용의발톱"
+      ],
+      "decks": [],
+      "use_count": 0
+    },
+    {
+      "id": "DA_Evenshroud",
+      "name": "저녁갑주",
+      "hub_key": "tft_item_spectralgauntlet",
+      "components": [
+        "cloak",
+        "belt"
+      ],
+      "component_ids": [
+        "DA_Component_NegatronCloak",
+        "DA_Component_GiantsBelt"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Evenshroud.png",
+      "icon_status": 200,
+      "aliases": [
+        "저갑",
+        "저녁",
+        "evenshroud"
+      ],
+      "name_initials": [
+        "ㅈㄴㄱㅈ"
+      ],
+      "initials": [
+        "ㅈㄴㄱㅈ",
+        "ㅈㄱ",
+        "ㅈㄴ",
+        "evenshroud"
+      ],
+      "search": [
+        "da_evenshroud",
+        "evenshroud",
+        "tft_item_spectralgauntlet",
+        "저갑",
+        "저녁",
+        "저녁갑주"
+      ],
+      "decks": [],
+      "use_count": 0
+    },
+    {
+      "id": "DA_Quicksilver",
+      "name": "수은",
+      "hub_key": "tft_item_quicksilver",
+      "components": [
+        "cloak",
+        "glove"
+      ],
+      "component_ids": [
+        "DA_Component_NegatronCloak",
+        "DA_Component_SparringGloves"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_Quicksilver.png",
+      "icon_status": 200,
+      "aliases": [
+        "퀵실버",
+        "quicksilver"
+      ],
+      "name_initials": [
+        "ㅅㅇ"
+      ],
+      "initials": [
+        "ㅅㅇ",
+        "ㅋㅅㅂ",
+        "quicksilver"
+      ],
+      "search": [
+        "da_quicksilver",
+        "quicksilver",
+        "tft_item_quicksilver",
+        "수은",
+        "퀵실버"
+      ],
+      "decks": [],
+      "use_count": 0
+    },
+    {
+      "id": "DA_WarmogsArmor",
+      "name": "워모그의 갑옷",
+      "hub_key": "tft_item_warmogsarmor",
+      "components": [
+        "belt",
+        "belt"
+      ],
+      "component_ids": [
+        "DA_Component_GiantsBelt",
+        "DA_Component_GiantsBelt"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_WarmogsArmor.png",
+      "icon_status": 200,
+      "aliases": [
+        "워모그",
+        "워목",
+        "워모그갑옷",
+        "warmog"
+      ],
+      "name_initials": [
+        "ㅇㅁㄱㅇㄱㅇ"
+      ],
+      "initials": [
+        "ㅇㅁㄱㅇㄱㅇ",
+        "ㅇㅁㄱ",
+        "ㅇㅁ",
+        "ㅇㅁㄱㄱㅇ",
+        "warmog"
+      ],
+      "search": [
+        "da_warmogsarmor",
+        "tft_item_warmogsarmor",
+        "warmog",
+        "워모그",
+        "워모그갑옷",
+        "워모그의갑옷",
+        "워목"
+      ],
+      "decks": [
+        "ashe",
+        "morde",
+        "viego"
+      ],
+      "use_count": 3
+    },
+    {
+      "id": "DA_StrikersFlail",
+      "name": "타격대의 철퇴",
+      "hub_key": "tft_item_powergauntlet",
+      "components": [
+        "belt",
+        "glove"
+      ],
+      "component_ids": [
+        "DA_Component_GiantsBelt",
+        "DA_Component_SparringGloves"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_StrikersFlail.png",
+      "icon_status": 200,
+      "aliases": [
+        "타철",
+        "타격대",
+        "철퇴",
+        "strikers flail"
+      ],
+      "name_initials": [
+        "ㅌㄱㄷㅇㅊㅌ"
+      ],
+      "initials": [
+        "ㅌㄱㄷㅇㅊㅌ",
+        "ㅌㅊ",
+        "ㅌㄱㄷ",
+        "ㅊㅌ",
+        "strikersflail"
+      ],
+      "search": [
+        "da_strikersflail",
+        "strikersflail",
+        "tft_item_powergauntlet",
+        "철퇴",
+        "타격대",
+        "타격대의철퇴",
+        "타철"
+      ],
+      "decks": [
+        "kayle",
+        "malzahar",
+        "vayne"
+      ],
+      "use_count": 3
+    },
+    {
+      "id": "DA_ThiefsGloves",
+      "name": "도적의 장갑",
+      "hub_key": "tft_item_thiefsgloves",
+      "components": [
+        "glove",
+        "glove"
+      ],
+      "component_ids": [
+        "DA_Component_SparringGloves",
+        "DA_Component_SparringGloves"
+      ],
+      "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/DA_ThiefsGloves.png",
+      "icon_status": 200,
+      "aliases": [
+        "도장",
+        "도적장갑",
+        "thiefs gloves"
+      ],
+      "name_initials": [
+        "ㄷㅈㅇㅈㄱ"
+      ],
+      "initials": [
+        "ㄷㅈㅇㅈㄱ",
+        "ㄷㅈ",
+        "ㄷㅈㅈㄱ",
+        "thiefsgloves"
+      ],
+      "search": [
+        "da_thiefsgloves",
+        "tft_item_thiefsgloves",
+        "thiefsgloves",
+        "도장",
+        "도적의장갑",
+        "도적장갑"
+      ],
+      "decks": [
+        "morde",
+        "ahri"
+      ],
+      "use_count": 2
+    }
+  ],
+  "audit": {
+    "components": 8,
+    "items": 36,
+    "recipes_unique_pairs": 36,
+    "recipes_expected_pairs": 36,
+    "items_used_in_decks": 26,
+    "component_icon_urls": {
+      "total": 8,
+      "ok": 8
+    },
+    "item_icon_urls": {
+      "total": 36,
+      "ok": 36
+    },
+    "search_key_collisions": 0,
+    "initials_shared_keys": 8,
+    "name_initials_collisions": 0,
+    "aliases_source": "211-A editorial search synonyms (non-numeric; id↔한글명·아이콘만 실측 대조)",
+    "unverified": [],
+    "component_builds_total": 64
+  }
+}

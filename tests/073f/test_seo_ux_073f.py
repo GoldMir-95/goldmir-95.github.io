@@ -21,7 +21,9 @@ from xml.etree import ElementTree
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DIST = ROOT / "dist"
-ORIGIN = "https://goldmir-95.github.io"
+# 211-A: 도메인 하드코딩 폐기 — config.json site_origin 에서 파생(구 도메인·tierq.pages.dev 모두 대응).
+_CONFIG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+ORIGIN = str(_CONFIG.get("site_origin") or "https://goldmir-95.github.io").rstrip("/")
 fails: list[str] = []
 
 
@@ -158,9 +160,13 @@ check("404 stays noindex", 'name="robots" content="noindex,follow"' in notfound)
 # --- 홈 LCP 힌트 ---------------------------------------------------------- #
 for lang in ("ko", "en", "zh-hant"):
     raw = read(f"{lang}/index.html")
+    # 211-A: 빌더(cover_img)는 첫 카드만 fetchpriority=high 로 두고 loading 은 기본값(lazy)을 쓴다.
+    #        계약의 핵심은 "첫 화면 대표 표지 1장에만 fetchpriority=high + decoding=async" 이다.
+    high_tags = re.findall(r'<img[^>]*fetchpriority="high"[^>]*>', raw)
     check(f"home {lang} one fetchpriority cover",
           raw.count('fetchpriority="high"') == 1
-          and 'loading="eager" decoding="async" fetchpriority="high"' in raw)
+          and len(high_tags) == 1
+          and 'decoding="async"' in high_tags[0])
 
 # --- calendar/feed/my 원본 무수정 ---------------------------------------- #
 for slug in ("calendar", "feed", "my"):

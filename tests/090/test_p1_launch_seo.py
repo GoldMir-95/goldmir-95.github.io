@@ -198,8 +198,11 @@ for slug in ("codes", "calendar", "feed", "my"):
           "nexa:favs:v1" in (DIST / slug / "index.html").read_text(encoding="utf-8"))
 
 # ================================================================== 5. 브랜드·도메인 설정화
+# 211-A: 운영 호스트 하드코딩 폐기 — config site_origin 에서 파생한다(구 도메인·tierq.pages.dev 모두 정합).
+expected_host = builder.origin_hostname(CONFIG["site_origin"])
 check("P1-5 ADSENSE_PROD_HOST 가 config site_origin 호스트에서 파생",
-      builder.ADSENSE_PROD_HOST == builder.origin_hostname(ORIGIN) == "goldmir-95.github.io")
+      builder.ADSENSE_PROD_HOST == builder.origin_hostname(ORIGIN) == expected_host
+      and bool(expected_host), f"{builder.ADSENSE_PROD_HOST!r} != {expected_host!r}")
 check("P1-5 brandify: 독립 단어 NEXA 만 치환하고 NEXA_CODES 식별자는 보존",
       builder.brandify("NEXA 는 NEXA_CODES 와 nexa-chrome 을 씁니다", "테스트브랜드")
       == "테스트브랜드 는 NEXA_CODES 와 nexa-chrome 을 씁니다")

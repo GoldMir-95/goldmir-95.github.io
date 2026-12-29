@@ -72,14 +72,26 @@ ga4_leaks = [p.relative_to(DIST).as_posix() for p in html_files
                     for x in ("googletagmanager.com", "google-analytics.com", "gtag("))]
 check(f"기본 dist HTML {len(html_files)}개에 GA4 스크립트·gtag 0건", not ga4_leaks, str(ga4_leaks[:3]))
 
-verify_leaks = []
+# 211-A: 소유확인 메타 검증을 config.verification 동적 파생으로 전환 —
+#        빈 값 이름은 dist 에 0건이어야 하고, 설정된 토큰은 그 값 그대로의 메타만 허용한다.
+VERIFY_NAMES = (("google", "google-site-verification"), ("naver", "naver-site-verification"), ("bing", "msvalidate.01"))
+_ver_cfg = CONFIG.get("verification") or {}
+expected_verify = {name: str(_ver_cfg.get(key) or "").strip() for key, name in VERIFY_NAMES}
+verify_leaks, verify_mismatch = [], []
 for p in html_files:
     raw = p.read_text(encoding="utf-8")
-    for name in ("google-site-verification", "naver-site-verification", "msvalidate.01"):
+    for name, token in expected_verify.items():
         if f'name="{name}"' in raw:
-            verify_leaks.append(f"{p.relative_to(DIST)}:{name}")
-check("기본 dist 에 소유확인 메타 0건(값이 비어 있으므로 빈 content 출력도 없음)",
-      not verify_leaks, str(verify_leaks[:3]))
+            if not token:
+                verify_leaks.append(f"{p.relative_to(DIST)}:{name}")
+            elif f'name="{name}" content="{token}"' not in raw:
+                verify_mismatch.append(f"{p.relative_to(DIST)}:{name}")
+check("dist 소유확인 메타는 config 값 파생(빈 값 이름 0건 · 설정 토큰과 일치)",
+      not verify_leaks and not verify_mismatch, str((verify_leaks + verify_mismatch)[:3]))
+for name, token in expected_verify.items():
+    if token:
+        check(f"설정된 소유확인 메타 반영: {name}",
+              any(f'name="{name}" content="{token}"' in p.read_text(encoding="utf-8") for p in html_files))
 empty_content = [p.relative_to(DIST).as_posix() for p in html_files
                  if re.search(r'<meta name="[^"]*verification[^"]*" content=""', p.read_text(encoding="utf-8"))]
 check("dist 에 content=\"\" 인 인증 메타 0건", not empty_content, str(empty_content[:3]))
@@ -89,7 +101,7 @@ check("build.py: origin_hostname·is_production_hostname·ga4_loader_snippet·ga
       "def is_production_hostname(" in BUILD_PY and "def ga4_loader_snippet(" in BUILD_PY
       and "def ga4_snippet(" in BUILD_PY and "ANALYTICS_PROD_HOST = origin_hostname(" in BUILD_PY)
 
-prod_cases = {"goldmir-95.github.io": True, "gmeta.pages.dev": True, "sub.example.com": True,
+prod_cases = {"goldmir-95.github.io": True, "tierq.pages.dev": True, "gmeta.pages.dev": True, "sub.example.com": True,
               "localhost": False, "127.0.0.1": False, "::1": False, "[::1]": False, "0.0.0.0": False,
               "192.168.0.10": False, "10.0.0.5": False, "example.test": False, "preview.localhost": False,
               "dev.local": False, "devbox": False, "": False, None: False}

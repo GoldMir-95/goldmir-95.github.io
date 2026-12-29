@@ -13,6 +13,8 @@
   · 기본 실행은 읽기 전용(GET · OPTIONS)뿐입니다. POST 는 `--send-test-pageview` 를 명시했을 때만
     `is_test: true` 본문으로 `/api/events/pageview` 에 1건 보냅니다.
   · 비밀값·토큰을 읽지도 쓰지도 않으며, 응답 본문은 성공 여부 확인에 필요한 필드만 요약합니다.
+  · 211-A: Cloudflare 첫 배포 직후 엣지 전파 지연으로 일시적인 HTTP 522 가 돌아오면 3초 대기 후 1회만
+    재시도합니다(다른 상태 코드·네트워크 오류는 재시도 없이 그대로 FAIL 로 기록).
   · 점검 항목
       ① 사이트 홈 200 · <title> 브랜드 · canonical 호스트 · <meta name="nexa-search-api"> · <meta name="nexa-events-api">
       ② sitemap.xml 200 · site-origin URL 비중 100%
@@ -26,6 +28,7 @@ import argparse
 import json
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 import uuid
@@ -35,6 +38,10 @@ DEFAULT_API_ORIGIN = "https://tierq-api.vercel.app"
 DEFAULT_EXPECT_BRAND = "TIERQ"
 EVIL_ORIGIN = "https://evil.example.com"
 USER_AGENT = "tierq-cutover-smoke/1.0 (read-only check)"
+# 211-A: Cloudflare 첫 배포 직후 엣지 전파 지연으로 일시적으로 HTTP 522 가 돌아올 수 있다(Origin Timeout).
+#        그 경우에만 3초 기다렸다가 1회 재시도한다(그 외 상태·오류는 기존처럼 즉시 반환).
+RETRY_STATUSES = frozenset({522})
+RETRY_DELAY_SECONDS = 3.0
 
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.S | re.I)
 CANONICAL_RE = re.compile(
@@ -59,9 +66,9 @@ def _host(origin: str) -> str:
     return m.group(1).lower() if m else ""
 
 
-def request(url: str, *, method: str = "GET", headers: dict | None = None,
-            body: bytes | None = None, timeout: float = 20.0):
-    """(status, lower_headers, text, error) — HTTP 오류도 예외 없이 상태로 돌려줍니다."""
+def _request_once(url: str, *, method: str = "GET", headers: dict | None = None,
+                  body: bytes | None = None, timeout: float = 20.0):
+    """1회 시도 — (status, lower_headers, text, error). HTTP 오류도 예외 없이 상태로 돌려줍니다."""
     h = {
         "User-Agent": USER_AGENT,
         "Accept-Encoding": "identity",
@@ -82,6 +89,19 @@ def request(url: str, *, method: str = "GET", headers: dict | None = None,
         return exc.code, hdrs, text, None
     except Exception as exc:  # noqa: BLE001 - 네트워크 실패를 점검 항목 실패로 기록
         return None, {}, "", f"{type(exc).__name__}: {exc}"
+
+
+def request(url: str, *, method: str = "GET", headers: dict | None = None,
+            body: bytes | None = None, timeout: float = 20.0,
+            retry_statuses: frozenset | None = None, retry_delay: float | None = None):
+    """(status, lower_headers, text, error) — HTTP 522(엣지 전파 지연)는 3초 대기 후 1회만 재시도."""
+    statuses = RETRY_STATUSES if retry_statuses is None else retry_statuses
+    delay = RETRY_DELAY_SECONDS if retry_delay is None else retry_delay
+    out = _request_once(url, method=method, headers=headers, body=body, timeout=timeout)
+    if out[0] in statuses:
+        time.sleep(delay)
+        out = _request_once(url, method=method, headers=headers, body=body, timeout=timeout)
+    return out
 
 
 class Report:

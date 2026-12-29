@@ -26,7 +26,10 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import build as builder  # noqa: E402
 
 CHROME = (ROOT / "site/static/js/chrome.js").read_text(encoding="utf-8")
-HOST = "goldmir-95.github.io"
+# 211-A: 운영 호스트 하드코딩 폐기 — config.json site_origin 호스트에서 파생.
+_CONFIG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+ORIGIN = str(_CONFIG.get("site_origin") or "https://goldmir-95.github.io").rstrip("/")
+HOST = builder.origin_hostname(ORIGIN)
 GA4_ID = "G-TEST091A"
 SNIPPET_HTML = builder.ga4_loader_snippet(GA4_ID, HOST)
 SNIPPET_JS = re.search(r"<script>(.*?)</script>", SNIPPET_HTML, re.S).group(1)
@@ -200,7 +203,7 @@ var document = {
     if (sel === "[data-search-results]") return {children: {length: 2}};
     if (sel === "[data-search-empty]") return {hidden: true};
     if (sel === "[data-search-input]") return {value: ""};
-    if (sel === 'link[rel="canonical"]') return {getAttribute: function () { return "https://goldmir-95.github.io/ko/"; }};
+    if (sel === 'link[rel="canonical"]') return {getAttribute: function () { return CANONICAL_URL; }};
     return null;
   },
   querySelectorAll: function () { return []; },
@@ -219,6 +222,7 @@ def run_page(location: dict, storage: dict | None = None, nav: dict | None = Non
     prelude = (CHROME_PRELUDE
                .replace("{STORAGE}", json.dumps(storage or {}))
                .replace("{NAV}", json.dumps(nav if nav is not None else {"doNotTrack": None, "globalPrivacyControl": False}))
+               .replace("CANONICAL_URL", json.dumps(f"https://{HOST}/ko/"))
                .replace("LOCATION", json.dumps(location)))
     ctx.eval(prelude)
     if with_loader:
@@ -273,7 +277,7 @@ check("page_view 문서당 정확히 1회 전송", len(pv) == 1, str(len(pv)))
 payload = pv[0][2] if pv else {}
 check("page_view: path 는 쿼리·해시 없는 경로(/ko/pokemon/)", payload.get("path") == "/ko/pokemon/", str(payload))
 check("page_view: page_location 은 쿼리·해시를 뺀 운영 주소",
-      payload.get("page_location") == "https://goldmir-95.github.io/ko/pokemon/", str(payload.get("page_location")))
+      payload.get("page_location") == f"https://{HOST}/ko/pokemon/", str(payload.get("page_location")))
 check("page_view: page_referrer 는 빈 값(자동 referrer 원문 덮어쓰기)", payload.get("page_referrer") == "")
 check("page_view: lang·page·game 안전 필드 유지",
       payload.get("lang") == "ko" and payload.get("page") == "hub" and payload.get("game") == "pokemon")
@@ -307,7 +311,7 @@ check("select_item: href 는 경로만(쿼리·해시 제거)", item_ev and item
 comp_ev = events_of(st, "tool_complete")
 check("tool_complete: tool·action·game·lang + 안전 page_location",
       len(comp_ev) == 1 and comp_ev[0][2].get("tool") == "coupon-copy"
-      and comp_ev[0][2].get("action") == "copy" and comp_ev[0][2].get("page_location") == "https://goldmir-95.github.io/ko/pokemon/",
+      and comp_ev[0][2].get("action") == "copy" and comp_ev[0][2].get("page_location") == f"https://{HOST}/ko/pokemon/",
       str(comp_ev[:1]))
 
 # 이중 초기화 — chrome.js 를 한 번 더 실행해도 page_view 1회
@@ -361,7 +365,7 @@ check("동의 직후 grant(): gtag.js 1회 로드 + page_view 1회 보정 전송
       st_g["scripts"] == [f"https://www.googletagmanager.com/gtag/js?id={GA4_ID}"] and len(pv_g) == 1,
       f"scripts={st_g['scripts']} pv={len(pv_g)}")
 check("grant() 보정 page_view: 쿼리·해시·referrer 원문 없음 · 로컬 통계 중복 증가 0",
-      pv_g and pv_g[0][2].get("page_location") == "https://goldmir-95.github.io/ko/pokemon/"
+      pv_g and pv_g[0][2].get("page_location") == f"https://{HOST}/ko/pokemon/"
       and pv_g[0][2].get("page_referrer") == ""
       and "secretquery" not in json.dumps(st_g["dataLayer"])
       and "/ko/pokemon/" in json.dumps(st_g["dataLayer"])
