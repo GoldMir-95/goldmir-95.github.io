@@ -53,6 +53,8 @@ ALLOWED_ORIGINS = [
     "https://goldmir-95.github.io",
     "https://goldmir-95-github-io.vercel.app",
     "http://localhost:3000",
+    "https://tierq.pages.dev",
+    "https://tierq-api.vercel.app",
 ]
 DISALLOWED_ORIGINS = [
     "https://evil.example.com",
@@ -346,7 +348,7 @@ class UnifiedSearchCorsStaticTests(unittest.TestCase):
         cls.text = read(UNIFIED_ROUTE)
         cls.code = code_only(cls.text)
 
-    def test_whitelist_is_exactly_three_origins(self):
+    def test_whitelist_matches_exact_configured_origins(self):
         m = re.search(r"export const UNIFIED_CORS_ALLOWED_ORIGINS: readonly string\[\] = \[(.*?)\];", self.text, re.S)
         self.assertIsNotNone(m, "UNIFIED_CORS_ALLOWED_ORIGINS 선언 없음")
         self.assertEqual(re.findall(r'"([^"]+)"', m.group(1)), ALLOWED_ORIGINS)

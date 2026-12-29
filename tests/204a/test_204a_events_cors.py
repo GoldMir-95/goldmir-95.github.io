@@ -4,12 +4,12 @@
     python3 -m pytest tests/204a/ -v
 
 검증 층
-  1) 정적 계약 — 정확한 Origin 화이트리스트 3곳(goldmir-95.github.io · goldmir-95-github-io.vercel.app ·
-     localhost:3000)만 · `*` 와일드카드 0 · preflight 헤더 5종(ACAO · ACAM `POST, OPTIONS` · ACAH `Content-Type` ·
+  1) 정적 계약 — 정확한 Origin 화이트리스트 5곳(goldmir-95.github.io · goldmir-95-github-io.vercel.app ·
+     localhost:3000 · tierq.pages.dev · tierq-api.vercel.app — TIERQ 전환 준비 병행 유지)만 · `*` 와일드카드 0 · preflight 헤더 5종(ACAO · ACAM `POST, OPTIONS` · ACAH `Content-Type` ·
      Max-Age `86400` · Vary `Origin`) · POST 모든 응답에 withCors · 기존 GET/PUT/DELETE 405 · PII 가드 유지 ·
      `any`·`@ts-ignore` 0
   2) Node 22 런타임 하네스 — 실제 route.OPTIONS · route.POST 호출(NextResponse 헤더는 실런타임처럼 Headers)
-     · 허용 Origin 3곳 OPTIONS → 204 + 정확한 CORS 헤더
+     · 허용 Origin 5곳 OPTIONS → 204 + 정확한 CORS 헤더
      · 비허용 Origin(evil.example.com 등 9종 + Origin 없음) OPTIONS → 403 + ACAO 없음
      · 허용 Origin POST(202·400·413) → ACAO + Vary: Origin / 비허용 Origin POST → ACAO 없음
      · 기존 PII 차단 · is_test 구분 · GET/PUT/DELETE 405 · Cache-Control: no-store 회귀 0
@@ -39,6 +39,8 @@ ALLOWED_ORIGINS = [
     "https://goldmir-95.github.io",
     "https://goldmir-95-github-io.vercel.app",
     "http://localhost:3000",
+    "https://tierq.pages.dev",
+    "https://tierq-api.vercel.app",
 ]
 DISALLOWED_ORIGINS = [
     "https://evil.example.com",
@@ -106,7 +108,7 @@ class EventsCorsStaticContractTests(unittest.TestCase):
         cls.pv = code_only(cls.pv_text)
         cls.sr = code_only(cls.sr_text)
 
-    def test_whitelist_is_exact_three_origins_in_both_routes(self):
+    def test_whitelist_is_exact_configured_origins_in_both_routes(self):
         for name, code in (("pageview", self.pv), ("search", self.sr)):
             self.assertEqual(allowed_origins_in(code), ALLOWED_ORIGINS, name)
 
@@ -247,7 +249,7 @@ const EXPECT_PREFLIGHT = __PREFLIGHT__;
 const pvBody = { browser_id: UUID, path: "/ko/guides/silver-palace-boss-combat-guide/", lang: "ko", device_class: "mobile" };
 const srBody = { session_id: UUID, query: "실버 팰리스", results: 3, lang: "ko", game_slug: "silver-palace" };
 
-// 1) 허용 Origin 3곳 OPTIONS → 204 + 정확한 CORS 헤더 (두 라우트 모두)
+// 1) 허용 Origin 5곳 OPTIONS → 204 + 정확한 CORS 헤더 (두 라우트 모두)
 for (const [label, route, path] of [["pageview", pv, "/api/events/pageview"], ["search", sr, "/api/events/search"]]) {
   for (const origin of ALLOWED) {
     const r = await route.OPTIONS(optReq(route, path, origin));

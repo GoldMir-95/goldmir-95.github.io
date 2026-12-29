@@ -195,14 +195,14 @@ for code, (unused_tpl, zero_tpl, tag, title) in EXPECT_BADGE.items():
 
 # ================================================================== 8. dist 404
 n404 = (DIST / "404.html").read_text(encoding="utf-8")
-check("dist 404: A안 NEXA 로고 이미지",
+check("dist 404: A안 TIERQ 로고 이미지",
       'class="nf-logo"' in n404 and '/assets/img/brand/nexa-logo-dark.png' in n404
-      and 'alt="NEXA"' in n404)
+      and 'alt="TIERQ"' in n404)
 check("dist 404: 원클릭 복귀 4버튼(ko 홈 /ko/ · 리딤 코드 · 캘린더 · MY)",
       'class="nf-btn nf-btn--primary" href="/ko/"' in n404
       and '<a class="nf-btn" href="/codes/">리딤 코드</a>' in n404
       and '<a class="nf-btn" href="/calendar/">캘린더</a>' in n404
-      and '<a class="nf-btn" href="/my/">MY NEXA</a>' in n404
+      and '<a class="nf-btn" href="/my/">MY TIERQ</a>' in n404
       and 'class="nf-quick"' in n404)
 check("dist 404: 3개 언어 블록 + 단일 h1 + noindex",
       all(f'data-notfound-lang="{lang}"' in n404 for lang in ("ko", "en", "zh-Hant"))

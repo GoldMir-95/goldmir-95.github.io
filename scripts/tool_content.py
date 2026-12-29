@@ -49,6 +49,27 @@ def _need(cond: bool, msg: str) -> None:
         raise ToolContentError(msg)
 
 
+# 208-A: 표시 문구의 독립 단어 NEXA 를 config.json site_name 으로 치환합니다.
+# NEXA_CODES · nexa:* · nexa-*.png 같은 내부 식별자는 단어 경계 규칙으로 건드리지 않습니다.
+_BRAND_WORD_RE = re.compile(r"(?<![A-Za-z0-9_])NEXA(?![A-Za-z0-9_])")
+
+
+def brandify(value, site_name: str = "NEXA"):
+    """표시용 독립 단어 NEXA 를 사이트명으로 바꿉니다(site_name 이 NEXA 면 무변경).
+
+    문자열·목록·사전을 재귀 처리합니다(빌드의 build.brandify 와 같은 규칙).
+    """
+    if not site_name or site_name == "NEXA":
+        return value
+    if isinstance(value, str):
+        return _BRAND_WORD_RE.sub(site_name, value)
+    if isinstance(value, list):
+        return [brandify(v, site_name) for v in value]
+    if isinstance(value, dict):
+        return {k: brandify(v, site_name) for k, v in value.items()}
+    return value
+
+
 # --------------------------------------------------------------------- TFT
 
 def parse_tft_icons(hub_html: str, label: str) -> dict:
@@ -1486,7 +1507,7 @@ def validate_lol_aug(lol_data: dict, doc_data: dict, faq: list, *, label: str) -
 
 
 def render_lol_aug(lol_data: dict, doc_data: dict, faq: list, *,
-                   hub_href: str, label: str) -> str:
+                   hub_href: str, label: str, site_name: str = "NEXA") -> str:
     v = validate_lol_aug(lol_data, doc_data, faq, label=label)
     augs, champs = v["augments"], v["champs"]
     aug_sorted = sorted(augs, key=lambda a: (-(a.get("pick") or 0), a.get("name", "")))
@@ -1554,7 +1575,7 @@ def render_lol_aug(lol_data: dict, doc_data: dict, faq: list, *,
         "hub": hub_href,
     }
     patch_lbl = f'{v["mode_patch"]} ({v["version"]})' if v.get("mode_patch") else v["version"]
-    return f"""
+    return brandify(f"""
 <section class="nx-card tc" data-tool-content="lol-aram-augment-tier">
   <div class="nx-cb">
     <p class="tc-meta">허브 증강 {len(augs)}종 · 상세 챔피언 {len(champs)}명 · 패치 {esc(patch_lbl)} · 데이터 기준일 {esc(v["checked"])} (허브 확인 {esc(v["data_checked"])}) · 공식 패치 노트 변경점과 커뮤니티 참고 티어·NEXA 추천 점수를 구분 표기</p>
@@ -1599,7 +1620,7 @@ def render_lol_aug(lol_data: dict, doc_data: dict, faq: list, *,
     <p class="tc-note">비공식 팬 도구입니다. 챔피언 점수는 NEXA 추천이며 실경기 표본 승률이 아닙니다. 패치 26.24에서 변경된 증강 중 허브에 없는 5종은 추후 대조 후 반영합니다.</p>
   </div>
   {embed_json("lol-aug-data", payload)}
-</section>"""
+</section>""", site_name)
 
 
 
@@ -1818,7 +1839,7 @@ def _fmt1(value) -> str:
 
 
 def render_arc(arc_data: dict, doc_data: dict, faq: list, *,
-               hub_href: str, label: str) -> str:
+               hub_href: str, label: str, site_name: str = "NEXA") -> str:
     v = validate_arc(arc_data, doc_data, faq, label=label)
     weapons, planner = v["weapons"], v["planner"]
     ammo_map = planner["ammo"]
@@ -1902,7 +1923,7 @@ def render_arc(arc_data: dict, doc_data: dict, faq: list, *,
         "hub": hub_href,
     }
     dual_s = " · ".join(v["dual_s"]) or "없음"
-    return f"""
+    return brandify(f"""
 <section class="nx-card tc" data-tool-content="arc-raiders-weapon-loadout-tier">
   <div class="nx-cb">
     <p class="tc-meta">무기 {len(weapons)}종 · PvP·PvE 동시 S티어 {esc(dual_s)} · <span class="tc-badge" data-official="true">공식</span> {esc(v["basis_version"])} ({esc(v["basis_date"])}) 패치 기준 · <span class="tc-badge" data-official="false">참고</span> 티어·수치는 {esc(v["tier_basis"])} 기준 커뮤니티 집계 편집값 · 데이터 기준일 {esc(v["checked"])}</p>
@@ -1974,7 +1995,7 @@ def render_arc(arc_data: dict, doc_data: dict, faq: list, *,
     <p class="tc-note">비공식 팬 도구입니다. 공식 패치 버전·일자와 커뮤니티 참고 티어·수치를 배지로 구분했습니다. 패치로 수치가 바뀌면 기준일과 함께 갱신합니다.</p>
   </div>
   {embed_json("arc-weapon-data", payload)}
-</section>"""
+</section>""", site_name)
 
 
 _STS2_TIER_RANK = {"S": 0, "A": 1, "B": 2, "-": 3}
@@ -2085,7 +2106,7 @@ def validate_sts2(st_data: dict, doc_data: dict, faq: list, *, label: str) -> di
 
 
 def render_sts2(st_data: dict, doc_data: dict, faq: list, *,
-                hub_href: str, label: str) -> str:
+                hub_href: str, label: str, site_name: str = "NEXA") -> str:
     v = validate_sts2(st_data, doc_data, faq, label=label)
     all_chars, cards = v["all_chars"], v["cards"]
     ordered = sts2_filter_cards(cards, sort="tier")
@@ -2161,7 +2182,7 @@ def render_sts2(st_data: dict, doc_data: dict, faq: list, *,
         "hub": hub_href,
     }
     init_arche = init.get("arche") or {}
-    return f"""
+    return brandify(f"""
 <section class="nx-card tc" data-tool-content="sts2-card-character-tier">
   <div class="nx-cb">
     <p class="tc-meta">캐릭터 {len(all_chars)}명(정식 {len(v["chars"])}명 + 더 풀 베타) · 핵심 카드 {len(cards)}항목 · 아키타입 {v["arche_count"]}종 · 유물 {v["relic_count"]}항목 · <span class="tc-badge" data-official="true">공식</span> 정식 {esc(v["meta"].get("main", ""))} · 베타 {esc(v["meta"].get("beta", ""))} · <span class="tc-badge" data-official="false">참고</span> 카드 티어는 NEXA 평가 · 데이터 기준일 {esc(v["checked"])}</p>
@@ -2219,7 +2240,7 @@ def render_sts2(st_data: dict, doc_data: dict, faq: list, *,
     <p class="tc-note">비공식 팬 도구입니다. 공식 버전·베타 일정과 추천 티어·아키타입 해설을 배지로 구분했습니다. 얼리 액세스 중이라 패치로 카드 수치가 바뀔 수 있습니다.</p>
   </div>
   {embed_json("sts2-card-data", payload)}
-</section>"""
+</section>""", site_name)
 
 
 # 103-B: 원신 기원·스타레일 워프 천장 계산기. 원본은 docs/101a 마커 블록.

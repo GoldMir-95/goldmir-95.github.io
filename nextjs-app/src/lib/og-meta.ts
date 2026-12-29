@@ -31,7 +31,7 @@ export function buildOgMetadata(input: OgInput) {
     ...(input.url ? { alternates: { canonical: input.url } } : {}),
     openGraph: {
       type: input.type ?? "website",
-      siteName: "NEXA",
+      siteName: "TIERQ",
       title,
       description,
       ...(input.url ? { url: input.url } : {}),

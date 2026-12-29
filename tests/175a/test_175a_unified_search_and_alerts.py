@@ -1227,6 +1227,11 @@ class NodeRuntimeHarnessTests(unittest.TestCase):
         (cls.tmp / "types.ts").write_text(read(TYPES_TS), encoding="utf-8")
         unified = read(UNIFIED_TS).replace('from "./search"', 'from "./search.ts"')
         (cls.tmp / "unified-search.ts").write_text(unified, encoding="utf-8")
+        # 208-A: 308c9b5d 가 추가한 @/lib/unified-search-bundled import 를 하네스에서도 치환한다.
+        # 실제 번들 TS 는 저장소 상대 JSON import 라 임시 디렉터리에서 해석되지 않으므로,
+        # 하네스는 NEXA_DATA_DIR 의 실파일을 읽도록 빈 번들 스텁을 둔다.
+        (cls.tmp / "unified-search-bundled.ts").write_text(
+            "export const BUNDLED_UNIFIED_RAW_FILES = {};\n", encoding="utf-8")
         (cls.tmp / "next-server-stub.ts").write_text(NEXT_SERVER_STUB, encoding="utf-8")
         (cls.tmp / "supabase-service-stub.ts").write_text(SUPABASE_SERVICE_STUB, encoding="utf-8")
         (cls.tmp / "supabase-auth-stub.ts").write_text(SUPABASE_AUTH_STUB, encoding="utf-8")
@@ -1234,6 +1239,7 @@ class NodeRuntimeHarnessTests(unittest.TestCase):
             read(SEARCH_ROUTE_TS)
             .replace('from "next/server"', 'from "./next-server-stub.ts"')
             .replace('from "@/lib/unified-search"', 'from "./unified-search.ts"')
+            .replace('from "@/lib/unified-search-bundled"', 'from "./unified-search-bundled.ts"')
             .replace('from "@/lib/types"', 'from "./types.ts"')
         )
         (cls.tmp / "search-route.ts").write_text(search_route, encoding="utf-8")

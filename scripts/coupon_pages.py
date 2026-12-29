@@ -49,6 +49,17 @@ COUPON_GAMES = ("genshin", "wuwa", "starrail")
 CODES_HUB_URL = "/codes/"
 HUB_LINK_SENTINEL = "<!--CP:GAME-LINKS-->"
 
+# 208-A: 표시 문구의 독립 단어 NEXA 를 config.json site_name 으로 치환합니다.
+# NEXA_CODES · nexa:codes:used · nexa-*.png 같은 내부 식별자는 단어 경계 규칙으로 건드리지 않습니다.
+_BRAND_WORD_RE = re.compile(r"(?<![A-Za-z0-9_])NEXA(?![A-Za-z0-9_])")
+
+
+def _brandify(text: str, site_name: str) -> str:
+    """표시용 독립 단어 NEXA 를 사이트명으로 바꿉니다(site_name 이 NEXA 면 무변경)."""
+    if not site_name or site_name == "NEXA":
+        return text
+    return _BRAND_WORD_RE.sub(site_name, text)
+
 STATE_LABELS = {
     "official_active": "공식 확인",
     "user_reported_success": "사용 성공 제보",
@@ -819,10 +830,8 @@ def coupon_page_records(site, *, data: dict | None = None) -> list[dict]:
                                              expired=counts["expired"], verified=data["verified_at"])
         if len(description) > 180:
             raise ValueError(f"coupon_pages: {game} description 이 {len(description)}자 — 180자 이하로 줄일 것")
-        title = cfg["title"]
-        if site_name != "NEXA":
-            title = title.replace("| NEXA", "| " + site_name)
-            h1 = h1.replace("NEXA", site_name)
+        title = _brandify(cfg["title"], site_name)
+        h1 = _brandify(h1, site_name)
         search_keys = " ".join(dict.fromkeys(
             [h1, cfg["game_label"], "리딤 코드", "리딤코드", "쿠폰", "redeem code", "coupon",
              "codes", game] + list(cfg["keywords"]) + list(cfg["aliases"])))
@@ -1085,6 +1094,8 @@ def render_coupon_page(site, record: dict, data: dict, cfg: dict) -> str:
     leftover = re.findall(r"\{\{[^}]+\}\}", text)
     if leftover:
         raise ValueError(f"coupon page({game}): 치환되지 않은 자리표시자 {sorted(set(leftover))[:5]}")
+    # 208-A: 본문·FAQ·JSON-LD 의 표시용 NEXA 를 사이트명으로 맞춥니다(템플릿 원본은 수정하지 않음).
+    text = _brandify(text, site_name)
     return text
 
 

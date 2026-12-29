@@ -3,7 +3,7 @@ import { buildOgMetadata } from "../lib/og-meta";
 import { SILVER_PALACE_HUB_URL } from "./_external-links";
 
 export const metadata = buildOgMetadata({
-  title: "페이지를 찾을 수 없어요 | NEXA",
+  title: "페이지를 찾을 수 없어요 | TIERQ",
   description: "주소가 바뀌었거나 아직 준비 중인 페이지예요. 홈이나 주력 허브에서 다시 찾아보세요.",
 });
 

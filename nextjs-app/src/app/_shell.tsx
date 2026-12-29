@@ -36,9 +36,9 @@ export function Shell({ children, search = () => [], onReportSubmit, onOptOutCha
           position: "sticky", top: 0, zIndex: 40,
           background: "var(--nx-surface)", borderBottom: "1px solid var(--nx-border-solid)",
         }}>
-        <a href="/" aria-label="NEXA 홈"
+        <a href="/" aria-label="TIERQ 홈"
           style={{ fontWeight: 800, color: "var(--nx-text)", textDecoration: "none", minHeight: 44, display: "inline-flex", alignItems: "center" }}>
-          NEXA
+          TIERQ
         </a>
         <div style={{ flex: 1, minWidth: 0 }}>
           <HeaderSwitcher hubs={[{ slug: "tft", label: "TFT" }, { slug: "silver-palace", label: "실버 팰리스" }, { slug: "lol", label: "LoL 증바람" }]} current={current} onSelect={(hub) => {
@@ -60,7 +60,7 @@ export function Shell({ children, search = () => [], onReportSubmit, onOptOutCha
         style={{ borderTop: "1px solid var(--nx-border-solid)", padding: "16px 12px", color: "var(--nx-muted)", fontSize: 13 }}>
         <AnalyticsOptOutToggle onChange={onOptOutChange} />
         <p style={{ margin: "8px 0 0" }}>
-          NEXA는 비공식 팬 사이트예요. 게임명·이미지의 권리는 각 권리자에게 있으며, 삭제 요청 시 즉시 제거해요.
+          TIERQ는 비공식 팬 사이트예요. 게임명·이미지의 권리는 각 권리자에게 있으며, 삭제 요청 시 즉시 제거해요.
         </p>
       </footer>
       <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} search={search}

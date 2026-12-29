@@ -6,6 +6,8 @@
     python3 scripts/build.py            # dist/ 생성
     python3 scripts/build.py --clean    # dist/ 비우고 새로 생성
     SITE_ORIGIN=https://example.com python3 scripts/build.py
+    API_ORIGIN=https://api.example.com python3 scripts/build.py   # 검색·이벤트 meta 호스트(기본 구 Vercel)
+    SITE_ORIGIN=https://tierq.pages.dev API_ORIGIN=https://tierq-api.vercel.app python3 scripts/build.py --clean  # TIERQ 원샷 전환
     SITE_BASE_PATH=/gmeta-hub python3 scripts/build.py --clean   # 서브패스 배포
 
 입력
@@ -198,6 +200,25 @@ GA4_OPTOUT_KEY = "nexa:analytics:optout"
 # 로컬·미리보기 빌드(--origin localhost 등 운영 호스트 아님)에서는 심지 않아 상대경로+로컬 색인 폴백을 유지합니다.
 SEARCH_API_META_NAME = "nexa-search-api"
 SEARCH_API_PROD_URL = "https://goldmir-95-github-io.vercel.app/api/search/unified"
+# TIERQ: Cloudflare Pages 전환 준비 — API 호스트를 환경변수 API_ORIGIN 하나로 바꿉니다.
+#   · API_ORIGIN=https://tierq-api.vercel.app → 검색 meta = {API_ORIGIN}/api/search/unified, 이벤트 meta = {API_ORIGIN}.
+#   · 비어 있으면 기존 Vercel 기본값(goldmir-95-github-io.vercel.app) 그대로 — 구 도메인 병행 유지.
+EVENTS_API_META_NAME = "nexa-events-api"
+EVENTS_API_PROD_ORIGIN = "https://goldmir-95-github-io.vercel.app"
+
+
+def api_origin_override() -> str:
+    """환경변수 API_ORIGIN(끝 슬래시 제거) — 비어 있으면 빈 문자열."""
+    return os.environ.get("API_ORIGIN", "").strip().rstrip("/")
+
+
+def search_api_prod_url() -> str:
+    api = api_origin_override()
+    return f"{api}/api/search/unified" if api else SEARCH_API_PROD_URL
+
+
+def events_api_prod_origin() -> str:
+    return api_origin_override() or EVENTS_API_PROD_ORIGIN
 
 # 인라인 로더 본문 (092-A) — __HOST__ · __GID__ 를 치환해 씁니다.
 # 기본 빌드(analytics.enabled=false)에서는 이 스니펫 자체가 출력되지 않으므로 배너·버튼도 0개입니다.
@@ -1437,6 +1458,7 @@ class Site:
         )
         self.contact_email = (self.config.get("contact_email") or "").strip()
         # P1-5: AdSense 운영 호스트 가드도 config.json site_origin 의 호스트를 따릅니다(089 가드 유지).
+        #   TIERQ 컷오버 때는 config.json site_origin 도 새 도메인으로 바꿔야 광고·분석 로더가 새 호스트에서 켜집니다.
         self.adsense_prod_host = origin_hostname(str(self.config.get("site_origin") or self.origin))
         # 091-A: GA4 도 같은 운영 호스트에서만 — 로컬·미리보기·테스트 주소에서는 로더·수집 0건.
         self.analytics_prod_host = origin_hostname(str(self.config.get("site_origin") or self.origin))
@@ -1478,7 +1500,11 @@ class Site:
             if pending_slug in EXTRA_APPS and pending_slug not in apps_merged and isinstance(pending_meta, dict):
                 apps_merged[pending_slug] = pending_meta
         self.apps_meta: dict = brandify(apps_merged, self.site_name)
-        self.source_labels = load_json(DATA / "source-labels.json", optional=True).get("labels") or {}
+        # P1-5: 출처 라벨 대조표도 site_name 과 같은 브랜드 단어를 씁니다 — 키·값 모두 brandify 해야
+        #   가이드 sources[].label(brandify 된 값)과 정확히 일치해 en/zh 대조가 유지됩니다.
+        raw_source_labels = load_json(DATA / "source-labels.json", optional=True).get("labels") or {}
+        self.source_labels = {brandify(k, self.site_name): brandify(v, self.site_name)
+                              for k, v in raw_source_labels.items()}
         # 061-A 검색 유입: 독립 허브 관련 링크·FAQ 단일 소스(data/seo-related.json).
         self.seo_related = brandify(load_json(DATA / "seo-related.json", label="data/seo-related.json"), self.site_name)
         for slug in self.seo_related.get("codes_for") or []:
@@ -2328,16 +2354,27 @@ class Site:
         """207-A: 프로덕션(운영 호스트) 빌드에서만 통합검색 API meta 를 돌려줍니다."""
         if not is_production_hostname(origin_hostname(self.origin)):
             return ""
-        return f'<meta name="{SEARCH_API_META_NAME}" content="{esc(SEARCH_API_PROD_URL)}">'
+        return f'<meta name="{SEARCH_API_META_NAME}" content="{esc(search_api_prod_url())}">'
+
+    def events_api_meta(self) -> str:
+        """TIERQ: chrome.js 이벤트 API 호스트 meta — 프로덕션(운영 호스트) 빌드에서만."""
+        if not is_production_hostname(origin_hostname(self.origin)):
+            return ""
+        return f'<meta name="{EVENTS_API_META_NAME}" content="{esc(events_api_prod_origin())}">'
 
     def inject_search_api_meta(self, text: str) -> str:
-        """207-A: <head> 에 통합검색 API meta 를 1회만 심습니다(이미 있으면 그대로)."""
-        if f'name="{SEARCH_API_META_NAME}"' in text:
+        """207-A/TIERQ: <head> 에 통합검색 API meta·이벤트 API meta 를 각 1회만 심습니다(이미 있으면 그대로)."""
+        tags = []
+        for name, build_tag in ((SEARCH_API_META_NAME, self.search_api_meta),
+                                (EVENTS_API_META_NAME, self.events_api_meta)):
+            if f'name="{name}"' in text:
+                continue
+            tag = build_tag()
+            if tag:
+                tags.append(tag)
+        if not tags or "</head>" not in text:
             return text
-        tag = self.search_api_meta()
-        if not tag or "</head>" not in text:
-            return text
-        return text.replace("</head>", tag + "\n</head>", 1)
+        return text.replace("</head>", "\n".join(tags) + "\n</head>", 1)
 
     def inject_verify_tags(self, text: str) -> str:
         """base.html 을 쓰지 않는 루트 index·독립 허브 HTML 의 <head>에도 소유확인 메타를 넣습니다(091-A).
@@ -6175,6 +6212,8 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         공통 정적 빌드 구조: 게임별 세부 콘텐츠는 각 허브 담당이지만, 독립 주소·메타·sitemap·
         JSON-LD·허브 내부링크는 이 선언 하나로 builder 가 같은 규칙으로 만듭니다.
         """
+        # 208-A: 도구 페이지 표시 문구(title·description·lede)의 독립 단어 NEXA 를 site_name 으로 맞춥니다.
+        payload = brandify(payload, self.site_name)
         if not payload:
             return []
         if not isinstance(payload, dict) or payload.get("schema_version") != 1:
@@ -6398,7 +6437,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         content = tool.get("content") or {}
         if content.get("renderer") in tool_content.DOC_FAQ_RENDERERS:
             # 097-B/098-B: 화면 FAQ 와 같은 문장을 FAQPage 로도 싣습니다(단일 원본).
-            return self._doc_source(tool)[1]
+            return brandify(self._doc_source(tool)[1], self.site_name)
         return []
 
     def tool_content_html(self, tool: dict) -> str:
@@ -6407,7 +6446,11 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         원본은 content.source 의 허브 JSON 블록 하나뿐입니다. 렌더러가 없거나
         원본이 깨지면 빈 본문으로 내보내지 않고 빌드를 멈춥니다.
         쿠폰 모듈이 등록한 렌더러(site.tool_content_renderers)도 같은 통로를 씁니다.
+        208-A: 표시 문구의 독립 단어 NEXA 를 config.json site_name 으로 치환합니다.
         """
+        return brandify(self._tool_content_html(tool), self.site_name)
+
+    def _tool_content_html(self, tool: dict) -> str:
         content = tool.get("content")
         if not content:
             return ""
@@ -6476,17 +6519,17 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 # 증강·챔피언 점수는 허브 #lol-data, 예시·출처·FAQ 는 docs/099a 원본입니다.
                 doc_data, faq = self._doc_source(tool)
                 return tool_content.render_lol_aug(
-                    data, doc_data, faq, hub_href=hub_href, label=label)
+                    data, doc_data, faq, hub_href=hub_href, label=label, site_name=self.site_name)
             if renderer == tool_content.ARC_RENDERER:
                 # 무기 수치는 허브 #arc-data, 플래너 옵션·예시·FAQ 는 docs/100a 원본입니다.
                 doc_data, faq = self._doc_source(tool)
                 return tool_content.render_arc(
-                    data, doc_data, faq, hub_href=hub_href, label=label)
+                    data, doc_data, faq, hub_href=hub_href, label=label, site_name=self.site_name)
             if renderer == tool_content.STS2_RENDERER:
                 # 캐릭터·카드는 허브 #st-data, 버전·출처·FAQ 는 docs/100a 원본입니다.
                 doc_data, faq = self._doc_source(tool)
                 return tool_content.render_sts2(
-                    data, doc_data, faq, hub_href=hub_href, label=label)
+                    data, doc_data, faq, hub_href=hub_href, label=label, site_name=self.site_name)
             return tool_content.render_pokemon(data, hub_href=hub_href, label=label)
         except tool_content.ToolContentError as exc:
             die(str(exc))

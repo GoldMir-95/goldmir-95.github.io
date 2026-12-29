@@ -93,14 +93,14 @@ try:
     check("P1-2 build_tool_pages 가 독립 URL 파일 생성", count == 1 and out.exists())
     html = out.read_text(encoding="utf-8") if out.exists() else ""
     canonical = f"{ORIGIN}/pokemon/type-calculator-test/"
-    check("P1-4 고유 title", "<title>포켓몬 타입 상성 계산기 · 포켓몬 챔피언스 · NEXA</title>" in html)
+    check("P1-4 고유 title", "<title>포켓몬 타입 상성 계산기 · 포켓몬 챔피언스 · TIERQ</title>" in html)
     check("P1-4 고유 description", '<meta name="description" content="18개 타입의 약점과 반감을' in html)
     check("P1-4 canonical·og:url·og:title·og:image·og:image:alt",
           f'<link rel="canonical" href="{canonical}">' in html
           and f'<meta property="og:url" content="{canonical}">' in html
-          and '<meta property="og:title" content="포켓몬 타입 상성 계산기 · 포켓몬 챔피언스 · NEXA">' in html
+          and '<meta property="og:title" content="포켓몬 타입 상성 계산기 · 포켓몬 챔피언스 · TIERQ">' in html
           and re.search(r'<meta property="og:image" content="' + re.escape(ORIGIN) + r'/assets/img/og/pokemon\.jpg">', html)
-          and '<meta property="og:image:alt" content="포켓몬 타입 상성 계산기 · 포켓몬 챔피언스 · NEXA">' in html)
+          and '<meta property="og:image:alt" content="포켓몬 타입 상성 계산기 · 포켓몬 챔피언스 · TIERQ">' in html)
     check("P1-4 hreflang ko + x-default, robots index",
           f'<link rel="alternate" hreflang="ko" href="{canonical}">' in html
           and f'<link rel="alternate" hreflang="x-default" href="{canonical}">' in html
@@ -204,15 +204,14 @@ check("P1-5 brandify: 독립 단어 NEXA 만 치환하고 NEXA_CODES 식별자�
       builder.brandify("NEXA 는 NEXA_CODES 와 nexa-chrome 을 씁니다", "테스트브랜드")
       == "테스트브랜드 는 NEXA_CODES 와 nexa-chrome 을 씁니다")
 loaded = builder.Site(ORIGIN)
-check("P1-5 site_name 이 NEXA 면 데이터 문구 무변경(결정적 빌드)",
-      loaded.app_label("my", "ko") == "MY NEXA" and loaded.site_name == "NEXA")
-# site_name 을 바꾸면 데이터 문구·extra HTML·정적 JS 가 따라가는지(메모리 상)
+check("P1-5 site_name 이 TIERQ 로 브랜드 치환(결정적 빌드)",
+      loaded.app_label("my", "ko") == "MY TIERQ" and loaded.site_name == "TIERQ")
+# TIERQ: site_name 변경이 데이터 문구(i18n)에 반영되고 독립 단어 NEXA 원문이 남지 않는지(메모리 상)
 alt = builder.Site(ORIGIN)
-alt.site_name = "테스트브랜드"
-alt.platform_payload = builder.brandify(alt.platform_payload, alt.site_name)
-alt.P = builder.Strings([alt.platform_payload], alt.languages)
 check("P1-5 site_name 변경 시 i18n 문구가 새 브랜드로 치환",
-      "테스트브랜드" in alt.P.get("hub.hero.shortcut.my", "ko") or "테스트브랜드" in alt.P.get("nav.my", "ko"))
+      "TIERQ" in alt.P.get("hub.hero.shortcut.my", "ko") or "TIERQ" in alt.P.get("nav.my", "ko"))
+check("P1-5 brandify 된 i18n 문구에 독립 단어 NEXA 원문 0건",
+      builder.BRAND_WORD_RE.search(json.dumps(alt.platform_payload, ensure_ascii=False)) is None)
 check("P1-5 config.json 한 곳에 site_name·site_origin·analytics·adsense 가 있음",
       all(k in CONFIG for k in ("site_name", "site_origin", "analytics", "adsense")))
 build_py = (ROOT / "scripts/build.py").read_text(encoding="utf-8")

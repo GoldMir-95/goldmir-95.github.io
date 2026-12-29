@@ -59,15 +59,17 @@ class ToolPageCase:
         cls.page_html = cls.site.render_tool_page(cls.tool)
 
     def test_faq_jsonld_exact_parity(self):
-        self.assertEqual(self.page_html.count("<details data-tc-faq>"), len(self.faq))
+        # 208-A: 화면 FAQ·JSON-LD 는 config.json site_name 으로 brandify 된다(docs 원문 NEXA → TIERQ).
+        expected_faq = tc.brandify(self.faq, self.site.site_name)
+        self.assertEqual(self.page_html.count("<details data-tc-faq>"), len(expected_faq))
         self.assertEqual(len(re.findall(r"<h1[ >]", self.page_html)), 1)
         nodes = faq_jsonld_pairs(self.page_html)
         self.assertEqual(len(nodes), 1)
         entities = nodes[0]["mainEntity"]
-        self.assertEqual([e["name"] for e in entities], [f["q"] for f in self.faq])
+        self.assertEqual([e["name"] for e in entities], [f["q"] for f in expected_faq])
         self.assertEqual([e["acceptedAnswer"]["text"] for e in entities],
-                         [f["a"] for f in self.faq])
-        for item in self.faq:
+                         [f["a"] for f in expected_faq])
+        for item in expected_faq:
             self.assertIn(item["q"], self.page_html)
 
     def test_meta_no_python_dict_and_badges(self):

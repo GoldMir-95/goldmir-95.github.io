@@ -8,7 +8,7 @@ import { LoginButton } from "../components/LoginButton"; // 151-B 헤더 우측 
 import "./globals.css"; // 149-B: --nx-* 토큰·공용 클래스 실로드
 
 export const metadata = buildOgMetadata({
-  title: "NEXA — 게임 공략·데이터 허브",
+  title: "TIERQ — 게임 공략·데이터 허브",
   description: "TFT·실버 팰리스·LoL 공략과 데이터를 한곳에서. 확인된 정보만 빠르게 찾아보세요.",
 });
 

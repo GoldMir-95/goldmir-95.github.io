@@ -14,7 +14,7 @@ export const ogSize = { width: 1200, height: 630 };
 export const ogContentType = "image/png";
 export { OG_DESC_MAX, OG_TITLE_MAX };
 
-const DEFAULT_DESC = "NEXA 게임 공략·데이터 허브";
+const DEFAULT_DESC = "TIERQ 게임 공략·데이터 허브";
 
 /** 핵심 1줄 추출: 첫 비어 있지 않은 줄만, 마크다운/HTML 장식 제거.
  *  줄이 길면 첫 문장(마침표·느낌표·물음표 뒤 공백)까지만 남긴다.
@@ -55,7 +55,7 @@ export function makeOgImage(title: string, subtitle = DEFAULT_DESC) {
         justifyContent: "center", padding: 72, background: "#f7f8fa", color: "#1a2233",
         fontFamily: "sans-serif",
       }}>
-        <div style={{ fontSize: 34, fontWeight: 700, color: "#c9184a", marginBottom: 24 }}>NEXA</div>
+        <div style={{ fontSize: 34, fontWeight: 700, color: "#c9184a", marginBottom: 24 }}>TIERQ</div>
         <div style={{ fontSize: 64, fontWeight: 800, lineHeight: 1.15 }}>{clampOg(title, OG_TITLE_MAX)}</div>
         <div style={{ fontSize: 32, color: "#55606e", marginTop: 24 }}>
           {clampOg(coreLine(subtitle) || DEFAULT_DESC, OG_TITLE_MAX)}
