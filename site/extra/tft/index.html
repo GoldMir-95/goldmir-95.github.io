@@ -803,20 +803,14 @@
   html[data-nxs-game="tft"] #view-decks[data-sub="tools"] #b073-anchor-order,
   html[data-nxs-game="tft"] #view-decks[data-sub="analysis"] #b073-anchor-decks,
   html[data-nxs-game="tft"] #view-items[data-sub="calc"] #m1a-matrix-card,
-  html[data-nxs-game="tft"] #view-items[data-sub="calc"] [data-071b="first-component"],
-  html[data-nxs-game="tft"] #view-items[data-sub="calc"] #m1a-inv-card,
   html[data-nxs-game="tft"] #view-items[data-sub="calc"] #m1a-item-list,
   html[data-nxs-game="tft"] #view-items[data-sub="matrix"] #m1a-calc,
-  html[data-nxs-game="tft"] #view-items[data-sub="matrix"] [data-071b="first-component"],
-  html[data-nxs-game="tft"] #view-items[data-sub="matrix"] #m1a-inv-card,
   html[data-nxs-game="tft"] #view-items[data-sub="matrix"] #m1a-item-list,
   html[data-nxs-game="tft"] #view-items[data-sub="inv"] #m1a-calc,
   html[data-nxs-game="tft"] #view-items[data-sub="inv"] #m1a-matrix-card,
   html[data-nxs-game="tft"] #view-items[data-sub="inv"] #m1a-item-list,
   html[data-nxs-game="tft"] #view-items[data-sub="list"] #m1a-calc,
   html[data-nxs-game="tft"] #view-items[data-sub="list"] #m1a-matrix-card,
-  html[data-nxs-game="tft"] #view-items[data-sub="list"] [data-071b="first-component"],
-  html[data-nxs-game="tft"] #view-items[data-sub="list"] #m1a-inv-card,
   html[data-nxs-game="tft"] #view-aug[data-sub="tier"] [data-072b="aug-reverse"],
   html[data-nxs-game="tft"] #view-aug[data-sub="tier"] [data-tft-aug-sec="tips"],
   html[data-nxs-game="tft"] #view-aug[data-sub="tips"] [data-tft-aug-sec="tier"],
@@ -867,7 +861,7 @@
   html[data-nxs-game="tft"] .tft-slimhead h1{font-size:19px;line-height:1.25;letter-spacing:-.02em}
   .tft-patch-badge{flex:none;padding:3px 9px;border-radius:999px;background:var(--gold);color:#17122a;font-size:11.5px;font-weight:900;letter-spacing:.02em}
   .tft-slim-meta{font-size:11.5px;line-height:18px;font-weight:700;color:var(--text-3);font-variant-numeric:tabular-nums;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  @media (max-width:640px){.tft-slim-meta{flex:1 0 100%;height:18px}}
+  @media (max-width:640px){.tft-slim-meta{flex:1 1 auto;min-width:0;height:18px}.tft-patch-link{display:none}html[data-nxs-game="tft"] .tft-slimhead-inner{flex-wrap:nowrap;padding:8px 0 6px}}
   html[data-nxs-game="tft"] .tft-slimhead .tft-patch-link{margin-left:auto}
   html[data-nxs-game="tft"] .tft-subtabs{margin-bottom:8px}
   /* 다크 테이블 카드 (라이트 테마에서도 표 영역만 다크 고밀도) */
@@ -1000,6 +994,7 @@
   .dk-syn img,.tchips img{width:16px;height:16px;flex:none}
   .tchips i{display:inline-flex;align-items:center;gap:4px}
   .dk-syn .syn-n,.tchips .syn-n{font-variant-numeric:tabular-nums;font-weight:900}
+  .syn-prov{font-size:11.5px;font-weight:700;opacity:.85} .deck{cursor:pointer} /* 212-B: provisional 가시 표기(슬림) */
   .dk-syn{flex-wrap:wrap}
   .dk-syn i{width:auto;height:auto;min-height:20px;padding:2px 8px;border-radius:999px;white-space:nowrap}
 
@@ -1463,6 +1458,10 @@
   @media (prefers-reduced-motion: reduce) {
     html[data-nxs-game="tft"] .tft-tablecard .dk-expand { transition: none !important; }
   }
+  /* 211-B: 재료 클릭 덱 추천 도구 CLS 예약(묶음 A CSS가 덮어쓸 수 있는 낮은 특이도) */
+  .tierq-211b-tft-desc { margin: 0; padding: 12px 14px 0; font-size: 13px; line-height: 1.55; color: var(--text-2); }
+  #tierq-211b-tft { min-height: 560px; }
+  @media (max-width: 640px) { #tierq-211b-tft { min-height: 860px; } }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1470,6 +1469,7 @@
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-164-165b.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-166-167b.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
+<link rel="stylesheet" href="{{BASE}}/assets/css/tierq-211b-tft.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
 </head>
 <body>
@@ -1518,6 +1518,12 @@
 
     <!-- ================= 메타 덱 ================= -->
     <section class="nx-panel" id="view-decks" role="tabpanel" aria-labelledby="tab-decks" data-sub="tier">
+      <!-- 211-B: 보유 재료 클릭 → 메타 덱 추천·전환 가이드(첫 화면 1클릭 도구, 마운트는 tierq-211b-tft.js) -->
+      <div class="nx-card tierq-211b-tft-card" id="tierq-211b-tft-anchor">
+        <div id="tierq-211b-tft" class="tierq-211b-tft-tool"></div>
+        <p class="tierq-211b-tft-desc">증강 티어는 19.1 기준 판단이며, “잠정” 표시는 확정 집계 전 값입니다.</p>
+        <noscript><p class="tierq-211b-tft-desc">이 도구는 자바스크립트가 필요합니다. 아래 메타 덱 티어표에서 덱별 핵심 아이템을 바로 확인할 수 있습니다.</p></noscript>
+      </div>
       <div class="tft-subtabs" role="group" aria-label="메타 덱 보기 전환" data-sub-panel="decks">
         <button type="button" data-sub-key="tier" aria-pressed="true" onclick="setSubTab('decks','tier',true)">티어표</button>
         <button type="button" data-sub-key="tools" aria-pressed="false" onclick="setSubTab('decks','tools',true)">덱 추천 · 전환</button>
@@ -1596,7 +1602,7 @@
       <nav class="m1a-nav" data-m1a="items-nav" data-sub-panel="items" aria-label="아이템 조합 섹션 빠른 이동">
         <button type="button" data-sub-key="calc" aria-pressed="true" onclick="m1aJump('m1a-calc',true)">조합 계산기</button>
         <button type="button" data-sub-key="matrix" aria-pressed="false" onclick="m1aJump('m1a-matrix-card',true)">조합표 한눈에</button>
-        <button type="button" data-sub-key="inv" aria-pressed="false" onclick="m1aJump('m1a-inv-card',true)">보유 재료 역검색</button>
+        <button type="button" onclick="gotoMaterialTool()">보유 재료로 덱 찾기</button>
         <button type="button" data-sub-key="list" aria-pressed="false" onclick="m1aJump('m1a-item-list',true)">완성 아이템 검색</button>
       </nav>
       <p class="m1a-basis" data-m1a="data-basis">기준: 현재 패치 <b>19.2</b> · 덱 집계 19.2 (2026-12-29 확인) · 증강 티어 19.1 판단 유지 · 아이템은 세트 19 크래프트 조합 36종 (재료 8종)</p>
@@ -1628,25 +1634,7 @@
         <div class="m1a-matrix-wrap"><div id="m1a-matrix" aria-live="polite"></div></div>
       </div>
 
-      <div class="nx-card" data-071b="first-component">
-        <div class="nx-ch">
-          <h2>첫 재료로 덱 방향 잡기</h2>
-          <small>캐러셀·첫 드롭에서 먹은 재료를 누르면, 그 재료를 가장 많이 쓰는 메타 덱부터 보여줍니다</small>
-        </div>
-        <div id="b071-comp" aria-live="polite"></div>
-      </div>
-
-      <div class="nx-card b073-anchor" id="m1a-inv-card" data-m1a-section="reverse-search" data-069b="inventory">
-        <div class="nx-ch">
-          <h2>보유 재료로 지금 만들 수 있는 완성템</h2>
-          <small>재료 개수를 넣으면 조합 가능한 완성템과 그 템을 쓰는 메타 덱을 바로 보여줍니다</small>
-          <button type="button" class="m1a-share" id="m1a-share-inv" onclick="m1aShareInv(this)">보유 재료 링크 복사</button>
-          <button type="button" class="nx-reset" onclick="b069ClearInv()" aria-label="보유 재료 초기화">초기화</button>
-        </div>
-        <div class="b069-inv" id="b069-inv" role="group" aria-label="보유 재료 개수"></div>
-        <div class="b069-out" id="b069-inv-out" aria-live="polite"></div>
-      </div>
-
+      <!-- 213-B: 보유 재료 입력은 메타 덱 탭 tierq-211b 단일 진입점으로 통합(b069/b071-comp/#m1a-share-inv 제거) -->
       <div class="nx-card b073-anchor" id="m1a-item-list" data-m1a-section="item-search">
         <div class="nx-ch">
           <h2>완성 아이템 36종</h2>
@@ -5506,11 +5494,11 @@
       if (state.sort === 'win') { state.sort = 'tier'; sel.value = 'tier'; }
     }
   }
-  function toggleDeckExpand(id) {
+  function toggleDeckExpand(id, keepFocus) {
     if (state.expanded[id]) delete state.expanded[id];
     else state.expanded[id] = true;
     renderDecks();
-    focusChip('#deck-rows .dk-expand[data-expand="' + id + '"]');
+    if (!keepFocus) focusChip('#deck-rows .dk-expand[data-expand="' + id + '"]');
   }
   /* 202-B: 추천 결과 카드 클릭 → 메타 덱 탭·티어표로 전환, 필터에 가려졌으면
      필터를 풀고 해당 덱 행 아코디언을 펼쳐 자동 스크롤+하이라이트한다. */
@@ -5536,7 +5524,7 @@
     var label = m.count != null ? '<b class="syn-n">' + esc(m.count) + '</b>' + esc(m.name)
       : esc(m.short_label || m.name);
     var img = m.icon_url ? '<img src="' + esc(m.icon_url) + '" alt="" aria-hidden="true" width="16" height="16" loading="lazy" decoding="async" onerror="this.remove()">' : '';
-    return '<i title="' + esc(m.short_label || m.name) + (m.provisional ? ' · 잠정' : '') + '">' + img + label + '</i>';
+    return '<i title="' + esc(m.short_label || m.name) + (m.provisional ? ' · 잠정 집계' : '') + '">' + img + label + (m.provisional ? ' <small class="syn-prov">잠정</small>' : '') + '</i>';
   }
   function traitChips(d, limit) {
     var list = (d.traits_meta && d.traits_meta.length) ? d.traits_meta
@@ -5619,7 +5607,7 @@
           + (u.star === 3 ? '<span class="dk-star" aria-hidden="true">★3</span>' : '') + '</span>';
       }).join('') + (d.units.length > shown.length
         ? '<span class="dk-more" data-tip="' + esc(d.units.slice(shown.length).map(function (u) { return u.n; }).join(', ')) + '">+' + (d.units.length - shown.length) + '</span>' : '');
-      var syn = '<span class="dk-syn" role="img" aria-label="시너지 ' + esc((d.traits_meta || []).map(function (m) { return m.short_label; }).join(', ') || d.traits.join(', ')) + '" title="' + esc(d.traits.join(' · ')) + '">'
+      var syn = '<span class="dk-syn" role="img" aria-label="시너지 ' + esc((d.traits_meta || []).map(function (m) { return m.short_label + (m.provisional ? ' 잠정' : ''); }).join(', ') || d.traits.join(', ')) + '" title="' + esc(d.traits.join(' · ')) + '">'
         + traitChips(d, 3)
         + (d.traits.length > 3 ? '<i class="dk-syn-more" aria-hidden="true">+' + (d.traits.length - 3) + '</i>' : '')
         + '</span>';
@@ -5649,10 +5637,10 @@
       }).join('');
       var cmpOn = state.compare.indexOf(d.id) >= 0;
       var open = !!state.expanded[d.id];
-      return '<div class="deck-wrap"><div class="deck' + (cmpOn ? ' is-cmp' : '') + (open ? ' is-open' : '') + '" data-id="' + d.id + '" data-tier="' + esc(d.tier) + '">'
+      return '<div class="deck-wrap"><div class="deck' + (cmpOn ? ' is-cmp' : '') + (open ? ' is-open open' : '') + '" data-id="' + d.id + '" data-tier="' + esc(d.tier) + '">'
         + '<span class="tier t-' + d.tier.toLowerCase() + '">' + d.tier + '</span>'
         + '<span class="dk-name"><strong><span class="dk-rank">' + (idx + 1) + '</span> ' + esc(d.name) + '</strong>'
-        + '<span class="dk-tempo">' + esc(d.tempo) + '</span></span>'
+        + '<span class="dk-tempo">' + esc(d.tempo) + ((d.traits_meta||[]).some(function(m){return m.provisional;}) ? ' <small class="syn-prov" title="확정 집계 전 잠정 값 · 증강 티어 19.1 기준">잠정 집계</small>' : '') + '</span></span>'
         + '<span class="dk-units" role="group" aria-label="시너지와 핵심 유닛">' + syn
         + '<span class="dk-unit-strip">' + units + '</span></span>'
         + '<div class="dk-items" role="group" aria-label="' + esc(d.carry) + ' 캐리 아이템 3슬롯">' + slots + '</div>'
@@ -6733,6 +6721,14 @@
     var el=document.getElementById(id);
     if(el&&el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'start'}); }
   window.m1aJump=m1aJump;
+  function gotoMaterialTool(){
+    setTab('decks'); setSubTab('decks','tier');
+    var el=document.getElementById('tierq-211b-tft-anchor');
+    if(el&&el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'start'});
+    var first=document.querySelector('#tierq-211b-tft [data-tq211-toggle]');
+    if(first&&first.focus) first.focus({preventScroll:true});
+  }
+  window.gotoMaterialTool=gotoMaterialTool;
   function m1aRenderMatrix(){
     var box=document.getElementById('m1a-matrix'); if(!box) return;
     var head='<tr><th aria-hidden="true"></th>'+D.components.map(function(c){
@@ -6832,8 +6828,13 @@
       /* 독립 아이템 주소가 생기기 전까지의 딥링크: #item-<아이템 slug> */
       var slug=h.route.slice(5), found=null;
       D.items.forEach(function(it){ if(it.i===slug) found=it; });
+      if(state.modal) closeModal(true);
       setTab('items', true); setSubTab('items','calc');
-      if(found) pickRecipe(found.a, found.b);
+      if(found){ pickRecipe(found.a, found.b);
+        if(history.replaceState) history.replaceState(null,'','#item-'+slug);
+        var calc=document.getElementById('m1a-calc');
+        if(calc&&calc.scrollIntoView) calc.scrollIntoView({behavior:'smooth',block:'start'});
+      }
       m1aApplyParams(h.params);
     } else {
       if(state.modal) closeModal(true);
@@ -6843,7 +6844,13 @@
       setTab(name, true);
       m1aApplyParams(h.params);
       /* 유효한 서브탭만 적용(공유 파라미터보다 명시 해시 우선) — 없거나 모르는 값이면 기존 상태 유지 */
-      if(seg[1] && M1A_SUBS[name].indexOf(seg[1])!==-1) setSubTab(name, seg[1]);
+      if(name==='items' && seg[1]==='inv'){ gotoMaterialTool(); return; }
+      if(seg[1] && M1A_SUBS[name].indexOf(seg[1])!==-1){ setSubTab(name, seg[1]);
+        var subEl=document.querySelector('#view-'+name+' [data-sub-key="'+seg[1]+'"]');
+        var cardId={'matrix':'m1a-matrix-card','calc':'m1a-calc','list':'m1a-item-list'}[seg[1]];
+        var card=cardId&&document.getElementById(cardId);
+        if(card&&card.scrollIntoView) card.scrollIntoView({behavior:'smooth',block:'start'});
+      }
     }
   }
 
@@ -6866,7 +6873,9 @@
       document.getElementById('view-' + t).hidden = (t !== name);
       document.getElementById('tab-' + t).setAttribute('aria-selected', String(t === name));
     });
-    if (!skipHash && history.replaceState) history.replaceState(null, '', '#tab-' + name);
+    if (!skipHash && history.replaceState) { var v=document.getElementById('view-'+name);
+      var sub=v&&v.getAttribute&&v.getAttribute('data-sub'); var def={decks:'tier',items:'calc',aug:'tier',guide:'start'}[name];
+      history.replaceState(null, '', '#tab-' + name + (sub&&sub!==def ? '/'+sub : '')); }
   }
   function toggleTheme() {
     var html = document.documentElement;
@@ -6930,7 +6939,7 @@
       var row = target.closest('.deck[data-id]');
       if (!row) return;
       var id = row.getAttribute('data-id');
-      if (id) toggleDeckExpand(id);
+      if (id) toggleDeckExpand(id, true);
     });
   })();
   renderCompare();
@@ -6954,5 +6963,6 @@
 <script src="{{BASE}}/assets/js/nexa-132b.js?v={{BUILD_ID}}" defer></script>
 <script src="{{BASE}}/assets/js/nexa-164-165b.js?v={{BUILD_ID}}" data-game="tft" defer></script>
 <script src="{{BASE}}/assets/js/nexa-166-167b.js?v={{BUILD_ID}}" defer></script>
+<script src="{{BASE}}/assets/js/tierq-211b-tft.js?v={{BUILD_ID}}" defer></script>
 </body>
 </html>

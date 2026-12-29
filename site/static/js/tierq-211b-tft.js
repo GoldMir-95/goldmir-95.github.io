@@ -1,0 +1,851 @@
+/* TIERQ 212-B Queue2 (211-B 확장) — 피클 items.json 계약 직결·해시 공유
+ * 211-B 원본: — TFT 킬러 도구: 보유 재료 클릭 → 갈 수 있는 메타 덱 추천·전환 가이드
+ *
+ * 데이터 원본은 페이지에 이미 있는 것만 재사용한다(새 통계·덱 날조 없음):
+ *   1순위 opts.data, 2순위 window.TIERQ_TFT_DATA / window.NEXA_TFT_DATA,
+ *   3순위 <script id="tft-data" type="application/json"> (현재 TFT 허브의 실제 원본).
+ *   형태: { patch:{currentVersion}, dd, components:[{k,n,s,stat}] (재료 8종),
+ *           items:[{n,a,b,i,e,why}] (완성템 36종, a/b = 재료 key),
+ *           decks:[{id,name,tier,tempo,carry,lv,early,itemOrder,stats:{avg,top4,...},
+ *                   units:[{n,cid,cost,pos:"행-열"(0~3행·0~6열),star,items:[완성템 이름],itemAlt?}]}] }
+ *
+ * 추천 규칙(화면에도 그대로 적는다):
+ *   - 덱의 필요 완성템 = units[].items 전부(중복 포함). itemAlt(대체템)는 점수에서 빼고
+ *     남은 재료로 만들 수 있을 때만 따로 표시한다.
+ *   - "지금 완성 가능" = 보유 재료를 겹쳐 쓰지 않고 동시에 만들 수 있는 최대 개수(정확 탐색).
+ *     기존 m1aDeckFit처럼 아이템마다 따로 세면 같은 재료를 중복 계산하므로 그 방식을 쓰지 않는다.
+ *     동률이면 덱 데이터 순서상 앞 유닛의 아이템을 먼저 고른다.
+ *   - "재료 겹침" = Σ min(보유, 덱 총 필요) / 덱 총 필요 재료 수.
+ *   - 정렬: 완성 가능 개수 ↓ → 재료 겹침 ↓ → 보유 재료 종류를 많이 쓰는 덱 → 겹침 비율 ↓ → 티어 → 평균 등수 ↑.
+ *   - "재료 1개만 더" = 최적 제작 후 남은 재료 기준으로 딱 1개 부족한 덱 아이템.
+ *
+ * 마운트: <div id="tierq-211b-tft"></div> 하나면 자동 초기화된다.
+ * 전역은 window.TIERQ211B_TFT 하나만 노출한다. 병합·배포·HTML 연결은 코디네이터 몫.
+ */
+(function (global) {
+  "use strict";
+
+  var MOUNT_ID = "tierq-211b-tft";
+  var MAX_PER_COMPONENT = 6; /* 기존 b069 보유 재료 도구와 같은 상한 */
+  var INV_KEY = "nexa:tft:inv:v1"; /* 기존 b069와 같은 저장 키 — 두 도구가 같은 보유 재료를 본다 */
+  var TOP_N = 5;
+
+  /* 재료 아이콘: TFT 허브 인라인 itemImages 표의 재료 8종만 옮겼다(Data Dragon 16.24.1 tft-item). */
+  var COMPONENT_ICON = {
+    bf: "DA_Component_BFSword",
+    bow: "DA_Component_RecurveBow",
+    rod: "DA_Component_NeedlesslyLargeRod",
+    tear: "DA_Component_TearOfTheGoddess",
+    vest: "DA_Component_ChainVest",
+    cloak: "DA_Component_NegatronCloak",
+    belt: "DA_Component_GiantsBelt",
+    glove: "DA_Component_SparringGloves"
+  };
+  var ITEM_ICON_BASE = "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/";
+  /* champion/ 에 초상화가 없는 TFT 전용 유닛 — 허브 인라인 표와 동일 */
+  var TFT_ONLY = { Smeech: "DA_Smeech19", Alune: "DA_Alune19", Kobuko: "DA_Kobuko19" };
+  var TIER_RANK = { "S+": 0, S: 1, A: 2, B: 3, C: 4 };
+
+  /* ---------------- 순수 로직 (DOM 없음 — node에서 그대로 검증 가능) ---------------- */
+
+  function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
+
+  function validData(d) {
+    return isObj(d) && Array.isArray(d.components) && d.components.length > 0 &&
+      Array.isArray(d.items) && Array.isArray(d.decks);
+  }
+
+  function normalizeOwned(owned, components) {
+    var out = {};
+    (components || []).forEach(function (c) {
+      var n = owned ? parseInt(owned[c.k], 10) : 0;
+      out[c.k] = isFinite(n) ? Math.max(0, Math.min(MAX_PER_COMPONENT, n)) : 0;
+    });
+    return out;
+  }
+
+  function ownedTotal(owned) {
+    return Object.keys(owned || {}).reduce(function (s, k) { return s + (owned[k] || 0); }, 0);
+  }
+
+  function itemIndex(items) {
+    var byName = {};
+    (items || []).forEach(function (it) { if (it && it.n) byName[it.n] = it; });
+    return byName;
+  }
+
+  /* 덱 필요 완성템 목록(유닛 순서 유지). 조합표에 없는 이름은 세지 않고 unknown으로만 센다. */
+  function deckEntries(deck, byName) {
+    var entries = [], unknown = 0;
+    (deck.units || []).forEach(function (u) {
+      (u.items || []).forEach(function (name) {
+        var it = byName[name];
+        if (!it) { unknown++; return; }
+        entries.push({ unit: u.n, item: name, a: it.a, b: it.b });
+      });
+    });
+    return { entries: entries, unknown: unknown };
+  }
+
+  function canCraft(entry, left) {
+    if (entry.a === entry.b) return (left[entry.a] || 0) >= 2;
+    return (left[entry.a] || 0) >= 1 && (left[entry.b] || 0) >= 1;
+  }
+
+  function missingCount(entry, left) {
+    if (entry.a === entry.b) return Math.max(0, 2 - (left[entry.a] || 0));
+    return Math.max(0, 1 - (left[entry.a] || 0)) + Math.max(0, 1 - (left[entry.b] || 0));
+  }
+
+  function missingKey(entry, left) {
+    if (entry.a === entry.b) return entry.a;
+    return (left[entry.a] || 0) < 1 ? entry.a : entry.b;
+  }
+
+  /* 동시에 만들 수 있는 최대 개수 + 그 조합(동률이면 앞 아이템 우선). 덱 아이템 ≤ 12개라 전수 탐색으로 충분하다. */
+  function optimalCraft(entries, owned, compKeys) {
+    var memo = {};
+    function solve(idx, left) {
+      if (idx >= entries.length) return { picked: [], left: left };
+      var key = idx + "|" + compKeys.map(function (k) { return left[k] || 0; }).join(",");
+      if (memo[key]) return memo[key];
+      var skip = solve(idx + 1, left);
+      var best = skip;
+      var e = entries[idx];
+      if (canCraft(e, left)) {
+        var next = {};
+        compKeys.forEach(function (k) { next[k] = left[k] || 0; });
+        next[e.a]--; next[e.b]--;
+        var takeRest = solve(idx + 1, next);
+        var take = { picked: [idx].concat(takeRest.picked), left: takeRest.left };
+        if (take.picked.length >= skip.picked.length) best = take;
+      }
+      memo[key] = best;
+      return best;
+    }
+    var start = {};
+    compKeys.forEach(function (k) { start[k] = owned[k] || 0; });
+    return solve(0, start);
+  }
+
+  function rankDecks(data, ownedInput, contract) {
+    if (!validData(data)) return [];
+    var owned = normalizeOwned(ownedInput, data.components);
+    if (ownedTotal(owned) === 0) return [];
+    var byName = itemIndex(data.items);
+    var boost = contractDeckBoost(contract, owned);
+    var compKeys = data.components.map(function (c) { return c.k; });
+    var compName = {};
+    data.components.forEach(function (c) { compName[c.k] = c.n; });
+
+    var rows = data.decks.map(function (deck) {
+      var got = deckEntries(deck, byName);
+      var entries = got.entries;
+      var demand = {};
+      entries.forEach(function (e) {
+        demand[e.a] = (demand[e.a] || 0) + 1;
+        demand[e.b] = (demand[e.b] || 0) + 1;
+      });
+      var demandTotal = entries.length * 2;
+      var overlap = compKeys.reduce(function (s, k) {
+        return s + Math.min(owned[k] || 0, demand[k] || 0);
+      }, 0);
+      /* 동률 보정: 보유한 재료 종류를 덱이 총 몇 개 쓰는지(재료 1개만 골랐을 때 겹침이 전부 1로 같아지는 경우) */
+      var ownedKindDemand = compKeys.reduce(function (s, k) {
+        return s + ((owned[k] || 0) > 0 ? (demand[k] || 0) : 0);
+      }, 0);
+      var opt = optimalCraft(entries, owned, compKeys);
+      var pickedSet = {};
+      opt.picked.forEach(function (i) { pickedSet[i] = 1; });
+
+      var craftable = opt.picked.map(function (i) {
+        return { unit: entries[i].unit, item: entries[i].item };
+      });
+      var nextOne = [];
+      entries.forEach(function (e, i) {
+        if (pickedSet[i]) return;
+        if (missingCount(e, opt.left) === 1) {
+          var mk = missingKey(e, opt.left);
+          nextOne.push({ unit: e.unit, item: e.item, missing: mk, missingName: compName[mk] || mk });
+        }
+      });
+      var missing = compKeys
+        .map(function (k) { return { k: k, name: compName[k], n: Math.max(0, (demand[k] || 0) - (owned[k] || 0)) }; })
+        .filter(function (m) { return m.n > 0; })
+        .sort(function (x, y) { return y.n - x.n || compKeys.indexOf(x.k) - compKeys.indexOf(y.k); });
+
+      /* 대체템(itemAlt)은 점수 제외 — 최적 제작 후 남은 재료로 바로 되면 참고로만 */
+      var altReady = [];
+      (deck.units || []).forEach(function (u) {
+        (u.itemAlt || []).forEach(function (name) {
+          var it = byName[name];
+          if (it && canCraft({ a: it.a, b: it.b }, opt.left) &&
+              !altReady.some(function (r) { return r.unit === u.n && r.item === name; })) {
+            altReady.push({ unit: u.n, item: name });
+          }
+        });
+      });
+
+      var avg = deck.stats ? parseFloat(deck.stats.avg) : NaN;
+      return {
+        deck: deck,
+        id: deck.id,
+        name: deck.name,
+        tier: deck.tier || "",
+        craftable: craftable,
+        craftableCount: craftable.length,
+        totalItems: entries.length,
+        unknownItems: got.unknown,
+        overlap: overlap,
+        ownedKindDemand: ownedKindDemand,
+        demandTotal: demandTotal,
+        overlapRatio: demandTotal ? overlap / demandTotal : 0,
+        nextOne: nextOne,
+        missing: missing,
+        altReady: altReady,
+        contractHits: boost.hits[deck.id] || 0,
+        leftover: ownedTotal(opt.left),
+        avg: isFinite(avg) ? avg : 99
+      };
+    }).filter(function (r) { return r.overlap > 0; });
+
+    /* 재료 1개만 골랐으면 겹침이 전부 같아지므로 그 재료를 많이 쓰는 덱을, 여럿이면 덱 완성 비율을 먼저 본다 */
+    var single = ownedTotal(owned) === 1;
+    rows.sort(function (x, y) {
+      return y.craftableCount - x.craftableCount ||
+        y.overlap - x.overlap ||
+        y.contractHits - x.contractHits ||
+        (single ? y.ownedKindDemand - x.ownedKindDemand : y.overlapRatio - x.overlapRatio) ||
+        (single ? y.overlapRatio - x.overlapRatio : y.ownedKindDemand - x.ownedKindDemand) ||
+        ((TIER_RANK[x.tier] != null ? TIER_RANK[x.tier] : 9) -
+         (TIER_RANK[y.tier] != null ? TIER_RANK[y.tier] : 9)) ||
+        x.avg - y.avg ||
+        String(x.name).localeCompare(String(y.name), "ko");
+    });
+    return rows;
+  }
+
+
+  /* ---------------- 212-B: items.json 계약(피클 PR #370 스키마) ----------------
+   * 계약: {schema_version, patch_version, components:[{key,name,aliases,search,
+   *   name_initials,initials,builds:[완성템 id],decks:[덱 id]}],
+   *   items:[{id,name,components:[key,key],aliases,search,name_initials,initials,decks,use_count}]}
+   * 계약이 없으면(미병합·404·스키마 불일치) 페이지 데이터 이름+계산 초성만으로 폴백한다.
+   * 별칭·초성 데이터를 코드에 하드코딩하지 않는다. */
+  var ITEMS_URL_CANDIDATES = ["items.json", "data/tft/items.json", "../data/tft/items.json"];
+  var HASH_PREFIX = "#tft-mat=";
+
+  function normQuery(q) {
+    return String(q == null ? "" : q).toLowerCase().replace(/[\s.\-_·]/g, "");
+  }
+  var CHOSEONG = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+  function choseongOf(name) {
+    return String(name || "").split("").map(function (ch) {
+      var code = ch.charCodeAt(0);
+      if (code >= 0xac00 && code <= 0xd7a3) return CHOSEONG[Math.floor((code - 0xac00) / 588)];
+      return /[a-z0-9]/i.test(ch) ? ch.toLowerCase() : "";
+    }).join("");
+  }
+  function validItemsContract(d) {
+    return isObj(d) && Array.isArray(d.components) && d.components.length > 0 &&
+      Array.isArray(d.items) && d.items.length > 0 &&
+      d.components.every(function (c) { return c && c.key && c.name && Array.isArray(c.builds) && Array.isArray(c.decks); }) &&
+      d.items.every(function (i) { return i && i.id && i.name && Array.isArray(i.components) && Array.isArray(i.decks); });
+  }
+  /* 점수 낮을수록 앞: 이름초성 정확 > 별칭/검색어 정확 > 초성 정확 > 이름 정확 > 접두 > 부분.
+     같은 점수면 재료가 완성템보다 앞(ㄷㄱ→B.F. 대검이 가고일 돌갑옷보다 앞). */
+  function matchScore(entry, q) {
+    var fields = [
+      [entry.name_initials, 0], [entry.aliases, 1], [entry.search, 1],
+      [entry.initials, 2], [[entry.name], 3]
+    ];
+    var best = 99;
+    fields.forEach(function (pair) {
+      (pair[0] || []).forEach(function (f) {
+        var nf = normQuery(f);
+        if (!nf) return;
+        if (nf === q) best = Math.min(best, pair[1]);
+        else if (nf.indexOf(q) === 0) best = Math.min(best, 4 + pair[1] / 10);
+        else if (nf.indexOf(q) > 0) best = Math.min(best, 6 + pair[1] / 10);
+      });
+    });
+    return best;
+  }
+  function searchContract(contract, query, limit) {
+    var q = normQuery(query);
+    if (!validItemsContract(contract) || !q) return [];
+    var rows = [];
+    contract.components.forEach(function (c) {
+      var sc = matchScore(c, q);
+      if (sc < 99) rows.push({ kind: "component", key: c.key, name: c.name, score: sc,
+        builds: c.builds.slice(), decks: c.decks.slice(), icon: c.icon || "" });
+    });
+    contract.items.forEach(function (i) {
+      var sc = matchScore(i, q);
+      if (sc < 99) rows.push({ kind: "item", id: i.id, name: i.name, score: sc,
+        components: i.components.slice(), decks: i.decks.slice(),
+        useCount: i.use_count || 0, icon: i.icon || "" });
+    });
+    rows.sort(function (x, y) {
+      return x.score - y.score ||
+        (x.kind === y.kind ? 0 : x.kind === "component" ? -1 : 1) ||
+        String(x.name).localeCompare(String(y.name), "ko");
+    });
+    return rows.slice(0, limit || 8);
+  }
+  /* 폴백: 페이지 데이터의 이름과 계산 초성만(별칭 없음 — 화면에 그대로 표기) */
+  function searchPageData(data, query, limit) {
+    var q = normQuery(query);
+    if (!validData(data) || !q) return [];
+    var rows = [];
+    data.components.forEach(function (c) {
+      var sc = matchScore({ name: c.n, name_initials: [choseongOf(c.n)] }, q);
+      if (sc < 99) rows.push({ kind: "component", key: c.k, name: c.n, score: sc, builds: [], decks: [] });
+    });
+    data.items.forEach(function (i) {
+      var sc = matchScore({ name: i.n, name_initials: [choseongOf(i.n)] }, q);
+      if (sc < 99) rows.push({ kind: "item", name: i.n, score: sc, components: [i.a, i.b], decks: [] });
+    });
+    rows.sort(function (x, y) {
+      return x.score - y.score ||
+        (x.kind === y.kind ? 0 : x.kind === "component" ? -1 : 1) ||
+        String(x.name).localeCompare(String(y.name), "ko");
+    });
+    return rows.slice(0, limit || 8);
+  }
+  /* 계약 보강: 선택 재료가 decks에 닿는 덱별 히트 수 + 지금 builds로 완성 가능한 완성템 이름 */
+  function contractDeckBoost(contract, owned) {
+    var boost = { hits: {}, craftableBuilds: [] };
+    if (!validItemsContract(contract)) return boost;
+    var byId = {};
+    contract.items.forEach(function (i) { byId[i.id] = i; });
+    var seenBuild = {};
+    contract.components.forEach(function (c) {
+      if (!((owned || {})[c.key] > 0)) return;
+      c.decks.forEach(function (id) { boost.hits[id] = (boost.hits[id] || 0) + 1; });
+      c.builds.forEach(function (id) {
+        var it = byId[id];
+        if (!it || seenBuild[id]) return;
+        var need = {};
+        it.components.forEach(function (k) { need[k] = (need[k] || 0) + 1; });
+        var ok = Object.keys(need).every(function (k) { return ((owned || {})[k] || 0) >= need[k]; });
+        if (ok) { seenBuild[id] = 1; boost.craftableBuilds.push({ id: id, name: it.name, decks: it.decks.slice() }); }
+      });
+    });
+    return boost;
+  }
+  /* 해시 공유: #tft-mat=bf2.bow1 (개수 1은 생략 가능하게 bf.bow2도 파싱) */
+  function encodeOwnedHash(owned, components) {
+    var parts = (components || []).filter(function (c) { return (owned || {})[c.k] > 0; })
+      .map(function (c) { return c.k + (owned[c.k] > 1 ? owned[c.k] : ""); });
+    return parts.length ? HASH_PREFIX + parts.join(".") : "";
+  }
+  function decodeOwnedHash(hash, components) {
+    var h = String(hash || "");
+    var legacy = /[&#]inv=([a-z0-9.]+)/.exec(h);
+    if (h.indexOf(HASH_PREFIX) !== 0 && !legacy) return null;
+    var known = {};
+    (components || []).forEach(function (c) { known[c.k] = 1; });
+    var owned = {};
+    (legacy && h.indexOf(HASH_PREFIX) !== 0 ? legacy[1] : h.slice(HASH_PREFIX.length)).split(".").forEach(function (part) {
+      var m = /^([a-z]+)(\d*)$/.exec(part);
+      if (m && known[m[1]]) owned[m[1]] = m[2] ? parseInt(m[2], 10) : 1;
+    });
+    return normalizeOwned(owned, components);
+  }
+
+  /* ---------------- DOM 렌더 ---------------- */
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function readPageData() {
+    if (typeof document === "undefined") return null;
+    if (validData(global.TIERQ_TFT_DATA)) return global.TIERQ_TFT_DATA;
+    if (validData(global.NEXA_TFT_DATA)) return global.NEXA_TFT_DATA;
+    var el = document.getElementById("tft-data");
+    if (!el) return null;
+    try {
+      var d = JSON.parse(el.textContent);
+      return validData(d) ? d : null;
+    } catch (e) { return null; }
+  }
+
+  function loadOwned(components) {
+    try {
+      var raw = global.localStorage && global.localStorage.getItem(INV_KEY);
+      return normalizeOwned(raw ? JSON.parse(raw) : {}, components);
+    } catch (e) { return normalizeOwned({}, components); }
+  }
+
+  function saveOwned(owned) {
+    try {
+      if (global.localStorage) global.localStorage.setItem(INV_KEY, JSON.stringify(owned));
+    } catch (e) { /* 저장 실패해도 도구는 계속 동작한다 */ }
+  }
+
+  function champImg(data, unit) {
+    var cid = unit.cid || unit.c || "";
+    if (!/^[A-Za-z0-9_]+$/.test(cid)) return "";
+    var dd = typeof data.dd === "string" && data.dd ? data.dd : "";
+    if (!dd) return "";
+    var src = TFT_ONLY[cid]
+      ? dd.replace("/img/champion/", "/img/tft-champion/") + TFT_ONLY[cid] + ".png"
+      : dd + cid + ".png";
+    return '<img src="' + esc(src) + '" alt="" width="40" height="40" loading="lazy" decoding="async" ' +
+      'onerror="this.remove()">';
+  }
+
+  function costClass(cost) {
+    return (cost >= 1 && cost <= 5) || cost === 7 ? "tq211-cost-" + cost : "tq211-cost-1";
+  }
+
+  /* 4행 × 7열 미니보드. pos "행-열"이 없는/범위 밖 유닛은 칸에 넣지 않는다(위치 날조 금지). */
+  function boardHtml(data, deck) {
+    var cells = {};
+    var placed = [];
+    (deck.units || []).forEach(function (u) {
+      var m = /^([0-3])-([0-6])$/.exec(String(u.pos || ""));
+      if (!m || cells[u.pos]) return;
+      cells[u.pos] = u;
+      placed.push(u);
+    });
+    if (!placed.length) return "";
+    var label = placed.map(function (u) {
+      return u.n + " " + (u.cost || "?") + "코스트" + (u.star ? " " + u.star + "성" : "");
+    }).join(", ");
+    var html = '<div class="tq211-board" role="img" aria-label="' + esc(deck.name) +
+      ' 배치 4행 7열: ' + esc(label) + '">';
+    for (var r = 0; r < 4; r++) {
+      html += '<div class="tq211-brow">';
+      for (var c = 0; c < 7; c++) {
+        var u = cells[r + "-" + c];
+        if (!u) { html += '<span class="tq211-bcell" aria-hidden="true"></span>'; continue; }
+        html += '<span class="tq211-bcell is-on ' + costClass(u.cost) +
+          (deck.carry && u.n === deck.carry ? " is-carry" : "") + '" title="' +
+          esc(u.n + " · " + (u.cost || "?") + "코스트" + (u.star ? " · " + u.star + "성" : "")) + '">' +
+          '<span class="tq211-bface" data-l="' + esc(String(u.n).charAt(0)) + '">' + champImg(data, u) + "</span>" +
+          (u.star ? '<span class="tq211-bstar" aria-hidden="true">' + "★".repeat(Math.min(3, u.star)) + "</span>" : "") +
+          '<span class="tq211-bname">' + esc(u.n) + "</span></span>";
+      }
+      html += "</div>";
+    }
+    html += "</div>" +
+      '<p class="tq211-legend">테두리 = 코스트 ' +
+      [1, 2, 3, 4, 5, 7].map(function (n) {
+        return '<span class="tq211-lg ' + costClass(n) + '">' + n + "</span>";
+      }).join(" ") + " · 굵은 테두리 = 캐리</p>";
+    return html;
+  }
+
+  function create(root, opts) {
+    opts = opts || {};
+    var data = validData(opts.data) ? opts.data : readPageData();
+    var fromHash = data && typeof global.location !== "undefined"
+      ? decodeOwnedHash(global.location.hash, data.components) : null;
+    var state = {
+      owned: data ? (opts.owned ? normalizeOwned(opts.owned, data.components)
+        : fromHash && ownedTotal(fromHash) > 0 ? fromHash : loadOwned(data.components)) : {},
+      showAll: false,
+      openBoards: {},
+      contract: validItemsContract(opts.contract) ? opts.contract : null,
+      contractState: validItemsContract(opts.contract) ? "ready" : "loading"
+    };
+
+    root.classList.add("tq211");
+    root.setAttribute("data-tierq-211b", "tft-material-decks");
+
+    if (!data) {
+      root.innerHTML = '<div class="tq211-empty" role="status">' +
+        "<strong>덱 데이터를 불러오지 못했어요.</strong>" +
+        "<p>이 페이지의 덱·아이템 데이터(#tft-data)가 있어야 추천할 수 있어요. 새로고침해 보세요.</p></div>";
+      return { root: root, rank: function () { return []; }, clear: function () {}, getOwned: function () { return {}; } };
+    }
+
+    var patch = data.patch && data.patch.currentVersion ? String(data.patch.currentVersion) : "";
+    var basis = (patch ? "패치 " + patch + " · " : "") +
+      "메타 덱 " + data.decks.length + "종 · 완성템 " + data.items.length + "종 기준 · 증강 티어 19.1 판단 · 잠정 표시는 확정 집계 전 값";
+
+    root.innerHTML =
+      '<div class="tq211-head">' +
+        '<div class="tq211-head-text">' +
+          '<h2 class="tq211-title" id="tq211-title">보유 재료로 갈 수 있는 메타 덱</h2>' +
+          '<p class="tq211-sub">지금 들고 있는 재료를 누르면, 그 재료로 바로 완성되는 아이템이 많은 덱부터 보여줘요. ' +
+          esc(basis) + ".</p>" +
+        "</div>" +
+        '<span class="tq211-head-btns">' +
+          '<button type="button" class="tq211-reset" data-tq211-share>선택 공유</button>' +
+          '<button type="button" class="tq211-reset" data-tq211-reset>초기화</button>' +
+        "</span>" +
+      "</div>" +
+      '<div class="tq212-search">' +
+        '<label class="tq212-search-label" for="tq212-q">재료·완성템 검색</label>' +
+        '<input id="tq212-q" type="search" data-tq212-q autocomplete="off" ' +
+          'placeholder="이름 · 별칭 · 초성으로 검색" aria-describedby="tq212-contract-status">' +
+        '<p class="tq212-status" id="tq212-contract-status" data-tq212-status role="status"></p>' +
+        '<ul class="tq212-hits" data-tq212-hits></ul>' +
+      "</div>" +
+      '<div class="tq211-comps" role="group" aria-label="보유 재료 선택 — 누르면 1개 선택, 다시 누르면 해제">' +
+        data.components.map(function (c) {
+          var icon = COMPONENT_ICON[c.k]
+            ? '<img src="' + ITEM_ICON_BASE + COMPONENT_ICON[c.k] + '.png" alt="" width="36" height="36" ' +
+              'loading="lazy" decoding="async" onerror="this.remove()">'
+            : "";
+          return '<div class="tq211-comp" data-tq211-comp="' + esc(c.k) + '">' +
+            '<button type="button" class="tq211-comp-main" data-tq211-toggle="' + esc(c.k) +
+              '" aria-pressed="false" aria-label="' + esc(c.n) + ' 보유 토글">' +
+              '<span class="tq211-comp-ico" data-l="' + esc(String(c.n).charAt(0)) + '">' + icon + "</span>" +
+              '<span class="tq211-comp-name">' + esc(c.n) + "</span>" +
+              (c.stat ? '<span class="tq211-comp-stat">' + esc(c.stat) + "</span>" : "") +
+              '<span class="tq211-comp-count" data-tq211-count aria-hidden="true">0</span>' +
+            "</button>" +
+            '<span class="tq211-step">' +
+              '<button type="button" data-tq211-dec="' + esc(c.k) + '" aria-label="' + esc(c.n) + ' 하나 빼기">−</button>' +
+              '<button type="button" data-tq211-inc="' + esc(c.k) + '" aria-label="' + esc(c.n) + ' 하나 더하기">+</button>' +
+            "</span>" +
+          "</div>";
+        }).join("") +
+      "</div>" +
+      '<p class="tq211-summary" data-tq211-summary role="status" aria-live="polite"></p>' +
+      '<div class="tq211-results" data-tq211-results></div>' +
+      '<p class="tq211-rule">추천 기준: 덱 유닛 아이템 중 보유 재료를 겹쳐 쓰지 않고 동시에 완성할 수 있는 개수 → ' +
+      "재료 겹침 많은 순(동률이면 그 재료를 많이 쓰는 덱) → 티어 → 평균 등수. 대체템은 개수에서 빼고 따로 표시해요.</p>";
+
+    var summaryEl = root.querySelector("[data-tq211-summary]");
+    var searchEl = root.querySelector("[data-tq212-q]");
+    var hitsEl = root.querySelector("[data-tq212-hits]");
+    var statusEl = root.querySelector("[data-tq212-status]");
+    var resultsEl = root.querySelector("[data-tq211-results]");
+    var resetBtn = root.querySelector("[data-tq211-reset]");
+
+    function syncChips() {
+      data.components.forEach(function (c) {
+        var box = root.querySelector('[data-tq211-comp="' + c.k + '"]');
+        if (!box) return;
+        var n = state.owned[c.k] || 0;
+        box.classList.toggle("is-on", n > 0);
+        var main = box.querySelector("[data-tq211-toggle]");
+        main.setAttribute("aria-pressed", n > 0 ? "true" : "false");
+        main.setAttribute("aria-label", c.n + (n > 0 ? " " + n + "개 보유 중 — 누르면 해제" : " 보유 토글"));
+        box.querySelector("[data-tq211-count]").textContent = String(n);
+        box.querySelector("[data-tq211-dec]").disabled = n <= 0;
+        box.querySelector("[data-tq211-inc]").disabled = n >= MAX_PER_COMPONENT;
+      });
+      resetBtn.disabled = ownedTotal(state.owned) === 0;
+    }
+
+    function itemListHtml(list, render) {
+      return '<ul class="tq211-items">' + list.map(function (x) {
+        return "<li>" + render(x) + "</li>";
+      }).join("") + "</ul>";
+    }
+
+    function cardHtml(row, rank) {
+      var d = row.deck;
+      var stats = [];
+      if (d.stats && d.stats.avg) stats.push("평균 " + d.stats.avg + "등");
+      if (d.stats && d.stats.top4) stats.push("순방 " + d.stats.top4);
+      var open = rank === 0 || !!state.openBoards[row.id];
+      var guide = "";
+      if (d.early) guide += '<p><b>초반</b> ' + esc(d.early) + "</p>";
+      if (d.lv) guide += '<p><b>레벨업</b> ' + esc(d.lv) + "</p>";
+      if (d.itemOrder) guide += '<p><b>아이템 순서</b> ' + esc(d.itemOrder) + "</p>";
+      guide += boardHtml(data, d);
+
+      return '<li class="tq211-card' + (rank === 0 ? " is-top" : "") + '">' +
+        '<div class="tq211-card-head">' +
+          '<span class="tq211-rank" aria-label="' + (rank + 1) + '순위">' + (rank + 1) + "</span>" +
+          (row.tier ? '<span class="tq211-tier tq211-tier-' + esc(row.tier.replace("+", "plus").toLowerCase()) + '">' +
+            esc(row.tier) + "</span>" : "") +
+          '<div class="tq211-card-name"><strong>' + esc(row.name) + "</strong>" +
+            '<small>' + esc([d.tempo, d.carry ? "캐리 " + d.carry : ""].concat(stats).filter(Boolean).join(" · ")) + "</small></div>" +
+        "</div>" +
+        '<p class="tq211-evidence">' +
+          '<span class="tq211-badge is-strong">지금 완성 ' + row.craftableCount + "/" + row.totalItems + "개</span>" +
+          '<span class="tq211-badge">재료 겹침 ' + row.overlap + "/" + row.demandTotal + "개</span>" +
+          (row.nextOne.length ? '<span class="tq211-badge">재료 1개 더면 +' + row.nextOne.length + "개</span>" : "") +
+          (row.contractHits ? '<span class="tq211-badge">재료 계약: 선택 재료 쓰는 덱</span>' : "") +
+        "</p>" +
+        (row.craftable.length
+          ? '<p class="tq211-label">바로 만들 수 있어요</p>' + itemListHtml(row.craftable, function (x) {
+              return "<b>" + esc(x.item) + "</b><span>" + esc(x.unit) + "</span>";
+            })
+          : '<p class="tq211-none">아직 바로 완성되는 아이템은 없어요.</p>') +
+        (row.nextOne.length
+          ? '<p class="tq211-label">재료 하나만 더 있으면</p>' + itemListHtml(row.nextOne.slice(0, 3), function (x) {
+              return "<b>" + esc(x.item) + "</b><span>" + esc(x.unit) + " · " + esc(x.missingName) + " 필요</span>";
+            }) + (row.nextOne.length > 3 ? '<p class="tq211-more-note">외 ' + (row.nextOne.length - 3) + "개</p>" : "")
+          : "") +
+        (row.altReady.length
+          ? '<p class="tq211-alt">남은 재료로 되는 대체템: ' +
+            esc(row.altReady.map(function (x) { return x.unit + " " + x.item; }).join(" · ")) + "</p>"
+          : "") +
+        (row.missing.length
+          ? '<p class="tq211-missing">덱 완성까지 부족: ' +
+            esc(row.missing.slice(0, 4).map(function (m) { return m.name + " " + m.n + "개"; }).join(" · ")) +
+            (row.missing.length > 4 ? " 외 " + (row.missing.length - 4) + "종" : "") + "</p>"
+          : '<p class="tq211-missing is-done">이 덱 아이템 재료가 전부 모였어요.</p>') +
+        '<details class="tq211-guide" data-tq211-guide="' + esc(row.id) + '"' + (open ? " open" : "") + ">" +
+          "<summary>전환 가이드 · 배치 보기</summary>" +
+          '<div class="tq211-guide-body">' + guide + "</div>" +
+        "</details>" +
+        '<button type="button" class="tq211-open" data-tq211-open="' + esc(row.id) + '">덱 상세 보기</button>' +
+      "</li>";
+    }
+
+    function renderContractStatus() {
+      if (state.contractState === "ready" && state.contract) {
+        statusEl.textContent = "재료 계약(items.json) 연결됨" +
+          (state.contract.patch_version ? " · 패치 " + state.contract.patch_version : "") +
+          " — 별칭·초성 검색과 덱 추천 보강을 씁니다.";
+      } else if (state.contractState === "loading") {
+        statusEl.textContent = "재료 계약(items.json) 확인 중 — 그동안 이름·초성 검색만 됩니다.";
+      } else {
+        statusEl.textContent = "재료 계약(items.json) 미연결 — 이름·초성 검색만 됩니다(별칭 검색은 계약 연결 후).";
+      }
+    }
+    function compNameOf(key) {
+      var c = data.components.filter(function (x) { return x.k === key; })[0];
+      return c ? c.n : key;
+    }
+    function renderSearch() {
+      var q = searchEl.value;
+      if (!normQuery(q)) { hitsEl.innerHTML = ""; return; }
+      var rows = state.contract ? searchContract(state.contract, q) : searchPageData(data, q);
+      if (!rows.length) {
+        hitsEl.innerHTML = '<li class="tq212-hit-none">검색 결과가 없어요.' +
+          (state.contract ? "" : " 별칭(예: 죽검)은 재료 계약 연결 후 됩니다.") + "</li>";
+        return;
+      }
+      hitsEl.innerHTML = rows.map(function (r, idx) {
+        var meta = r.kind === "component"
+          ? "재료" + (r.builds.length ? " · 완성템 " + r.builds.length + "종" : "") +
+            (r.decks.length ? " · 쓰는 덱 " + r.decks.length + "종" : "")
+          : "완성템 · " + r.components.map(compNameOf).join(" + ") +
+            (r.decks.length ? " · 쓰는 덱 " + r.decks.length + "종" : " · 덱 사용 없음");
+        var act = r.kind === "component" ? "재료 1개 추가" : "재료 2개 추가";
+        return '<li><button type="button" class="tq212-hit" data-tq212-hit="' + idx + '">' +
+          "<b>" + esc(r.name) + "</b><span>" + esc(meta) + "</span><em>" + act + "</em></button></li>";
+      }).join("");
+      hitsEl._rows = rows;
+    }
+    function loadContract() {
+      if (state.contract || opts.contract === false) {
+        if (opts.contract === false) state.contractState = "fallback";
+        renderContractStatus(); return;
+      }
+      var urls = opts.itemsUrl ? [opts.itemsUrl]
+        : global.TIERQ_TFT_ITEMS_URL ? [global.TIERQ_TFT_ITEMS_URL] : ITEMS_URL_CANDIDATES;
+      if (typeof global.fetch !== "function") {
+        state.contractState = "fallback"; renderContractStatus(); return;
+      }
+      var tryNext = function (i) {
+        if (i >= urls.length) {
+          state.contractState = "fallback"; renderContractStatus(); renderSearch(); return;
+        }
+        global.fetch(urls[i], { credentials: "same-origin" }).then(function (r) {
+          if (!r.ok) throw new Error("http " + r.status);
+          return r.json();
+        }).then(function (d) {
+          if (!validItemsContract(d)) throw new Error("schema");
+          state.contract = d; state.contractState = "ready";
+          renderContractStatus(); renderSearch(); renderResults();
+        }).catch(function () { tryNext(i + 1); });
+      };
+      tryNext(0);
+    }
+
+    function renderResults() {
+      var total = ownedTotal(state.owned);
+      if (!total) {
+        summaryEl.textContent = "재료를 눌러 보세요. 같은 재료가 2개면 + 로 개수를 맞춰 주세요.";
+        resultsEl.innerHTML = '<div class="tq211-empty">' +
+          "<strong>아직 선택한 재료가 없어요.</strong>" +
+          "<p>예: 곡궁과 연습용 장갑을 누르면 최후의 속삭임을 바로 만들 수 있는 덱부터 올라와요.</p></div>";
+        return;
+      }
+      var rows = rankDecks(data, state.owned, state.contract);
+      var picked = data.components.filter(function (c) { return state.owned[c.k] > 0; })
+        .map(function (c) { return c.n + " " + state.owned[c.k] + "개"; }).join(" · ");
+      if (!rows.length) {
+        summaryEl.textContent = "선택: " + picked + " — 겹치는 메타 덱이 없어요.";
+        resultsEl.innerHTML = '<div class="tq211-empty">' +
+          "<strong>이 재료와 겹치는 메타 덱이 없어요.</strong>" +
+          "<p>다른 재료를 더하거나 초기화한 뒤 다시 골라 보세요.</p>" +
+          '<button type="button" class="tq211-reset" data-tq211-reset2>초기화</button></div>';
+        return;
+      }
+      var anyCraft = rows.some(function (r) { return r.craftableCount > 0; });
+      summaryEl.textContent = "선택: " + picked + " — 겹치는 덱 " + rows.length + "종" +
+        (anyCraft ? ", 1순위는 " + rows[0].name + " (지금 완성 " + rows[0].craftableCount + "개)" : ", 아직 바로 완성되는 덱은 없어요") + ".";
+      var shown = state.showAll ? rows : rows.slice(0, TOP_N);
+      var boost = contractDeckBoost(state.contract, state.owned);
+      var buildsLine = boost.craftableBuilds.length
+        ? '<p class="tq212-builds">재료 계약 기준 지금 완성 가능: ' +
+          esc(boost.craftableBuilds.map(function (b) {
+            return b.name + (b.decks.length ? "(덱 " + b.decks.length + "종)" : "");
+          }).join(" · ")) + "</p>"
+        : "";
+      resultsEl.innerHTML =
+        (anyCraft ? "" : '<p class="tq211-banner">아직 바로 완성되는 아이템은 없어요. 재료 겹침이 많은 덱부터 보여줘요 — ' +
+          "각 카드의 “재료 하나만 더 있으면”을 보세요.</p>") +
+        buildsLine +
+        '<ol class="tq211-list">' + shown.map(cardHtml).join("") + "</ol>" +
+        (rows.length > TOP_N
+          ? '<button type="button" class="tq211-more" data-tq211-more aria-expanded="' + state.showAll + '">' +
+            (state.showAll ? "상위 " + TOP_N + "개만 보기" : "겹치는 덱 " + rows.length + "종 모두 보기") + "</button>"
+          : "");
+    }
+
+    function writeHash(force) {
+      if (typeof global.location === "undefined" || !global.history || !global.history.replaceState) return;
+      var cur = global.location.hash || "";
+      if (!force && cur && cur.indexOf(HASH_PREFIX) !== 0) return; /* #tab-/#deck- 해시는 건드리지 않는다 */
+      var next = encodeOwnedHash(state.owned, data.components);
+      global.history.replaceState(null, "", next || global.location.pathname + global.location.search);
+    }
+    function update(save) {
+      if (save !== false) { saveOwned(state.owned); writeHash(false); }
+      syncChips();
+      renderResults();
+    }
+
+    root.addEventListener("click", function (ev) {
+      var t = ev.target.closest ? ev.target.closest("button") : null;
+      if (!t || !root.contains(t)) return;
+      var toggle = t.getAttribute("data-tq211-toggle");
+      var inc = t.getAttribute("data-tq211-inc");
+      var dec = t.getAttribute("data-tq211-dec");
+      if (toggle) {
+        state.owned[toggle] = state.owned[toggle] > 0 ? 0 : 1;
+        update();
+      } else if (inc) {
+        state.owned[inc] = Math.min(MAX_PER_COMPONENT, (state.owned[inc] || 0) + 1);
+        update();
+      } else if (dec) {
+        state.owned[dec] = Math.max(0, (state.owned[dec] || 0) - 1);
+        update();
+      } else if (t.hasAttribute("data-tq211-reset") || t.hasAttribute("data-tq211-reset2")) {
+        Object.keys(state.owned).forEach(function (k) { state.owned[k] = 0; });
+        state.showAll = false;
+        update();
+        var first = root.querySelector("[data-tq211-toggle]");
+        if (first && t.hasAttribute("data-tq211-reset2")) first.focus();
+      } else if (t.hasAttribute("data-tq211-more")) {
+        state.showAll = !state.showAll;
+        renderResults();
+        var more = root.querySelector("[data-tq211-more]");
+        if (more) more.focus();
+      } else if (t.hasAttribute("data-tq211-share")) {
+        writeHash(true);
+        var url = typeof global.location !== "undefined" ? global.location.href : "";
+        if (global.navigator && global.navigator.clipboard && url) {
+          global.navigator.clipboard.writeText(url).then(function () {
+            summaryEl.textContent = "선택한 재료가 담긴 링크를 복사했어요.";
+          }, function () { summaryEl.textContent = "주소창 링크에 선택한 재료가 담겼어요."; });
+        } else {
+          summaryEl.textContent = "주소창 링크에 선택한 재료가 담겼어요.";
+        }
+      } else if (t.getAttribute("data-tq212-hit") != null) {
+        var hit = (hitsEl._rows || [])[parseInt(t.getAttribute("data-tq212-hit"), 10)];
+        if (hit) {
+          var keys = hit.kind === "component" ? [hit.key] : hit.components;
+          keys.forEach(function (k) {
+            if (state.owned[k] != null) state.owned[k] = Math.min(MAX_PER_COMPONENT, state.owned[k] + 1);
+          });
+          update();
+        }
+      } else if (t.getAttribute("data-tq211-open")) {
+        var id = t.getAttribute("data-tq211-open");
+        if (typeof global.openDeck === "function") global.openDeck(id);
+        else if (typeof global.gotoDeckRow === "function") global.gotoDeckRow(id);
+        else {
+          var panel = document.getElementById("deck-panel-" + id);
+          if (panel && panel.scrollIntoView) panel.scrollIntoView({ block: "start" });
+        }
+      }
+    });
+
+    /* 펼친 전환 가이드는 재료가 바뀌어도 유지한다 */
+    root.addEventListener("toggle", function (ev) {
+      var d = ev.target;
+      if (d && d.getAttribute && d.getAttribute("data-tq211-guide")) {
+        state.openBoards[d.getAttribute("data-tq211-guide")] = !!d.open;
+      }
+    }, true);
+
+    /* 다른 탭/기존 b069 도구에서 바뀐 보유 재료 반영 */
+    if (global.addEventListener) {
+      global.addEventListener("storage", function (ev) {
+        if (ev.key !== INV_KEY) return;
+        state.owned = loadOwned(data.components);
+        update(false);
+      });
+    }
+
+    if (searchEl) searchEl.addEventListener("input", renderSearch);
+    renderContractStatus();
+    update(false);
+    loadContract();
+
+    return {
+      root: root,
+      rank: function (owned) { return rankDecks(data, owned || state.owned, state.contract); },
+      getContractState: function () { return state.contractState; },
+      search: function (q) {
+        return state.contract ? searchContract(state.contract, q) : searchPageData(data, q);
+      },
+      getOwned: function () {
+        var copy = {};
+        Object.keys(state.owned).forEach(function (k) { copy[k] = state.owned[k]; });
+        return copy;
+      },
+      setOwned: function (owned) {
+        state.owned = normalizeOwned(owned, data.components);
+        update();
+      },
+      clear: function () {
+        Object.keys(state.owned).forEach(function (k) { state.owned[k] = 0; });
+        state.showAll = false;
+        update();
+      }
+    };
+  }
+
+  var instance = null;
+  var api = {
+    version: "212-B",
+    MOUNT_ID: MOUNT_ID,
+    rank: function (data, owned, contract) { return rankDecks(data, owned, contract); },
+    validItemsContract: validItemsContract,
+    searchContract: searchContract,
+    searchPageData: searchPageData,
+    contractDeckBoost: contractDeckBoost,
+    encodeOwnedHash: encodeOwnedHash,
+    decodeOwnedHash: decodeOwnedHash,
+    choseongOf: choseongOf,
+    ITEMS_URL_CANDIDATES: ITEMS_URL_CANDIDATES,
+    normalizeOwned: normalizeOwned,
+    init: function (target, opts) {
+      var root = typeof target === "string"
+        ? document.getElementById(target.replace(/^#/, ""))
+        : (target || document.getElementById(MOUNT_ID));
+      if (!root) return null;
+      instance = create(root, opts);
+      return instance;
+    },
+    getInstance: function () { return instance; }
+  };
+
+  global.TIERQ211B_TFT = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+
+  if (typeof document !== "undefined") {
+    var boot = function () { if (document.getElementById(MOUNT_ID)) api.init(); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+    else boot();
+  }
+})(typeof window !== "undefined" ? window : globalThis);

@@ -1613,16 +1613,18 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   /* 147-B(B-3) /lol/ @390 CLS: JS 렌더 전 빈 그리드가 아래 카드를 밀어내는
      시프트 제거 — 빈 상태에만 높이 예약. 필터 0건은 .cp-empty 행이 들어가
      :empty 가 아니므로 예약이 재발하지 않음.
-     209-B: 150vh 일괄 예약은 실제 채워진 높이와 어긋나(@390 2열 12행 ≈3086px
-     vs 150vh≈1266px, 데스크톱 6열 4행 ≈1035px vs 150vh≈1350px) 초기화 때
+     209-B: 150vh 일괄 예약은 실제 채워진 높이와 어긋나 초기화 때
      아래 콘텐츠가 그 차이만큼 이동하는 간헐 CLS(0.117~0.380)가 남았다.
      카드 행 높이 246.3px(버튼 170.3+간격6+아이템20+간격6+상세44, line-height
      고정이라 폰트 무관) 기준으로 열 수별 실제 높이를 그대로 예약한다.
+     212-B: @390(2열 12행) 예약 3086px→3380px 보정 — 실측 filled 높이
+     3373px 기준(정적 행 계산 3086px와 차이 큼). 2열 구간 전체
+     (max-width:700px)에 같은 값을 적용한다.
      상세 추천 수가 바뀌면 tests/209b 가 이 값을 다시 계산해 잡아낸다. */
   #champ-grid:empty{min-height:1035px;
     background:repeating-linear-gradient(180deg,var(--panel-2,#f4f6fb) 0 246px,transparent 246px 256px)}
   @media (max-width:1000px){#champ-grid:empty{min-height:1548px}}
-  @media (max-width:700px){#champ-grid:empty{min-height:3086px}}
+  @media (max-width:700px){#champ-grid:empty{min-height:3380px}}
   /* 209-B: #b074-all-grid 는 :empty 예약이 무효였다 — init 의 renderChampGrid
      →renderMayhemAll 이 로스터 fetch 전에 '불러오는 중' <li> 를 넣어 예약이
      즉시 무너지고(약 40px), fetch 완료 후 전체 목록으로 다시 팽창해 아래
@@ -1708,15 +1710,6 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 
       <!-- 087-B: 2차 빠른이동 바(nav.b073-nav) 제거 — 상단 nx-tabbar와 겹치던 2중 탭 해소.
            바로가기는 아래 3단계 흐름(d068-steps)이 맡고, 나머지 섹션은 스크롤·팀 카드와 함께 이어집니다. -->
-      <!-- 068-D 첫 화면 핵심 흐름: 선택 → 빌드·증강 → 팀·리롤 -->
-      <div class="card" data-068d="flow" data-073b="quick-nav" data-099b-sec="pick tier tools">
-        <div class="d068-steps" role="group" aria-label="증바람 한 판 준비 순서">
-          <button type="button" class="d068-step" id="d068-step-pick" onclick="d068Jump('d068-anchor-pick')"><em>1</em><span><b>챔피언 선택</b><small id="d068-step-pick-sub">아래 카드에서 고르세요</small></span></button>
-          <button type="button" class="d068-step" id="d068-step-build" onclick="d068Jump('d068-anchor-build')"><em>2</em><span><b>추천 빌드 · 증강 3택</b><small id="d068-step-build-sub">챔피언을 고르면 열립니다</small></span></button>
-          <button type="button" class="d068-step" id="d068-step-team" onclick="d068Jump('d068-anchor-team')"><em>3</em><span><b>팀 조합 · 리롤 판단</b><small id="d068-step-team-sub">우리 팀 5명을 넣어 진단</small></span></button>
-        </div>
-      </div>
-
       <!-- 1) 챔피언 선택(초상화·이름·티어·핵심 아이템) → 2) 증강 3택 비교 -->
       <div class="card champ-pick" id="d068-anchor-pick" data-099b-sec="pick">
         <div class="card-head">
@@ -1756,6 +1749,18 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
             <p>셀=상세·도감 · 아래 버튼=3택 비교기에 담기 (전 챔피언)</p>
           </div>
           <ul class="b074-grid" id="b074-all-grid" aria-label="전체 챔피언 목록 — 누르면 상세로 이동합니다"></ul>
+        </div>
+      </div>
+
+      <!-- 212-B: 흐름 카드를 챔피언 선택 카드 뒤로 DOM 순서 이동 — 모바일 시각 순서
+           (champ-pick order:1 → flow order:2)와 DOM을 맞춘다. flex order 규칙은 그대로라
+           데스크톱·모바일 시각 배치는 바뀌지 않는다. -->
+      <!-- 068-D 첫 화면 핵심 흐름: 선택 → 빌드·증강 → 팀·리롤 -->
+      <div class="card" data-068d="flow" data-073b="quick-nav" data-099b-sec="pick tier tools">
+        <div class="d068-steps" role="group" aria-label="증바람 한 판 준비 순서">
+          <button type="button" class="d068-step" id="d068-step-pick" onclick="d068Jump('d068-anchor-pick')"><em>1</em><span><b>챔피언 선택</b><small id="d068-step-pick-sub">아래 카드에서 고르세요</small></span></button>
+          <button type="button" class="d068-step" id="d068-step-build" onclick="d068Jump('d068-anchor-build')"><em>2</em><span><b>추천 빌드 · 증강 3택</b><small id="d068-step-build-sub">챔피언을 고르면 열립니다</small></span></button>
+          <button type="button" class="d068-step" id="d068-step-team" onclick="d068Jump('d068-anchor-team')"><em>3</em><span><b>팀 조합 · 리롤 판단</b><small id="d068-step-team-sub">우리 팀 5명을 넣어 진단</small></span></button>
         </div>
       </div>
 

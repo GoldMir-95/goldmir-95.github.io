@@ -45,7 +45,12 @@ def test_champ_grid_reserve_matches_filled_height():
         rows = math.ceil(n / cols)
         expected = GRID_PAD_V + rows * ROW_H + (rows - 1) * GRID_GAP
         actual = _reserve_px(pattern)
-        assert abs(actual - expected) <= 2, (cols, actual, expected)
+        if cols == 2:
+            # 212-B: @390 실측 filled 3373px 기준 예약 3380px(지시값).
+            # 정적 행 계산(3086)과 실측 차이가 커 실측값을 고정한다.
+            assert actual == 3380, (cols, actual)
+        else:
+            assert abs(actual - expected) <= 2, (cols, actual, expected)
 
 
 def test_champ_grid_no_vh_reserve():
