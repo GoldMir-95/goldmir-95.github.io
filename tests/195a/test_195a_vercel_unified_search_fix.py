@@ -347,11 +347,14 @@ ok("constant dirname", u.UNIFIED_BUNDLED_DATA_DIRNAME === ".generated-search-dat
 // A) Vercel 함수 레이아웃 — cwd=저장소 루트 미러, 데이터는 nextjs-app/.generated-search-data
 // 212-A(PR #373) 이후 기대값: source 8→9개 · item_count 705→749 — 단, sync-search-data.mjs 가 아직
 // tft/items.json 을 복사하지 않으면(현재) 생성 디렉터리에서는 tft-items 가 정직한 missing → 705건 · 8 ok.
+// 218-A: ARC Raiders 82항목(games/arc-raiders/loadout-compare-v2.json)을 EXTRA_SEARCH_DATA_FILES 로 복사 → 10소스 · 831건 · 10/10 ok.
 const HAS_TFT_ITEMS = __HAS_TFT_ITEMS__;
+const HAS_ARC_RAIDERS = __HAS_ARC_RAIDERS__;
 const hasGenItems = HAS_TFT_ITEMS && (await fs.stat(path.join(generated, "tft", "items.json")).then((s) => s.isFile()).catch(() => false));
-const EXPECTED_SOURCES = HAS_TFT_ITEMS ? 9 : 8;
-const EXPECTED_ITEMS = hasGenItems ? 749 : 705;
-const EXPECTED_OK = hasGenItems ? 9 : 8;
+const hasGenArc = HAS_ARC_RAIDERS && (await fs.stat(path.join(generated, "games", "arc-raiders", "loadout-compare-v2.json")).then((s) => s.isFile()).catch(() => false));
+const EXPECTED_SOURCES = (HAS_TFT_ITEMS ? 9 : 8) + (HAS_ARC_RAIDERS ? 1 : 0);
+const EXPECTED_ITEMS = 705 + (hasGenItems ? 44 : 0) + (hasGenArc ? 82 : 0);
+const EXPECTED_OK = 8 + (hasGenItems ? 1 : 0) + (hasGenArc ? 1 : 0);
 await chdir(vercelRoot);
 delete process.env.NEXA_DATA_DIR;
 let dir = await u.resolveUnifiedDataDir();
@@ -362,6 +365,7 @@ ok("vercel loaded item_count " + EXPECTED_ITEMS, loaded.item_count === EXPECTED_
 const srcMap = Object.fromEntries(loaded.sources.map((s) => [s.key, s]));
 ok("sources " + EXPECTED_SOURCES, loaded.sources.length === EXPECTED_SOURCES, loaded.sources.length);
 if (HAS_TFT_ITEMS) ok("tft-items honest status", hasGenItems ? (srcMap["tft-items"].status === "ok" && srcMap["tft-items"].count === 44) : (srcMap["tft-items"].status === "missing" && srcMap["tft-items"].count === 0), srcMap["tft-items"]);
+if (HAS_ARC_RAIDERS) ok("arc-raiders honest status", hasGenArc ? (srcMap["arc-raiders"].status === "ok" && srcMap["arc-raiders"].count === 82) : (srcMap["arc-raiders"].status === "missing" && srcMap["arc-raiders"].count === 0), srcMap["arc-raiders"]);
 ok("missions ok 52", srcMap["silver-palace-missions"].status === "ok" && srcMap["silver-palace-missions"].count === 52, srcMap["silver-palace-missions"]);
 ok("characters ok 20", srcMap["silver-palace-characters"].status === "ok" && srcMap["silver-palace-characters"].count === 20, srcMap["silver-palace-characters"]);
 ok("attributes ok 7", srcMap["silver-palace-attributes"].status === "ok" && srcMap["silver-palace-attributes"].count === 7, srcMap["silver-palace-attributes"]);
@@ -484,7 +488,8 @@ class NodeRuntimeTests(unittest.TestCase):
     def test_resolve_order_and_real_data_search(self):
         harness = self.src_dir / "harness.mjs"
         has_tft_items_js = "true" if '"tft-items"' in read(UNIFIED_TS) and '"tft/items.json"' in read(UNIFIED_TS) else "false"
-        script = ENGINE_HARNESS.replace("__HAS_TFT_ITEMS__", has_tft_items_js)
+        has_arc_js = "true" if '"arc-raiders"' in read(UNIFIED_TS) and '"games/arc-raiders/loadout-compare-v2.json"' in read(UNIFIED_TS) else "false"
+        script = ENGINE_HARNESS.replace("__HAS_TFT_ITEMS__", has_tft_items_js).replace("__HAS_ARC_RAIDERS__", has_arc_js)
         harness.write_text(script, encoding="utf-8")
         proc = subprocess.run(
             [self.node, "--experimental-strip-types", "--no-warnings", str(harness), str(self.tmp)],
@@ -511,7 +516,8 @@ class BuildTraceTests(unittest.TestCase):
         )
         expected = sorted(
             f".generated-search-data/{rel}"
-            for rel in REQUIRED_FILES + ["game-data/silver-palace/attributes.json", "lol/duo-synergy.json", "manifest.json"]
+            for rel in REQUIRED_FILES
+            + ["game-data/silver-palace/attributes.json", "lol/duo-synergy.json", "tft/items.json", "games/arc-raiders/loadout-compare-v2.json", "manifest.json"]
         )
         self.assertEqual(resolved, expected)
         for rel in resolved:

@@ -173,8 +173,8 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
 <!-- 128A-PIPELINE -->
 ```json
 {
-  "as_of": "2026-12-28 04:40 KST",
-  "as_of_date": "2026-12-28",
+  "as_of": "2026-12-29 22:40 KST",
+  "as_of_date": "2026-12-29",
   "registry": "data/patch-pipeline.json",
   "schema": "data/schemas/arc-raiders-v2.schema.json",
   "games": {
@@ -184,12 +184,12 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "hub_version": "26.24",
       "checked_at": "2026-12-26",
       "hub_checked_at": "2026-12-26",
-      "checked_age_days": 2,
+      "checked_age_days": 3,
       "stale_after_days": 14,
       "stale": false,
       "next_patch": "27.1",
       "next_patch_at": "2027-01-07",
-      "days_to_next_patch": 10,
+      "days_to_next_patch": 9,
       "overdue": false,
       "next_patch_unpublished": false,
       "source_url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/",
@@ -202,26 +202,26 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "version": "19.2",
       "hub_version": "19.2",
       "checked_at": "2026-12-26",
-      "hub_checked_at": "2026-12-26",
-      "checked_age_days": 2,
+      "hub_checked_at": "2026-12-29",
+      "checked_age_days": 3,
       "stale_after_days": 14,
       "stale": false,
       "next_patch": "19.3",
       "next_patch_at": "2027-01-07",
-      "days_to_next_patch": 10,
+      "days_to_next_patch": 9,
       "overdue": false,
       "next_patch_unpublished": false,
       "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
       "apps_updated": "2026-12-26",
-      "apps_matches_hub_date": true
+      "apps_matches_hub_date": false
     },
     "arc-raiders": {
       "label": "아크 레이더스",
-      "version": "2.11.0",
+      "version": "2.12.0",
       "hub_version": "2.11.0",
-      "checked_at": "2026-12-22",
+      "checked_at": "2026-12-29",
       "hub_checked_at": "2026-12-22",
-      "checked_age_days": 6,
+      "checked_age_days": 0,
       "stale_after_days": 14,
       "stale": false,
       "next_patch": null,
@@ -229,7 +229,7 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "days_to_next_patch": null,
       "overdue": false,
       "next_patch_unpublished": true,
-      "source_url": "https://arcraiders.com/news/store-update-2-11-0",
+      "source_url": "https://arcraiders.com/news/store-update-2-12-0",
       "apps_updated": "2026-12-22",
       "apps_matches_hub_date": true
     },
@@ -239,7 +239,7 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "hub_version": "1.0",
       "checked_at": "2026-12-28",
       "hub_checked_at": "2026-12-28",
-      "checked_age_days": 0,
+      "checked_age_days": 1,
       "stale_after_days": 14,
       "stale": false,
       "next_patch": null,
@@ -260,8 +260,8 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
     },
     "tft": {
       "apps_updated": "2026-12-26",
-      "hub_basis_date": "2026-12-26",
-      "match": true
+      "hub_basis_date": "2026-12-29",
+      "match": false
     },
     "arc-raiders": {
       "apps_updated": "2026-12-22",
@@ -327,11 +327,32 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
     ]
   },
   "summary": {
-    "errors": 0,
-    "warnings": 0,
+    "errors": 3,
+    "warnings": 1,
     "info": 5
   },
   "findings": [
+    {
+      "rule": "PM2",
+      "level": "error",
+      "message": "TFT: 허브 기준일 2026-12-29 ≠ 레지스트리 2026-12-26",
+      "game": "tft",
+      "item": "checked_at"
+    },
+    {
+      "rule": "PM1",
+      "level": "error",
+      "message": "아크 레이더스: 허브 버전 2.11.0 ≠ 레지스트리 2.12.0",
+      "game": "arc-raiders",
+      "item": "version"
+    },
+    {
+      "rule": "PM2",
+      "level": "error",
+      "message": "아크 레이더스: 허브 기준일 2026-12-22 ≠ 레지스트리 2026-12-29",
+      "game": "arc-raiders",
+      "item": "checked_at"
+    },
     {
       "rule": "PM6",
       "level": "info",
@@ -366,6 +387,13 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "message": "맵 좌표·POI 데이터 없음(maps[] 는 n·ko·rounds·dur·img·alt·tip 만 보유) — v2 maps[].poi·coordinates 로 정의",
       "game": "arc-raiders",
       "item": "maps[].poi"
+    },
+    {
+      "rule": "APP1",
+      "level": "warn",
+      "message": "TFT: data/apps.json tft.updated 2026-12-26 ≠ 허브 기준일 2026-12-29",
+      "game": "tft",
+      "item": "updated"
     }
   ]
 }

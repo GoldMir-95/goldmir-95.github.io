@@ -42,7 +42,7 @@ check("20 모든 직업 cls가 classes 정본과 일치",
       all(j["cls"] == cls_name.get(j["clsId"]) for j in jobs))
 check("20 직업 id 중복 없음", len({j["id"] for j in jobs}) == total)
 check("20 필터가 이름이 아닌 clsId로 판정",
-      "j.clsId === state.jobClass" in src and "j.cls === state.jobClass" not in src)
+      "j.clsId !== state.jobClass" in src and "j.cls === state.jobClass" not in src)
 check("20 카드·상세 계열명을 clsId에서 도출(classNameOf)",
       src.count("classNameOf(j)") >= 2)
 check("20 분류 명칭은 '계열'(직업군 오칭 없음)",
@@ -66,8 +66,12 @@ for c in classes:
     check(f"21 {c['n']} 필터 {by_cls[c['id']]}개", len(filtered(c["id"])) == by_cls[c["id"]])
 check("21 전체 복귀 시 15개 복원", len(filtered("all")) == total)
 check("21 전체 칩이 all 상태로 복귀", "id: 'all'" in src and "jobClass: 'all'" in src)
-check("21 검색 입력 없음(불필요 설명·검색 추가 안 함)",
-      'id="job-search"' not in src)
+# 218-A: 069-E에서 직업 검색 입력(id="job-search")·이름/스탯 필터(jobHay·onJobSearch)가 추가됨 — 종전 "검색 입력 없음" 단언은 스테일
+check("21 직업 검색 입력·이름 필터 존재(069-E)",
+      'id="job-search"' in src and "function onJobSearch(" in src
+      and "state.jobQuery" in src and "function jobHay(j)" in src
+      and "j.n + ' ' + classNameOf(j) + ' ' + j.stat" in src
+      and "jobHay(j).indexOf(q) >= 0" in src)
 
 print("\n결과:", "전부 통과" if not fails else f"실패 {len(fails)}건: {fails}")
 sys.exit(1 if fails else 0)

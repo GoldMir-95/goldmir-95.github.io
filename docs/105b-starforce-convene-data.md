@@ -18,12 +18,15 @@
   "anchor": "#tab-starforce",
   "checked_at": "2026-12-24",
   "hub_source": "site/extra/maplestory/index.html — 인라인 스크립트의 스타포스 SSOT: BASE(30행 = 0→1성~29→30성 성공·유지·파괴 %), DIV(10~21성 비용 제수), STATS(140·150·160·200·250제 15~22성 주스탯·공격력), baseCost()·attemptCost()·starCatch()·rates()·calcSF(), localStorage 'nexa:maple:sf'({lv,from,to,disc,starCatch,shining,destroy30,free,safeguard}). <script id=\"maple-data\">는 bosses·classes·jobs·routine·patch(1.2.422(4)·dataBasis 1.2.421·checked 2026-12-23)만 담고 스타포스 수치는 인라인 스크립트에 있습니다.",
-  "game_version_context": "KMS 1.2.422(4) (2026-12-22 21:51 적용) · 스타포스 확률·비용 로직은 1.2.401(2025-03-20) 개편 표와 허브 BASE/DIV 기준",
+  "game_version_context": "KMS 1.2.422(5) (2026-12-26 21:41 마이너버전(5) 적용 · 시즌 보스 힐데 프리아 데미지 오류 수정 · 스타포스 수치 변경 없음) · 직전 1.2.422(4) 2026-12-22 21:51 · 스타포스 확률·비용 로직은 1.2.401(2025-03-20) 개편 표와 허브 BASE/DIV 기준",
   "data_meta": {
-    "patch_current": "1.2.422(4)",
-    "patch_current_since": "2026-12-22",
+    "patch_current": "1.2.422(5)",
+    "patch_current_since": "2026-12-26",
+    "patch_source_url": "https://maplestory.nexon.com/News/Notice/All/150715",
+    "doc_checked_at": "2026-12-29",
     "hub_data_basis": "1.2.421",
     "hub_checked": "2026-12-23",
+    "hub_patch_note": "허브 site/extra/maplestory/index.html #maple-data.patch 는 아직 1.2.422(4)·since 2026-12-22·checked 2026-12-23 이다(site/** 수정 금지 영역 — 218-A 미수정). 허브 동기화 시점에 1.2.422(5)·2026-12-26 으로 맞춘다.",
     "equipment_levels": [
       140,
       150,
@@ -88,7 +91,7 @@
       "safeguard": false
     },
     "official_rate_rows": "15~29성 (1.2.401 공지 표 15행)",
-    "hub_reference_rate_rows": "10~14성·30~34성 (허브 BASE, 공식 표 미확인)",
+    "hub_reference_rate_rows": "0~9성·10~14성·30~34성 (허브 BASE, 공식 문서 미확인)",
     "max_star_general": 30
   },
   "facts": {
@@ -255,7 +258,7 @@
         ]
       },
       "official": false,
-      "basis": "허브 BASE[10..14]와 나무위키 스타포스 표 일치. 1.2.401 공지 표는 15~29성만 실음",
+      "basis": "허브 BASE[10..14]와 나무위키 스타포스 표 일치. 1.2.401 공지 표는 15~29성만 실음 — 0~14성 확률은 공식 문서 미확인(커뮤니티 기준)",
       "sources": [
         "https://namu.wiki/w/%EB%A9%94%EC%9D%B4%ED%94%8C%EC%8A%A4%ED%86%A0%EB%A6%AC/%EC%8A%A4%ED%83%80%ED%8F%AC%EC%8A%A4%20%EA%B0%95%ED%99%94"
       ]
@@ -263,7 +266,7 @@
     "base_cost_formula": {
       "value": "1000 + L^3 * (s+1)^2.7 / DIV[s]  (DIV[10..21] = 571,314,214,157,107,200,200,150,70,45,200,125; 그 외 200)",
       "official": false,
-      "basis": "허브 baseCost()·DIV. 나무위키 비용 표의 공식과 같은 식. 1.2.401 공지는 '17~19성·21성 비용 증가'만 밝히고 식은 싣지 않음",
+      "basis": "허브 baseCost()·DIV. 나무위키 비용 표의 공식과 같은 식. 1.2.401 공지는 '17~19성·21성 비용 증가'만 밝히고 식은 싣지 않음 — 비용식·제수 12개는 공식 문서 미확인(커뮤니티 기준)",
       "sources": [
         "https://namu.wiki/w/%EB%A9%94%EC%9D%B4%ED%94%8C%EC%8A%A4%ED%86%A0%EB%A6%AC/%EC%8A%A4%ED%83%80%ED%8F%AC%EC%8A%A4%20%EA%B0%95%ED%99%94"
       ]
@@ -450,7 +453,7 @@
         }
       },
       "official": false,
-      "basis": "허브 STATS(주스탯, 공격력). 게임 내 강화 화면 실측·공식 1차 문서 미확인. 23성부터 주스탯이 오르지 않고 공격력만 붙는다는 문구도 허브 기준",
+      "basis": "허브 STATS(주스탯, 공격력). 게임 내 강화 화면 실측·공식 문서 미확인(커뮤니티 기준). 23성부터 주스탯이 오르지 않고 공격력만 붙는다는 문구도 허브 기준",
       "sources": [
         "https://namu.wiki/w/%EB%A9%94%EC%9D%B4%ED%94%8C%EC%8A%A4%ED%86%A0%EB%A6%AC/%EC%8A%A4%ED%83%80%ED%8F%AC%EC%8A%A4%20%EA%B0%95%ED%99%94"
       ]
@@ -1019,8 +1022,8 @@
   ],
   "source_notes": [
     "1.2.401 업데이트 안내(https://maplestory.nexon.com/news/update/767)는 15~29성 확률 표·하락 없음·파괴 방지 200%·썬데이 파괴 -30%·30성 확장을 공식 확인합니다.",
-    "10~14성 확률, 비용 공식과 제수, 15~22성 스탯 증가표, 스타캐치의 파괴·유지 재분배식, 기대값 합산 방식은 허브 구현(인라인 스크립트)과 커뮤니티 표 기준이며 official:false입니다.",
-    "1.2.401 이후 12-24까지 스타포스 확률·비용을 바꾼 패치 공지는 확인하지 못했습니다(099-A 2.2 패치 점검 기준).",
+    "0~14성 확률(1.2.401 표는 15~29성만), 비용 공식과 제수 12개, 15~22성 스탯 증가표, 스타캐치의 파괴·유지 재분배식, 기대값 합산 방식은 공식 문서 미확인 — 허브 구현(인라인 스크립트)과 커뮤니티 표 기준이며 official:false입니다.",
+    "1.2.401 이후 12-29까지 스타포스 확률·비용을 바꿀 패치 공지는 확인하지 못했습니다(218-A 재확인 · 1.2.422(5) 2026-12-26 포함).",
     "허브 calcSF()는 파괴 뒤 다시 시작하는 비용을 별도로 더하지 않고 단계별 기대값을 단순 합산합니다 — 실패 시 보호·복구 비용은 별도 판단입니다."
   ]
 }
