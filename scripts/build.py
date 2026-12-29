@@ -1096,6 +1096,26 @@ def copy_pr274_meta_data(root: Path = ROOT, dist: Path = DIST,
     return {"copied": copied, "waiting": waiting}
 
 
+def copy_tft_items_json(root: Path = ROOT, dist: Path = DIST) -> bool:
+    """213-C: TFT 아이템 계약(data/tft/items.json)을 JSON 검증 후 dist/tft/items.json 으로 복사."""
+    src = root / "data" / "tft" / "items.json"
+    tft_dir = dist / "tft"
+    if not src.exists() or not tft_dir.is_dir():
+        return False
+    try:
+        parsed = json.loads(src.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        die(f"TFT 아이템 계약 JSON 검증 실패 — data/tft/items.json: {exc}")
+        return False
+    if not isinstance(parsed, dict):
+        die("TFT 아이템 계약 JSON 검증 실패 — data/tft/items.json: 최상위가 객체가 아닙니다")
+        return False
+    dst = tft_dir / "items.json"
+    shutil.copyfile(src, dst)
+    print("[build] 안내: TFT 아이템 계약 복사 → dist/tft/items.json")
+    return True
+
+
 # --------------------------------------------------------------------------- #
 # 다국어 문자열
 # --------------------------------------------------------------------------- #
@@ -7592,6 +7612,8 @@ def main() -> int:
     site.build_search_index()
     # 154-A: PR #274 데이터 산출물 6종을 검증 후 dist/data/... 로 복사(없으면 안내만).
     copy_pr274_meta_data()
+    # 213-C: TFT 아이템 계약(data/tft/items.json)을 dist/tft/items.json 으로 복사(404 해소·별칭 검색 연결).
+    copy_tft_items_json(ROOT, DIST)
     generated = site.build_generated_data()
     # 168-B: 데이터 매니페스트(dist/data/manifest.json) — 168-A 스크립트 병합 전에는 건너뛴다.
     if importlib.util.find_spec("build_data_manifest") is not None:
