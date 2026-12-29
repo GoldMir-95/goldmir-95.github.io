@@ -633,18 +633,18 @@
        "zh-Hant": "先使用上市兌換碼與信箱獎勵取得的抽取資源，不足時才動用結晶。"
       },
       {
-       "ko": "리세마라를 여러 번 하면 계정마다 쿠폰을 다시 써야 합니다. 쿠폰은 캐릭터당 1회이므로 새 계정에서도 한 번씩 쓸 수 있습니다.",
-       "en": "If you reroll several times you have to re-enter the coupon on each account; it is once per character, so every new account can use it once.",
-       "zh-Hant": "多次刷首抽時，每個帳號都要重新輸入兌換碼；兌換碼每個角色限用一次，新帳號同樣可各用一次。"
+       "ko": "리세마라를 여러 번 하면 계정마다 쿠폰을 다시 써야 했습니다. 쿠폰 SILVERPALACE1214는 캐릭터당 1회였고 2026-12-22 00:59(KST)에 만료되어, 지금은 새 계정에서도 쓸 수 없습니다.",
+       "en": "If you reroll several times you had to re-enter the coupon on each account; it was once per character, but SILVERPALACE1214 expired at 00:59 KST on December 22, 2026, so a new account cannot use it now.",
+       "zh-Hant": "多次刷首抽時，每個帳號都要重新輸入兌換碼；兌換碼 SILVERPALACE1214 每個角色限用一次，但已於 2026-12-22 00:59（KST）過期，現在新帳號也無法使用。"
       }
      ]
     },
     {
      "type": "note",
      "text": {
-      "ko": "쿠폰 SILVERPALACE1214는 2026년 12월 22일 00:59(KST)까지 쓸 수 있습니다. 기한이 지나면 새 계정에서도 받을 수 없습니다.",
-      "en": "Coupon SILVERPALACE1214 works until December 22, 2026 at 00:59 (KST). After that a new account cannot claim it either.",
-      "zh-Hant": "兌換碼 SILVERPALACE1214 可使用至 2026 年 12 月 22 日 00:59（KST），逾期後新帳號也無法領取。"
+      "ko": "쿠폰 SILVERPALACE1214는 2026년 12월 22일 00:59(KST)에 만료되었습니다. 지금은 새 계정에서도 받을 수 없습니다.",
+      "en": "Coupon SILVERPALACE1214 expired on December 22, 2026 at 00:59 (KST). A new account can no longer claim it either.",
+      "zh-Hant": "兌換碼 SILVERPALACE1214 已於 2026 年 12 月 22 日 00:59（KST）過期，新帳號也已無法領取。"
      }
     }
    ]

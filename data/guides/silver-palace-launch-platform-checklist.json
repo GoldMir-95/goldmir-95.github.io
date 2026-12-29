@@ -348,9 +348,9 @@
        "zh-Hant": "從郵箱領取上市紀念禮物與事前預約達成獎勵。"
       },
       {
-       "ko": "쿠폰 SILVERPALACE1214를 입력합니다. 캐릭터당 1회, 2026년 12월 22일 00:59(KST)까지입니다.",
-       "en": "Enter the coupon SILVERPALACE1214. It is 1 time per character, until December 22, 2026, 00:59 (KST).",
-       "zh-Hant": "輸入優惠券 SILVERPALACE1214。每個角色限 1 次，截至 2026 年 12 月 22 日 00:59(KST) 為止。"
+       "ko": "쿠폰 SILVERPALACE1214는 2026년 12월 22일 00:59(KST)에 만료되었습니다(캐릭터당 1회). 지금은 입력할 수 없습니다.",
+       "en": "The coupon SILVERPALACE1214 expired on December 22, 2026, 00:59 (KST). It was 1 time per character and can no longer be entered.",
+       "zh-Hant": "優惠券 SILVERPALACE1214 已於 2026 年 12 月 22 日 00:59(KST) 過期（每個角色限 1 次），現已無法輸入。"
       },
       {
        "ko": "출석 이벤트 14일 추론을 시작합니다. 5성 신시아 2세와 전용 모티브가 무료로 들어옵니다.",
@@ -463,9 +463,9 @@
       ],
       [
        {
-        "ko": "쿠폰 SILVERPALACE1214 (12-22 00:59까지)",
-        "en": "Coupon SILVERPALACE1214 (until 22 Dec 00:59 KST)",
-        "zh-Hant": "兌換碼 SILVERPALACE1214（至 12-22 00:59 KST）"
+        "ko": "쿠폰 SILVERPALACE1214 (만료 12-22 00:59)",
+        "en": "Coupon SILVERPALACE1214 (expired 22 Dec 00:59 KST)",
+        "zh-Hant": "兌換碼 SILVERPALACE1214（已過期 12-22 00:59 KST）"
        },
        {
         "ko": "리액터 결정 1,600, 온스 30,000, 육성 아이템 7종",
@@ -483,9 +483,9 @@
     {
      "type": "note",
      "text": {
-      "ko": "쿠폰 보상과 기한은 공식 출시 방송과 교환 코드 페이지 기준입니다. 코드는 캐릭터당 1회만 쓸 수 있습니다.",
-      "en": "Coupon rewards and validity periods are based on the official launch broadcast and the redemption code page. Codes can only be used once per character.",
-      "zh-Hant": "優惠券獎勵與期限以官方上市直播及兌換碼頁面為準。代碼每個角色僅限使用 1 次。"
+      "ko": "쿠폰 보상과 기한은 공식 출시 방송과 교환 코드 페이지 기준입니다. 코드는 캐릭터당 1회만 사용할 수 있으며, SILVERPALACE1214는 2026-12-22 00:59(KST)에 만료되었습니다.",
+      "en": "Coupon rewards and validity periods are based on the official launch broadcast and the redemption code page. Codes can only be used once per character, and SILVERPALACE1214 expired on December 22, 2026, 00:59 (KST).",
+      "zh-Hant": "優惠券獎勵與期限以官方上市直播及兌換碼頁面為準。代碼每個角色僅限使用 1 次，兌換碼 SILVERPALACE1214 已於 2026 年 12 月 22 日 00:59(KST) 過期。"
      }
     }
    ]

@@ -971,9 +971,9 @@
        "zh-Hant": "限定角色的累積次數會繼承至下一個限定角色公演。"
       },
       {
-       "ko": "쿠폰 SILVERPALACE1214은 2026년 12월 22일 00:59(KST)까지 쓸 수 있고, 리액터 결정 1,600개를 포함합니다.",
-       "en": "Coupon SILVERPALACE1214 runs until 00:59 KST on 22 December 2026 and includes 1,600 Reactor Crystals.",
-       "zh-Hant": "兌換碼 SILVERPALACE1214 可使用至 2026 年 12 月 22 日 00:59（KST），內含 1,600 個 Reactor 結晶。"
+       "ko": "쿠폰 SILVERPALACE1214는 2026년 12월 22일 00:59(KST)에 만료되었습니다(만료 전 리액터 결정 1,600개 지급).",
+       "en": "Coupon SILVERPALACE1214 expired at 00:59 KST on December 22, 2026; before that it included 1,600 Reactor Crystals.",
+       "zh-Hant": "兌換碼 SILVERPALACE1214 已於 2026-12-22 00:59（KST）過期，過期前可獲得 1,600 個 Reactor 結晶。"
       }
      ]
     },
