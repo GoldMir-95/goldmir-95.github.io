@@ -19,11 +19,13 @@ export async function generateMetadata({ params, guide }: {
   guide?: GuideDetail;
 }) {
   const { slug } = await params;
-  return buildOgMetadata({
+  const base = buildOgMetadata({
     title: guide ? `${guide.title} — NEXA 가이드` : `NEXA 가이드 ${slug}`,
     description: guide?.summary ?? "단계별로 따라 하는 게임 가이드. 목차로 원하는 부분부터 읽어 보세요.",
     type: "article",
   });
+  // 207-A: 가이드 본문이 없는 미완성 placeholder 페이지(Vercel)는 검색 색인에서 제외한다.
+  return guide ? base : { ...base, robots: { index: false, follow: false } };
 }
 
 export default async function GuidePage({ params, guide }: {

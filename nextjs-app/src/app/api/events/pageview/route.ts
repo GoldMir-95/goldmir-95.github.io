@@ -188,7 +188,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     };
     const record = await recordPageView(pageView);
     return NextResponse.json(
-      { ...base, stored: record.stored, storage: record.storage, pii_blocked: false },
+      // 207-A: 저장 실패 원인을 응답 error_code 로 노출한다(supabase_timeout·supabase_check_violation 등).
+      { ...base, stored: record.stored, storage: record.storage, error_code: record.error_code, pii_blocked: false },
       { status: 202, headers: NO_STORE },
     );
   } catch {

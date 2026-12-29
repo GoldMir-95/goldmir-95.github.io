@@ -5,10 +5,14 @@ import { buildOgMetadata } from "../../lib/og-meta";
 import { EmptyState } from "../_empty";
 import { LocalMinimalTips } from "../../components/MinimalTipsSection"; // 151-B 한줄 팁(게이트 기본 OFF)
 
-export const metadata = buildOgMetadata({
-  title: "TFT 덱 티어 — 고밀도 테이블",
-  description: "덱 티어·평균 순위·픽률을 한 표에서 비교하고, 시너지·코스트 기준으로 피벗해 보세요.",
-});
+export const metadata = {
+  ...buildOgMetadata({
+    title: "TFT 덱 티어 — 고밀도 테이블",
+    description: "덱 티어·평균 순위·픽률을 한 표에서 비교하고, 시너지·코스트 기준으로 피벗해 보세요.",
+  }),
+  // 207-A: 덱 데이터가 비어 있는 미완성 placeholder 페이지(Vercel)는 검색 색인에서 제외한다.
+  robots: { index: false, follow: false },
+};
 
 export interface TftDeck {
   id: string;
