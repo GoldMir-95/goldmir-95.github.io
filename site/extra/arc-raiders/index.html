@@ -866,7 +866,8 @@
     html[data-nxs-game="arc-raiders"] .arc-intro summary { padding-block: 6px; }
 
     /* 무기 표 상단: 검색+정렬/보기 한 줄 유지 */
-    html[data-nxs-game="arc-raiders"] .arc-topbar .search { flex: 1 1 92px; min-width: 0; }
+    html[data-nxs-game="arc-raiders"] .arc-topbar .search { flex: 1 1 124px; min-width: 0; } /* 202-B: 플레이스홀더 말줄임 해소 */
+    html[data-nxs-game="arc-raiders"] .arc-topbar .search input { width: 100%; }
     html[data-nxs-game="arc-raiders"] .arc-topbar .search input { min-width: 0; }
     html[data-nxs-game="arc-raiders"] .arc-sort-wrap > span { display: none; }
     html[data-nxs-game="arc-raiders"] .arc-sort-wrap select { padding: 4px 6px; }
@@ -1067,6 +1068,10 @@
     }
     html[data-nxs-game="arc-raiders"] .wname .weapon-icon { width: 60px; height: 32px; }
   }
+  /* 202-B: 하단 카드에서 티어 배지 제거로 섹션 높이 228→218px(@390 실측) — 예약값 동기화 */
+  @media (max-width: 640px) {
+    html[data-nxs-game="arc-raiders"] [data-nx166-slot] { min-height: 218px; }
+  }
   @media (max-width: 560px) {
     html[data-nxs-game="arc-raiders"] .wthead-main,
     html[data-nxs-game="arc-raiders"] .wdetail {
@@ -1157,7 +1162,7 @@
         <div class="arc-topbar">
           <label class="search">
             <span aria-hidden="true">⌕</span>
-            <input id="wq" type="search" placeholder="무기 검색 (케틀, 앤빌, ㅇㅂ, anvil…)" aria-label="무기 검색" aria-describedby="cmp-help" autocomplete="off">
+            <input id="wq" type="search" placeholder="무기·초성 검색" title="예: 케틀, 앤빌, ㅇㅂ, anvil" aria-label="무기 검색 (케틀, 앤빌, 초성, 영문 가능)" aria-describedby="cmp-help" autocomplete="off">
           </label>
           <label class="arc-sort-wrap"><span>정렬</span>
             <select id="f-sort-sel" aria-label="무기 정렬 기준" onchange="setSort(this.value)">

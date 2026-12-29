@@ -25,7 +25,8 @@ html[data-nxs-game="lol"] .mod.neg::before{content:"하향 "}
 @media (max-width:760px){.nh-card-name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
 
 /* 132-B(4) 리딤코드/도구: 필터칩·D-7·복사토스트·접힘은 기존, 터치·대비 마감 */
-html[data-nxs-game="codes"] .chip,html[data-nxs-game="codes"] .dday{min-height:44px}
+html[data-nxs-game="codes"] .chip{min-height:44px} /* 202-B: .dday는 비인터랙티브 배지 — 44px 강제 시 높이 44로 줄바꿈 판정(verify_ux_standards) */
+html[data-nxs-game="codes"] .dday{min-height:0;line-height:1.35;white-space:nowrap}
 html[data-nxs-game="codes"] .dday[data-u="soon"]{font-weight:900}
 .tc .tc-result,.tc [data-component="ToolResult"]{color:var(--nx-text,#1a2233)}
 .tc button,.tc a.tc-btn{min-height:44px}

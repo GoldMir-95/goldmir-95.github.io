@@ -555,6 +555,20 @@
   .b069-top{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;width:48px;height:48px;border-radius:50%;border:1px solid var(--line-2);background:var(--panel);color:var(--text);font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)}
   .b069-top[hidden]{display:none}
   /* 070-B: 겹치는 덱 피하기 · 덱 한 판 메모 복사 (밝고 심플) */
+  /* 202-B: 추천 카드 → 덱 행 스크롤·펼침 하이라이트 + 유닛·아이템 호버 툴팁 */
+  .deck{scroll-margin-top:118px}
+  .deck.is-flash{outline:2px solid var(--gold-2);outline-offset:2px}
+  .dk-unit,.dk-item{position:relative}
+  .dk-unit{pointer-events:auto}
+  .dk-unit[data-tip]::after,.dk-item[data-tip]::after,.dk-more[data-tip]::after{
+    content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 6px);
+    transform:translateX(-50%) translateY(2px);z-index:30;pointer-events:none;
+    padding:4px 8px;border-radius:7px;background:#14161c;color:#f4f6fb;
+    font-size:12px;font-weight:700;line-height:1.35;white-space:nowrap;
+    box-shadow:0 8px 20px -8px rgba(0,0,0,.55);opacity:0;transition:opacity .12s ease,transform .12s ease}
+  .dk-unit[data-tip]:hover::after,.dk-item[data-tip]:hover::after,.dk-item[data-tip]:focus-visible::after,.dk-more[data-tip]:hover::after{
+    opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion:reduce){.dk-unit[data-tip]::after,.dk-item[data-tip]::after{transition:none}}
   .b070-contest{margin:10px 0 2px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel-2);min-width:0}
   .b070-contest h3{font-size:13px;margin:0 0 4px}
   .b070-contest h3 small{font-size:11.5px;color:var(--muted);font-weight:600;margin-left:6px}
@@ -5408,6 +5422,23 @@
     renderDecks();
     focusChip('#deck-rows .dk-expand[data-expand="' + id + '"]');
   }
+  /* 202-B: 추천 결과 카드 클릭 → 메타 덱 탭·티어표로 전환, 필터에 가려졌으면
+     필터를 풀고 해당 덱 행 아코디언을 펼쳐 자동 스크롤+하이라이트한다. */
+  function gotoDeckRow(id) {
+    if (!deckById(id)) return;
+    if (typeof setTab === 'function') setTab('decks');
+    if (typeof setSubTab === 'function') setSubTab('decks', 'tier');
+    if (!decks().some(function (d) { return d.id === id; })) resetDeckFilters();
+    state.expanded[id] = true;
+    renderDecks();
+    var row = document.querySelector('#deck-rows .deck[data-id="' + id + '"]');
+    if (!row) return;
+    row.classList.add('is-flash');
+    if (row.scrollIntoView) row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var btn = row.querySelector('.dk-expand');
+    if (btn && btn.focus) btn.focus({ preventScroll: true });
+    setTimeout(function () { row.classList.remove('is-flash'); }, 1800);
+  }
   /* 아코디언: 기존 데이터(early·plan·lv·itemOrder·board)만 사용, 없는 항목은 섹션 자체를 숨김 */
   /* 138-B: traits_meta(icon_url·count·short_label) → [아이콘+숫자/짧은라벨], 이미지 실패 시 텍스트만 남김 */
   function traitChip(m) {
@@ -5491,12 +5522,12 @@
       var shown = d.units.slice(0, 8);
       var units = shown.map(function (u) {
         var isCarry = u.n === d.carry;
-        return '<span class="dk-unit' + (isCarry ? ' is-carry' : '') + '" title="'
+        return '<span class="dk-unit' + (isCarry ? ' is-carry' : '') + '" data-tip="'
           + esc(u.n) + (isCarry ? ' · 캐리' : '') + (u.star === 3 ? ' · 3성' : '') + '">'
           + champIco(u.n, u.c, '', u.cost)
           + (u.star === 3 ? '<span class="dk-star" aria-hidden="true">★3</span>' : '') + '</span>';
       }).join('') + (d.units.length > shown.length
-        ? '<span class="dk-more" title="' + esc(d.units.slice(shown.length).map(function (u) { return u.n; }).join(', ')) + '">+' + (d.units.length - shown.length) + '</span>' : '');
+        ? '<span class="dk-more" data-tip="' + esc(d.units.slice(shown.length).map(function (u) { return u.n; }).join(', ')) + '">+' + (d.units.length - shown.length) + '</span>' : '');
       var syn = '<span class="dk-syn" role="img" aria-label="시너지 ' + esc((d.traits_meta || []).map(function (m) { return m.short_label; }).join(', ') || d.traits.join(', ')) + '" title="' + esc(d.traits.join(' · ')) + '">'
         + traitChips(d, 3)
         + (d.traits.length > 3 ? '<i class="dk-syn-more" aria-hidden="true">+' + (d.traits.length - 3) + '</i>' : '')
@@ -5508,7 +5539,7 @@
         if (!name) return '<span class="dk-slot-empty" aria-hidden="true">·</span>';
         var on = !!(peek && peek.deck === d.id && peek.name === name);
         return '<button type="button" class="dk-item" data-item-deck="' + esc(d.id) + '" data-item-name="' + esc(name) + '"'
-          + ' aria-pressed="' + on + '" aria-label="' + esc(d.carry) + ' 아이템 ' + esc(name) + ' — 이름 확인" title="' + esc(name) + '"'
+          + ' aria-pressed="' + on + '" aria-label="' + esc(d.carry) + ' 아이템 ' + esc(name) + ' — 이름 확인" data-tip="' + esc(name) + '"'
           + ' onclick="toggleDeckItem(this.getAttribute(\'data-item-deck\'), this.getAttribute(\'data-item-name\'))">'
           + itemIco('', name, '') + '</button>';
       }).join('');
@@ -6139,10 +6170,10 @@
     var fit=m1aDeckFit(b069Inv).slice(0,3);
     if(fit.length){
       html+='<h3>이 재료가 바로 닿는 메타 덱</h3><div class="m1a-deckfit">'
-        +fit.map(function(r){ return '<button type="button" data-m1a-deck="'+esc(r.id)+'" aria-label="'+esc(r.name)+' 상세 열기">'
+        +fit.map(function(r){ return '<button type="button" data-m1a-deck="'+esc(r.id)+'" aria-label="'+esc(r.name)+' 덱 행 펼치기">'
           +'<span class="sc">'+r.can+'/'+r.total+'개 가능</span><b>'+esc(r.name)+'</b> <small>'+esc(r.tier)+' 티어</small>'
           +'<p>바로 만들 수 있는 덱 아이템: '+esc(r.canNames.join(' · '))+'</p></button>'; }).join('')
-        +'</div><p class="b069-note">덱 유닛 아이템 칸 중 지금 재료로 완성되는 개수 기준입니다(19.2 메타 덱 11종).</p>';
+        +'</div><p class="b069-note">덱 유닛 아이템 칸 중 지금 재료로 완성되는 개수 기준입니다(19.2 메타 덱 11종). 카드를 누르면 해당 덱 행이 펼쳐집니다.</p>';
     }
     if(near.length){
       var byMiss={};
@@ -6166,7 +6197,7 @@
         b069Inv[k]=Math.min(6,(b069Inv[k]||0)+1); m1aInvFromLink=false;
         b069Write(B069_INV_KEY,b069Inv); b069RenderInv(); }); });
     Array.prototype.forEach.call(out.querySelectorAll('[data-m1a-deck]'),function(b){
-      b.addEventListener('click',function(){ openDeck(b.getAttribute('data-m1a-deck')); }); });
+      b.addEventListener('click',function(){ gotoDeckRow(b.getAttribute('data-m1a-deck')); }); });
   }
   function b069ClearInv(){ D.components.forEach(function(c){ b069Inv[c.k]=0; });
     b069Write(B069_INV_KEY,b069Inv); b069RenderInv(); }
@@ -6230,7 +6261,7 @@
     } else {
       var top=b070ContestRank(b070Taken,D.decks).slice(0,3);
       html+='<div class="b070-recs">'+top.map(function(r,i){ var d=deckById(r.id);
-        return '<button type="button" class="b070-rec" data-b070-rec="'+esc(d.id)+'" aria-label="'+esc(d.name)+' 상세 열기">'
+        return '<button type="button" class="b070-rec" data-b070-rec="'+esc(d.id)+'" aria-label="'+esc(d.name)+' 덱 행 펼치기">'
           +'<span class="sc">'+(i+1)+'순위</span><b>'+esc(d.name)+'</b> <small>'+esc(d.tier)+' 티어 · 평균 등수 '+esc(d.stats.avg)+'</small>'
           +(r.overlap.length
             ? '<p>겹치는 핵심 유닛: '+esc(r.overlap.join(' · '))+' ('+r.overlap.length+'명)</p>'
@@ -6250,7 +6281,7 @@
       });
     });
     Array.prototype.forEach.call(box.querySelectorAll('[data-b070-rec]'),function(b){
-      b.addEventListener('click',function(){ openDeck(b.getAttribute('data-b070-rec')); });
+      b.addEventListener('click',function(){ gotoDeckRow(b.getAttribute('data-b070-rec')); });
     });
   }
   function b070DeckMemo(d){
@@ -6310,7 +6341,7 @@
     } else {
       var top=b071UnitRank(b071Owned,D.decks).slice(0,3);
       html+='<div class="b071-recs">'+top.map(function(r,i){ var d=deckById(r.id);
-        return '<button type="button" class="b071-rec" data-b071-deck="'+esc(d.id)+'" aria-label="'+esc(d.name)+' 상세 열기">'
+        return '<button type="button" class="b071-rec" data-b071-deck="'+esc(d.id)+'" aria-label="'+esc(d.name)+' 덱 행 펼치기">'
           +'<span class="sc">'+(i+1)+'순위 · '+r.score+'점</span><b>'+esc(d.name)+'</b> <small>'+esc(d.tier)+' 티어 · 평균 등수 '+esc(d.stats.avg)+'</small>'
           +(r.coreHit.length?'<p class="good">핵심 유닛 보유: '+esc(r.coreHit.join(' · '))+'</p>':'')
           +(r.otherHit.length?'<p>그 외 구성원 보유: '+esc(r.otherHit.join(' · '))+'</p>':'')
@@ -6339,7 +6370,7 @@
       });
     });
     Array.prototype.forEach.call(box.querySelectorAll('[data-b071-deck]'),function(b){
-      b.addEventListener('click',function(){ openDeck(b.getAttribute('data-b071-deck')); });
+      b.addEventListener('click',function(){ gotoDeckRow(b.getAttribute('data-b071-deck')); });
     });
   }
   function b071ComponentRank(compKey, decks, items){
@@ -6376,7 +6407,7 @@
       var comp=compByKey(b071Comp);
       var top=b071ComponentRank(b071Comp,D.decks,D.items).slice(0,3);
       html+='<div class="b071-recs">'+top.map(function(r,i){ var d=deckById(r.id);
-        return '<button type="button" class="b071-rec" data-b071-cdeck="'+esc(d.id)+'" aria-label="'+esc(d.name)+' 상세 열기">'
+        return '<button type="button" class="b071-rec" data-b071-cdeck="'+esc(d.id)+'" aria-label="'+esc(d.name)+' 덱 행 펼치기">'
           +'<span class="sc">'+(i+1)+'순위 · 재료 '+r.count+'개</span><b>'+esc(d.name)+'</b> <small>'+esc(d.tier)+' 티어 · 평균 등수 '+esc(d.stats.avg)+'</small>'
           +'<p class="good">'+esc(comp?comp.n:b071Comp)+' 쓰는 핵심 아이템: '+esc(r.hits.join(' · '))+'</p>'
           +'<p>캐리 '+esc(d.carry)+' · '+esc(d.tempo)+'</p></button>';
@@ -6392,7 +6423,7 @@
       });
     });
     Array.prototype.forEach.call(box.querySelectorAll('[data-b071-cdeck]'),function(b){
-      b.addEventListener('click',function(){ openDeck(b.getAttribute('data-b071-cdeck')); });
+      b.addEventListener('click',function(){ gotoDeckRow(b.getAttribute('data-b071-cdeck')); });
     });
   }
 
@@ -6444,7 +6475,7 @@
       var from=deckById(b072From);
       var top=b072PivotRank(b072From,D.decks).slice(0,3);
       html+=top.length?'<div class="b072-recs">'+top.map(function(r,i){ var d=deckById(r.id);
-          return '<button type="button" class="b072-rec" data-b072-pdeck="'+esc(d.id)+'" aria-label="'+esc(d.name)+' 상세 열기">'
+          return '<button type="button" class="b072-rec" data-b072-pdeck="'+esc(d.id)+'" aria-label="'+esc(d.name)+' 덱 행 펼치기">'
             +'<span class="sc">'+(i+1)+'순위 · '+r.score+'점</span><b>'+esc(d.name)+'</b> <small>'+esc(d.tier)+' 티어 · 평균 등수 '+esc(d.stats.avg)+'</small>'
             +(r.sharedCore.length?'<p class="good">핵심 유닛 그대로: '+esc(r.sharedCore.join(' · '))+'</p>':'')
             +(r.sharedUnits.length?'<p>그 외 구성원 겹침: '+esc(r.sharedUnits.join(' · '))+'</p>':'')
@@ -6464,7 +6495,7 @@
       });
     });
     Array.prototype.forEach.call(box.querySelectorAll('[data-b072-pdeck]'),function(b){
-      b.addEventListener('click',function(){ openDeck(b.getAttribute('data-b072-pdeck')); });
+      b.addEventListener('click',function(){ gotoDeckRow(b.getAttribute('data-b072-pdeck')); });
     });
   }
   function b072AugDecks(augName, decks){
@@ -6500,7 +6531,7 @@
     if(b072Aug){
       var rows=b072AugDecks(b072Aug,D.decks);
       html+='<div class="b072-recs">'+rows.map(function(r,i){ var d=deckById(r.id);
-        return '<button type="button" class="b072-rec" data-b072-adeck="'+esc(d.id)+'" aria-label="'+esc(d.name)+' 상세 열기">'
+        return '<button type="button" class="b072-rec" data-b072-adeck="'+esc(d.id)+'" aria-label="'+esc(d.name)+' 덱 행 펼치기">'
           +'<span class="sc">'+(i+1)+'순위</span><b>'+esc(d.name)+'</b> <small>'+esc(d.tier)+' 티어 · 평균 등수 '+esc(d.stats.avg)+' · 순방 '+esc(d.stats.top4)+'</small>'
           +(r.why?'<p class="good">왜 이 덱 · '+esc(r.why)+'</p>':'')
           +'<p>캐리 '+esc(d.carry)+' · '+esc(d.tempo)+'</p></button>';
@@ -6512,7 +6543,7 @@
       b.addEventListener('click',function(){ b072Aug=b.getAttribute('data-b072-aug'); b072RenderAug(); });
     });
     Array.prototype.forEach.call(box.querySelectorAll('[data-b072-adeck]'),function(b){
-      b.addEventListener('click',function(){ openDeck(b.getAttribute('data-b072-adeck')); });
+      b.addEventListener('click',function(){ gotoDeckRow(b.getAttribute('data-b072-adeck')); });
     });
   }
 
@@ -6811,6 +6842,7 @@
   b071RenderUnits(); b071RenderComp(); /* 071-B */
   b072RenderPivot(); b072RenderAug(); /* 072-B */
   b073RenderStyle(); /* 073-B */
+  b069RenderShelf(); b069RenderInv(); /* 202-B: 보유 재료·추천 덱 초기 렌더 누락 수리 */
   m1aRenderMatrix(); /* M1-A */
 
   m1aApplyHash(); /* M1-A: 기존 #deck-<id>·#tab-<탭> 호환 + 공유 파라미터 */
