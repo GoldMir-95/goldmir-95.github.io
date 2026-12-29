@@ -32,6 +32,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LOL_DIR = ROOT / "data" / "lol"
 AUG_PATH = LOL_DIR / "aram-augments.json"
+IMAGE_REGISTRY = ROOT / "data" / "image-registry.json"
 SCORES_PATH = LOL_DIR / "aram-augment-scores.json"
 LIVE_PATH = LOL_DIR / "champion-live-tier.json"
 DUO_PATH = LOL_DIR / "duo-synergy.json"
@@ -97,6 +98,7 @@ class AramAugmentsSsotTests(unittest.TestCase):
         cls.augs = cls.doc["augments"]
         cls.hub = hub_lol_data()
         cls.solo = load(LOL_DIR / "solo-snapshot.json")
+        cls.allowed_cdn = set(load(IMAGE_REGISTRY)["hosts"]["allowed_cdn"])
 
     def test_counts_match_live_snapshot(self):
         d = self.doc
@@ -142,7 +144,9 @@ class AramAugmentsSsotTests(unittest.TestCase):
             self.assertIsInstance(a["pick_rate"], (int, float))
             self.assertGreaterEqual(a["pick_rate"], 0.0)
             self.assertLessEqual(a["pick_rate"], 100.0)
-            self.assertTrue(a["icon_url"].startswith("https://jeungba.gg/img/thumbs/augments/"))
+            # 216-A: 증바GG 아이콘(jeungba.gg)은 allowed_cdn 이 아니어서 외부 핫링크 금지 — icon_url=null · icon_source=null
+            self.assertIsNone(a["icon_url"], a["name"])
+            self.assertIsNone(a["icon_source"], a["name"])
             self.assertTrue(a["initials"])
             self.assertIsInstance(a["categories"], list)
             # 증바GG 분류 칸이 비어 있는 증강(예: 헤비·요새화)은 categories=[] 로 정직하게 둔다
@@ -160,6 +164,20 @@ class AramAugmentsSsotTests(unittest.TestCase):
         self.assertEqual(lp_aug["best_champs"], ["camille", "ambessa", "fiora", "ekko"])
         self.assertEqual(lp_aug["lolps"]["recommended_champs"], ["피오라", "자헨", "헤카림"])
         self.assertIn("원거리", lp_aug["lolps"]["classes"])
+
+    def test_no_icon_url_outside_allowed_cdn(self):
+        # 허가 호스트 계약: icon_url 이 있다면 data/image-registry.json allowed_cdn 호스트만 (현재는 전부 null)
+        for a in self.augs:
+            if a["icon_url"] is not None:
+                host = re.sub(r"^https?://([^/]+)/.*$", r"\1", a["icon_url"])
+                self.assertIn(host, self.allowed_cdn, f"{a['name']} icon_url 미허가 호스트 {host}")
+        self.assertEqual(self.doc["counts"]["with_icon"], 0)
+        self.assertEqual(sum(1 for a in self.augs if a["icon_url"]), 0)
+        raw = AUG_PATH.read_text(encoding="utf-8")
+        self.assertNotIn("jeungba.gg/img/", raw)
+        # 남은 jeungba.gg 는 이미지가 아닌 근거 페이지 인용 URL(source.primary/sources[0]) 뿐
+        self.assertTrue(self.doc["source"]["primary"]["url"].startswith("https://jeungba.gg/"))
+        self.assertTrue(self.doc["source"]["sources"][0]["url"].startswith("https://jeungba.gg/"))
 
     def test_choseong_and_alias_index(self):
         idx = self.doc["initial_index"]

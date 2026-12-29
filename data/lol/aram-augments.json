@@ -80,7 +80,7 @@
         ]
       }
     ],
-    "notes": "증강 이름·등급·티어·순위·픽률·분류·잘 맞는 챔피언·시너지 증강은 증바GG 2026-12-29(패치 26.24) 표를 그대로 옮겼다. 효과 원문은 기존 #lol-data 83종은 증바GG 12-26 정밀 원문을 유지하고, 나머지는 LOL.PS 26.24 원문(235종 중 152종), LOL.PS 에 없는 4종(헤비·스래시·파워·둠)은 증바GG 1줄 요약을 썼다(effect_source 로 구분). LOL.PS 의 'lolps.tier' 는 증바GG 티어와 다른 별도 출처의 라이브 티어로, 비율이 달라 대체하지 않고 교차 기록만 했다. 픽률은 증바GG 한국 서버 표기(소수 1자리 %) 그대로다. 티어 셀이 비어 있는 1종(더욱 굳건한 태세)은 tier=null 로 정직하게 둔다."
+    "notes": "증강 이름·등급·티어·순위·픽률·분류·잘 맞는 챔피언·시너지 증강은 증바GG 2026-12-29(패치 26.24) 표를 그대로 옮겼다. 효과 원문은 기존 #lol-data 83종은 증바GG 12-26 정밀 원문을 유지하고, 나머지는 LOL.PS 26.24 원문(235종 중 152종), LOL.PS 에 없는 4종(헤비·스래시·파워·둠)은 증바GG 1줄 요약을 썼다(effect_source 로 구분). LOL.PS 의 'lolps.tier' 는 증바GG 티어와 다른 별도 출처의 라이브 티어로, 비율이 달라 대체하지 않고 교차 기록만 했다. 픽률은 증바GG 한국 서버 표기(소수 1자리 %) 그대로다. 티어 셀이 비어 있는 1종(더욱 굳건한 태세)은 tier=null 로 정직하게 둔다. 아이콘(icon_url)은 증바GG 썸네일 주소를 쓰지 않는다 — jeungba.gg 는 data/image-registry.json hosts.allowed_cdn 이 아니어서 외부 핫링크 금지 원칙에 어긋난다. 239종 전부 icon_url=null · icon_source=null 로 정직하게 비우고 UI 는 텍스트 라벨 폴백을 쓴다(216-A). source.primary.url · source.sources[0].url 의 jeungba.gg 2건은 아이콘이 아니라 증강 도감 근거 페이지 인용 링크다."
   },
   "initial_index": {
     "rule": "정식명·별칭의 한글 음절을 초성(ㄱ~ㅎ)으로, 영문·숫자는 소문자 그대로 남긴 문자열. 부분 문자열 검색용.",
@@ -2000,6 +2000,7 @@
     "with_lolps_id": 235,
     "with_effect": 239,
     "with_alias": 239,
+    "with_icon": 0,
     "effect_source": {
       "증바GG 2026-12-26": 83,
       "LOL.PS 2026-12-29": 152,
@@ -2032,8 +2033,8 @@
       "alias_initials": {
         "붐베": "ㅂㅂ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/the-boom-and-the-bass.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "camille",
         "ambessa",
@@ -2106,8 +2107,8 @@
         "기돌": "ㄱㄷ",
         "기본": "ㄱㅂ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/back-to-basics.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "taliyah",
         "ryze",
@@ -2179,8 +2180,8 @@
       "alias_initials": {
         "운무": "ㅇㅁ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/weapon-of-destiny.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "khazix",
         "pyke",
@@ -2248,8 +2249,8 @@
         "mad scientist"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/mad-scientist.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "sion",
         "drmundo",
@@ -2318,8 +2319,8 @@
       "alias_initials": {
         "장충": "ㅈㅊ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/armored-impact.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ksante",
         "rammus",
@@ -2375,8 +2376,8 @@
         "escape plan"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/escape-plan.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "locke",
         "singed",
@@ -2446,8 +2447,8 @@
         "꿀벌": "ㄲㅂ",
         "벌이다": "ㅂㅇㄷ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/bees.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "malzahar",
         "velkoz",
@@ -2519,8 +2520,8 @@
       "alias_initials": {
         "육중": "ㅇㅈ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/blunt-force.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "talon",
         "zed",
@@ -2590,8 +2591,8 @@
         "양잡": "ㅇㅈ",
         "dual wield": "dualwield"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/dual-wield.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "kalista",
         "vayne",
@@ -2653,8 +2654,8 @@
       "alias_initials": {
         "민병": "ㅁㅂ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/homeguard.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "syndra",
         "twistedfate",
@@ -2722,8 +2723,8 @@
       "alias_initials": {
         "궁드라": "ㄱㄷㄹ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/ultra-hydra.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "kled",
         "camille",
@@ -2788,8 +2789,8 @@
         "goliath"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/goliath.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "tahmkench",
         "drmundo",
@@ -2851,8 +2852,8 @@
         "still here"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/still-here.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "kled",
         "olaf",
@@ -2915,8 +2916,8 @@
       "alias_initials": {
         "탱엔": "ㅌㅇ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/tank-engine.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "drmundo",
         "ornn",
@@ -2986,8 +2987,8 @@
         "무반": "ㅁㅂ",
         "infinite recursion": "infiniterecursion"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/infinite-recursion.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "zilean",
         "jayce",
@@ -3066,8 +3067,8 @@
         "거인학살자": "ㄱㅇㅎㅅㅈ",
         "giant slayer": "giantslayer"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/giant-slayer.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "zeri",
         "lillia",
@@ -3138,8 +3139,8 @@
         "eureka"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/eureka.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "karthus",
         "zilean",
@@ -3201,8 +3202,8 @@
         "clown college"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/clown-college.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "talon",
         "khazix",
@@ -3268,8 +3269,8 @@
       "alias_initials": {
         "강심퀘": "ㄱㅅㅋ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/quest-steel-your-heart.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "drmundo",
         "ornn",
@@ -3334,8 +3335,8 @@
         "heavy hitter"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/heavy-hitter.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "drmundo",
         "sett",
@@ -3400,8 +3401,8 @@
       "alias_initials": {
         "그질": "ㄱㅈ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/shadow-runner.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "pyke",
         "shaco",
@@ -3471,8 +3472,8 @@
         "quest wooglets witchcap"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/quest-wooglets-witchcap.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "viktor",
         "syndra",
@@ -3528,8 +3529,8 @@
         "warlock juicebox"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/warlock-juicebox.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "aurelionsol",
         "ryze",
@@ -3591,8 +3592,8 @@
         "transmute prismatic"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/transmute-prismatic.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "khazix",
         "talon",
@@ -3649,8 +3650,8 @@
         "shrink engine"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/shrink-engine.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "zilean",
         "morgana",
@@ -3725,8 +3726,8 @@
         "지옥전도체": "ㅈㅇㅈㄷㅊ",
         "infernal conduit": "infernalconduit"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/infernal-conduit.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "malzahar",
         "brand",
@@ -3798,8 +3799,8 @@
       "alias_initials": {
         "전다무": "ㅈㄷㅁ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/take-em-down-down-down.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "belveth",
         "hecarim",
@@ -3867,8 +3868,8 @@
         "soul siphon"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/soul-siphon.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "samira",
         "aphelios",
@@ -3918,8 +3919,8 @@
         "heavy"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/heavy.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ezreal",
         "twistedfate",
@@ -3955,8 +3956,8 @@
         "tooth fairy"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/tooth-fairy.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "khazix",
         "zed",
@@ -4023,8 +4024,8 @@
         "erosion"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/erosion.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "malzahar",
         "brand",
@@ -4086,8 +4087,8 @@
         "phenomenal evil"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/phenomenal-evil.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "cassiopeia",
         "brand",
@@ -4152,8 +4153,8 @@
       "alias_initials": {
         "폭쇄업": "ㅍㅅㅇ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/upgrade-stormsurge.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "evelynn",
         "leblanc",
@@ -4208,8 +4209,8 @@
         "forged by the master"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/forged-by-the-master.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "katarina",
         "aurelionsol",
@@ -4279,8 +4280,8 @@
       "alias_initials": {
         "검뽑": "ㄱㅃ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/draw-your-sword.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "graves",
         "samira",
@@ -4345,8 +4346,8 @@
         "windspeakers blessing"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/windspeakers-blessing.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "soraka",
         "yuumi",
@@ -4399,8 +4400,8 @@
         "quest icathias fall"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/quest-icathias-fall.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ornn",
         "rammus",
@@ -4454,8 +4455,8 @@
         "튕기는꿀벌": "ㅌㄱㄴㄲㅂ",
         "튕기는벌": "ㅌㄱㄴㅂ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/quest-bouncing-bees.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "draven",
         "ezreal",
@@ -4520,8 +4521,8 @@
         "stackosaurusrex"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/stackosaurusrex.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "aurelionsol",
         "veigar",
@@ -4579,8 +4580,8 @@
         "hand of baron"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/hand-of-baron.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "heimerdinger",
         "taliyah",
@@ -4639,8 +4640,8 @@
       "alias_initials": {
         "황나": "ㅎㄴ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/enchanting-butterflies.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "yuumi",
         "sona",
@@ -4688,8 +4689,8 @@
         "spirit bomb"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/spirit-bomb.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "soraka",
         "milio",
@@ -4736,8 +4737,8 @@
         "blue barrier"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/blue-barrier.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ryze",
         "kassadin",
@@ -4804,8 +4805,8 @@
         "slime time"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/slime-time.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "zac",
         "drmundo",
@@ -4858,8 +4859,8 @@
         "stay resolute"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/stay-resolute.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "zac",
         "alistar",
@@ -4928,8 +4929,8 @@
       "alias_initials": {
         "영포": "ㅇㅍ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/soul-eater.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "rell",
         "leona",
@@ -4976,8 +4977,8 @@
         "wee woo wee woo"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/wee-woo-wee-woo.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "soraka",
         "lulu",
@@ -5025,8 +5026,8 @@
         "sonata"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/sonata.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "yuumi",
         "sona",
@@ -5071,8 +5072,8 @@
         "upgrade immolate"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/upgrade-immolate.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "leona",
         "ornn",
@@ -5119,8 +5120,8 @@
         "salvation"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/salvation.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "lulu",
         "renata",
@@ -5170,8 +5171,8 @@
       "alias_initials": {
         "죽순": "ㅈㅅ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/circle-of-death.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "drmundo",
         "zac",
@@ -5232,8 +5233,8 @@
         "sap magic"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/sap-magic.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "reksai",
         "yorick",
@@ -5292,8 +5293,8 @@
         "omni soul"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/omni-soul.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "jayce",
         "aurelionsol",
@@ -5356,8 +5357,8 @@
       "alias_initials": {
         "빠안": "ㅃㅇ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/swift-and-safe.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "fizz",
         "sylas",
@@ -5425,8 +5426,8 @@
         "spell split"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/spell-split.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "nidalee",
         "blitzcrank",
@@ -5492,8 +5493,8 @@
         "escapade"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/escapade.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "rengar",
         "corki",
@@ -5555,8 +5556,8 @@
         "bonk"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/bonk.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "vayne",
         "nasus",
@@ -5617,8 +5618,8 @@
         "from beginning to end"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/from-beginning-to-end.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "zed",
         "aurora",
@@ -5678,8 +5679,8 @@
         "dont blink"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/dont-blink.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "lillia",
         "singed",
@@ -5745,8 +5746,8 @@
         "fruitify"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/fruitify.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "nami",
         "lulu",
@@ -5793,8 +5794,8 @@
         "tank it or leave it"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/tank-it-or-leave-it.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "yone",
         "yasuo",
@@ -5842,8 +5843,8 @@
       "alias_initials": {
         "정변": "ㅈㅂ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/mind-to-matter.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ryze",
         "kassadin",
@@ -5904,8 +5905,8 @@
         "pressure cooker"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/pressure-cooker.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "sion",
         "zac",
@@ -5958,8 +5959,8 @@
         "big brain"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/big-brain.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "veigar",
         "fiddlesticks",
@@ -6016,8 +6017,8 @@
         "final form"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/final-form.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "kassadin",
         "olaf",
@@ -6077,8 +6078,8 @@
         "goredrink"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/goredrink.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "belveth",
         "graves",
@@ -6142,8 +6143,8 @@
         "deft"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/deft.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "jinx",
         "twitch",
@@ -6196,8 +6197,8 @@
         "lich brain"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/lich-brain.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "vladimir",
         "swain",
@@ -6266,8 +6267,8 @@
       "alias_initials": {
         "신주": "ㅅㅈ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/mystic-punch.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "fiora",
         "hecarim",
@@ -6331,8 +6332,8 @@
         "zealot"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/zealot.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "kayle",
         "azir",
@@ -6402,8 +6403,8 @@
       "alias_initials": {
         "환무": "ㅎㅁ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/ethereal-weapon.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "hecarim",
         "ekko",
@@ -6471,8 +6472,8 @@
         "leg day"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/leg-day.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "singed",
         "lillia",
@@ -6538,8 +6539,8 @@
         "tap dancer"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/tap-dancer.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "kalista",
         "zeri",
@@ -6595,8 +6596,8 @@
       "alias_initials": {
         "천신": "ㅊㅅ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/celestial-body.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "tahmkench",
         "skarner",
@@ -6660,8 +6661,8 @@
         "vulnerability"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/vulnerability.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "gangplank",
         "lucian",
@@ -6723,8 +6724,8 @@
         "no mana no problem"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/no-mana-no-problem.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "rumble",
         "udyr",
@@ -6781,8 +6782,8 @@
       "alias_initials": {
         "거결": "ㄱㄱ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/titans-resolve.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "galio",
         "urgot",
@@ -6846,8 +6847,8 @@
         "transmute chaos"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/transmute-chaos.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "akali",
         "talon",
@@ -6903,8 +6904,8 @@
         "scopiest weapons"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/scopiest-weapons.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "jinx",
         "yunara",
@@ -6957,8 +6958,8 @@
         "scopier weapons"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/scopier-weapons.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "yunara",
         "jinx",
@@ -7014,8 +7015,8 @@
       "alias_initials": {
         "보팔": "ㅂㅍ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/jeweled-bracelet.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "corki",
         "lucian",
@@ -7070,8 +7071,8 @@
         "ravenous bind"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/ravenous-bind.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "leona",
         "swain",
@@ -7131,8 +7132,8 @@
         "twin fire"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/twin-fire.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "smolder",
         "seraphine",
@@ -7195,8 +7196,8 @@
       "alias_initials": {
         "마명": "ㅁㅁ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/marksmage.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "kayle",
         "azir",
@@ -7265,8 +7266,8 @@
         "되풀이": "ㄷㅍㅇ",
         "recursion": "recursion"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/recursion.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "shaco",
         "zilean",
@@ -7336,8 +7337,8 @@
         "fortified"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/fortified.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "reksai",
         "malphite",
@@ -7385,8 +7386,8 @@
         "witchful thinking"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/witchful-thinking.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "lux",
         "ahri",
@@ -7434,8 +7435,8 @@
         "first aid kit"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/first-aid-kit.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "milio",
         "lulu",
@@ -7481,8 +7482,8 @@
         "protein shake"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/protein-shake.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "taric",
         "soraka",
@@ -7538,8 +7539,8 @@
         "spin to win"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/spin-to-win.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "katarina",
         "kayn",
@@ -7599,8 +7600,8 @@
         "dawnbringers resolve"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/dawnbringers-resolve.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "zac",
         "ornn",
@@ -7660,8 +7661,8 @@
         "tripleshot"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/tripleshot.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "cassiopeia",
         "leblanc",
@@ -7727,8 +7728,8 @@
         "ocean soul"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/ocean-soul.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "hwei",
         "swain",
@@ -7788,8 +7789,8 @@
         "flow of spirit"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/flow-of-spirit.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "azir",
         "sivir",
@@ -7849,8 +7850,8 @@
         "outlaws grit"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/outlaws-grit.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ambessa",
         "riven",
@@ -7910,8 +7911,8 @@
         "group hug"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/group-hug.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ivern",
         "lulu",
@@ -7972,8 +7973,8 @@
         "sonic boom"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/sonic-boom.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "yuumi",
         "milio",
@@ -8020,8 +8021,8 @@
         "minionmancer"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/minionmancer.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "heimerdinger",
         "zyra",
@@ -8081,8 +8082,8 @@
         "growth spurt"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/growth-spurt.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "zac",
         "braum",
@@ -8129,8 +8130,8 @@
         "stats on stats"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/stats-on-stats.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "pyke",
         "talon",
@@ -8191,8 +8192,8 @@
         "sound barrier"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/sound-barrier.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ivern",
         "lulu",
@@ -8238,8 +8239,8 @@
         "echo cast"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/echo-cast.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "twistedfate",
         "neeko",
@@ -8294,8 +8295,8 @@
         "donation"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/donation.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "leblanc",
         "naafiri",
@@ -8355,8 +8356,8 @@
         "goldrend"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/goldrend.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "xerath",
         "azir",
@@ -8412,8 +8413,8 @@
         "dont change the channel"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/dont-change-the-channel.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "aurelionsol",
         "nunu"
@@ -8471,8 +8472,8 @@
         "light em up"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/light-em-up.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "kayle",
         "akshan",
@@ -8519,8 +8520,8 @@
         "with haste"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/with-haste.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "vladimir",
         "viktor",
@@ -8586,8 +8587,8 @@
         "heavy is the crown"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/heavy-is-the-crown.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "kaisa",
         "twitch",
@@ -8647,8 +8648,8 @@
         "veil of warding"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/veil-of-warding.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "xayah",
         "quinn",
@@ -8704,8 +8705,8 @@
         "slap around"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/slap-around.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "aatrox",
         "zilean",
@@ -8771,8 +8772,8 @@
         "overflow"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/overflow.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ryze",
         "gangplank"
@@ -8831,8 +8832,8 @@
       "alias_initials": {
         "지형생성": "ㅈㅎㅅㅅ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/terraind.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "trundle"
       ],
@@ -8890,8 +8891,8 @@
         "from downtown"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/from-downtown.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "xerath",
         "velkoz",
@@ -8947,8 +8948,8 @@
         "lil extra help"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/lil-extra-help.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ashe",
         "masteryi",
@@ -8993,8 +8994,8 @@
         "thrash"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/thrash.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ivern",
         "lulu",
@@ -9032,8 +9033,8 @@
         "quest urfs champion"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/quest-urfs-champion.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "varus",
         "kayle",
@@ -9080,8 +9081,8 @@
         "en passant"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/en-passant.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "hecarim",
         "singed",
@@ -9147,8 +9148,8 @@
         "mercys strike"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/mercys-strike.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "sona",
         "bard",
@@ -9208,8 +9209,8 @@
         "porcupine"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/porcupine.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "rammus",
         "sion",
@@ -9254,8 +9255,8 @@
         "power"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/power.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "shaco",
         "soraka",
@@ -9291,8 +9292,8 @@
         "upgrade deaths dance"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/upgrade-deaths-dance.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "weapon-of-destiny",
@@ -9340,8 +9341,8 @@
         "doom"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/doom.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "yuumi",
         "swain",
@@ -9377,8 +9378,8 @@
         "courage of the colossus"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/courage-of-the-colossus.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "leona",
         "nautilus",
@@ -9426,8 +9427,8 @@
         "firefox"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/firefox.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ahri",
         "akali"
@@ -9489,8 +9490,8 @@
         "마법미사일": "ㅁㅂㅁㅅㅇ",
         "magic missile": "magicmissile"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/magic-missile.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "velkoz",
         "xerath",
@@ -9562,8 +9563,8 @@
       "alias_initials": {
         "적능": "ㅈㄴ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/adapt.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "volibear",
         "aurora",
@@ -9627,8 +9628,8 @@
         "보석": "ㅂㅅ",
         "jeweled gauntlet": "jeweledgauntlet"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/jeweled-gauntlet.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "talon",
         "corki",
@@ -9697,8 +9698,8 @@
         "transmute gold"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/transmute-gold.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [],
       "lolps": {
@@ -9754,8 +9755,8 @@
         "데데눈": "ㄷㄷㄴ",
         "데눈": "ㄷㄴ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/biggest-snowball-ever.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "zoe",
         "lissandra",
@@ -9818,8 +9819,8 @@
       "alias_initials": {
         "무대업": "ㅁㄷㅇ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/upgrade-infinity-edge.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "aphelios",
         "jinx",
@@ -9866,8 +9867,8 @@
         "hextech soul"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/hextech-soul.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "multishot",
@@ -9923,8 +9924,8 @@
         "묵직": "ㅁㅈ",
         "묵한": "ㅁㅎ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/big-shot.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "gangplank",
         "smolder",
@@ -9983,8 +9984,8 @@
       "alias_initials": {
         "순수": "ㅅㅅ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/purist-caster.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "jayce",
         "sona",
@@ -10044,8 +10045,8 @@
         "critical rhythm"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/critical-rhythm.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ashe",
         "jinx",
@@ -10091,8 +10092,8 @@
         "typhoon"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/typhoon.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "belveth",
         "masteryi",
@@ -10148,8 +10149,8 @@
       "alias_initials": {
         "징총업": "ㅈㅊㅇ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/upgrade-collector.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "clown-college"
@@ -10192,8 +10193,8 @@
       "alias_initials": {
         "떴징": "ㄸㅈ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/get-jinxed.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "pyke",
         "talon"
@@ -10251,8 +10252,8 @@
         "scoped weapons"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/scoped-weapons.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ashe",
         "tryndamere"
@@ -10303,8 +10304,8 @@
         "double tap"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/double-tap.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "vayne",
         "masteryi",
@@ -10360,8 +10361,8 @@
       "alias_initials": {
         "노저": "ㄴㅈ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/skilled-sniper.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "missfortune",
         "velkoz"
@@ -10425,8 +10426,8 @@
         "one hit wonder"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/one-hit-wonder.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "qiyana",
         "jayce",
@@ -10482,8 +10483,8 @@
         "siphon"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/siphon.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "pursuit-of-power",
@@ -10541,8 +10542,8 @@
       "alias_initials": {
         "궁각": "ㄱㄱ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/ultimate-awakening.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "hecarim",
         "shyvana",
@@ -10603,8 +10604,8 @@
         "blade waltz"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/blade-waltz.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "garen",
         "masteryi",
@@ -10667,8 +10668,8 @@
       "alias_initials": {
         "존야업": "ㅈㅇㅇ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/upgrade-zhonyas.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "fiddlesticks",
         "kennen",
@@ -10724,8 +10725,8 @@
         "its go time"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/its-go-time.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "mosh-monster",
@@ -10780,8 +10781,8 @@
         "cruelty"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/cruelty.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "alistar",
         "nautilus",
@@ -10838,8 +10839,8 @@
         "hellbent"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/hellbent.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "irelia",
         "belveth",
@@ -10899,8 +10900,8 @@
         "lonely warrior"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/lonely-warrior.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "malphite"
       ],
@@ -10958,8 +10959,8 @@
         "all for you"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/all-for-you.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "milio",
         "senna"
@@ -11004,8 +11005,8 @@
         "rabble rousing"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/rabble-rousing.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "soraka",
         "leesin"
@@ -11064,8 +11065,8 @@
         "recoil"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/recoil.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "twistedfate",
         "vex",
@@ -11122,8 +11123,8 @@
         "empyrean promise"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/empyrean-promise.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "lulu",
         "milio"
@@ -11168,8 +11169,8 @@
         "kill secured"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/kill-secured.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "nature-is-healing",
@@ -11230,8 +11231,8 @@
         "stats on stats on stats"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/stats-on-stats-on-stats.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "qiyana"
       ],
@@ -11289,8 +11290,8 @@
         "dive bomber"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/dive-bomber.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "nocturne",
         "karthus",
@@ -11350,8 +11351,8 @@
         "upgrade sheen"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/upgrade-sheen.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "camille",
         "ezreal",
@@ -11411,8 +11412,8 @@
         "critical healing"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/critical-healing.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "senna",
         "nilah"
@@ -11455,8 +11456,8 @@
         "mystic guard"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/mystic-guard.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "yorick",
         "diana"
@@ -11500,8 +11501,8 @@
         "upgrade ravenous hydra"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/upgrade-ravenous-hydra.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ambessa",
         "zaahen",
@@ -11551,8 +11552,8 @@
       "alias_initials": {
         "결대": "ㄱㄷ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/master-of-duality.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "kayle",
         "gwen",
@@ -11613,8 +11614,8 @@
         "symphony of war"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/symphony-of-war.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "belveth",
         "olaf",
@@ -11674,8 +11675,8 @@
         "stuck in here with me"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/stuck-in-here-with-me.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "malphite",
         "olaf",
@@ -11735,8 +11736,8 @@
         "flashy"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/flashy.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "fiddlesticks"
       ],
@@ -11799,8 +11800,8 @@
         "infernal soul"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/infernal-soul.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "double-time",
@@ -11852,8 +11853,8 @@
         "mosh monster"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/mosh-monster.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "aatrox",
         "singed",
@@ -11916,8 +11917,8 @@
       "alias_initials": {
         "차냉": "ㅊㄴ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/ice-cold.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "aurelionsol",
         "singed"
@@ -11979,8 +11980,8 @@
         "get excited"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/get-excited.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ashe"
       ],
@@ -12039,8 +12040,8 @@
         "stats"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/stats.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "adapt",
@@ -12095,8 +12096,8 @@
         "ok boomerang"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/ok-boomerang.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "nidalee",
         "malzahar",
@@ -12155,8 +12156,8 @@
         "upgrade sword of blossoming dawn"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/upgrade-sword-of-blossoming-dawn.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "senna",
         "bard"
@@ -12214,8 +12215,8 @@
         "ominous pact"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/ominous-pact.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "singed",
         "vladimir",
@@ -12271,8 +12272,8 @@
         "impassable"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/impassable.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "rammus"
       ],
@@ -12316,8 +12317,8 @@
         "endless decimation"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/endless-decimation.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "darius",
         "reksai",
@@ -12372,8 +12373,8 @@
         "double defense"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/double-defense.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "lulu",
         "karma"
@@ -12423,8 +12424,8 @@
         "squishy slappy grab"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/squishy-slappy-grab.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "malphite",
         "diana"
@@ -12469,8 +12470,8 @@
         "its critical"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/its-critical.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "ultra-hydra"
@@ -12510,8 +12511,8 @@
         "dashing"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/dashing.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "fizz",
         "riven",
@@ -12577,8 +12578,8 @@
         "empowered by the faithful"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/empowered-by-the-faithful.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "protein-shake",
@@ -12623,8 +12624,8 @@
       "alias_initials": {
         "죽춤": "ㅈㅊ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/totentanz.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "khazix",
         "tristana",
@@ -12684,8 +12685,8 @@
         "third times the harm"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/third-times-the-harm.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "belveth",
         "katarina",
@@ -12732,8 +12733,8 @@
         "juiced"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/juiced.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ezreal"
       ],
@@ -12786,8 +12787,8 @@
         "double time"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/double-time.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ryze",
         "kassadin"
@@ -12841,8 +12842,8 @@
         "earthwake"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/earthwake.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ambessa",
         "riven",
@@ -12905,8 +12906,8 @@
       "alias_initials": {
         "화낙": "ㅎㄴ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/firebrand.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "tickle-monster",
@@ -12948,8 +12949,8 @@
         "overextender"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/overextender.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "jax"
       ],
@@ -13006,8 +13007,8 @@
         "cant touch this"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/cant-touch-this.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "kassadin",
         "katarina",
@@ -13063,8 +13064,8 @@
         "bread and butter"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/bread-and-butter.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "one-hit-wonder",
@@ -13119,8 +13120,8 @@
         "its killing time"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/its-killing-time.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "udyr",
         "fiddlesticks"
@@ -13174,8 +13175,8 @@
         "thread the needle"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/thread-the-needle.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "jeweled-bracelet",
@@ -13225,8 +13226,8 @@
         "arcane axiom"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/arcane-axiom.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "fiddlesticks",
         "kennen",
@@ -13281,8 +13282,8 @@
         "archmage"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/archmage.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "zilean",
         "ashe",
@@ -13341,8 +13342,8 @@
         "ultimate revolution"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/ultimate-revolution.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "karthus",
         "malphite",
@@ -13407,8 +13408,8 @@
         "crimson cobalt"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/crimson-cobalt.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "trundle"
       ],
@@ -13465,8 +13466,8 @@
         "ultimate recursion"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/ultimate-recursion.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "teemo"
       ],
@@ -13524,8 +13525,8 @@
         "pursuit of power"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/pursuit-of-power.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "bonk",
@@ -13581,8 +13582,8 @@
         "pursuit of haste"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/pursuit-of-haste.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "missfortune",
         "shaco"
@@ -13640,8 +13641,8 @@
         "overloaded"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/overloaded.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "qiyana",
         "ryze"
@@ -13699,8 +13700,8 @@
         "pandorasbox"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/pandorasbox.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [],
       "lolps": {
@@ -13760,8 +13761,8 @@
       "alias_initials": {
         "빵치": "ㅃㅊ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/bread-and-cheese.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "missfortune",
         "yuumi",
@@ -13820,8 +13821,8 @@
         "triggered inferno"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/triggered-inferno.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "renekton",
         "ambessa",
@@ -13877,8 +13878,8 @@
         "fey magic"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/fey-magic.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "anivia",
         "katarina",
@@ -13938,8 +13939,8 @@
         "mountainsoul"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/mountainsoul.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "salvation",
@@ -13994,8 +13995,8 @@
         "nightstalking"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/nightstalking.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "blade-waltz",
@@ -14043,8 +14044,8 @@
         "bread and jam"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/bread-and-jam.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "kaisa",
         "sona",
@@ -14103,8 +14104,8 @@
         "shark bait"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/shark-bait.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "nunu"
       ],
@@ -14161,8 +14162,8 @@
         "gift of the drowned"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/gift-of-the-drowned.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "jhin",
         "lucian",
@@ -14209,8 +14210,8 @@
         "rite of ascension"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/rite-of-ascension.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "armored-impact",
@@ -14264,8 +14265,8 @@
       "alias_initials": {
         "궁저": "ㄱㅈ"
       },
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/ultimate-unstoppable.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "ultimate-awakening",
@@ -14316,8 +14317,8 @@
         "snowday"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/snowday.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "biggest-snowball-ever",
@@ -14372,8 +14373,8 @@
         "trusty weapon"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/trusty-weapon.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "multishot",
@@ -14429,8 +14430,8 @@
         "apex inventor"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/apex-inventor.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "reksai"
       ],
@@ -14489,8 +14490,8 @@
         "nature is healing"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/nature-is-healing.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "kill-secured",
@@ -14545,8 +14546,8 @@
         "divine intervention"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/divine-intervention.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "yuumi"
       ],
@@ -14599,8 +14600,8 @@
         "prom queen"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/prom-queen.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "shark-bait",
@@ -14655,8 +14656,8 @@
         "pinball"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/pinball.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "zoe"
       ],
@@ -14713,8 +14714,8 @@
         "chain reaction"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/chain-reaction.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "gragas"
       ],
@@ -14772,8 +14773,8 @@
         "searing dawn"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/searing-dawn.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "take-em-down-down-down",
@@ -14828,8 +14829,8 @@
         "poltergeist"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/poltergeist.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "symphony-of-war",
@@ -14884,8 +14885,8 @@
         "mighty shield"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/mighty-shield.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "pursuit-of-power",
@@ -14940,8 +14941,8 @@
         "hands off the talent"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/hands-off-the-talent.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "light-em-up",
@@ -14984,8 +14985,8 @@
         "pin cushion"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/pin-cushion.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "ashe"
       ],
@@ -15036,8 +15037,8 @@
         "multishot"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/multishot.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "velkoz",
         "ekko"
@@ -15096,8 +15097,8 @@
         "flashbang"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/flashbang.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "flashy",
@@ -15151,8 +15152,8 @@
         "upgrade sundered sky"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/upgrade-sundered-sky.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "en-passant",
@@ -15203,8 +15204,8 @@
         "shrink ray"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/shrink-ray.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "tickle-monster",
@@ -15252,8 +15253,8 @@
         "adaptive ward"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/adaptive-ward.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "crimson-cobalt",
@@ -15308,8 +15309,8 @@
         "holy snowball"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/holy-snowball.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "biggest-snowball-ever",
@@ -15364,8 +15365,8 @@
         "quickstep"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/quickstep.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "swift-and-safe",
@@ -15421,8 +15422,8 @@
         "brass blast"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/brass-blast.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "upgrade-stormsurge",
@@ -15477,8 +15478,8 @@
         "flash 2"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/flash-2.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "flashy",
@@ -15532,8 +15533,8 @@
         "terror"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/terror.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "ultimate-revolution",
@@ -15588,8 +15589,8 @@
         "glass cannon"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/glass-cannon.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "pursuit-of-haste",
@@ -15646,8 +15647,8 @@
         "tickle monster"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/tickle-monster.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "third-times-the-harm",
@@ -15706,8 +15707,8 @@
         "rise"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/rise.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "jeweled-gauntlet",
@@ -15762,8 +15763,8 @@
         "spin me right round"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/spin-me-right-round.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "master-of-duality",
@@ -15812,8 +15813,8 @@
         "surge field"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/surge-field.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "from-beginning-to-end",
@@ -15868,8 +15869,8 @@
         "king me"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/king-me.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [],
       "synergy_augments": [
         "pursuit-of-haste",
@@ -15922,8 +15923,8 @@
         "steadfast presence"
       ],
       "alias_initials": {},
-      "icon_url": "https://jeungba.gg/img/thumbs/augments/steadfast-presence.webp",
-      "icon_source": "증바GG",
+      "icon_url": null,
+      "icon_source": null,
       "best_champs": [
         "rammus",
         "poppy",
