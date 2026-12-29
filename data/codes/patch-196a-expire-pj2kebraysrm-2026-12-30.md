@@ -8,6 +8,7 @@
 > - 패치 파일: `data/codes/patch-196a-expire-pj2kebraysrm-2026-12-30.diff` (sha256 `1d1f6e96fe8e5ad0abc72b2fc956c410e53449bc15ba81ffd79c040dd3be78cb` · 현재 기준 `git apply --check` 통과)
 > - 적용 후 SSOT sha256(예상): `eb063335101b8ec4516c4b3890aaa60f69a3bed3e0e4ae34fb082efa04acfb4b`
 > - 같은 시각 별도 소유 문서: PR #346 `data/codes/coupon-year-end-checklist-2026-12-28.md`(감사 체크리스트) · PR #338 `data/codes/coupon-status-2026-12-28.json`(14:00 스냅샷) — 파일명 충돌 0.
+> - **2026-12-29 09:23 KST 201-A 재검증**: SSOT sha256 `c02c8470eeed093ab33b7d2ad438fb23f30edafa76d65ecab7bbe186afb56edf` · diff sha256 `1d1f6e96fe8e5ad0abc72b2fc956c410e53449bc15ba81ffd79c040dd3be78cb` 그대로 · `git apply --check` 통과 · **아직 미적용**(`PJ2KEBRAYSRM` 은 2026-12-29 23:59:59 KST 까지 유효). 갱신 체크리스트: `data/codes/coupon-year-end-checklist-2026-12-29.md`.
 
 ## 1. 왜 12-30 00:00 KST 이후인가
 
