@@ -6103,7 +6103,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 "sub": self.P.get("site.tagline", lang), "url": self.url(lang, None, "hub"),
                 "badge": self.P.get("search.kind.hub", lang),
                 "img": "", "color": "#ff2e63", "genre": "",
-                "keys": " ".join(["gmeta", "넥사", self.site_name, "hub", "허브",
+                "keys": " ".join(["gmeta", "티어큐", self.site_name, "hub", "허브",
                                   "games", "게임 목록", "홈", "home"]),
             })
             for game in self.games:

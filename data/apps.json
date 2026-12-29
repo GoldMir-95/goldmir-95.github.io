@@ -1189,9 +1189,9 @@
     },
     "my": {
       "name": {
-        "ko": "MY NEXA",
-        "en": "MY NEXA",
-        "zh-Hant": "MY NEXA"
+        "ko": "MY TIERQ",
+        "en": "MY TIERQ",
+        "zh-Hant": "MY TIERQ"
       },
       "image": "img/games/my.webp",
       "states": {
@@ -1201,8 +1201,8 @@
       "since": "2026-12-15",
       "updated": "2026-12-17",
       "aliases": [
-        "MY NEXA",
-        "마이 넥사",
+        "MY TIERQ",
+        "마이 티어큐",
         "개인 대시보드",
         "내 게임",
         "오늘의 할 일",
@@ -1211,7 +1211,7 @@
         "숙제",
         "대시보드",
         "dashboard",
-        "my nexa"
+        "my tierq"
       ],
       "tools": [
         {
