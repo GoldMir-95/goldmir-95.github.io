@@ -900,6 +900,9 @@
       },
       /* 완료 행동(036 최소 스펙): 도구에서 목적을 이룬 순간만 셉니다.
          tool/action 은 slug 형태만 허용하고 원본 입력값은 받지 않습니다. */
+      /* 210-B: search.js 칩 클릭 등 외부 제출 경로가 자사 API search 를 1회 보내는 공개 훅.
+         PII 차단·1500ms 중복 창은 sendSearchEvent 가 그대로 적용합니다. */
+      submitSearch: function (term) { sendSearchEvent(term); },
       trackComplete: function (tool, action) {
         try {
           var t = clean(tool, 40).toLowerCase().replace(/[^a-z0-9-]/g, "");
@@ -968,13 +971,19 @@
         }
         var result = closest(node, "a.quick-result", document.body);
         if (result) {
-          var input = document.querySelector("[data-search-input]");
+          /* 210-B: 결과 클릭도 검색 제출로 셉니다(209-A 핸드오프 — Enter 제출이
+             거의 없어 search_events 가 0행이던 원인). 검색어는 결과와 같은
+             검색 박스에서 읽고, Enter 직후 클릭은 중복 창이 1건으로 접습니다. */
+          var box = result.closest ? result.closest("[data-search-box]") : null;
+          var input = (box && box.querySelector ? box.querySelector("[data-search-input]") : null) ||
+            document.querySelector("[data-search-input]");
           record("search_select", {
             title: clean(result.querySelector ? (result.querySelector(".quick-result-title") || {}).textContent : "", 60),
             href: clean(result.getAttribute("href") || "", 160),
             q: clean(input && input.value, 60).toLowerCase(),
             lang: langOf()
           });
+          if (input && input.value) sendSearchEvent(input.value);
           return;
         }
         var card = closest(node, "[data-slug]", document.body);

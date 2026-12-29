@@ -667,6 +667,18 @@
     writeList(RECENT_KEY, capRecent(list, readPinned()));
   }
 
+  /* 210-B: 칩 클릭 = 검색 제출 1회를 chrome.js 공개 훅으로 보냅니다.
+     chrome.js 자체 칩 핸들러와 겹쳐도 1500ms 중복 창이 1건으로 접고,
+     입력 중(input) 경로는 이 함수를 부르지 않습니다. */
+  function submitSearchEvent(term) {
+    try {
+      var analytics = window.NEXA_ANALYTICS;
+      if (analytics && typeof analytics.submitSearch === "function") {
+        analytics.submitSearch(term);
+      }
+    } catch (error) {}
+  }
+
   function removeRecent(term) {
     writeList(RECENT_KEY, readRecent().filter(function (x) { return x !== term; }));
     if (readPinned().indexOf(term) !== -1) togglePinned(term); /* × 는 고정도 함께 해제 */
@@ -1398,6 +1410,7 @@
         saveRecent(term);
         input.focus();
         runQuery(term);
+        submitSearchEvent(term);
       });
     }
     if (filters) {
@@ -1413,6 +1426,7 @@
           saveRecent(fixed); /* 209-B: 교정 칩도 제출로 보고 최근 검색어에 남깁니다 */
           input.focus();
           runQuery(fixed);
+          submitSearchEvent(fixed);
           return;
         }
         if (node.hasAttribute("data-search-share")) { copyShareLink(node); return; }
@@ -1444,6 +1458,7 @@
         saveRecent(term);
         input.focus();
         runQuery(term);
+        submitSearchEvent(term);
       }
     });
     if (clear) {
@@ -1516,6 +1531,7 @@
       saveRecent(term);
       box.input.focus();
       box.update(term);
+      submitSearchEvent(term);
     });
   });
 
