@@ -1463,6 +1463,10 @@
   @media (prefers-reduced-motion: reduce) {
     html[data-nxs-game="tft"] .tft-tablecard .dk-expand { transition: none !important; }
   }
+  /* 211-B: 재료 클릭 덱 추천 도구 CLS 예약(묶음 A CSS가 덮어쓸 수 있는 낮은 특이도) */
+  .tierq-211b-tft-desc { margin: 0; padding: 12px 14px 0; font-size: 13px; line-height: 1.55; color: var(--text-2); }
+  #tierq-211b-tft { min-height: 380px; }
+  @media (max-width: 640px) { #tierq-211b-tft { min-height: 520px; } }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1470,6 +1474,7 @@
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-164-165b.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-166-167b.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
+<link rel="stylesheet" href="{{BASE}}/assets/css/tierq-211b-tft.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
 </head>
 <body>
@@ -1518,6 +1523,16 @@
 
     <!-- ================= 메타 덱 ================= -->
     <section class="nx-panel" id="view-decks" role="tabpanel" aria-labelledby="tab-decks" data-sub="tier">
+      <!-- 211-B: 보유 재료 클릭 → 메타 덱 추천·전환 가이드(첫 화면 1클릭 도구, 마운트는 tierq-211b-tft.js) -->
+      <div class="nx-card tierq-211b-tft-card" id="tierq-211b-tft-anchor">
+        <div class="nx-ch">
+          <h2>보유 재료로 바로 갈 덱 찾기</h2>
+          <small>재료 클릭 → 덱 추천 · 전환 가이드</small>
+        </div>
+        <p class="tierq-211b-tft-desc">지금 가진 재료 아이템을 누르면 바로 갈 수 있는 메타 덱과 전환 순서를 보여줍니다. 추천 근거는 아래 19.2 메타 덱 11종의 티어·핵심 아이템 정보입니다(2026-12-26 확인 · 분석 보드 4,272,632개).</p>
+        <div id="tierq-211b-tft" class="tierq-211b-tft-tool"></div>
+        <noscript><p class="tierq-211b-tft-desc">이 도구는 자바스크립트가 필요합니다. 아래 메타 덱 티어표에서 덱별 핵심 아이템을 바로 확인할 수 있습니다.</p></noscript>
+      </div>
       <div class="tft-subtabs" role="group" aria-label="메타 덱 보기 전환" data-sub-panel="decks">
         <button type="button" data-sub-key="tier" aria-pressed="true" onclick="setSubTab('decks','tier',true)">티어표</button>
         <button type="button" data-sub-key="tools" aria-pressed="false" onclick="setSubTab('decks','tools',true)">덱 추천 · 전환</button>
@@ -6954,5 +6969,6 @@
 <script src="{{BASE}}/assets/js/nexa-132b.js?v={{BUILD_ID}}" defer></script>
 <script src="{{BASE}}/assets/js/nexa-164-165b.js?v={{BUILD_ID}}" data-game="tft" defer></script>
 <script src="{{BASE}}/assets/js/nexa-166-167b.js?v={{BUILD_ID}}" defer></script>
+<script src="{{BASE}}/assets/js/tierq-211b-tft.js?v={{BUILD_ID}}" defer></script>
 </body>
 </html>
