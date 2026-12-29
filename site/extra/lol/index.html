@@ -1677,6 +1677,10 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   /* 215-B CLS: 1280 비교기 슬롯·상단 높이 예약(JS 렌더 전 빈 컨테이너 붕괴 방지) */
   .cmp-card .cmp-top{min-height:82px;box-sizing:border-box}
   .cmp-card #slots.slots{min-height:196px;box-sizing:border-box;align-content:start}
+  /* 217-B: JS 슬롯 렌더 전후 높이 고정으로 DIV#slots·DIV.cmp-top 시프트 차단 (215-B 예약 상향) */
+  .cmp-card .cmp-top{min-height:96px}
+  .cmp-card #slots.slots{min-height:224px}
+  .cmp-card #slots .slot{min-height:88px;box-sizing:border-box}
   @media (max-width:620px){.cmp-card #slots.slots{min-height:0}.cmp-card .cmp-top{min-height:0}}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/lol-solo.css?v={{BUILD_ID}}">

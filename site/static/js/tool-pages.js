@@ -1253,7 +1253,10 @@
         }).join("");
         var ranked = res.ranked.map(function (r) {
           var a = augMap[r.name];
+          var basis = champ.augBasis && champ.augBasis[r.name];
+          var basisKo = { verified: "실측", editorial: "편집", heuristic: "추정", unscored: "미집계" }[basis] || "";
           return "<li>" + esc(r.name) + " " + r.score + "점(" + lolGradeOf(r.score) + ")" +
+            (basisKo ? " · " + basisKo + " 근거" : "") +
             (a ? " — " + esc(augMeta(a)) : "") + "</li>";
         }).join("");
         var miss = res.missing.length
@@ -1442,6 +1445,57 @@
       }).then(applyExtension).catch(function () { /* embedded 유지 */ });
     }
 
+    /* 217-B: aram-augment-scores SSOT opt-in. data-scores-src/전역이 있을 때만 fetch. */
+    function applyScores(payload) {
+      var rows = Array.isArray(payload) ? payload
+        : (payload && (payload.scores || payload.rows || payload.data)) || null;
+      if (!rows && payload && typeof payload === "object") {
+        rows = [];
+        Object.keys(payload).forEach(function (ck) {
+          var v = payload[ck];
+          if (v && typeof v === "object") Object.keys(v).forEach(function (ak) {
+            var r = v[ak];
+            rows.push(typeof r === "object" ? Object.assign({ champion: ck, augment: ak }, r)
+              : { champion: ck, augment: ak, score: r });
+          });
+        });
+      }
+      /* 실스키마: champions[].augScores{증강:점수} · scoreBasis{증강:basis} */
+      if (payload && Array.isArray(payload.champions)) {
+        var hit = false;
+        payload.champions.forEach(function (pc) {
+          var champ = champMap[pc.name];
+          if (!champ || !pc.augScores) return;
+          champ.augScores = Object.assign({}, champ.augScores || {}, pc.augScores);
+          champ.augBasis = Object.assign({}, champ.augBasis || {}, pc.scoreBasis || {});
+          hit = true;
+        });
+        if (hit) { renderCompare(); return; }
+      }
+      if (!Array.isArray(rows) || !rows.length) return;
+      var touched = false;
+      rows.forEach(function (r) {
+        if (!r || typeof r !== "object") return;
+        var champ = champMap[r.champion || r.champ || r.championName];
+        var augName = r.augment || r.aug || r.augmentName || r.name;
+        var score = r.score != null ? r.score : r.value;
+        if (!champ || !augName || score == null || isNaN(Number(score))) return;
+        champ.augScores = champ.augScores || {};
+        champ.augBasis = champ.augBasis || {};
+        champ.augScores[augName] = Number(score);
+        if (r.scoreBasis || r.basis) champ.augBasis[augName] = r.scoreBasis || r.basis;
+        touched = true;
+      });
+      if (touched) renderCompare();
+    }
+    function useScores(v) {
+      if (typeof v === "string" && v) {
+        if (typeof fetch !== "function") return;
+        fetch(v).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(applyScores).catch(function () { /* embedded 유지 */ });
+      } else if (v) applyScores(v);
+    }
+
     [champSel].concat(pickSels).forEach(function (el) {
       if (el) el.addEventListener("change", renderCompare);
     });
@@ -1469,6 +1523,8 @@
         });
         if (extVal) useExtension(extVal);
         else if (root.dataset && root.dataset.augmentsSrc) fetchExtension(root.dataset.augmentsSrc);
+        if (window.__TIERQ_LOL_SCORES__) useScores(window.__TIERQ_LOL_SCORES__);
+        else if (root.dataset && root.dataset.scoresSrc) useScores(root.dataset.scoresSrc);
       } catch (e) {
         useExtension(window.__TIERQ_LOL_AUGMENTS__);
       }

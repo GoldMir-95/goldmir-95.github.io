@@ -362,3 +362,16 @@ html[data-theme="dark"] .tc-miss214 { background: #3a2e12; color: #fcd34d; borde
 [data-tool-content="lol-aram-augment-tier"] > .nx-cb { min-height: 720px; box-sizing: border-box; }
 [data-tool-content="lol-aram-augment-tier"] .tc-aug-scroll { min-height: 440px; box-sizing: border-box; }
 @media (max-width: 640px) { [data-tool-content="lol-aram-augment-tier"] > .nx-cb { min-height: 640px; } }
+
+/* 217-B CLS 근본 보정: 빠른검색 입력칸(JS 삽입)이 폼 높이를 키우던 시프트를
+   초기 HTML 단계에서 예약한다. .nx-cb min-height만으로는 내부 요소 이동이 남았다. */
+[data-tool-content="lol-aram-augment-tier"] .tc-form { min-height: 132px; align-content: start; box-sizing: border-box; }
+[data-tool-content="lol-aram-augment-tier"] [data-tc-lol-result] { min-height: 11em; }
+[data-tool-content="lol-aram-augment-tier"] .tc-aug-scroll { height: 440px; }
+@media (max-width: 900px) {
+  [data-tool-content="lol-aram-augment-tier"] .tc-form { min-height: 264px; }
+}
+@media (max-width: 640px) {
+  [data-tool-content="lol-aram-augment-tier"] .tc-form { min-height: 264px; }
+  [data-tool-content="lol-aram-augment-tier"] .tc-aug-scroll { height: 440px; }
+}
