@@ -49,13 +49,46 @@
     return card;
   }
 
-  /* --- 165: LoL 카운터 TOP3 --- */
+  /* --- 165: LoL 카운터 TOP3 (실제 초상화 + 승률 막대) --- */
+  var LOL_DD = "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/";
+  function getLolMap() {
+    var m = {};
+    var src = (typeof window !== "undefined" && window.__NEXA_LOL_SOLO_DATA__ && window.__NEXA_LOL_SOLO_DATA__.champions) || [];
+    for (var i = 0; i < src.length; i++) {
+      if (src[i] && src[i].name && src[i].id) m[src[i].name] = src[i].id;
+    }
+    return m;
+  }
+  function makeLolPortrait(name, map, cls) {
+    var wrap = el("span", cls || "nx164-pico");
+    wrap.setAttribute("data-l", String(name || "").charAt(0));
+    var id = map[name];
+    if (id) {
+      var img = document.createElement("img");
+      img.src = LOL_DD + id + ".png";
+      img.alt = "";
+      img.width = 32; img.height = 32;
+      img.loading = "lazy"; img.decoding = "async";
+      img.onerror = function () { this.style.display = "none"; };
+      wrap.appendChild(img);
+    }
+    return wrap;
+  }
   function counterCard() {
     var meta = DATA.counter_meta;
+    var lolMap = getLolMap();
     var card = el("section", "nx164-card");
     card.setAttribute("aria-label", "솔로 랭크 카운터 상성 TOP3");
     var head = el("div", "nx164-head");
-    head.appendChild(el("h2", null, "카운터 상성 TOP3"));
+    var titleWrap = el("div", "nx164-ctitle");
+    var heroIco = el("span", "nx164-pico is-lg");
+    titleWrap.appendChild(heroIco);
+    var titleText = el("div", "nx164-ctext");
+    titleText.appendChild(el("h2", null, "카운터 상성 TOP3"));
+    var laneTag = el("span", "nx164-lane");
+    titleText.appendChild(laneTag);
+    titleWrap.appendChild(titleText);
+    head.appendChild(titleWrap);
     var sel = el("select", "nx164-select");
     sel.setAttribute("aria-label", "챔피언 선택");
     DATA.counters.forEach(function (c, i) {
@@ -68,7 +101,19 @@
     var body = el("div", "nx164-cols");
     card.appendChild(body);
     function render() {
+      if (!Object.keys(lolMap).length) lolMap = getLolMap();
       var c = DATA.counters[Number(sel.value) || 0];
+      heroIco.textContent = "";
+      heroIco.setAttribute("data-l", String(c[0]).charAt(0));
+      var hid = lolMap[c[0]];
+      if (hid) {
+        var himg = document.createElement("img");
+        himg.src = LOL_DD + hid + ".png"; himg.alt = c[0];
+        himg.width = 40; himg.height = 40; himg.loading = "lazy"; himg.decoding = "async";
+        himg.onerror = function () { this.style.display = "none"; };
+        heroIco.appendChild(himg);
+      }
+      laneTag.textContent = c[0] + " · " + c[1] + " 기준";
       body.textContent = "";
       [["어려운 상대", c[2], "nx164-hard"], ["쉬운 상대", c[3], "nx164-easy"]]
         .forEach(function (col) {
@@ -77,9 +122,19 @@
           var ul = el("ul", "nx164-rows");
           col[1].forEach(function (r) {
             var li = el("li");
-            li.appendChild(el("span", "nx164-name", r[0]));
-            li.appendChild(el("span", "nx164-wr", r[1].toFixed(1) + "%"));
-            li.appendChild(el("span", "nx164-games", r[2].toLocaleString("ko-KR") + "판"));
+            li.appendChild(makeLolPortrait(r[0], lolMap, "nx164-pico"));
+            var info = el("div", "nx164-rinfo");
+            var topLine = el("div", "nx164-rtop");
+            topLine.appendChild(el("span", "nx164-name", r[0]));
+            topLine.appendChild(el("span", "nx164-wr", r[1].toFixed(1) + "%"));
+            topLine.appendChild(el("span", "nx164-games", r[2].toLocaleString("ko-KR") + "판"));
+            info.appendChild(topLine);
+            var bar = el("span", "nx164-bar");
+            var fill = document.createElement("i");
+            fill.style.width = Math.max(8, Math.min(100, (r[1] - 35) * 3.1)).toFixed(1) + "%";
+            bar.appendChild(fill);
+            info.appendChild(bar);
+            li.appendChild(info);
             ul.appendChild(li);
           });
           box.appendChild(ul);
@@ -95,13 +150,63 @@
     return card;
   }
 
-  /* --- 165: 실버 팰리스 육성 빌드 요약 --- */
+  /* --- 165: 실버 팰리스 육성 빌드 요약 (캐릭터 초상화 + 한글 스탯 배지) --- */
+  var SILVER_SLUG = {
+    "탐정":"detective","신데렐라":"cinderella","신시아 2세":"cynthia-2","그라티아":"gratia",
+    "렉스":"rex","틴슬리":"tinsley","모르가네":"morgane","알프":"alf","아르고스":"argos",
+    "벤담":"bentham","퍼소":"firtho","로른":"lorin","그림":"grimm","덜커덩 팀장":"kaboom",
+    "블루텅":"skink","구시아":"gucia","코델리아":"cordelia","페시":"feys","수잔":"susan"
+  };
+  var SP_STAT_KO = {
+    "Crit Rate":"치명타 확률","Crit DMG":"치명타 피해","Crit DMG%":"치명타 피해%",
+    "ATK%":"공격력%","Ultimate Charge Efficiency":"필살기 충전 효율",
+    "Break DMG%":"격파 피해%","Break DMG":"격파 피해",
+    "Resonance CRIT Multiplier":"공명 치명타 피해","Resonance Crit Multiplier":"공명 치명타 피해",
+    "Resonance Crit DMG":"공명 치명타 피해","Resonance Crit Rate":"공명 치명타 확률",
+    "Resonance CRIT":"공명 치명타"
+  };
+  function makeStepPills(raw, translate) {
+    var wrap = el("div", "nx164-pills");
+    String(raw || "").split(" > ").forEach(function (tok, idx) {
+      var clean = tok.trim();
+      if (!clean) return;
+      if (idx > 0) wrap.appendChild(el("span", "nx164-sep", "›"));
+      var label = (translate && SP_STAT_KO[clean]) ? SP_STAT_KO[clean] : clean;
+      var chip = el("span", "nx164-pill");
+      chip.appendChild(el("em", null, String(idx + 1)));
+      chip.appendChild(document.createTextNode(label));
+      wrap.appendChild(chip);
+    });
+    return wrap;
+  }
+  function hydrateSilverPortrait(elBox, name) {
+    if (!elBox) return;
+    var slug = SILVER_SLUG[name];
+    var uri = slug && typeof window !== "undefined" && window.SILVER_ICONS && window.SILVER_ICONS[slug];
+    elBox.textContent = "";
+    elBox.setAttribute("data-l", String(name || "").charAt(0));
+    elBox.setAttribute("data-sp-slug", slug || "");
+    if (uri) {
+      var img = document.createElement("img");
+      img.src = uri; img.alt = name; img.width = 56; img.height = 56;
+      img.loading = "lazy"; img.decoding = "async";
+      elBox.appendChild(img);
+    }
+  }
   function buildCard() {
     var meta = DATA.build_meta;
     var card = el("section", "nx164-card");
     card.setAttribute("aria-label", "캐릭터 육성 빌드 요약");
     var head = el("div", "nx164-head");
-    head.appendChild(el("h2", null, "육성 빌드 요약"));
+    var pWrap = el("div", "nx164-sphead");
+    var avatar = el("span", "nx164-spico");
+    pWrap.appendChild(avatar);
+    var pTitle = el("div", "nx164-sptext");
+    pTitle.appendChild(el("h2", null, "육성 빌드 요약"));
+    var subName = el("span", "nx164-spname");
+    pTitle.appendChild(subName);
+    pWrap.appendChild(pTitle);
+    head.appendChild(pWrap);
     var sel = el("select", "nx164-select");
     sel.setAttribute("aria-label", "캐릭터 선택");
     DATA.builds.forEach(function (b, i) {
@@ -117,14 +222,20 @@
     card.appendChild(src);
     function render() {
       var b = DATA.builds[Number(sel.value) || 0];
+      avatar.className = "nx164-spico r" + b[1];
+      hydrateSilverPortrait(avatar, b[0]);
+      subName.textContent = b[0] + " · " + "★".repeat(b[1]);
       body.textContent = "";
-      [["추천 세트", b[2]], ["우선 스탯", b[3]],
-       ["스킬 우선순위", b[4]], ["무과금 무기", b[5]]].forEach(function (r) {
+      var addRow = function (label, valNode) {
         var row = el("div", "nx164-brow");
-        row.appendChild(el("span", "nx164-blabel", r[0]));
-        row.appendChild(el("span", "nx164-bval", r[1]));
+        row.appendChild(el("span", "nx164-blabel", label));
+        row.appendChild(valNode);
         body.appendChild(row);
-      });
+      };
+      addRow("추천 세트", el("span", "nx164-bval", b[2]));
+      addRow("우선 스탯", makeStepPills(b[3], true));
+      addRow("스킬 우선순위", makeStepPills(b[4], false));
+      addRow("무과금 무기", el("span", "nx164-bval", b[5]));
       src.textContent = "";
       src.appendChild(document.createTextNode(
         "우선 스탯 상위 3개만 표시 · " + meta.checked_at + " 확인 · 출처 "));
@@ -134,6 +245,12 @@
     }
     sel.addEventListener("change", render);
     render();
+    var hydrateLate = function () {
+      var b = DATA.builds[Number(sel.value) || 0];
+      if (b && !avatar.querySelector("img")) hydrateSilverPortrait(avatar, b[0]);
+    };
+    document.addEventListener("DOMContentLoaded", hydrateLate);
+    if (typeof window !== "undefined") window.addEventListener("load", hydrateLate);
     return card;
   }
 

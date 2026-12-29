@@ -1011,6 +1011,355 @@
   @media (max-width: 720px) {
     html[data-nxs-game="tft"] .tft-controlbar { min-height: 136px; }
   }
+
+  /* ===== UX Pro Overhaul: pro-grade deck rows, single-row units & staggered hex 4x7 board ===== */
+  html[data-nxs-game="tft"] .tft-tablecard .deck-head,
+  html[data-nxs-game="tft"] .tft-tablecard .deck {
+    grid-template-columns: 36px minmax(168px, 1.05fr) minmax(352px, 1.9fr) 108px minmax(192px, .95fr) 50px 32px;
+    grid-template-areas: "tier name units items stats cmp exp";
+    gap: 10px;
+    padding: 9px 12px;
+    align-items: center;
+  }
+  html[data-nxs-game="tft"] .tft-tablecard .deck { cursor: pointer; position: relative; }
+  html[data-nxs-game="tft"] .tft-tablecard .deck.is-open {
+    background: color-mix(in srgb, var(--vio) 12%, var(--panel));
+    box-shadow: inset 3px 0 0 var(--gold);
+  }
+  html[data-nxs-game="tft"] .tft-tablecard .dk-units {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    min-width: 0;
+  }
+  .dk-unit-strip {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 5px;
+    align-items: center;
+    min-width: 0;
+  }
+  html[data-nxs-game="tft"] .tft-tablecard .dk-unit { position: relative; flex: none; }
+  html[data-nxs-game="tft"] .tft-tablecard .dk-unit.is-carry .ico {
+    outline: 2px solid var(--gold);
+    outline-offset: 1px;
+    box-shadow: 0 0 12px -2px color-mix(in srgb, var(--gold) 65%, transparent);
+  }
+  html[data-nxs-game="tft"] .tft-tablecard .deck-head .h-stats,
+  html[data-nxs-game="tft"] .tft-tablecard .dk-stats {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 4px;
+    text-align: center;
+  }
+  html[data-nxs-game="tft"] .tft-tablecard .deck-head .h-stats span { white-space: nowrap; }
+  html[data-nxs-game="tft"] .tft-tablecard .deck-head .h-cmp { text-align: center; }
+  html[data-nxs-game="tft"] .tft-tablecard .dk-stat { text-align: center; }
+  html[data-nxs-game="tft"] .tft-tablecard .dk-stat.is-good b { color: var(--cyan); }
+  html[data-nxs-game="tft"] .tft-tablecard .dk-stat.is-gold b { color: var(--gold-2); }
+  html[data-nxs-game="tft"] .ico > .nxs-media > .nxs { opacity: .22; }
+  html[data-nxs-game="tft"] .tft-tablecard .dk-cmp {
+    min-width: 48px;
+    min-height: 44px;
+    padding: 4px 6px;
+    font-size: 11.5px;
+    border-radius: 8px;
+  }
+  html[data-nxs-game="tft"] .tft-tablecard .dk-expand {
+    min-width: 32px;
+    width: 32px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-3);
+    font-size: 16px;
+    font-weight: 900;
+    display: inline-grid;
+    place-items: center;
+    transition: color .15s ease, background-color .15s ease, transform .18s ease;
+  }
+  html[data-nxs-game="tft"] .tft-tablecard .dk-expand:hover {
+    color: var(--gold-2);
+    background: color-mix(in srgb, var(--vio) 14%, transparent);
+  }
+  html[data-nxs-game="tft"] .tft-tablecard .dk-expand:focus-visible {
+    outline: 2px solid var(--vio);
+    outline-offset: 0;
+  }
+  html[data-nxs-game="tft"] .tft-tablecard .dk-expand[aria-expanded="true"] {
+    color: var(--gold-2);
+    background: transparent;
+    border: 0;
+  }
+  @media (max-width: 1180px) {
+    html[data-nxs-game="tft"] .tft-tablecard .deck {
+      grid-template-columns: 34px minmax(0, 1fr) auto 32px;
+      grid-template-areas: "tier name cmp exp" "units units units units" "items items items items" "stats stats stats stats";
+      row-gap: 7px;
+      padding: 10px 12px;
+    }
+    html[data-nxs-game="tft"] .tft-tablecard .dk-items {
+      padding-left: 0;
+      border-left: 0;
+      justify-self: start;
+    }
+    .dk-unit-strip { flex-wrap: wrap; gap: 4px; }
+    html[data-nxs-game="tft"] .tft-tablecard .dk-unit { width: auto; height: auto; }
+  }
+  @media (max-width: 560px) {
+    html[data-nxs-game="tft"] .tft-tablecard .deck {
+      grid-template-columns: 32px minmax(0, 1fr) auto 30px;
+      gap: 6px 6px;
+    }
+    html[data-nxs-game="tft"] .tft-tablecard .dk-expand { min-width: 30px; width: 30px; }
+    html[data-nxs-game="tft"] .tft-tablecard .dk-stat { text-align: left; }
+  }
+
+  /* Expanded panel de-clutter: crisp stage pills, visual item priority strip, collapsed tip */
+  html[data-nxs-game="tft"] .dp-early-callout {
+    margin: 0 0 8px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    border-left: 3px solid var(--vio);
+    background: var(--panel-2);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+  html[data-nxs-game="tft"] .dp-item-order {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    margin: 0 0 6px;
+  }
+  html[data-nxs-game="tft"] .dp-iorder-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px 3px 4px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: var(--panel-2);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  html[data-nxs-game="tft"] .dp-iorder-chip .ico { width: 22px; height: 22px; border-radius: 5px; }
+  html[data-nxs-game="tft"] .dp-iorder-sep { font-size: 12px; font-weight: 800; color: var(--text-3); }
+  html[data-nxs-game="tft"] .dp-tip-fold {
+    margin-top: 8px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--panel-2);
+    padding: 0 10px;
+  }
+  html[data-nxs-game="tft"] .dp-tip-fold summary {
+    cursor: pointer;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-2);
+  }
+  html[data-nxs-game="tft"] .dp-tip-fold p {
+    padding: 0 0 10px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--text-2);
+  }
+
+  /* Staggered Hexagonal 4x7 TFT Board */
+  html[data-nxs-game="tft"] .board {
+    --hex-bg: rgba(255, 255, 255, .04);
+    --hex-line: rgba(180, 190, 230, .2);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 14px 10px 24px;
+    border-radius: 14px;
+    border: 1px solid var(--line-2);
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(167, 139, 250, .12), transparent 65%),
+      linear-gradient(180deg, #0c0e16, #111522);
+    overflow: hidden;
+  }
+  html[data-theme="light"][data-nxs-game="tft"] .board {
+    --hex-bg: rgba(60, 40, 100, .06);
+    --hex-line: rgba(60, 40, 100, .24);
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(91, 47, 196, .08), transparent 65%),
+      linear-gradient(180deg, #f3f0fa, #eae5f6);
+  }
+  html[data-nxs-game="tft"] .brow {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    padding-right: 6.8%;
+  }
+  html[data-nxs-game="tft"] .brow:nth-child(even) {
+    padding-left: 6.8%;
+    padding-right: 0;
+  }
+  html[data-nxs-game="tft"] .brow + .brow {
+    margin-top: -5px;
+  }
+  html[data-nxs-game="tft"] .bcell {
+    position: relative;
+    aspect-ratio: 0.88 / 1;
+    min-height: 58px;
+    height: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    outline: none;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    gap: 0;
+  }
+  html[data-nxs-game="tft"] .bcell::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    background: var(--hex-bg);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    z-index: 0;
+  }
+  html[data-nxs-game="tft"] .bcell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--hex-line);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    z-index: -1;
+  }
+  html[data-nxs-game="tft"] .bcell.is-on {
+    z-index: 2;
+    --hex-bg: #1e2336;
+    --hex-line: #8a94b8;
+  }
+  html[data-theme="light"][data-nxs-game="tft"] .bcell.is-on {
+    --hex-bg: #ffffff;
+    --hex-line: #7a6fa0;
+  }
+  html[data-nxs-game="tft"] .bcell.is-on.cost-1 { --hex-line: #9aa3ad; }
+  html[data-nxs-game="tft"] .bcell.is-on.cost-2 { --hex-line: #3fb97f; }
+  html[data-nxs-game="tft"] .bcell.is-on.cost-3 { --hex-line: #3f8fd2; }
+  html[data-nxs-game="tft"] .bcell.is-on.cost-4 { --hex-line: #b45fd6; }
+  html[data-nxs-game="tft"] .bcell.is-on.cost-5 { --hex-line: #e5b858; }
+  html[data-nxs-game="tft"] .bcell.is-on.cost-7 { --hex-line: #e879f9; }
+  html[data-nxs-game="tft"] .bcell.is-on.is-carry {
+    --hex-line: #f0c96d;
+    filter: drop-shadow(0 0 6px rgba(240, 201, 109, .55));
+    outline: none;
+    background: transparent;
+  }
+  html[data-nxs-game="tft"] .bcell.is-on.is-star3 {
+    box-shadow: none;
+  }
+  html[data-nxs-game="tft"] .bcell .hex-art {
+    position: absolute;
+    inset: 3px;
+    z-index: 1;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  html[data-nxs-game="tft"] .bcell .hex-art .ico {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  html[data-nxs-game="tft"] .bcell .hex-art .ico img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 22%;
+  }
+  html[data-nxs-game="tft"] .bcell .dg-star {
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: rgba(14, 16, 23, .92);
+    color: #f5d27a;
+    font-size: 11.5px;
+    font-weight: 900;
+    line-height: 1.15;
+    white-space: nowrap;
+    letter-spacing: -1px;
+  }
+  html[data-nxs-game="tft"] .bcell .dg-cap {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    z-index: 3;
+    max-width: calc(100% + 22px);
+    padding: 0 5px;
+    border-radius: 4px;
+    background: rgba(12, 14, 22, .9);
+    color: #f2f4fa;
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html[data-theme="light"][data-nxs-game="tft"] .bcell .dg-cap {
+    background: rgba(20, 16, 31, .86);
+    color: #fff;
+  }
+  html[data-nxs-game="tft"] .bcell .dg-items {
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    transform: translateX(-50%);
+    z-index: 4;
+    display: flex;
+    gap: 1px;
+    justify-content: center;
+    min-height: 0;
+    max-width: none;
+  }
+  html[data-nxs-game="tft"] .bcell .dg-items .ico {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1px solid #0e1017;
+    box-shadow: 0 1px 4px rgba(0,0,0,.6);
+  }
+  @media (max-width: 560px) {
+    html[data-nxs-game="tft"] .board { padding: 10px 4px 16px; }
+    html[data-nxs-game="tft"] .brow { gap: 3px; padding-right: 6.5%; }
+    html[data-nxs-game="tft"] .brow:nth-child(even) { padding-left: 6.5%; padding-right: 0; }
+    html[data-nxs-game="tft"] .brow + .brow { margin-top: -5px; }
+    html[data-nxs-game="tft"] .bcell { min-height: 44px; aspect-ratio: 0.9 / 1; }
+    html[data-nxs-game="tft"] .bcell .dg-cap { display: none; }
+    html[data-nxs-game="tft"] .bcell .dg-star { font-size: 11.5px; padding: 0 2px; top: -2px; }
+    html[data-nxs-game="tft"] .bcell .dg-items { bottom: -5px; }
+    html[data-nxs-game="tft"] .bcell .dg-items .ico { width: 12px; height: 12px; border-radius: 3px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html[data-nxs-game="tft"] .tft-tablecard .dk-expand { transition: none !important; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1067,7 +1416,7 @@
     <section class="nx-panel" id="view-decks" role="tabpanel" aria-labelledby="tab-decks" data-sub="tier">
       <div class="tft-subtabs" role="group" aria-label="메타 덱 보기 전환" data-sub-panel="decks">
         <button type="button" data-sub-key="tier" aria-pressed="true" onclick="setSubTab('decks','tier')">티어표</button>
-        <button type="button" data-sub-key="tools" aria-pressed="false" onclick="setSubTab('decks','tools')">덱 추천 · 피벗</button>
+        <button type="button" data-sub-key="tools" aria-pressed="false" onclick="setSubTab('decks','tools')">덱 추천 · 전환</button>
         <button type="button" data-sub-key="analysis" aria-pressed="false" onclick="setSubTab('decks','analysis')">성향 · 운영</button>
       </div>
       <!-- 087-B: 2차 빠른이동 바(nav.b073-nav) 제거 — 페이지 맨 아래 '덱 고르는 순서' 카드의 바로가기 줄로 이동.
@@ -1091,7 +1440,7 @@
         <div class="deck-compare" id="deck-compare" data-component="DeckCompare" hidden></div>
         <div class="deck-head" aria-hidden="true">
           <span class="h-tier">등급</span><span class="h-name">덱</span><span class="h-units">시너지 · 유닛</span>
-          <span class="h-items">캐리 아이템</span><span class="h-stats" id="deck-head-stats"><span>평균 등수</span><span>픽률</span><span>1등</span><span>순방</span></span><span class="h-cmp">비교</span><span class="h-exp">펼치기</span>
+          <span class="h-items">캐리 아이템</span><span class="h-stats" id="deck-head-stats"><span>평균 등수</span><span>픽률</span><span>1등</span><span>순방</span></span><span class="h-cmp">비교</span><span class="h-exp" aria-hidden="true"></span>
         </div>
         <div id="deck-rows"></div>
         <p class="item-live" id="deck-item-live" role="status" aria-live="polite"></p>
@@ -5073,20 +5422,48 @@
       : (d.traits || []).map(function (t) { return { name: t, short_label: t }; });
     return (limit ? list.slice(0, limit) : list).map(traitChip).join('');
   }
+  /* 아이템/초밥 우선순위 문장에서 실제 아이템 이름을 찾아 아이콘 칩으로 먼저 표시 */
+  function renderItemOrderVisual(text) {
+    if (!text) return '';
+    var keys = Object.keys(itemImages).sort(function (a, b) { return b.length - a.length; });
+    var found = [];
+    var scan = String(text);
+    while (scan.length && found.length < 8) {
+      var bestIdx = -1, bestKey = '';
+      for (var i = 0; i < keys.length; i++) {
+        var idx = scan.indexOf(keys[i]);
+        if (idx >= 0 && (bestIdx < 0 || idx < bestIdx || (idx === bestIdx && keys[i].length > bestKey.length))) {
+          bestIdx = idx; bestKey = keys[i];
+        }
+      }
+      if (bestIdx < 0) break;
+      if (found.indexOf(bestKey) < 0) found.push(bestKey);
+      scan = scan.slice(bestIdx + bestKey.length);
+    }
+    if (!found.length) return '';
+    return '<div class="dp-item-order" aria-label="우선 아이템">'
+      + found.map(function (name, idx) {
+          return (idx ? '<span class="dp-iorder-sep" aria-hidden="true">›</span>' : '')
+            + '<span class="dp-iorder-chip">' + itemIco('', name, 'ico--xs') + '<span>' + esc(name) + '</span></span>';
+        }).join('')
+      + '</div>';
+  }
   function deckPanel(d) {
     var timeline = d.lv ? d.lv.split('·').map(function (t) { return t.trim(); }).filter(Boolean) : [];
     var left = '<div class="dp-sec"><h3>빌드업 · 레벨링</h3>'
       + (timeline.length ? '<div class="dp-timeline">' + timeline.map(function (t) {
           return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' : '')
-      + (d.early ? '<p>' + esc(d.early) + '</p>' : '')
-      + (d.plan && d.plan.length ? '<ul class="dp-plan" style="margin-top:8px">' + d.plan.map(function (pl) {
+      + (d.early ? '<p class="dp-early-callout">' + esc(d.early) + '</p>' : '')
+      + (d.plan && d.plan.length ? '<ul class="dp-plan" style="margin-top:6px">' + d.plan.map(function (pl) {
           return '<li><b>' + esc(pl.s) + '</b><span>' + esc(pl.t) + '</span></li>'; }).join('') + '</ul>' : '')
       + '</div>'
-      + (d.itemOrder ? '<div class="dp-sec"><h3>아이템 · 초밥 우선순위</h3><p>' + esc(d.itemOrder) + '</p></div>' : '')
+      + (d.itemOrder ? '<div class="dp-sec"><h3>아이템 · 초밥 우선순위</h3>'
+          + renderItemOrderVisual(d.itemOrder)
+          + '<p style="font-size:12px">' + esc(d.itemOrder) + '</p></div>' : '')
       + (d.traits && d.traits.length ? '<div class="dp-sec"><h3>시너지</h3><span class="tchips">'
           + traitChips(d) + '</span></div>' : '');
     var right = '<div class="dp-sec"><h3>최종 배치 4×7</h3>' + deckBoard(d)
-      + (d.boardTip ? '<p style="margin-top:6px">' + esc(d.boardTip) + '</p>' : '') + '</div>';
+      + (d.boardTip ? '<details class="dp-tip-fold"><summary>배치 설명 보기</summary><p>' + esc(d.boardTip) + '</p></details>' : '') + '</div>';
     return '<div class="deck-panel" id="deck-panel-' + d.id + '">'
       + '<div class="deck-panel-grid"><div>' + left + '</div><div>' + right + '</div></div>'
       + '<div class="dp-actions"><button type="button" onclick="openDeck(\'' + d.id + '\')">덱 상세 · 증강 보기</button></div>'
@@ -5139,16 +5516,22 @@
       var stats = cols.map(function (c) {
         var v = d.stats[c.key];
         if (!v) return '<span class="dk-stat"><b>—</b><span>' + c.label + '</span></span>';
-        return '<span class="dk-stat' + (deckNum(v) === best[c.key] ? ' is-top' : '') + '"><b>' + esc(v) + '</b><span>' + c.label + '</span></span>';
+        var nv = deckNum(v);
+        var cls = 'dk-stat';
+        if (nv === best[c.key]) cls += ' is-top';
+        else if (c.key === 'avg' && nv <= 4.30) cls += ' is-good';
+        else if (c.key === 'top4' && nv >= 55) cls += ' is-good';
+        else if (c.key === 'win' && nv >= 13) cls += ' is-gold';
+        return '<span class="' + cls + '"><b>' + esc(v) + '</b><span>' + c.label + '</span></span>';
       }).join('');
       var cmpOn = state.compare.indexOf(d.id) >= 0;
       var open = !!state.expanded[d.id];
-      return '<div class="deck-wrap"><div class="deck' + (cmpOn ? ' is-cmp' : '') + '" data-id="' + d.id + '">'
+      return '<div class="deck-wrap"><div class="deck' + (cmpOn ? ' is-cmp' : '') + (open ? ' is-open' : '') + '" data-id="' + d.id + '">'
         + '<span class="tier t-' + d.tier.toLowerCase() + '">' + d.tier + '</span>'
         + '<span class="dk-name"><strong><span class="dk-rank">' + (idx + 1) + '</span> ' + esc(d.name) + '</strong>'
         + '<span class="dk-tempo">' + esc(d.tempo) + '</span></span>'
         + '<span class="dk-units" role="group" aria-label="시너지와 핵심 유닛">' + syn
-        + '<span style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">' + units + '</span></span>'
+        + '<span class="dk-unit-strip">' + units + '</span></span>'
         + '<div class="dk-items" role="group" aria-label="' + esc(d.carry) + ' 캐리 아이템 3슬롯">' + slots + '</div>'
         + '<span class="dk-stats">' + stats + '</span>'
         + '<button type="button" class="dk-cmp" data-cmp="' + d.id + '" aria-pressed="' + cmpOn + '"'
@@ -5156,7 +5539,7 @@
         + ' onclick="toggleCompare(\'' + d.id + '\')">' + (cmpOn ? '비교 중' : '비교') + '</button>'
         + '<button type="button" class="dk-expand" data-expand="' + d.id + '" aria-expanded="' + open + '"'
         + ' aria-controls="deck-panel-' + d.id + '" aria-label="' + esc(d.name) + ' 빌드업·배치 ' + (open ? '접기' : '펼치기') + '"'
-        + ' onclick="toggleDeckExpand(\'' + d.id + '\')">' + (open ? '접기 ▴' : '펼치기 ▾') + '</button>'
+        + ' onclick="toggleDeckExpand(\'' + d.id + '\')"><span aria-hidden="true">' + (open ? '▴' : '▾') + '</span></button>'
         + (peekLabel ? '<span class="dk-item-name" role="status">' + esc(d.carry) + ' · ' + esc(peekLabel) + '</span>' : '')
         + '</div>'
         + (open ? deckPanel(d) : '')
@@ -5568,15 +5951,15 @@
           + (u ? ' title="' + esc(u.n) + (u.star ? ' ' + u.star + '성' : '')
                  + ((u.items && u.items.length) ? ' · ' + esc(u.items.join(', ')) : '')
                  + (u.posEstimated ? ' (배치 추정)' : '') + '"' : '') + '>' +
-          (u ? champIco(u.n, u.c, 'ico--xs', u.cost)
+          (u ? '<span class="hex-art">' + champIco(u.n, u.c, 'ico--xs', u.cost) + '</span>'
                + (u.star ? '<span class="dg-star" aria-hidden="true">' + '★'.repeat(u.star) + '</span>' : '')
                + '<span class="dg-cap">' + esc(u.n) + '</span>'
-               + '<span class="dg-items">' + items + '</span>' : '') + '</span>';
+               + (items ? '<span class="dg-items">' + items + '</span>' : '') : '') + '</span>';
       }
       rows += '<span class="brow">' + row + '</span>';
     }
     return '<div class="board" data-component="TftMiniBoard" role="img" aria-label="' + esc(d.name) + ' 표준 배치 4행 7열">' + rows + '</div>' +
-      '<p class="board-legend">4×7 보드 · 위가 앞줄 · 아래가 후방 · 금색 테두리=캐리/3성 · 초상화 아래 아이템 최대 3개 · 점선 칸은 빈 자리</p>';
+      '<p class="board-legend">위쪽이 전열 · 아래쪽이 후열 · 금색 테두리 = 핵심 캐리</p>';
   }
 
   function openDeck(id, opts) { opts=opts||{};
@@ -6048,7 +6431,7 @@
   var b072From=null;
   function b072RenderPivot(){
     var box=document.getElementById('b072-pivot'); if(!box) return;
-    var html='<h3>지금 덱에서 갈아타기 · 피벗<small>안 붙을 때, 이미 모은 유닛·아이템을 가장 많이 재활용하는 덱부터</small></h3>'
+    var html='<h3>지금 덱에서 갈아타기<small>안 붙을 때, 이미 모은 유닛·아이템을 가장 많이 재활용하는 덱부터</small></h3>'
       +'<div class="b072-chips" role="group" aria-label="지금 가고 있는 덱 선택">'
       +D.decks.map(function(d){
           var on=b072From===d.id;
@@ -6404,6 +6787,20 @@
   renderTraits();
   renderDeckToolbar();
   renderDecks();
+  /* Full-row click to expand/collapse (ignore nested buttons/items/links) */
+  (function () {
+    var host = document.getElementById('deck-rows');
+    if (!host || !host.addEventListener) return;
+    host.addEventListener('click', function (e) {
+      var target = e.target;
+      if (!target || !target.closest) return;
+      if (target.closest('button, a, input, select, .dk-item, .dk-cmp, .dk-expand')) return;
+      var row = target.closest('.deck[data-id]');
+      if (!row) return;
+      var id = row.getAttribute('data-id');
+      if (id) toggleDeckExpand(id);
+    });
+  })();
   renderCompare();
   renderHero();
   renderCompPickers();

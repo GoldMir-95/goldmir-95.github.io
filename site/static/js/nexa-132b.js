@@ -244,12 +244,17 @@
         if (D && cmp && !cmp.querySelector(".nx138-favpin")) {
           var favs = lsGet("nexa:lol:roster-fav:v1", []);
           var byId = {}; (D.champs || []).forEach(function (c) { byId[c.id] = c; });
+          var lolIco = function (cid, nm) {
+            if (!cid) return "";
+            return '<img class="nx138-cico" src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/'
+              + esc(cid) + '.png" alt="" width="22" height="22" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">';
+          };
           var pin = document.createElement("div");
           pin.className = "nx138-favpin"; pin.setAttribute("data-component", "LolFavQuickPick");
           pin.innerHTML = "<b>★ 빠른선택</b>" + (favs.filter(function (id) { return byId[id]; }).length
             ? favs.filter(function (id) { return byId[id]; }).slice(0, 8).map(function (id) {
-                return '<button type="button" class="nx138-chip" data-fav="' + esc(id) + '">★ '
-                  + esc(byId[id].name) + "</button>";
+                return '<button type="button" class="nx138-chip nx138-chip--ico" data-fav="' + esc(id) + '">'
+                  + lolIco(id, byId[id].name) + '<span>' + esc(byId[id].name) + "</span></button>";
               }).join("")
             : '<span class="nx138-note">도감에서 ★를 누르면 여기 고정돼요</span>');
           pin.querySelectorAll("[data-fav]").forEach(function (b) {
@@ -342,15 +347,44 @@
       }
     } catch (e) {}
 
-    /* ---- 138-B(2)+139-B TFT: 아이템 피벗 + 덱 공유 카드 ---- */
+    /* ---- 138-B(2)+139-B TFT: 내 아이템으로 덱 추천 (아이콘 2탭 피커) + 덱 공유 카드 ---- */
     try {
       if (game === "tft") {
         var tEl = document.getElementById("tft-data");
         var T = tEl ? JSON.parse(tEl.textContent) : null;
         var rows = document.getElementById("deck-rows");
         if (T && rows && !document.querySelector(".nx138-pivot")) {
+          var TFT_ITEM_DD = {
+            "B.F. 대검":"DA_Component_BFSword","곡궁":"DA_Component_RecurveBow","쓸데없이 큰 지팡이":"DA_Component_NeedlesslyLargeRod",
+            "여신의 눈물":"DA_Component_TearOfTheGoddess","쇠사슬 조끼":"DA_Component_ChainVest","음전자 망토":"DA_Component_NegatronCloak",
+            "거인의 허리띠":"DA_Component_GiantsBelt","연습용 장갑":"DA_Component_SparringGloves",
+            "죽음의 검":"DA_Deathblade","거인 학살자":"DA_GiantSlayer","마법공학 총검":"DA_HextechGunblade","쇼진의 창":"DA_SpearOfShojin",
+            "밤의 끝자락":"DA_EdgeOfNight","피바라기":"DA_Bloodthirster","스테락의 도전":"DA_SteraksGage","무한의 대검":"DA_InfinityEdge",
+            "붉은 덩굴정령":"DA_RedBuff","구인수의 격노검":"DA_GuinsoosRageblade","공허의 지팡이":"DA_VoidStaff","거인의 결의":"DA_TitansResolve",
+            "크라켄의 분노":"DA_KrakensFury","내셔의 이빨":"DA_NashorsTooth","최후의 속삭임":"DA_LastWhisper","라바돈의 죽음모자":"DA_RabadonsDeathcap",
+            "대천사의 지팡이":"DA_ArchangelsStaff","크라운가드":"DA_Crownguard","이온 충격기":"DA_IonicSpark","모렐로노미콘":"DA_Morellonomicon",
+            "보석 건틀릿":"DA_JeweledGauntlet","푸른 파수꾼":"DA_BlueBuff","수호자의 맹세":"DA_ProtectorsVow","적응형 투구":"DA_AdaptiveHelm",
+            "정령의 형상":"DA_SpiritVisage","정의의 손길":"DA_HandOfJustice","덤불 조끼":"DA_BrambleVest","가고일 돌갑옷":"DA_GargoyleStoneplate",
+            "태양불꽃 망토":"DA_SunfireCape","굳건한 심장":"DA_SteadfastHeart","용의 발톱":"DA_DragonsClaw","저녁갑주":"DA_Evenshroud",
+            "수은":"DA_Quicksilver","워모그의 갑옷":"DA_WarmogsArmor","타격대의 철퇴":"DA_StrikersFlail","도적의 장갑":"DA_ThiefsGloves"
+          };
+          var COMP_SHORT = {
+            "B.F. 대검":"대검","곡궁":"곡궁","쓸데없이 큰 지팡이":"지팡이","여신의 눈물":"눈물",
+            "쇠사슬 조끼":"조끼","음전자 망토":"망토","거인의 허리띠":"허리띠","연습용 장갑":"장갑"
+          };
+          var itemImg = function (name, sz) {
+            var id = TFT_ITEM_DD[name];
+            if (!id) return "";
+            return '<img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-item/' + id
+              + '.png" alt="" width="' + (sz || 30) + '" height="' + (sz || 30)
+              + '" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">';
+          };
           var recipes = {};
           (T.items || []).forEach(function (it) { recipes[it.n] = [it.a, it.b]; });
+          var compNames = (T.components || []).map(function (c) { return c.n; });
+          var compKeyByName = {};
+          (T.components || []).forEach(function (c) { compKeyByName[c.n] = c.k; });
+          var fullNames = (T.items || []).map(function (i) { return i.n; });
           var deckItems = function (d) {
             var set = {};
             (d.units || []).forEach(function (u) {
@@ -358,54 +392,106 @@
             });
             return Object.keys(set);
           };
+          var matchesPick = function (itemName, p) {
+            if (itemName === p) return true;
+            var pk = compKeyByName[p] || p;
+            return (recipes[itemName] || []).indexOf(pk) >= 0;
+          };
           var pivotRank = function (picked) {
             return (T.decks || []).filter(function (d) { return d.tier === "S" || d.tier === "A"; })
               .map(function (d) {
                 var items = deckItems(d);
                 var hit = picked.filter(function (p) {
-                  return items.indexOf(p) >= 0 || items.some(function (n) {
-                    return (recipes[n] || []).indexOf(p) >= 0;
-                  });
+                  return items.some(function (n) { return matchesPick(n, p); });
                 });
                 return { deck: d, hit: hit, avg: parseFloat(d.stats && d.stats.avg) || 99 };
               }).filter(function (r) { return r.hit.length; })
               .sort(function (a, b) { return b.hit.length - a.hit.length || a.avg - b.avg; });
           };
           window.__NX138__ = { pivotRank: pivotRank };
-          var allNames = (T.components || []).map(function (c) { return c.n; })
-            .concat((T.items || []).map(function (i) { return i.n; }));
           var picked = [];
+          var pvTab = "comp";
           var panel = document.createElement("div");
           panel.className = "nx138-pivot"; panel.setAttribute("data-component", "TftItemPivot");
           panel.innerHTML = '<button type="button" class="nx138-chip nx138-pivot-toggle" aria-expanded="false">'
-            + "아이템 피벗 · 보유 아이템으로 덱 찾기</button>"
+            + '<span>내 아이템으로 덱 추천</span><span class="nx138-pv-cnt">0/3</span><span aria-hidden="true">▾</span></button>'
             + '<div class="nx138-pivot-body" hidden>'
-            + '<p class="nx138-note">재료·완성 아이템 1~3개를 고르면 맞는 S/A 덱을 일치 개수·평균 등수 순으로 보여줘요.</p>'
-            + '<div class="nx138-pivot-chips" role="group" aria-label="보유 아이템 선택">'
-            + allNames.map(function (n) {
-                return '<button type="button" class="nx138-chip" data-item="' + esc(n)
-                  + '" aria-pressed="false">' + esc(n) + "</button>";
-              }).join("") + "</div>"
+            + '<div class="nx138-pv-bar">'
+            + '<div class="nx138-pv-tabs" role="tablist" aria-label="아이템 종류">'
+            + '<button type="button" role="tab" class="nx138-pv-tab" data-pv-tab="comp" aria-selected="true">기본 재료 (8)</button>'
+            + '<button type="button" role="tab" class="nx138-pv-tab" data-pv-tab="full" aria-selected="false">완성 아이템 (36)</button>'
+            + '</div><div class="nx138-pv-picked" aria-live="polite"></div></div>'
+            + '<div class="nx138-pivot-chips" data-pv-grid role="group" aria-label="보유 아이템 선택"></div>'
             + '<div class="nx138-pivot-out" aria-live="polite"></div></div>';
-          rows.parentNode.insertBefore(panel, rows);
+          var pvAnchor = (rows.parentNode && rows.parentNode.querySelector && rows.parentNode.querySelector(".deck-head")) || rows;
+          rows.parentNode.insertBefore(panel, pvAnchor);
+          var toggleBtn = panel.querySelector(".nx138-pivot-toggle");
+          var cntBadge = panel.querySelector(".nx138-pv-cnt");
           var body = panel.querySelector(".nx138-pivot-body");
-          panel.querySelector(".nx138-pivot-toggle").addEventListener("click", function () {
+          var gridEl = panel.querySelector("[data-pv-grid]");
+          var pickedEl = panel.querySelector(".nx138-pv-picked");
+          var out = panel.querySelector(".nx138-pivot-out");
+          toggleBtn.addEventListener("click", function () {
             var open = body.hidden; body.hidden = !open;
-            this.setAttribute("aria-expanded", String(open));
+            toggleBtn.setAttribute("aria-expanded", String(open));
           });
+          var renderPicked = function () {
+            cntBadge.textContent = picked.length + "/3";
+            if (!picked.length) {
+              pickedEl.innerHTML = '<span class="nx138-note">아이템 최대 3개 선택</span>';
+              return;
+            }
+            pickedEl.innerHTML = picked.map(function (n) {
+              return '<button type="button" class="nx138-pv-sel" data-pv-rm="' + esc(n) + '" aria-label="' + esc(n) + ' 빼기">'
+                + itemImg(n, 22) + '<span>' + esc(COMP_SHORT[n] || n) + ' ×</span></button>';
+            }).join("") + '<button type="button" class="nx138-pv-clear" data-pv-clear>초기화</button>';
+            pickedEl.querySelectorAll("[data-pv-rm]").forEach(function (b) {
+              b.addEventListener("click", function () {
+                var idx = picked.indexOf(b.getAttribute("data-pv-rm"));
+                if (idx >= 0) picked.splice(idx, 1);
+                renderGrid(); renderPicked(); renderPivot();
+              });
+            });
+            var clr = pickedEl.querySelector("[data-pv-clear]");
+            if (clr) clr.addEventListener("click", function () {
+              picked.length = 0; renderGrid(); renderPicked(); renderPivot();
+            });
+          };
+          var renderGrid = function () {
+            var list = pvTab === "comp" ? compNames : fullNames;
+            gridEl.className = "nx138-pivot-chips" + (pvTab === "full" ? " is-full" : "");
+            gridEl.innerHTML = list.map(function (n) {
+              var on = picked.indexOf(n) >= 0;
+              return '<button type="button" class="nx138-pv-tile" data-item="' + esc(n)
+                + '" title="' + esc(n) + '" aria-pressed="' + on + '">'
+                + itemImg(n, pvTab === "comp" ? 32 : 28)
+                + '<span>' + esc(pvTab === "comp" ? (COMP_SHORT[n] || n) : n) + '</span></button>';
+            }).join("");
+            gridEl.querySelectorAll("[data-item]").forEach(function (b) {
+              b.addEventListener("click", function () {
+                var n = b.getAttribute("data-item"), i = picked.indexOf(n);
+                if (i >= 0) picked.splice(i, 1);
+                else if (picked.length < 3) picked.push(n);
+                else { toast("최대 3개까지 고를 수 있어요"); return; }
+                renderGrid(); renderPicked(); renderPivot();
+              });
+            });
+          };
           var renderPivot = function () {
-            var out = panel.querySelector(".nx138-pivot-out");
             if (!picked.length) { out.innerHTML = ""; return; }
             var ranked = pivotRank(picked);
             out.innerHTML = ranked.length ? ranked.map(function (r) {
+              var dItems = deckItems(r.deck);
+              var icons = dItems.map(function (n) {
+                var isHit = picked.some(function (p) { return matchesPick(n, p); });
+                return '<span class="nx138-pv-item' + (isHit ? ' is-hit' : '') + '" title="' + esc(n) + '">'
+                  + itemImg(n, 24) + '</span>';
+              }).join("");
               return '<button type="button" class="nx138-pivot-row" data-deck="' + esc(r.deck.id) + '">'
-                + "<b>" + esc(r.deck.tier) + " · " + esc(r.deck.name) + "</b>"
-                + "<span>일치 " + r.hit.length + " · 평균 " + esc(r.deck.stats.avg) + "등</span>"
-                + "<span>" + deckItems(r.deck).map(function (n) {
-                    return r.hit.indexOf(n) >= 0 || picked.some(function (p) {
-                      return (recipes[n] || []).indexOf(p) >= 0;
-                    }) ? "<mark>" + esc(n) + "</mark>" : esc(n);
-                  }).join(" · ") + "</span></button>";
+                + '<span class="nx138-pv-rtop"><span class="nx138-pv-tier">' + esc(r.deck.tier) + '</span>'
+                + '<b>' + esc(r.deck.name) + '</b>'
+                + '<span class="nx138-pv-stat">' + r.hit.length + '/' + picked.length + ' 일치 · ' + esc(r.deck.stats.avg) + '등</span></span>'
+                + '<span class="nx138-pv-items">' + icons + '</span></button>';
             }).join("") : '<p class="nx138-note">맞는 S/A 덱이 없어요. 다른 아이템을 골라 보세요.</p>';
             out.querySelectorAll("[data-deck]").forEach(function (b) {
               b.addEventListener("click", function () {
@@ -413,16 +499,16 @@
               });
             });
           };
-          panel.querySelectorAll("[data-item]").forEach(function (b) {
-            b.addEventListener("click", function () {
-              var n = b.getAttribute("data-item"), i = picked.indexOf(n);
-              if (i >= 0) picked.splice(i, 1);
-              else if (picked.length < 3) picked.push(n);
-              else { toast("최대 3개까지 고를 수 있어요"); return; }
-              b.setAttribute("aria-pressed", String(picked.indexOf(n) >= 0));
-              renderPivot();
+          panel.querySelectorAll("[data-pv-tab]").forEach(function (tb) {
+            tb.addEventListener("click", function () {
+              pvTab = tb.getAttribute("data-pv-tab");
+              panel.querySelectorAll("[data-pv-tab]").forEach(function (x) {
+                x.setAttribute("aria-selected", String(x === tb));
+              });
+              renderGrid();
             });
           });
+          renderGrid(); renderPicked();
           /* 덱 공유 카드: 모달에 복사/공유 버튼 주입 (개인정보 제외, 덱·배치·링크만) */
           var modalBox = document.getElementById("modal-box");
           var injectShare = function () {
@@ -778,7 +864,11 @@
             var counterList = function (list, label) {
               return "<p><b>" + label + "</b></p>" + (list || []).map(function (x) {
                 var foe = byId[x.id];
-                return "<p>" + esc(foe ? foe.name : x.id) + " — " + esc(x.why) + "</p>";
+                var cid = foe ? foe.id : x.id;
+                var nm = foe ? foe.name : x.id;
+                var img = cid ? '<img src="https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/'
+                  + esc(cid) + '.png" alt="" width="26" height="26" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">' : "";
+                return '<p class="nx138-matchup-row">' + img + "<span><b>" + esc(nm) + "</b> — " + esc(x.why) + "</span></p>";
               }).join("");
             };
             var matchupHtml = counterList(champ.counters && champ.counters.hard, "힘든 상대")
@@ -879,11 +969,14 @@
             }).join("");
             var spec = ["pl-w1", "pl-w2"].map(function (id) {
               var el = document.getElementById(id);
+              var val = el ? String(el.value || "") : "";
               var name = el && el.options && el.selectedIndex >= 0
                 ? el.options[el.selectedIndex].textContent.trim() : "";
-              var w = Object.keys(weapons).filter(function (n) { return name.indexOf(n) >= 0; })
-                .map(function (n) { return weapons[n]; })[0];
-              return w ? "<p><b>" + esc(w.n) + "</b> " + esc(w.cls || "")
+              var w = weapons[val] || Object.keys(weapons).filter(function (n) {
+                var ww = weapons[n];
+                return name.indexOf(n) >= 0 || (ww.ko && name.indexOf(ww.ko) >= 0);
+              }).map(function (n) { return weapons[n]; })[0];
+              return w ? "<p><b>" + esc(w.ko ? (w.ko + " (" + w.n + ")") : w.n) + "</b> " + esc(w.cls || "")
                 + (w.dmg ? " · 피해 " + esc(w.dmg) : "") + (w.rpm ? " · 연사 " + esc(w.rpm) : "")
                 + (w.mag ? " · 탄창 " + esc(w.mag) : "")
                 + (w.one ? "<br>" + esc(w.one) : "") + "</p>" : "";

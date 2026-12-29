@@ -1,27 +1,90 @@
-/* 166~167-B: 빌드업·TOP10·무기 핵심 지표 — 밝고 간결하게, 390px 깨짐 없음 */
-.nx166{box-sizing:border-box;margin:16px 0;padding:14px 16px;border:1px solid var(--nx-border-solid,#dde3ec);border-radius:14px;background:var(--nx-surface,#fff);color:var(--nx-text,#1a2233);max-width:100%}
+/* 166~167-B: 빌드업·TOP10·무기 핵심 지표 — 허브 네이티브 테마 + 아이콘 중심 UI, 390px 깨짐 없음 */
+.nx166{box-sizing:border-box;margin:16px 0;padding:16px;border:1px solid var(--line,var(--nx-border-solid,#dde3ec));border-radius:14px;background:var(--panel,var(--nx-surface,#fff));color:var(--text,var(--nx-text,#1a2233));max-width:100%}
 .nx166 *{box-sizing:border-box}
-.nx166-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:10px}
-.nx166-head h2{margin:0;font-size:17px;line-height:1.3}
-.nx166-sel{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--nx-muted,#5b6577);min-width:0}
-.nx166-sel select{min-height:44px;max-width:230px;border:1px solid var(--nx-border-solid,#dde3ec);border-radius:10px;padding:6px 8px;background:var(--nx-surface,#fff);color:inherit;font-size:14px}
-.nx166-row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:7px 0;border-top:1px solid var(--nx-border-solid,#eef1f6)}
-.nx166-row>b{flex:0 0 64px;font-size:13px}
-.nx166-badge{flex:none;font-size:12px;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--nx-surface-3,#f1f4f9);color:var(--nx-muted,#5b6577)}
-.nx166-chips{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
-.nx166-chip{font-size:12.5px;line-height:1.35;padding:3px 8px;border-radius:999px;background:var(--nx-surface-3,#f4f7fb);overflow-wrap:anywhere}
-.nx166-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:8px}
-.nx166-card{min-width:0;padding:10px 12px;border:1px solid var(--nx-border-solid,#e6ebf2);border-radius:12px;background:var(--nx-surface-2,#fbfcfe)}
-.nx166-card-top{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:space-between;align-items:baseline}
+.nx166-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.nx166-head h2{margin:0;font-size:16.5px;line-height:1.3;font-weight:800;letter-spacing:-.02em}
+.nx166-subhint{font-size:11.5px;font-weight:600;color:var(--text-3,var(--nx-muted,#5b6577))}
+.nx166-sel{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-2,var(--nx-muted,#5b6577));min-width:0}
+.nx166-sel select{min-height:44px;max-width:250px;border:1px solid var(--line-2,var(--nx-border-solid,#dde3ec));border-radius:10px;padding:6px 10px;background:var(--panel-2,var(--nx-surface,#fff));color:var(--text,inherit);font-size:13.5px;font-weight:700}
+.nx166-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line,var(--nx-border-solid,#eef1f6))}
+.nx166-lv{flex:0 0 82px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.nx166-lv>b{font-size:13px;font-weight:800;white-space:nowrap}
+.nx166-badge{flex:none;font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--panel-3,var(--nx-surface-3,#f1f4f9));color:var(--text-2,var(--nx-muted,#5b6577));white-space:nowrap}
+.nx166-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0;flex:1 1 200px;align-items:center}
+/* TFT unit portrait tiles */
+.nx166-unit{display:flex;flex-direction:column;align-items:center;gap:3px;width:54px;min-width:0}
+.nx166-uico{position:relative;width:38px;height:38px;border-radius:9px;border:2px solid var(--line-2,#8a94b8);background:var(--panel-3,#1e2336);display:grid;place-items:center;overflow:hidden;flex:none}
+.nx166-uico::before{content:attr(data-l);position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--text-2,#9aa3ad)}
+.nx166-uico img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}
+.nx166-unit.cost-1 .nx166-uico{border-color:#9aa3ad}
+.nx166-unit.cost-2 .nx166-uico{border-color:#3fb97f}
+.nx166-unit.cost-3 .nx166-uico{border-color:#3f8fd2}
+.nx166-unit.cost-4 .nx166-uico{border-color:#b45fd6}
+.nx166-unit.cost-5 .nx166-uico{border-color:#e5b858}
+.nx166-unit.cost-7 .nx166-uico{border-color:#e879f9}
+.nx166-uname{font-size:11.5px;font-weight:700;line-height:1.15;text-align:center;color:var(--text-2,inherit);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* TFT carousel priority item cards */
+.nx166-citem{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:10px;border:1px solid var(--line-2,var(--nx-border-solid,#dde3ec));background:var(--panel-2,var(--nx-surface-2,#f4f7fb));font-size:12px;font-weight:700}
+.nx166-crank{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--gold-soft,rgba(200,170,110,.2));color:var(--gold-2,var(--gold,#8a6520));font-size:11.5px;font-weight:900;flex:none}
+.nx166-cico{width:26px;height:26px;border-radius:6px;overflow:hidden;flex:none;background:var(--panel-3,#1e2336)}
+.nx166-cico img{width:100%;height:100%;object-fit:cover;display:block}
+.nx166-sep{font-size:14px;font-weight:800;color:var(--text-3,var(--nx-muted,#7a8499))}
+/* Shared card grid */
+.nx166-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(248px,100%),1fr));gap:10px}
+.nx166-card{min-width:0;padding:11px 12px;border:1px solid var(--line,var(--nx-border-solid,#e6ebf2));border-radius:12px;background:var(--panel-2,var(--nx-surface-2,#fbfcfe));transition:border-color .15s ease,transform .15s ease}
+.nx166-card-top{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
 .nx166-card-top b{font-size:14.5px;overflow-wrap:anywhere}
-.nx166-card-top span{font-size:12px;color:var(--nx-muted,#5b6577)}
-.nx166-card p{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:var(--nx-muted,#46536a);overflow-wrap:anywhere}
-.nx166-src{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--nx-muted,#7a8499)}
+/* Pokemon TOP 10 cards */
+.nx166-phead{display:flex;align-items:center;gap:10px}
+.nx166-pthumb{position:relative;flex:none;width:52px;height:52px;border-radius:12px;background:var(--panel-3,var(--nx-surface-3,#f1f4f9));border:1px solid var(--line,var(--nx-border-solid,#dde3ec));display:grid;place-items:center;overflow:hidden}
+.nx166-pthumb::before{content:attr(data-l);position:absolute;inset:0;display:grid;place-items:center;font-size:18px;font-weight:900;color:var(--text-3,#8a94a6)}
+.nx166-pthumb img{position:relative;z-index:1;width:48px;height:48px;object-fit:contain;display:block}
+.nx166-pmeta{min-width:0;display:flex;flex-direction:column;gap:4px}
+.nx166-prank{padding:1px 6px;border-radius:6px;background:var(--panel-3,rgba(127,127,160,.18));color:var(--text-2,inherit);font-size:11.5px;font-weight:900;white-space:nowrap}
+.nx166-prank.is-r1{background:#e5b858;color:#1b1202}
+.nx166-prank.is-r2{background:#c3cad6;color:#18202c}
+.nx166-prank.is-r3{background:#cf8c5a;color:#1e0f04}
+.nx166-tps{display:flex;flex-wrap:wrap;gap:4px}
+.nx166-tp{padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:800;color:#fff;line-height:1.35}
+.nx166-pstats{margin-top:8px;display:grid;gap:3px;font-size:12px;line-height:1.4;color:var(--text-2,var(--nx-muted,#46536a))}
+.nx166-pstats span{display:flex;gap:5px;align-items:baseline;flex-wrap:wrap}
+.nx166-pstats em{font-style:normal;font-size:11.5px;font-weight:800;color:var(--text-3,var(--nx-muted,#7a8499));flex:none}
+.nx166-pstats b{color:var(--text,inherit);font-weight:800}
+.nx166-pbase{margin-top:2px;font-size:11.5px;color:var(--text-3,var(--nx-muted,#7a8499))}
+/* ARC Raiders weapon cards */
+.nx166-wgrid{grid-template-columns:repeat(auto-fill,minmax(min(264px,100%),1fr))}
+.nx166[data-167b="arc-weapons"] .nx166-card{cursor:pointer}
+.nx166[data-167b="arc-weapons"] .nx166-card:hover,.nx166[data-167b="arc-weapons"] .nx166-card:focus-visible{border-color:var(--gold,#f97316);transform:translateY(-1px);outline:none}
+.nx166-whead{display:flex;align-items:center;gap:10px;min-width:0}
+.nx166-wthumb{position:relative;flex:none;width:78px;height:40px;border-radius:8px;border:1px solid color-mix(in srgb,var(--gold,#f97316) 24%,#334858);background:linear-gradient(160deg,#22303f,#141d28);display:grid;place-items:center;overflow:hidden}
+html[data-theme="light"] .nx166-wthumb{background:linear-gradient(160deg,#f4f7fa,#e6ecf1);border-color:rgba(15,23,42,.16)}
+.nx166-wthumb::before{content:attr(data-l);position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:900;color:#8ea6b8}
+.nx166-wthumb img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;display:block}
+.nx166-wmeta{min-width:0;display:flex;flex-direction:column;gap:2px;flex:1 1 auto}
+.nx166-wmeta>b{font-size:14px;font-weight:800;line-height:1.2;color:var(--text,inherit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx166-en{font-size:11.5px;color:var(--text-3,var(--nx-muted,#7a8499));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx166-wtiers{display:flex;gap:4px;margin-top:2px;flex-wrap:wrap}
+.nx166-tbadge{padding:1px 6px;border-radius:5px;font-size:11.5px;font-weight:800;line-height:1.3;white-space:nowrap}
+.nx166-tbadge.is-s{background:linear-gradient(160deg,#ffd39a,#f97316);color:#221104}
+.nx166-tbadge.is-a{background:rgba(249,115,22,.16);color:var(--gold-2,#b4530c);border:1px solid rgba(249,115,22,.35)}
+.nx166-tbadge.is-b{background:rgba(106,169,233,.16);color:var(--blue,#1f68ac)}
+.nx166-tbadge.is-c{background:rgba(148,163,184,.18);color:var(--text-2,#64748b)}
+.nx166-tbadge.is-x{background:rgba(240,97,79,.16);color:var(--red,#b3341f)}
+.nx166-wpills{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px}
+.nx166-wpills span{display:inline-flex;align-items:baseline;gap:3px;padding:2px 6px;border-radius:6px;background:var(--panel-3,rgba(127,127,160,.12));font-size:11.5px;color:var(--text-2,inherit);font-variant-numeric:tabular-nums}
+.nx166-wpills em{font-style:normal;color:var(--text-3,var(--nx-muted,#7a8499));font-weight:700}
+.nx166-wpills b{font-weight:800;color:var(--text,inherit)}
+.nx166-src{margin:10px 0 0;font-size:11.5px;line-height:1.5;color:var(--text-3,var(--nx-muted,#7a8499))}
 .nx166-src a{color:inherit;text-decoration:underline}
+@media (max-width:640px){
+  html[data-nxs-game="arc-raiders"] .nx166[data-167b="arc-weapons"] .nx166-card{flex:0 0 212px}
+  html[data-nxs-game="arc-raiders"] .nx166-wthumb{width:62px;height:32px}
+}
 @media (max-width:480px){
   .nx166{padding:12px}
   .nx166-sel{flex:1 1 100%}
   .nx166-sel select{flex:1;max-width:none;min-width:0}
-  .nx166-row>b{flex-basis:56px}
+  .nx166-lv{flex:1 1 100%;flex-direction:row;align-items:center}
+  .nx166-unit{width:48px}
   .nx166-grid{grid-template-columns:minmax(0,1fr)}
 }

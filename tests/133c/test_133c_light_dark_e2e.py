@@ -609,7 +609,7 @@ def audit_tft(browser, base: str, summary: dict[str, Any]) -> None:
             inactive = [b for b in sub["buttons"] if b["pressed"] != "true"]
             btn_sum = sum(b["w"] for b in sub["buttons"])
             check(f"[{theme} {name}] ④ 서브탭 라벨 3종 · 필 세그먼트(radius {sub['br']} · 컴팩트 버튼 합 {btn_sum}px < 컨테이너 {sub['cw']}px) · 활성 1개",
-                  sub["labels"] == ["티어표", "덱 추천 · 피벗", "성향 · 운영"] and sub["display"] in ("inline-flex", "flex")
+                  sub["labels"] == ["티어표", "덱 추천 · 전환", "성향 · 운영"] and sub["display"] in ("inline-flex", "flex")
                   and sub["br"] == "999px" and len(active) == 1 and active[0]["t"] == "티어표"
                   and sub["sw"] <= sub["cw"] + 1 and btn_sum < sub["cw"],
                   {"labels": sub["labels"], "display": sub["display"], "br": sub["br"], "active": [a["t"] for a in active],
@@ -630,7 +630,7 @@ def audit_tft(browser, base: str, summary: dict[str, Any]) -> None:
             page.click('[data-sub-panel="decks"] button[data-sub-key="tier"]')
             page.wait_for_timeout(150)
             back = page.evaluate("() => document.getElementById('view-decks').getAttribute('data-sub')")
-            check(f"[{theme} {name}] ④ 서브탭 전환: 덱 추천·피벗 → aria-pressed=true · data-sub=tools · 티어표 복귀",
+            check(f"[{theme} {name}] ④ 서브탭 전환: 덱 추천·전환 → aria-pressed=true · data-sub=tools · 티어표 복귀",
                   switched["sub"] == "tools" and switched["pressed"] == "true" and back == "tier", {"switched": switched, "back": back})
 
             # ---------- ⑤ 4×7 배치 보드 ----------
