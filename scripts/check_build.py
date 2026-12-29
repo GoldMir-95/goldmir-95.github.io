@@ -152,8 +152,13 @@ def check_html_shell(path: Path, *, require_meta: bool) -> str:
             except json.JSONDecodeError as exc:
                 errors.append(f"{rel}: JSON-LD 파싱 오류 {exc}")
     else:
-        if 'name="robots" content="noindex' not in raw:
-            errors.append(f"{rel}: 언어 바로가기/404 페이지에 noindex 가 없음")
+        # 루트·게임 짧은 주소는 canonical 로 기본 언어 페이지에 통합되는 중복
+        # 주소다. noindex 를 함께 붙이면 검색엔진이 canonical 을 무시하므로,
+        # noindex 금지 + canonical 존재를 강제한다(404 는 require_meta 쪽).
+        if 'name="robots" content="noindex' in raw:
+            errors.append(f"{rel}: canonical 통합 주소에 noindex 가 있음 (신호 충돌)")
+        if '<link rel="canonical" href="' + ORIGIN + "/" not in raw:
+            errors.append(f"{rel}: canonical 이 없음")
 
     # 내부 링크·에셋·앵커
     check_internal_links(rel, raw)
@@ -625,8 +630,23 @@ def check_sitemap(site: "builder.Site", pages: list[dict]) -> None:
     extra_expected = {ORIGIN + a["url"] for a in extra_apps}
     tool_expected = {ORIGIN + t["url"]: t for t in tool_pages}
     coupon_expected = {r["abs_url"]: r for r in coupon_records}
+    seen_locs: set[str] = set()
     for url in urls:
         loc = (url.findtext("s:loc", "", ns) or "").strip()
+        if loc in seen_locs:
+            errors.append(f"sitemap.xml: loc 중복 → {loc}")
+        seen_locs.add(loc)
+        if not loc.startswith(ORIGIN + "/"):
+            errors.append(f"sitemap.xml: loc 이 운영 오리진({ORIGIN}) 밖 → {loc}")
+            continue
+        lastmod = (url.findtext("s:lastmod", "", ns) or "").strip()
+        if lastmod and (not re.fullmatch(r"\d{4}-\d{2}-\d{2}", lastmod)
+                        or lastmod > date.today().isoformat()):
+            errors.append(f"sitemap.xml: {loc} lastmod 형식/미래 날짜 → {lastmod}")
+        loc_rel = strip_base(loc[len(ORIGIN):]).strip("/")
+        loc_file = DIST / loc_rel / "index.html" if loc_rel else DIST / "index.html"
+        if loc_file.exists() and 'name="robots" content="noindex' in read(loc_file):
+            errors.append(f"sitemap.xml: noindex 페이지가 sitemap 에 있음 → {loc}")
         if loc in tool_expected:
             tool = tool_expected[loc]
             rel = strip_base(loc[len(ORIGIN):]).strip("/")
@@ -656,8 +676,7 @@ def check_sitemap(site: "builder.Site", pages: list[dict]) -> None:
             langs = {a.get("hreflang") for a in alternates}
             if not langs or not langs <= set(LANGS) | {"x-default"} or "x-default" not in langs:
                 errors.append(f"sitemap.xml: {loc} 의 hreflang 링크 {sorted(langs)}")
-            if not url.findtext("s:lastmod", "", ns):
-                errors.append(f"sitemap.xml: {loc} lastmod 없음")
+            # lastmod 는 실제 갱신일을 모르면 생략이 정상(빌드일 날조 금지)
             continue
         if loc not in expected:
             errors.append(f"sitemap.xml: 등록되지 않은 주소 → {loc}")
@@ -669,8 +688,7 @@ def check_sitemap(site: "builder.Site", pages: list[dict]) -> None:
         alternates = url.findall("x:link", ns)
         if len(alternates) != len(LANGS) + 1:
             errors.append(f"sitemap.xml: {loc} 의 hreflang 링크 {len(alternates)}개")
-        if not url.findtext("s:lastmod", "", ns):
-            errors.append(f"sitemap.xml: {loc} lastmod 없음")
+            # lastmod 는 실제 갱신일을 모르면 생략이 정상(빌드일 날조 금지)
 
 
 def check_faq_visible() -> None:
@@ -774,6 +792,8 @@ def check_seo_uniqueness(site: "builder.Site") -> None:
         mod = (url.findtext("s:lastmod", "", ns) or "").strip()
         if loc:
             lastmod[loc] = mod
+        if not mod:
+            continue  # 실제 갱신일을 모르면 lastmod 생략이 정상
         try:
             mod_date = date.fromisoformat(mod[:10])
         except ValueError:
@@ -799,8 +819,11 @@ def check_seo_uniqueness(site: "builder.Site") -> None:
             target = ORIGIN + href.split("#")[0].split("?")[0]
             if target in inbound and target != canonical:
                 inbound[target] += 1
-        if canonical not in lastmod or 'name="robots" content="noindex' in raw:
-            continue
+        own_url = ORIGIN + BASE + "/" + ("" if rel == "index.html"
+                                         else rel.removesuffix("index.html"))
+        if (canonical not in lastmod or canonical != own_url
+                or 'name="robots" content="noindex' in raw):
+            continue  # canonical 통합 중복 주소(루트·짧은 주소)는 등재 페이지 아님
         title_m = re.search(r"<title>([^<]+)</title>", raw)
         desc_m = re.search(r'<meta name="description" content="([^"]+)"', raw)
         og_url_m = re.search(r'<meta property="og:url" content="([^"]+)"', raw)
@@ -1105,6 +1128,8 @@ def check_robots_headers() -> None:
         errors.append("_headers 없음")
     elif "/assets/*" not in read(headers):
         errors.append("_headers 에 /assets/* 캐시 규칙이 없음")
+    elif "/sitemap.xml" not in read(headers) or "/robots.txt" not in read(headers):
+        errors.append("_headers 에 sitemap.xml·robots.txt 신선도 규칙이 없음")
 
 
 def check_verification_files() -> None:

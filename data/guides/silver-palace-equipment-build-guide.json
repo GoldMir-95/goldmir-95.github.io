@@ -1278,9 +1278,9 @@
   },
   {
    "q": {
-    "ko": "무과금은 오운스를 어디에 먼저 쓰나요?",
-    "en": "Where should a free account spend Ounce first?",
-    "zh-Hant": "無課的盎司該先花在哪？"
+    "ko": "장비 강화에서 오운스는 어디에 먼저 쓰나요?",
+    "en": "Where should Ounce go first in gear upgrades?",
+    "zh-Hant": "裝備強化時盎司該先花在哪？"
    },
    "a": {
     "ko": "주력 임플리먼트 4피스 강화입니다. 4피스 합계 200,000 오운스로 딜러 피해가 23~27% 오릅니다. 그다음이 주력 메서드 9→10레벨이고, 에피파니 완성은 4~7%라 마지막입니다.",

@@ -1465,9 +1465,9 @@
   },
   {
    "q": {
-    "ko": "처형은 누가 넣어야 하나요?",
-    "en": "Who should take the execute?",
-    "zh-Hant": "處刑該由誰施放？"
+    "ko": "파티 편성에서 처형 담당은 누구를 맡기나요?",
+    "en": "Who should be the designated Execution user in the party?",
+    "zh-Hant": "隊伍編成中處刑該交給誰負責？"
    },
    "a": {
     "ko": "메인 딜러입니다. 처형은 파티 전체 피해 증가와 실버드립을 주는데, 그 보정을 가장 센 캐릭터에 얹어야 다음 사이클이 커집니다. 마지막 경직 직전에 교대하는 습관을 들이세요.",

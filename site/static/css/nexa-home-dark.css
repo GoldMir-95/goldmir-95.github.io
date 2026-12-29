@@ -1105,3 +1105,17 @@ body[data-page="hub"] .nh-jump a {
 }
 body[data-page="hub"] .nh-jump a:hover { color: var(--nx-text, #F1F5F9); text-decoration: underline; text-underline-offset: 3px; }
 body[data-page="hub"] .nh-tabs [role="tab"] small { display: none; }
+
+/* night-c 홈 신선도 1줄 + 미출시 카드 구분.
+   신선도는 섹션 헤드 기존 높이(min-height) 안에 들어가 CLS 예약 불변.
+   미출시: 썸네일 채도만 낮추고 좌하단 배지 1개 — 카드 크기·그리드 불변. */
+.nh-fresh{display:inline-flex;align-items:center;gap:6px;flex:none;margin-left:auto;
+  font-size:12.5px;font-weight:650;color:#94A3B8;white-space:nowrap}
+.nh-fresh-dot{width:7px;height:7px;border-radius:999px;background:#34D399;flex:none}
+.nh-fresh.is-stale .nh-fresh-dot{background:#FBBF24}
+.nh-card[data-state="upcoming"] .nh-thumb img{filter:saturate(.45)}
+.nh-card[data-state="upcoming"]:hover .nh-thumb img{filter:saturate(.75)}
+.nh-upcoming-badge{position:absolute;left:7px;bottom:7px;z-index:3;padding:3px 8px;
+  border-radius:999px;border:1px solid rgba(255,209,102,.9);background:rgba(5,8,14,.82);
+  color:#FFD166;font-size:12px;font-weight:800;line-height:1.1;white-space:nowrap;
+  pointer-events:none}

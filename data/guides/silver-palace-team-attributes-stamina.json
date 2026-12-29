@@ -749,9 +749,9 @@
   },
   {
    "q": {
-    "ko": "천장은 몇 회인가요?",
-    "en": "How many pulls is the pity?",
-    "zh-Hant": "保底抽數是多少？"
+    "ko": "뽑기 천장은 공연별로 몇 회인가요?",
+    "en": "How many pulls is pity on each banner?",
+    "zh-Hant": "各卡池的保底抽數是多少？"
    },
    "a": {
     "ko": "한정 캐릭터 100회, 상설 공연과 한정 모티브 80회, 초보자 공연 50회입니다.",

@@ -1288,6 +1288,9 @@
     if (url && !/^(\/|https:\/\/)/.test(String(url))) url = "";
     var id = String(b.id || b.key || code || title || i);
     var targetDate = (type === "update_recent") ? "" : parseBannerDate(subtitle, id);
+    /* update_recent 는 D-day 대상이 아니지만 기준일이 오래되면 '최신' 표기가 거짓이 된다.
+       생성본이 갱신되지 않아도 72시간(생성 windows.recent_update_hours) 지난 항목은 숨긴다. */
+    var asOfDate = (type === "update_recent") ? parseBannerDate(subtitle, id) : "";
     return {
       id: id,
       title: String(title || code),
@@ -1298,7 +1301,8 @@
       dday: (b.dday != null ? b.dday : (b.d_day != null ? b.d_day : null)),
       subtitle: subtitle,
       type: type,
-      targetDate: targetDate
+      targetDate: targetDate,
+      asOfDate: asOfDate
     };
   }
   function bannerVisible(banner, dismissed, nowMs) {
@@ -1335,6 +1339,7 @@
           if (!b || !bannerVisible(b, dismissed, nowMs)) return false;
           var dd = liveDday(b.targetDate, b.dday, nowMs);
           if (dd !== null && dd < 0) return false;
+          if (b.asOfDate && liveDday(b.asOfDate, null, nowMs) < -3) return false;
           b._liveDday = dd;
           return true;
         });

@@ -489,6 +489,7 @@ def check_html(rep: Reporter, dist: pathlib.Path, origin: str) -> dict:
     result = {
         "html_files": 0,
         "indexable_pages": 0,
+        "canonicalized_pages": 0,
         "noindex_pages": 0,
         "verification_files": 0,
         "indexable_urls": [],
@@ -548,15 +549,20 @@ def check_html(rep: Reporter, dist: pathlib.Path, origin: str) -> dict:
         else:
             href = canon[0].strip()
             canonicals[href].append(rel)
-            if href != url:
-                failures += 1
-                result["canonical_mismatch"] += 1
-                rep.error("canonical_mismatch", rel, f"canonical({href}) ≠ 페이지 URL({url})")
             target = url_to_file(dist, href, origin)
             if target is None or not target.is_file():
                 failures += 1
                 result["canonical_target_missing"] += 1
                 rep.error("canonical_target_missing", rel, f"canonical 대상 파일이 없음: {href}")
+            elif href != url:
+                # 루트·짧은 주소처럼 canonical 로 다른 페이지에 통합되는 중복
+                # 주소는 색인 대상이 아니다. noindex 를 붙이면 canonical 이
+                # 무시되므로, 대상이 실재하면 정상으로 보고 색인 집계에서 뺀다.
+                canonicals[href].remove(rel)
+                result["canonicalized_pages"] += 1
+                result["indexable_pages"] -= 1
+                result["indexable_urls"].remove(url)
+                continue
 
         og = page.og_url()
         if og is not None and canon and og.strip() != canon[0].strip():
