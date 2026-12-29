@@ -9,3 +9,15 @@
 .nx173-fresh.is-old{color:var(--nx-accent,#c9184a);border-color:currentColor}
 [data-updated]{position:relative}
 @media (max-width:520px){.nx173-fresh{right:8px;bottom:8px;font-size:12px}}
+/* 207-B 홈 게임 카드(.nh-card)만 배지를 커버 우상단으로 이동한다.
+   기존 우하단(bottom:10px, 높이 24px+)은 카드 하단 기능 칩 줄
+   (.nh-chips, 카드 padding-bottom:9px 바로 위)과 같은 띠를 차지해
+   칩이 오른쪽까지 차는 카드에서 칩·+N 을 가렸다(데스크톱·모바일 공통).
+   좌상단은 즐겨찾기 ★(44×44px)가 점유하므로 우상단이 빈자리다.
+   max-width 는 긴 stale/old 문구("N일 전 갱신 · 확인 필요")가 좁은
+   모바일 카드에서 ★ 영역(좌측 44px)까지 침범하지 않게 막고, 넘치면
+   말줄임한다(전체 날짜는 title·aria-label 에 그대로 있다).
+   선택자 특이도(클래스 2개)가 위 모바일 규칙(1개)보다 높아
+   bottom:auto·right:7px 이 520px 이하에서도 유지된다. */
+.nh-card>.nx173-fresh{top:7px;right:7px;bottom:auto;z-index:3;
+  max-width:calc(100% - 56px);overflow:hidden;text-overflow:ellipsis}

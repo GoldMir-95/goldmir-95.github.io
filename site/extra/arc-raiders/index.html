@@ -474,6 +474,7 @@
   }
   .map-body { padding: 12px 13px; }
   .map-body strong { font-size: 14.5px; letter-spacing: -.02em; }
+  .map-body small { font-size: 11.5px; font-weight: 600; color: var(--text-3); letter-spacing: 0; }
   .map-body p { font-size: 12px; line-height: 1.6; }
   .arc-card { grid-template-columns: 88px minmax(0,1fr); gap: 12px; padding: 12px; border-radius: var(--nx-radius-sm);
               transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
@@ -2900,7 +2901,7 @@
         var nextMap = MAPS.filter(function (m) { return state.myRounds < m.rounds; })
           .sort(function (a, b) { return a.rounds - b.rounds; })[0];
         sum.textContent = '해금 ' + open.length + ' / ' + MAPS.length + '맵'
-          + (nextMap ? ' · 다음 ' + nextMap.n + '까지 ' + (nextMap.rounds - state.myRounds) + '판' : ' · 전부 해금');
+          + (nextMap ? ' · 다음 ' + (nextMap.ko || nextMap.n) + '까지 ' + (nextMap.rounds - state.myRounds) + '판' : ' · 전부 해금');
       }
     }
     var shown = state.mapOpenOnly
@@ -2917,11 +2918,11 @@
       return '<article class="map-card">'
         + '<div class="map-thumb">'
         + '<span class="map-plate" style="padding:0;overflow:hidden">' + mapMark(m) + '</span>'
-        + (uri ? '<img class="map-img" src="' + uri + '" alt="' + esc(m.n) + ' (' + esc(m.ko) + ') 맵 이미지" decoding="async" loading="lazy" width="480" height="270" onerror="this.remove()">' : '')
+        + (uri ? '<img class="map-img" src="' + uri + '" alt="' + esc(m.ko || m.n) + ' (' + esc(m.n) + ') 맵 이미지" decoding="async" loading="lazy" width="480" height="270" onerror="this.remove()">' : '')
         + '<span class="map-plate-note">' + esc(m.alt || m.n) + '</span>'
-        + '<span class="badge">' + esc(m.ko) + '</span>'
         + '</div>'
-        + '<div class="map-body"><strong>' + esc(m.n) + '</strong>'
+        + '<div class="map-body"><strong>' + esc(m.ko || m.n) + '</strong>'
+        + (m.ko ? ' <small>' + esc(m.n) + '</small>' : '')
         + '<p class="sub">' + unlock + ' · ' + esc(m.dur) + '</p>' + lock
         + '<p>' + esc(m.tip) + '</p>'
         + '<button type="button" class="map-plan-btn" onclick="planMap(\'' + esc(m.n) + '\')">이 맵으로 플래너 짜기</button></div>'

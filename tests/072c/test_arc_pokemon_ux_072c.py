@@ -124,7 +124,7 @@ a.eval("closeModal(); resetFilters()")
 check("arc map summary default", "최대 25판" in a.eval("document.getElementById('map-summary').textContent"))
 a.eval("setMyRounds(10)")
 check("arc map summary 10 rounds", a.eval("document.getElementById('map-summary').textContent")
-      == "해금 2 / 7맵 · 다음 Spaceport까지 2판")
+      == "해금 2 / 7맵 · 다음 우주기지까지 2판")
 a.eval("toggleMapOpenOnly()")
 grid = a.eval("document.getElementById('map-grid').innerHTML")
 check("arc map open only", grid.count('class="map-card"') == 2 and "Spaceport" not in grid

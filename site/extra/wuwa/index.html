@@ -146,7 +146,11 @@
   @media (max-width: 880px) {
     .wu-hero-inner { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .wu-hero-side { align-items: flex-start; }
-    .wu-version-tag { text-align: left; min-width: 0; }
+    /* 207-B: 버전 태그는 3줄 카드 — 모바일에서 한 줄로 잘리지 않게 줄바꿈 */
+    .wu-version-tag { text-align: left; min-width: 0; max-width: 100%;
+      box-sizing: border-box; white-space: normal; overflow-wrap: break-word; }
+    .wu-version-tag span, .wu-version-tag b,
+    .wu-version-tag small { white-space: normal; overflow-wrap: break-word; }
   }
 
   /* --------------------------------------------------------------- 패널 공통 */
