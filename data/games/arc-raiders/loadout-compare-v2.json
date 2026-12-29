@@ -17,6 +17,7 @@
   "weapons": [
     {
       "name": "Kettle",
+      "ko": "케틀",
       "class": "돌격소총",
       "ammo": "light",
       "rarity": "Common",
@@ -63,6 +64,7 @@
     },
     {
       "name": "Rattler",
+      "ko": "래틀러",
       "class": "돌격소총",
       "ammo": "medium",
       "rarity": "Common",
@@ -108,6 +110,7 @@
     },
     {
       "name": "Arpeggio",
+      "ko": "아르페지오",
       "class": "돌격소총",
       "ammo": "medium",
       "rarity": "Common",
@@ -154,6 +157,7 @@
     },
     {
       "name": "Tempest",
+      "ko": "템페스트",
       "class": "돌격소총",
       "ammo": "medium",
       "rarity": "Epic",
@@ -199,6 +203,7 @@
     },
     {
       "name": "Bettina",
+      "ko": "베티나",
       "class": "돌격소총",
       "ammo": "heavy",
       "rarity": "Epic",
@@ -244,6 +249,7 @@
     },
     {
       "name": "Ferro",
+      "ko": "페로",
       "class": "전투소총",
       "ammo": "heavy",
       "rarity": "Common",
@@ -289,6 +295,7 @@
     },
     {
       "name": "Stiletto",
+      "ko": "스틸레토",
       "class": "전투소총",
       "ammo": "light",
       "rarity": "Uncommon",
@@ -334,6 +341,7 @@
     },
     {
       "name": "Renegade",
+      "ko": "레니게이드",
       "class": "전투소총",
       "ammo": "medium",
       "rarity": "Rare",
@@ -379,6 +387,7 @@
     },
     {
       "name": "Aphelion",
+      "ko": "아펠리온",
       "class": "전투소총",
       "ammo": "energy",
       "rarity": "Legendary",
@@ -423,6 +432,7 @@
     },
     {
       "name": "Stitcher",
+      "ko": "스티처",
       "class": "SMG",
       "ammo": "light",
       "rarity": "Common",
@@ -469,6 +479,7 @@
     },
     {
       "name": "Canto",
+      "ko": "칸토",
       "class": "SMG",
       "ammo": "medium",
       "rarity": "Rare",
@@ -515,6 +526,7 @@
     },
     {
       "name": "Bobcat",
+      "ko": "밥캣",
       "class": "SMG",
       "ammo": "light",
       "rarity": "Epic",
@@ -561,6 +573,7 @@
     },
     {
       "name": "Il Toro",
+      "ko": "일 토로",
       "class": "산탄총",
       "ammo": "shotgun",
       "rarity": "Uncommon",
@@ -607,6 +620,7 @@
     },
     {
       "name": "Vulcano",
+      "ko": "불카노",
       "class": "산탄총",
       "ammo": "shotgun",
       "rarity": "Epic",
@@ -653,6 +667,7 @@
     },
     {
       "name": "Dolabra",
+      "ko": "돌라브라",
       "class": "산탄총",
       "ammo": "energy",
       "rarity": "Legendary",
@@ -700,6 +715,7 @@
     },
     {
       "name": "Hairpin",
+      "ko": "헤어핀",
       "class": "권총",
       "ammo": "light",
       "rarity": "Common",
@@ -743,6 +759,7 @@
     },
     {
       "name": "Burletta",
+      "ko": "부를레타",
       "class": "권총",
       "ammo": "light",
       "rarity": "Uncommon",
@@ -787,6 +804,7 @@
     },
     {
       "name": "Venator",
+      "ko": "베나토르",
       "class": "권총",
       "ammo": "medium",
       "rarity": "Rare",
@@ -831,6 +849,7 @@
     },
     {
       "name": "Bantam",
+      "ko": "밴텀",
       "class": "핸드캐논",
       "ammo": "heavy",
       "rarity": "Uncommon",
@@ -872,6 +891,7 @@
     },
     {
       "name": "Anvil",
+      "ko": "앤빌",
       "class": "핸드캐논",
       "ammo": "heavy",
       "rarity": "Rare",
@@ -915,6 +935,7 @@
     },
     {
       "name": "Torrente",
+      "ko": "토렌테",
       "class": "LMG",
       "ammo": "medium",
       "rarity": "Rare",
@@ -960,6 +981,7 @@
     },
     {
       "name": "Osprey",
+      "ko": "오스프레이",
       "class": "저격소총",
       "ammo": "medium",
       "rarity": "Rare",
@@ -1006,6 +1028,7 @@
     },
     {
       "name": "Jupiter",
+      "ko": "주피터",
       "class": "저격소총",
       "ammo": "energy",
       "rarity": "Legendary",
@@ -1047,6 +1070,7 @@
     },
     {
       "name": "Rascal",
+      "ko": "라스칼",
       "class": "특수",
       "ammo": "launcher",
       "rarity": "Rare",
@@ -1088,6 +1112,7 @@
     },
     {
       "name": "Hullcracker",
+      "ko": "헐크래커",
       "class": "특수",
       "ammo": "launcher",
       "rarity": "Epic",
@@ -1132,6 +1157,7 @@
     },
     {
       "name": "Equalizer",
+      "ko": "이퀄라이저",
       "class": "특수",
       "ammo": "energy",
       "rarity": "Legendary",
@@ -1478,6 +1504,7 @@
       {
         "id": "loot1",
         "name": "Looting Mk.1",
+        "ko": "노획 마크 1",
         "limit": 50,
         "slots": 18,
         "shields": [
@@ -1487,6 +1514,7 @@
       {
         "id": "loot2",
         "name": "Looting Mk.2",
+        "ko": "노획 마크 2",
         "limit": 60,
         "slots": 22,
         "shields": [
@@ -1496,6 +1524,7 @@
       {
         "id": "loot3s",
         "name": "Looting Mk.3 (Survivor)",
+        "ko": "노획 마크 3(생존형)",
         "limit": 80,
         "slots": 20,
         "shields": [
@@ -1506,6 +1535,7 @@
       {
         "id": "loot3k",
         "name": "Looting Mk.3 (Safekeeper)",
+        "ko": "노획 마크 3(보관형)",
         "limit": 65,
         "slots": 18,
         "shields": [
@@ -1517,6 +1547,7 @@
       {
         "id": "combat1",
         "name": "Combat Mk.1",
+        "ko": "전투 마크 1",
         "limit": 45,
         "slots": 16,
         "shields": [
@@ -1527,6 +1558,7 @@
       {
         "id": "combat2",
         "name": "Combat Mk.2",
+        "ko": "전투 마크 2",
         "limit": 55,
         "slots": 18,
         "shields": [
@@ -1538,6 +1570,7 @@
       {
         "id": "combat3",
         "name": "Combat Mk.3 (Aggressive)",
+        "ko": "전투 마크 3(공격형)",
         "limit": 65,
         "slots": 18,
         "shields": [
@@ -1549,6 +1582,7 @@
       {
         "id": "tac2",
         "name": "Tactical Mk.2",
+        "ko": "전술 마크 2",
         "limit": 45,
         "slots": 17,
         "shields": [
@@ -1559,6 +1593,7 @@
       {
         "id": "tac3",
         "name": "Tactical Mk.3 (Defensive)",
+        "ko": "전술 마크 3(방어형)",
         "limit": 60,
         "slots": 20,
         "shields": [
@@ -1570,6 +1605,7 @@
       {
         "id": "free",
         "name": "Free Loadout Augment",
+        "ko": "무료 로드아웃 증강물",
         "limit": 35,
         "slots": 14,
         "shields": [
@@ -1581,6 +1617,7 @@
       {
         "id": "light",
         "name": "Light Shield",
+        "ko": "경량 실드",
         "charge": 40,
         "mitigation": "40%",
         "weight": 5.0
@@ -1588,6 +1625,7 @@
       {
         "id": "medium",
         "name": "Medium Shield",
+        "ko": "준중량 실드",
         "charge": 70,
         "mitigation": "42.5%",
         "weight": 7.0
@@ -1595,6 +1633,7 @@
       {
         "id": "heavy",
         "name": "Heavy Shield",
+        "ko": "중량 실드",
         "charge": 90,
         "mitigation": "52.5%",
         "weight": 9.0
@@ -1660,6 +1699,78 @@
         "armor": "hi",
         "weight_per_round": 0.1,
         "stack": 24
+      }
+    ],
+    "parts": [
+      {
+        "id": "extended_barrel_ii",
+        "name": "Extended Barrel II",
+        "ko": "확장형 총열 II",
+        "status": "verified",
+        "source": "https://op.gg/ko/arc-raiders/items/extended_barrel_ii"
+      },
+      {
+        "id": "muzzle_brake_ii",
+        "name": "Muzzle Brake II",
+        "ko": "총구 제동기 II",
+        "status": "verified",
+        "source": "https://op.gg/ko/arc-raiders/items/muzzle_brake_ii"
+      },
+      {
+        "id": "shotgun_choke_ii",
+        "name": "Shotgun Choke II",
+        "ko": "산탄총 초크 II",
+        "status": "verified",
+        "source": "https://raider-tools.app/ko-KR/workshop/gunsmith/"
+      },
+      {
+        "id": "angled_grip_i",
+        "name": "Angled Grip I",
+        "ko": "앵글 그립 I",
+        "status": "verified",
+        "source": "https://raider-tools.app/ko-KR/workshop/gunsmith/"
+      },
+      {
+        "id": "extended_light_mag_ii",
+        "name": "Extended Light Magazine II",
+        "ko": "확장형 경량 탄창 II",
+        "status": "verified",
+        "source": "https://op.gg/ko/arc-raiders/traders"
+      },
+      {
+        "id": "extended_medium_mag_ii",
+        "name": "Extended Medium Magazine II",
+        "ko": "확장형 준중량 탄창 II",
+        "status": "verified",
+        "source": "https://raider-tools.app/ko-KR/workshop/gunsmith/"
+      },
+      {
+        "id": "extended_shotgun_mag_ii",
+        "name": "Extended Shotgun Magazine II",
+        "ko": "확장형 산탄총 탄창 II",
+        "status": "verified",
+        "source": "https://raider-tools.app/ko-KR/workshop/gunsmith/"
+      },
+      {
+        "id": "padded_stock",
+        "name": "Padded Stock",
+        "ko": "패드 개머리판",
+        "status": "verified",
+        "source": "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EB%AC%B4%EA%B8%B0"
+      },
+      {
+        "id": "silencer_ii",
+        "name": "Silencer II",
+        "ko": "소음기 II",
+        "status": "verified",
+        "source": "https://op.gg/ko/arc-raiders/items/silencer_ii"
+      },
+      {
+        "id": "lightweight_stock",
+        "name": "Lightweight Stock",
+        "ko": "경량 개머리판",
+        "status": "verified",
+        "source": "https://raider-tools.app/ko-KR/workshop/gunsmith/"
       }
     ]
   },
@@ -2037,6 +2148,9 @@
       "id": "dam-battlegrounds",
       "name": "Dam Battlegrounds",
       "ko": "댐 전장",
+      "ko_official": "댐 전장",
+      "ko_status": "verified",
+      "ko_source": "https://arcraiders.nexon.com/ko-KR/game/arc",
       "unlock_after_rounds": 0,
       "duration": "30분",
       "alt": "댐 · 알칸타라 발전소",
@@ -2079,6 +2193,9 @@
       "id": "buried-city",
       "name": "Buried City",
       "ko": "묻힌 도시",
+      "ko_official": "파묻힌 도시",
+      "ko_status": "conflict_hub_legacy",
+      "ko_source": "https://arcraiders.nexon.com/ko-KR/game/arc",
       "unlock_after_rounds": 8,
       "duration": "30분",
       "alt": "모래에 묻힌 구시가지",
@@ -2121,6 +2238,9 @@
       "id": "spaceport",
       "name": "Spaceport",
       "ko": "스페이스포트",
+      "ko_official": "우주기지",
+      "ko_status": "conflict_hub_legacy",
+      "ko_source": "https://arcraiders.nexon.com/ko-KR/game/arc",
       "unlock_after_rounds": 12,
       "duration": "30분 (Hidden Bunker 40분)",
       "alt": "아케라 우주항",
@@ -2163,6 +2283,9 @@
       "id": "the-blue-gate",
       "name": "The Blue Gate",
       "ko": "푸른 관문",
+      "ko_official": "블루 게이트",
+      "ko_status": "conflict_hub_legacy",
+      "ko_source": "https://arcraiders.nexon.com/ko-KR/game/arc",
       "unlock_after_rounds": 18,
       "duration": "30분 (Locked Gate 40분)",
       "alt": "산맥으로 통하는 관문",
@@ -2205,6 +2328,9 @@
       "id": "riven-tides",
       "name": "Riven Tides",
       "ko": "리븐 타이즈",
+      "ko_official": "갈라진 물결",
+      "ko_status": "conflict_hub_legacy",
+      "ko_source": "https://arcraiders.nexon.com/ko-KR/game/arc",
       "unlock_after_rounds": 20,
       "duration": "30분",
       "alt": "버려진 해안 리조트",
@@ -2247,6 +2373,9 @@
       "id": "stella-montis",
       "name": "Stella Montis",
       "ko": "스텔라 몬티스",
+      "ko_official": "스텔라 몬티스",
+      "ko_status": "verified",
+      "ko_source": "https://arcraiders.nexon.com/ko-KR/game/arc",
       "unlock_after_rounds": 24,
       "duration": "30분",
       "alt": "설원의 연구 시설",
@@ -2289,6 +2418,9 @@
       "id": "pendola-pass",
       "name": "Pendola Pass",
       "ko": "펜돌라 패스",
+      "ko_official": "펜돌라 고개",
+      "ko_status": "conflict_hub_legacy",
+      "ko_source": "https://arcraiders.nexon.com/ko-KR/game/arc",
       "unlock_after_rounds": 25,
       "duration": "30분",
       "alt": "정상 전망대",
@@ -2375,5 +2507,376 @@
       "pvp",
       "arc"
     ]
+  },
+  "arc_enemies": [
+    {
+      "name": "Wasp",
+      "ko": "와스프",
+      "category": "전투 드론 · 소형 비행",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Hornet",
+      "ko": "호넷",
+      "category": "전투 드론 · 소형 비행",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Firefly",
+      "ko": "파이어플라이",
+      "category": "전투 드론 · 소형 비행",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Snitch",
+      "ko": "스니치",
+      "category": "정찰 드론 · 소형 비행",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Spotter",
+      "ko": "스포터",
+      "category": "정찰 드론 · 소형 비행",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "ARC Reclaimer",
+      "ko": "리클레이머",
+      "category": "정찰 드론 · 소형 비행",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ],
+      "ko_aliases": [
+        "아크 리클레이머"
+      ]
+    },
+    {
+      "name": "Rocketeer",
+      "ko": "로켓티어",
+      "category": "전투 드론 · 대형 비행",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Vaporizer",
+      "ko": "베이퍼라이저",
+      "category": "전투 드론 · 대형 비행",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "ARC Turbine",
+      "ko": "터빈",
+      "category": "호버 드론 · 대형 비행",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ],
+      "ko_aliases": [
+        "아크 터빈"
+      ]
+    },
+    {
+      "name": "Pop",
+      "ko": "팝",
+      "category": "구형 · 지상 소형",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Fireball",
+      "ko": "파이어볼",
+      "category": "구형 · 지상 소형",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Comet",
+      "ko": "코멧",
+      "category": "구형 · 지상 소형",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Surveyor",
+      "ko": "서베이어",
+      "category": "구형 · 지상 소형",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Tick",
+      "ko": "틱",
+      "category": "육각형 · 지상 소형",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Shredder",
+      "ko": "슈레더",
+      "category": "호버 드론 · 지상 소형",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Skulker",
+      "ko": "스컬커",
+      "category": "호버 드론 · 지상 소형",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Turret",
+      "ko": "포탑",
+      "category": "터렛 · 지상 소형",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Sentinel",
+      "ko": "센티넬",
+      "category": "터렛 · 지상 소형",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Hydra",
+      "ko": "히드라",
+      "category": "터렛 · 지상 소형",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Bastion",
+      "ko": "바스티온",
+      "category": "육각형 · 지상 대형",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Bombardier",
+      "ko": "봄바디어",
+      "category": "육각형 · 지상 대형",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Leaper",
+      "ko": "리퍼",
+      "category": "사족 · 지상 대형",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Bully",
+      "ko": "불리",
+      "category": "사족 · 지상 대형",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Queen",
+      "ko": "퀸",
+      "category": "거대 · 육각형",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "Matriarch",
+      "ko": "마트리아크",
+      "category": "거대 · 육각형",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    },
+    {
+      "name": "ARC Frigate",
+      "ko": "아크 프리깃",
+      "category": "거대 · 채굴 드론",
+      "status": "verified",
+      "sources": [
+        "https://arcraiders.nexon.com/ko-KR/news/26/arc-raiders%EC%97%90-%EA%B4%80%ED%95%9C-%EB%AA%A8%EB%93%A0-%EC%A0%95%EB%B3%B4",
+        "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%95%84%ED%81%AC"
+      ]
+    }
+  ],
+  "ko_audit": {
+    "audited_at": "2026-12-29",
+    "task": "202-A",
+    "scope": [
+      "weapons(26)",
+      "shields(3)",
+      "augments(10)",
+      "parts(10)",
+      "maps(7)",
+      "arc_enemies(26)"
+    ],
+    "doc": "docs/202a-arc-ko-audit.md",
+    "counts": {
+      "weapons": {
+        "total": 26,
+        "confirmed": 26,
+        "corrected": 0,
+        "unverified": 0
+      },
+      "shields": {
+        "total": 3,
+        "confirmed": 3,
+        "corrected": 0,
+        "unverified": 0
+      },
+      "augments": {
+        "total": 10,
+        "confirmed": 10,
+        "corrected": 0,
+        "unverified": 0
+      },
+      "parts": {
+        "total": 10,
+        "confirmed": 10,
+        "corrected": 0,
+        "unverified": 0
+      },
+      "maps": {
+        "total": 7,
+        "confirmed": 2,
+        "corrected": 5,
+        "unverified": 0
+      },
+      "arc_enemies": {
+        "total": 26,
+        "confirmed": 26,
+        "corrected": 0,
+        "unverified": 0
+      }
+    },
+    "sources": {
+      "weapons": "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EB%AC%B4%EA%B8%B0",
+      "shields_augments": "https://namu.wiki/w/%EC%95%84%ED%81%AC%20%EB%A0%88%EC%9D%B4%EB%8D%94%EC%8A%A4/%EC%9E%A5%EB%B9%84",
+      "parts": "https://raider-tools.app/ko-KR/workshop/gunsmith/",
+      "maps": "https://arcraiders.nexon.com/ko-KR/game/arc",
+      "arc_enemies": "https://arcraiders.nexon.com/ko-KR/news/194/%EB%9D%BC%EC%9D%B4%EB%B8%8C-%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8-2-9-0"
+    },
+    "hub_mismatch": [
+      {
+        "field": "maps[].ko",
+        "name": "Buried City",
+        "hub_ko": "묻힌 도시",
+        "official_ko": "파묻힌 도시",
+        "source": "https://arcraiders.nexon.com/ko-KR/game/arc"
+      },
+      {
+        "field": "maps[].ko",
+        "name": "Spaceport",
+        "hub_ko": "스페이스포트",
+        "official_ko": "우주기지",
+        "source": "https://arcraiders.nexon.com/ko-KR/game/arc"
+      },
+      {
+        "field": "maps[].ko",
+        "name": "The Blue Gate",
+        "hub_ko": "푸른 관문",
+        "official_ko": "블루 게이트",
+        "source": "https://arcraiders.nexon.com/ko-KR/game/arc"
+      },
+      {
+        "field": "maps[].ko",
+        "name": "Riven Tides",
+        "hub_ko": "리븐 타이즈",
+        "official_ko": "갈라진 물결",
+        "source": "https://arcraiders.nexon.com/ko-KR/game/arc"
+      },
+      {
+        "field": "maps[].ko",
+        "name": "Pendola Pass",
+        "hub_ko": "펜돌라 패스",
+        "official_ko": "펜돌라 고개",
+        "source": "https://arcraiders.nexon.com/ko-KR/game/arc"
+      }
+    ],
+    "hub_note": "site/extra/arc-raiders/index.html 의 인라인 표기(맵 ko 5건 · 증강/방패 한글명 미표기)는 site/** 수정 금지(202-A)로 이번에 바꾸지 않았다. 공식명은 이 파일의 ko_official/ko 에 기록했고, 허브 반영은 site 권한 트랙에서 한다.",
+    "out_of_scope": [
+      {
+        "field": "catalogs.quick_use(10)",
+        "reason": "202-A 검수 범위(방패·증강·파츠·맵·ARC 적) 밖 · 공식 표기(붕대·실드 충전기 등)와 번역어가 섞여 있어 미검수 유지"
+      }
+    ],
+    "random_guesses": 0
   }
 }

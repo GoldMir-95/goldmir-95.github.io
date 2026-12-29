@@ -13,7 +13,7 @@
  *   · 필수 6개(missions · characters · solo-snapshot · tft meta · home-alerts-banner · tool-pages)가
  *     원본에 없으면 빌드를 실패시킨다(조용한 0건 회귀 방지).
  *   · 선택 2개(attributes.json · duo-synergy.json)는 원본에 없으면 실패시키지 않고 skipped 에
- *     정직하게 기록한다(duo-synergy.json 은 기준 source 에 없는 미병합 파일).
+ *     정직하게 기록한다(duo-synergy.json — 202-A부터 data/lol/duo-synergy.json 수록, 파일이 있으면 그대로 복사).
  *   · 원본 `../data` 가 없는 환경(예: 상위 디렉터리가 통째로 빠진 빌드 컨텍스트)에서는
  *     이미 복사본이 완비된 경우에만 재사용하고, 아니면 명확한 오류로 실패한다.
  *   · 원본 `data/**` 는 절대 수정하지 않는다(읽기 전용). 비밀값 없음 · 네트워크 없음.
@@ -52,7 +52,7 @@ export const SEARCH_DATA_FILES = [
   {
     file: "lol/duo-synergy.json",
     required: false,
-    reason: "선택 — 기준 source 미수록(미병합) 파일, 정직하게 skip",
+    reason: "선택 — LoL 듀오 시너지(202-A 수록, 파일이 없으면 정직하게 skip · 빌드는 통과)",
   },
   { file: "tft/meta.json", required: true },
   { file: "generated/home-alerts-banner.json", required: true },
