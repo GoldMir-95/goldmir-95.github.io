@@ -123,11 +123,11 @@
   "url": "/maplestory/starforce-calculator/",
   "anchor": "#tab-starforce",
   "checked_at": "2026-12-24",
-  "hub_source": "site/extra/maplestory/index.html — 인라인 스크립트의 스타포스 SSOT: BASE(30행 = 0→1성~29→30성 성공·유지·파괴 %), DIV(10~21성 비용 제수), STATS(140·150·160·200·250제 15~22성 주스탯·공격력), baseCost()·attemptCost()·starCatch()·rates()·calcSF(), localStorage 'nexa:maple:sf'({lv,from,to,disc,starCatch,shining,destroy30,free,safeguard}). <script id=\"maple-data\">는 bosses·classes·jobs·routine·patch(1.2.422(4)·dataBasis 1.2.421·checked 2026-12-23)만 담고 스타포스 수치는 인라인 스크립트에 있습니다.",
-  "game_version_context": "KMS 1.2.422(4) (2026-12-22 21:51 적용) · 스타포스 확률·비용 로직은 1.2.401(2025-03-20) 개편 표와 허브 BASE/DIV 기준",
+  "hub_source": "site/extra/maplestory/index.html — 인라인 스크립트의 스타포스 SSOT: BASE(30행 = 0→1성~29→30성 성공·유지·파괴 %), DIV(10~21성 비용 제수), STATS(140·150·160·200·250제 15~22성 주스탯·공격력), baseCost()·attemptCost()·starCatch()·rates()·calcSF(), localStorage 'nexa:maple:sf'({lv,from,to,disc,starCatch,shining,destroy30,free,safeguard}). <script id=\"maple-data\">는 bosses·classes·jobs·routine·patch(1.2.422(5)·since 2026-12-26·dataBasis 1.2.421·checked 2026-12-23)만 담고 스타포스 수치는 인라인 스크립트에 있습니다.",
+  "game_version_context": "KMS 1.2.422(5) (2026-12-26 21:41 마이너버전(5) 적용 · 스타포스 수치 변경 없음) · 직전 1.2.422(4) 2026-12-22 21:51 · 스타포스 확률·비용 로직은 1.2.401(2025-03-20) 개편 표와 허브 BASE/DIV 기준",
   "data_meta": {
-    "patch_current": "1.2.422(4)",
-    "patch_current_since": "2026-12-22",
+    "patch_current": "1.2.422(5)",
+    "patch_current_since": "2026-12-26",
     "hub_data_basis": "1.2.421",
     "hub_checked": "2026-12-23",
     "equipment_levels": [

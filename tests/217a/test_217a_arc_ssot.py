@@ -7,7 +7,7 @@
   1) `loadout-compare-v2.json` — maps[].ko 7/7 공식명(허브 일치) · ko_audit 정합 · 2.12.0 · latest_patch 기록.
   2) `arc-raiders-v2.schema.json` — $defs.weapon.ko 허용 → 허브 #arc-data ARC1 오류 0 · latest_patch URL 2.12.0.
   3) `skill-tree.json` — 3계열 48노드(16/16/16) · 규칙(76포인트 · Expedition 5 · 리셋 2,000 Coin/pt · 큰 노드 10/30/40) ·
-     공식 한글명 미확인 노드 ko: null/unverified · 위키 빈칸 정직 처리.
+     공식 한글명(2026-12-30 공식 한국 페이지) 48노드 verified · 위키 빈칸 max_points 정직 처리.
   4) 맵별 추출 가이드 7/7 — 공식·위키 근거 · 미확인 POI·좌표 null/unverified 유지.
   5) `scripts/build.py` — 스킬 트리 SSOT → dist/arc-raiders/skill-tree.json 정적 복사.
   6) `scripts/tool_content.py` — LoL /lol/aram-augment-tier/ opt-in 소스(data-scores-src · data-live-tier-src) 속성.
@@ -227,8 +227,8 @@ class SkillTree217Tests(unittest.TestCase):
         self.assertEqual(c["max_points_verified"], 27)
         self.assertEqual(c["max_points_unverified_wiki_blank"], 6)
         self.assertEqual(c["choice_nodes"], 15)
-        self.assertEqual(c["ko_verified"], 0)
-        self.assertEqual(c["ko_unverified"], 48)
+        self.assertEqual(c["ko_verified"], 48)
+        self.assertEqual(c["ko_unverified"], 0)
 
     def test_each_tree_has_16_expected_nodes(self):
         for t in self.d["trees"]:
@@ -241,13 +241,32 @@ class SkillTree217Tests(unittest.TestCase):
                 self.assertEqual(n["source_url"], "https://arcraiders.wiki/wiki/Skills")
                 self.assertEqual(n["verified_at"], "2026-12-29")
 
-    def test_no_fabricated_korean_names(self):
+    def test_official_korean_names_verified(self):
+        # 219-A: 공식 한국 홈페이지 스킬 트리(https://arcraiders.nexon.com/ko-KR/game/skill) 표기로 48노드·3계열 ko 확정
+        ko_url = "https://arcraiders.nexon.com/ko-KR/game/skill"
+        tree_kos = {"Conditioning": "단련", "Mobility": "기동성", "Survival": "생존"}
+        all_ko = []
         for t in self.d["trees"]:
-            self.assertIsNone(t["ko"])
-            self.assertEqual(t["ko_status"], "unverified")
+            self.assertEqual(t["ko"], tree_kos[t["name"]])
+            self.assertEqual(t["ko_status"], "verified")
+            self.assertEqual(t["ko_source"], ko_url)
             for n in t["nodes"]:
-                self.assertIsNone(n["ko"], n["name"])
-                self.assertEqual(n["ko_status"], "unverified", n["name"])
+                self.assertTrue(n["ko"], n["name"])
+                self.assertEqual(n["ko_status"], "verified", n["name"])
+                self.assertEqual(n["ko_source"], ko_url, n["name"])
+                all_ko.append(n["ko"])
+        self.assertEqual(len(all_ko), 48)
+        self.assertEqual(len(set(all_ko)), 48, "한국어 공식명 중복")
+        nodes = {n["name"]: n for t in self.d["trees"] for n in t["nodes"]}
+        # 공식 페이지 표기 대조 표본(2.0 패치노트 3건 + 2.6.0 로드 워리어 + 대표 노드)
+        self.assertEqual(nodes["Used To The Weight"]["ko"], "거뜬한 무게")
+        self.assertEqual(nodes["Fight Or Flight"]["ko"], "생존 본능")
+        self.assertEqual(nodes["Back On Your Feet"]["ko"], "위기 극복")
+        self.assertEqual(nodes["Road Warrior"]["ko"], "로드 워리어")
+        self.assertEqual(nodes["Vaults On Vaults On Vaults"]["ko"], "넘고 넘고 뛰어넘고")
+        self.assertEqual(nodes["Field Repair"]["ko"], "필드 수리")
+        self.assertEqual(nodes["Security Breach"]["ko"], "보안 침해")
+        self.assertEqual(nodes["Bull Rush"]["ko"], "맹돌진")
 
     def test_rules_76_points_expedition_5_reset_2000_and_large_nodes(self):
         r = self.d["rules"]
@@ -303,7 +322,11 @@ class SkillTree217Tests(unittest.TestCase):
                     "prereq", "prereq_status", "source_url", "verified_at"):
             self.assertIn(key, c["node_fields"])
         self.assertEqual(c["node_type_enum"], ["initial", "small", "large"])
-        self.assertEqual(self.d["unverified"][0]["field"], "trees[].nodes[].ko")
+        self.assertIn("ko_source", c["node_fields"])
+        self.assertIn("ko_source", c["tree_fields"])
+        # 219-A: ko 는 공식 페이지로 확정 → 남은 unverified 는 Mobility 빈칸 max_points·prereq 2건
+        self.assertEqual([u["field"] for u in self.d["unverified"]],
+                         ["trees[Mobility].nodes[].max_points", "trees[].nodes[].prereq"])
 
 
 # ============================================================================ 5. 맵별 추출 가이드 7/7

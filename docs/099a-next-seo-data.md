@@ -11,7 +11,7 @@
   1. **메이플스토리 주간 보스 결정석 계산기** — `/maplestory/boss-crystal-calculator/` (허브 `maplestory` · 앵커 `#tab-boss`). 허브 `#maple-data`의 `bosses` 56종(주간 54·월간 검은 마법사 2)과 `computeBoss()`·`bossDivisor()` 규칙(상위 12종 합산·파티 분배·`max` 인원)을 그대로 씁니다. 가격 48종(46종 2026-09-17 공지 + 2종 2026-10-22 공지)은 KMS 공식 공지와 대조 일치, 8종은 `official: false`입니다.
   2. **리그 오브 레전드 증바람 증강 티어·3택 비교** — `/lol/aram-augment-tier/` (허브 `lol` · 앵커 `#tab-augments`). 허브 `#lol-data`의 `augments` 83종(등급·참고 티어·픽률·효과)과 `champs` 24명의 `augScores`(증강 7종)·`compareResult()` 3택 비교를 SSOT로 씁니다. Riot 공식 26.24 패치 노트(2026-12-08, 2026년 마지막 패치)로 확인한 것은 증강 9개 변경이고, 이름·등급·픽률·티어는 커뮤니티 자료 기준(`official: false`)입니다.
 - **② `2026-12-24 KST` 최신성·쿠폰 점검** — 14개 게임을 모두 확인했습니다. **신규 공식 코드 1건**: 스타레일 `STARRAILZZERO`(12-23, HoYoLAB 공식 게시물, 스타레일×젠레스 존 제로 콜라보). **임박 만료**: 원신 `PJ2KEBRAYSRM`(2026-12-29, D-5)·포켓몬 `10M1NTRNR`(2026-12-31, D-7, 제보). 나머지 공개 코드 보유 게임(실버 팰리스·명조·스타레일 기존분)은 신규·임박 없음, PC 메이플스토리·LoL·TFT·ARC Raiders·슬레이 더 스파이어 2·GTA 6는 공개 리딤코드가 없습니다(메이플 공식 쿠폰 7건은 방치형 '메이플 키우기' 전용).
-- **③ 핫픽스 공지** — 12-24 조회 기준으로 메이플 `1.2.422(4)`(12-22 21:51), 명조 `4.0`(12-22), 스타레일 `4.8`(12-23 07:00) 이후 **추가 핫픽스 공지는 확인되지 않았습니다**(명조는 공식 KR 뉴스 본문 열람 제한 — 2.2·2.3에 한계 표기). → **218-A(2026-12-29) 갱신**: 12-26 21:41 `1.2.422(5)`(마이너버전(5), 시즌 보스 힐데 프리아 데미지 오류 수정 · 결정석·스타포스 수치 무변) 적용 확인(공지 150715). 허브 `#maple-data.patch`는 `site/**` 금지 영역이라 아직 `1.2.422(4)` 표기 그대로다(§1.1 데이터 블록 `data_meta.hub_patch_note`).
+- **③ 핫픽스 공지** — 12-24 조회 기준으로 메이플 `1.2.422(4)`(12-22 21:51), 명조 `4.0`(12-22), 스타레일 `4.8`(12-23 07:00) 이후 **추가 핫픽스 공지는 확인되지 않았습니다**(명조는 공식 KR 뉴스 본문 열람 제한 — 2.2·2.3에 한계 표기). → **218-A(2026-12-29) 갱신**: 12-26 21:41 `1.2.422(5)`(마이너버전(5), 시즌 보스 힐데 프리아 데미지 오류 수정 · 결정석·스타포스 수치 무변) 적용 확인(공지 150715). 허브 `#maple-data.patch`는 218-B(#385)에서 `1.2.422(5)`·since `2026-12-26`으로 동기화됐다(§1.1 데이터 블록 `data_meta.hub_patch_note`, 219-A 확인).
 - **④ 검증** — 빌드·검사·JS 테스트·`tests/099a` 결과는 3장에 적었습니다.
 
 ---
@@ -22,7 +22,7 @@
 
 | # | 후보 | 독립 URL(예정) | 허브 · 앵커(실존) | 검색 의도(예) | 원본 데이터(SSOT, 현재 위치) | 공식 출처(확인일 2026-12-24) |
 |---|---|---|---|---|---|---|
-| 1 | 메이플스토리 주간 보스 결정석 계산기 | `/maplestory/boss-crystal-calculator/` | `maplestory` · `#tab-boss` | 메이플 결정석 계산기 · 주간 보스 수익 · 결정석 가격 · 강렬한 힘의 결정 | `site/extra/maplestory/index.html` `#maple-data` `bosses` 56종(`n·d·lv·v·max·cyc`), `computeBoss()`·`bossDivisor()`·`meso()`, `localStorage` `nexa:maple:boss` | KMS 1.2.419 업데이트 안내(2026-09-17) `maplestory.nexon.com/news/update/813` · 1.2.420(2026-10-22) `/815` · 1.2.421(2026-11-19) `/816` · 1.2.422(4) 공지 `/news/notice/inspection/150701` |
+| 1 | 메이플스토리 주간 보스 결정석 계산기 | `/maplestory/boss-crystal-calculator/` | `maplestory` · `#tab-boss` | 메이플 결정석 계산기 · 주간 보스 수익 · 결정석 가격 · 강렬한 힘의 결정 | `site/extra/maplestory/index.html` `#maple-data` `bosses` 56종(`n·d·lv·v·max·cyc`), `computeBoss()`·`bossDivisor()`·`meso()`, `localStorage` `nexa:maple:boss` | KMS 1.2.419 업데이트 안내(2026-09-17) `maplestory.nexon.com/news/update/813` · 1.2.420(2026-10-22) `/815` · 1.2.421(2026-11-19) `/816` · 1.2.422(4) 공지 `/news/notice/inspection/150701` · 1.2.422(5)(12-26) `/News/Notice/All/150715` |
 | 2 | 리그 오브 레전드 증바람 증강 티어·3택 비교 | `/lol/aram-augment-tier/` | `lol` · `#tab-augments` | 증바람 증강 티어 · 아수라장 증강 티어표 · 증강 3택 비교 · 칼바람 증강 | `site/extra/lol/index.html` `#lol-data` `augments` 83종(`name·grade·tier·pick·cat·effect`)·`champs` 24명(`augScores` 7종·`bestAug`·`mod`), `compareResult()`·`scoreOf()`·`gradeOf()`·`champScore()`, 해시 `#tab-mayhem/cmp-` | Riot 26.24 패치 노트(2026-12-08) `leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/` (영문 동일 경로) |
 
 - **수요 근거의 한계**: 키워드 도구·서치 콘솔 검색량을 연결하지 못해 월간 검색량 수치는 **미확인**입니다. 두 후보 모두 게임별 상시 소비 정보(주간 보스 수익 정산, 아수라장 증강 선택)라는 정성 판단만 둡니다. 결정석 계산기는 경쟁 도구(Maple Info·메이플스캐너 등)가 많고, 증강 티어는 증바GG·ARAMDB·aramgg 등 통계 사이트가 있습니다. NEXA는 **허브 안 SSOT(56종 가격·파티 규칙 / 83종 증강·챔피언 24명 추천 점수)** 를 그대로 쓰고 같은 화면의 규칙·주의사항을 옮길 수 있는 점이 다릅니다.
@@ -124,7 +124,7 @@
     "doc_checked_at": "2026-12-29",
     "hub_data_basis": "1.2.421",
     "hub_checked": "2026-12-23",
-    "hub_patch_note": "허브 site/extra/maplestory/index.html #maple-data.patch 는 아직 1.2.422(4)·since 2026-12-22·checked 2026-12-23 이다(site/** 수정 금지 영역 — 218-A 미수정). 허브 동기화 시점에 1.2.422(5)·2026-12-26 으로 맞춘다.",
+    "hub_patch_note": "허브 site/extra/maplestory/index.html #maple-data.patch 는 218-B(#385)에서 1.2.422(5)·since 2026-12-26·checked 2026-12-23 으로 동기화됐다(219-A 확인 · dataBasis 1.2.421 유지).",
     "boss_total": 56,
     "weekly_count": 54,
     "monthly_count": 2,
