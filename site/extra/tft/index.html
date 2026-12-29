@@ -1000,6 +1000,7 @@
   .dk-syn img,.tchips img{width:16px;height:16px;flex:none}
   .tchips i{display:inline-flex;align-items:center;gap:4px}
   .dk-syn .syn-n,.tchips .syn-n{font-variant-numeric:tabular-nums;font-weight:900}
+  .syn-prov{font-size:10px;font-weight:700;opacity:.75} /* 212-B: provisional 가시 표기(슬림) */
   .dk-syn{flex-wrap:wrap}
   .dk-syn i{width:auto;height:auto;min-height:20px;padding:2px 8px;border-radius:999px;white-space:nowrap}
 
@@ -1463,6 +1464,10 @@
   @media (prefers-reduced-motion: reduce) {
     html[data-nxs-game="tft"] .tft-tablecard .dk-expand { transition: none !important; }
   }
+  /* 211-B: 재료 클릭 덱 추천 도구 CLS 예약(묶음 A CSS가 덮어쓸 수 있는 낮은 특이도) */
+  .tierq-211b-tft-desc { margin: 0; padding: 12px 14px 0; font-size: 13px; line-height: 1.55; color: var(--text-2); }
+  #tierq-211b-tft { min-height: 380px; }
+  @media (max-width: 640px) { #tierq-211b-tft { min-height: 520px; } }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1470,6 +1475,7 @@
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-164-165b.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-166-167b.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
+<link rel="stylesheet" href="{{BASE}}/assets/css/tierq-211b-tft.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
 </head>
 <body>
@@ -1518,6 +1524,16 @@
 
     <!-- ================= 메타 덱 ================= -->
     <section class="nx-panel" id="view-decks" role="tabpanel" aria-labelledby="tab-decks" data-sub="tier">
+      <!-- 211-B: 보유 재료 클릭 → 메타 덱 추천·전환 가이드(첫 화면 1클릭 도구, 마운트는 tierq-211b-tft.js) -->
+      <div class="nx-card tierq-211b-tft-card" id="tierq-211b-tft-anchor">
+        <div class="nx-ch">
+          <h2>보유 재료로 바로 갈 덱 찾기</h2>
+          <small>재료 클릭 → 덱 추천 · 전환 가이드</small>
+        </div>
+        <p class="tierq-211b-tft-desc">지금 가진 재료 아이템을 누르면 바로 갈 수 있는 메타 덱과 전환 순서를 보여줍니다. 추천 근거는 아래 19.2 메타 덱 11종(2026-12-26 확인 · 분석 보드 4,272,632개)이며, 증강 티어는 19.1 기준 판단, 특성 개수의 “잠정” 표시는 확정 집계 전 값입니다. 재료 별칭·초성 검색은 재료 계약(items.json) 연결 시 켜집니다.</p>
+        <div id="tierq-211b-tft" class="tierq-211b-tft-tool"></div>
+        <noscript><p class="tierq-211b-tft-desc">이 도구는 자바스크립트가 필요합니다. 아래 메타 덱 티어표에서 덱별 핵심 아이템을 바로 확인할 수 있습니다.</p></noscript>
+      </div>
       <div class="tft-subtabs" role="group" aria-label="메타 덱 보기 전환" data-sub-panel="decks">
         <button type="button" data-sub-key="tier" aria-pressed="true" onclick="setSubTab('decks','tier',true)">티어표</button>
         <button type="button" data-sub-key="tools" aria-pressed="false" onclick="setSubTab('decks','tools',true)">덱 추천 · 전환</button>
@@ -5536,7 +5552,7 @@
     var label = m.count != null ? '<b class="syn-n">' + esc(m.count) + '</b>' + esc(m.name)
       : esc(m.short_label || m.name);
     var img = m.icon_url ? '<img src="' + esc(m.icon_url) + '" alt="" aria-hidden="true" width="16" height="16" loading="lazy" decoding="async" onerror="this.remove()">' : '';
-    return '<i title="' + esc(m.short_label || m.name) + (m.provisional ? ' · 잠정' : '') + '">' + img + label + '</i>';
+    return '<i title="' + esc(m.short_label || m.name) + (m.provisional ? ' · 잠정 집계' : '') + '">' + img + label + (m.provisional ? ' <small class="syn-prov">잠정</small>' : '') + '</i>';
   }
   function traitChips(d, limit) {
     var list = (d.traits_meta && d.traits_meta.length) ? d.traits_meta
@@ -6954,5 +6970,6 @@
 <script src="{{BASE}}/assets/js/nexa-132b.js?v={{BUILD_ID}}" defer></script>
 <script src="{{BASE}}/assets/js/nexa-164-165b.js?v={{BUILD_ID}}" data-game="tft" defer></script>
 <script src="{{BASE}}/assets/js/nexa-166-167b.js?v={{BUILD_ID}}" defer></script>
+<script src="{{BASE}}/assets/js/tierq-211b-tft.js?v={{BUILD_ID}}" defer></script>
 </body>
 </html>
