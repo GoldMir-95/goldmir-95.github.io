@@ -518,7 +518,7 @@
   .nx-intro-more summary:hover { color: var(--text-2, #444); }
   .nx-intro-more > p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--text-2, #444); }
 
-  /* 063-B 밝은 심플 후속: 무기·파츠·방패 아이콘 타일과 맵 판이 다크 고정이라
+  /* 063-B 밝은 심플 후속: 무기·파츠·실드 아이콘 타일과 맵 판이 다크 고정이라
      밝은 테마에서 검은 타일 줄이 남았습니다. 아이콘 원본은 투명 배경 중간톤이라
      밝은 회청 타일에서도 실루엣이 유지됩니다. */
   html[data-theme="light"] .weapon-icon,
@@ -1095,7 +1095,7 @@
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-166-167b.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}" defer></script>
 <!-- 무기 아이콘은 defer: 파싱을 막지 않고, 도착하면 DOMContentLoaded 에서 다시 그립니다(그 전에는 자체 SVG 폴백).
-     arc-hub-images.js(파츠·방패·맵·ARC 적, 약 291KB)는 초기 로드에서 빼고
+     arc-hub-images.js(파츠·실드·맵·ARC 적, 약 291KB)는 초기 로드에서 빼고
      맵·플래너 탭 진입/상세 모달 오픈 시에만 지연 로드합니다(ensureHubImages). -->
 <script src="{{BASE}}/assets/js/arc-weapon-icons.js?v={{BUILD_ID}}" defer></script>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
@@ -1146,7 +1146,7 @@
     </details>
     <nav class="quick-entry" aria-label="목적별 빠른 진입">
       <a class="qe-card" href="#weapons-table"><strong>무기 고르기</strong><span>무기 26종 티어·스펙 비교</span></a>
-      <a class="qe-card" href="#planner-form"><strong>로드아웃 짜기</strong><span>증강·방패·출격 체크</span></a>
+      <a class="qe-card" href="#planner-form"><strong>로드아웃 짜기</strong><span>증강·실드·출격 체크</span></a>
       <a class="qe-card" href="#maps-list"><strong>맵 · 적 공략</strong><span>맵 7종 · ARC 26종 약점</span></a>
       <a class="qe-card" href="#guide-beginner"><strong>초보 가이드</strong><span>첫 판·상황별 추천</span></a>
     </nav>
@@ -1237,35 +1237,35 @@
       <div class="nx-card" id="gear">
         <details class="arc-gear-fold" open>
         <summary class="nx-ch">
-          <h2>방패 · 증강 · 퀵유즈</h2>
-          <small>무기는 탄만 있으면 되지만, 방패는 증강이 받쳐 줘야 합니다</small>
+          <h2>실드 · 증강 · 퀵유즈</h2>
+          <small>무기는 탄만 있으면 되지만, 실드는 증강이 받쳐 줘야 합니다</small>
           <span class="arc-gear-hint" aria-hidden="true"></span>
         </summary>
         <div class="eq-row head" aria-hidden="true">
-          <span>방패</span><span>충전</span><span class="hide-m">경감</span><span class="hide-m">이속</span><span>호환 증강</span>
+          <span>실드</span><span>충전</span><span class="hide-m">경감</span><span class="hide-m">이속</span><span>호환 증강</span>
         </div>
         <div class="eq-row">
-          <b data-shield-icon="light_shield">경량 방패 <small>Light Shield</small></b><span class="val">40</span><span class="val hide-m">40%</span><span class="val hide-m">없음</span>
+          <b data-shield-icon="light_shield">경량 실드 <small>Light Shield</small></b><span class="val">40</span><span class="val hide-m">40%</span><span class="val hide-m">없음</span>
           <span class="hintx">모든 증강 · 무게 5.0 · 프리 로드아웃 기본 지급</span>
         </div>
         <div class="eq-row">
-          <b data-shield-icon="medium_shield">중형 방패 <small>Medium Shield</small></b><span class="val">70</span><span class="val hide-m">42.5%</span><span class="val hide-m">-5%</span>
+          <b data-shield-icon="medium_shield">준중량 실드 <small>Medium Shield</small></b><span class="val">70</span><span class="val hide-m">42.5%</span><span class="val hide-m">-5%</span>
           <span class="hintx">Combat Mk.1·Mk.2, Tactical Mk.2, Looting Mk.3(Survivor) 등 · 무게 7.0</span>
         </div>
         <div class="eq-row">
-          <b data-shield-icon="heavy_shield">중량 방패 <small>Heavy Shield</small></b><span class="val">90</span><span class="val hide-m">52.5%</span><span class="val hide-m">-10%</span>
+          <b data-shield-icon="heavy_shield">중량 실드 <small>Heavy Shield</small></b><span class="val">90</span><span class="val hide-m">52.5%</span><span class="val hide-m">-10%</span>
           <span class="hintx">Combat Mk.2·Mk.3(Aggressive), Tactical Mk.3(Defensive), Looting Mk.3(Safekeeper) · 무게 9.0</span>
         </div>
         <div class="eq-row" style="border-top:1px solid var(--line)">
           <b>증강 핵심</b><span class="val hide-m"></span><span class="val hide-m"></span><span class="val hide-m"></span>
-          <span class="hintx">증강이 <b>무게 한도·인벤 칸수·방패 호환</b>을 정합니다. 루팅 Mk.1(Looting Mk.1 · 한도 50·경량 전용)은 루팅형, 전투 Mk.1(Combat Mk.1 · 45·경량·중형)은 교전형. 탑사이드에서는 증강 교체 불가.</span>
+          <span class="hintx">증강이 <b>무게 한도·인벤 칸수·실드 호환</b>을 정합니다. 노획 마크 1(Looting Mk.1 · 한도 50·경량 전용)은 루팅형, 전투 마크 1(Combat Mk.1 · 45·경량·준중량)은 교전형. 탑사이드에서는 증강 교체 불가.</span>
         </div>
         <div class="eq-row">
           <b>퀵유즈</b><span class="val hide-m"></span><span class="val hide-m"></span><span class="val hide-m"></span>
           <span class="hintx">슬롯당 5개까지 스택. 밴디지·실드 리차저는 기본, 연막은 이탈용, 아드레날린·제세동기는 파티 생존용.</span>
         </div>
         <div style="padding:11px 14px 13px">
-          <p class="note">방패는 체력 추가가 아니라 <b>피해 경감</b>입니다. 충전이 1이라도 남아 있으면 들어오는 한 방은 똑같이 경감되고, 충전이 다 닳을 때마다 내구도가 20%씩 줄어 5번 완전 방전에 파손됩니다.</p>
+          <p class="note">실드는 체력 추가가 아니라 <b>피해 경감</b>입니다. 충전이 1이라도 남아 있으면 들어오는 한 방은 똑같이 경감되고, 충전이 다 닳을 때마다 내구도가 20%씩 줄어 5번 완전 방전에 파손됩니다.</p>
         </div>
         </details>
       </div>
@@ -1288,7 +1288,7 @@
         <div class="nx-cb">
           <div class="pl-grid">
             <label class="field"><span>증강</span><select id="pl-aug" onchange="onPlan()"></select></label>
-            <label class="field"><span>방패</span><select id="pl-shield" onchange="onPlan()"></select></label>
+            <label class="field"><span>실드</span><select id="pl-shield" onchange="onPlan()"></select></label>
             <label class="field"><span>주무기</span><select id="pl-w1" onchange="onPlan()"></select></label>
             <label class="field"><span>보조무기</span><select id="pl-w2" onchange="onPlan()"></select></label>
             <label class="field"><span>주무기 탄약 (발)</span><input id="pl-ammo" type="number" min="0" max="600" step="10" value="120" oninput="onPlan()"></label>
@@ -1303,7 +1303,7 @@
           <div class="pl-sum">
             <div><b id="sum-ammo">—</b><span>탄약 무게 (참고)</span></div>
             <div><b id="sum-limit">—</b><span>증강 무게 한도</span></div>
-            <div><b id="sum-shield">—</b><span>방패 충전 / 경감</span></div>
+            <div><b id="sum-shield">—</b><span>실드 충전 / 경감</span></div>
             <div><b id="sum-slots">—</b><span>인벤토리 칸</span></div>
           </div>
           <p class="warn" id="pl-warn" hidden></p>
@@ -1315,7 +1315,7 @@
             <button type="button" class="btn" id="plan-share" onclick="copyPlanLink()">공유 링크 복사</button> <!-- 073-C -->
             <button type="button" class="btn" onclick="resetPlan()">플래너 초기화</button>
           </div>
-          <details class="nx-note-more"><summary>탄약 무게는 위키 표의 1발 무게(경량 0… 자세히</summary><p class="note" style="margin-top:10px">탄약 무게는 위키 표의 <b>1발 무게</b>(경량 0.017 · 중형 0.025 · 중량 0.05 · 산탄 0.085 · 에너지 0.3 · 런처 0.1)로 계산한 참고값입니다. 실제 무게 한도에는 무기·방패·도구·루팅품이 모두 포함되니, 한도의 60~70%만 탄약·장비로 쓰는 편이 안전합니다. 탄약 스택은 경량 100 · 중형 80 · 중량 60 · 산탄 20 · 에너지 5클립 · 런처 24발입니다.</p></details>
+          <details class="nx-note-more"><summary>탄약 무게는 위키 표의 1발 무게(경량 0… 자세히</summary><p class="note" style="margin-top:10px">탄약 무게는 위키 표의 <b>1발 무게</b>(경량 0.017 · 중형 0.025 · 중량 0.05 · 산탄 0.085 · 에너지 0.3 · 런처 0.1)로 계산한 참고값입니다. 실제 무게 한도에는 무기·실드·도구·루팅품이 모두 포함되니, 한도의 60~70%만 탄약·장비로 쓰는 편이 안전합니다. 탄약 스택은 경량 100 · 중형 80 · 중량 60 · 산탄 20 · 에너지 5클립 · 런처 24발입니다.</p></details>
         </div>
       </div>
 
@@ -1393,7 +1393,7 @@
           <ol class="g-steps">
             <li><b class="n">1</b><span><strong>첫 판은 댐 전장 (Dam Battlegrounds).</strong> 해금 조건이 없는 시작 맵입니다. 휴전(Ceasefire) 컨디션이 걸린 맵이 있으면 레이더끼리 피해를 줄 수 없어 ARC만 상대하며 연습하기 좋습니다.</span></li>
             <li><b class="n">2</b><span><strong>잃어도 되는 무기부터.</strong> 페로(Ferro)·스티처(Stitcher)·케틀(Kettle)은 설계도 없이 Gunsmith I에서 제작됩니다. 페로(중량탄·피해 40)는 장갑 관통이 되고, 스티처(경량탄 연사)는 실내 교전·보조용입니다.</span></li>
-            <li><b class="n">3</b><span><strong>방패는 체력이 아니라 경감입니다.</strong> 경량 방패(Light Shield)는 충전 40·경감 40%에 이속 패널티가 없습니다. 충전이 1이라도 남아 있으면 한 방은 똑같이 경감되니, 실드 리차저를 밴디지보다 먼저 챙기세요.</span></li>
+            <li><b class="n">3</b><span><strong>실드는 체력이 아니라 경감입니다.</strong> 경량 실드(Light Shield)는 충전 40·경감 40%에 이속 패널티가 없습니다. 충전이 1이라도 남아 있으면 한 방은 똑같이 경감되니, 실드 리차저를 밴디지보다 먼저 챙기세요.</span></li>
             <li><b class="n">4</b><span><strong>스캐너 불빛 색으로 상태를 읽으세요.</strong> 파랑=순찰, 노랑=수색, 빨강=교전. 노랑에서 엄폐하면 대개 순찰로 돌아갑니다.</span></li>
             <li><b class="n">5</b><span><strong>약점부터 쏘세요.</strong> 무광 노란 약점 &gt; 비장갑 흰색 &gt; 장갑 회색 순서입니다. 장갑판은 중형탄 이상만 박히니, 경량탄 무기로 장갑을 긁지 마세요 — 무기 목록의 장갑 효과성 배지가 이 기준입니다.</span></li>
             <li><b class="n">6</b><span><strong>Snitch·Spotter는 발견 즉시.</strong> Snitch는 증원을 방송하고 Spotter는 Bombardier 포격을 유도합니다. 둘 다 스러스터가 약점입니다.</span></li>
@@ -1414,7 +1414,7 @@
               <h3>첫 판 · 초보</h3>
               <ul class="rail-load">
                 <li><b>증강</b><span>루팅 Mk.1 · Looting Mk.1 (한도 50 · 18칸)</span></li>
-                <li><b>방패</b><span>경량 방패 · Light Shield (충전 40 · 경감 40% · 이속 패널티 없음)</span></li>
+                <li><b>실드</b><span>경량 실드 · Light Shield (충전 40 · 경감 40% · 이속 패널티 없음)</span></li>
                 <li><b>주무기</b><span>페로 · Ferro (중량탄 · 피해 40 · PvE A / PvP A · 120발)</span></li>
                 <li><b>보조</b><span>스티처 · Stitcher (경량탄 · PvP A)</span></li>
                 <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 연막 · 라이더 툴</span></li>
@@ -1427,7 +1427,7 @@
               <h3>무자본 · 프리 로드아웃</h3>
               <ul class="rail-load">
                 <li><b>증강</b><span>Free Loadout Augment (한도 35 · 14칸)</span></li>
-                <li><b>방패</b><span>경량 방패 · Light Shield (충전 40 · 경감 40% · 기본 지급)</span></li>
+                <li><b>실드</b><span>경량 실드 · Light Shield (충전 40 · 경감 40% · 기본 지급)</span></li>
                 <li><b>주무기</b><span>케틀 · Kettle (경량탄 · PvE C / PvP B · 100발)</span></li>
                 <li><b>보조</b><span>스티처 · Stitcher (경량탄 · PvP A)</span></li>
                 <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 연막 · 라이더 툴</span></li>
@@ -1440,7 +1440,7 @@
               <h3>솔로</h3>
               <ul class="rail-load">
                 <li><b>증강</b><span>전투 Mk.1 · Combat Mk.1 (한도 45 · 16칸)</span></li>
-                <li><b>방패</b><span>중형 방패 · Medium Shield (충전 70 · 경감 42.5%)</span></li>
+                <li><b>실드</b><span>준중량 실드 · Medium Shield (충전 70 · 경감 42.5%)</span></li>
                 <li><b>주무기</b><span>앤빌 · Anvil (중량탄 · PvE S / PvP S · 60발)</span></li>
                 <li><b>보조</b><span>스티처 · Stitcher (경량탄 · PvP A)</span></li>
                 <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 연막 · 레이더 해치 키</span></li>
@@ -1452,7 +1452,7 @@
               <h3>파밍</h3>
               <ul class="rail-load">
                 <li><b>증강</b><span>Looting Mk.2 (한도 60 · 22칸)</span></li>
-                <li><b>방패</b><span>경량 방패 · Light Shield (충전 40 · 경감 40%)</span></li>
+                <li><b>실드</b><span>경량 실드 · Light Shield (충전 40 · 경감 40%)</span></li>
                 <li><b>주무기</b><span>페로 · Ferro (중량탄 · PvE A / PvP A · 60발)</span></li>
                 <li><b>보조</b><span>스티처 · Stitcher (경량탄 · PvP A)</span></li>
                 <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 라이더 툴 · 레이더 해치 키</span></li>
@@ -1464,7 +1464,7 @@
               <h3>PvP</h3>
               <ul class="rail-load">
                 <li><b>증강</b><span>Combat Mk.2 (한도 55 · 18칸)</span></li>
-                <li><b>방패</b><span>중량 방패 · Heavy Shield (충전 90 · 경감 52.5% · 이속 -10%)</span></li>
+                <li><b>실드</b><span>중량 실드 · Heavy Shield (충전 90 · 경감 52.5% · 이속 -10%)</span></li>
                 <li><b>주무기</b><span>템페스트 · Tempest (중형탄 · PvP S · 160발)</span></li>
                 <li><b>보조</b><span>불카노 · Vulcano (산탄 · PvP S)</span></li>
                 <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 연막 · 아드레날린 샷</span></li>
@@ -1476,7 +1476,7 @@
               <h3>ARC 사냥</h3>
               <ul class="rail-load">
                 <li><b>증강</b><span>Combat Mk.2 (한도 55 · 18칸)</span></li>
-                <li><b>방패</b><span>중형 방패 · Medium Shield (충전 70 · 경감 42.5%)</span></li>
+                <li><b>실드</b><span>준중량 실드 · Medium Shield (충전 70 · 경감 42.5%)</span></li>
                 <li><b>주무기</b><span>헐크래커 · Hullcracker (런처탄 · PvE S · 24발)</span></li>
                 <li><b>보조</b><span>베티나 · Bettina (중량탄 · PvE S / PvP A)</span></li>
                 <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 울프팩 수류탄 · 라이더 툴</span></li>
@@ -1496,7 +1496,7 @@
             <li><strong>탄약은 ARC 드랍으로 보충됩니다.</strong> Wasp는 경량탄, Hornet은 중형탄을 떨어뜨립니다. 주무기 탄약이 떨어지면 해당 ARC부터 노리세요.</li>
             <li><strong>컨디션을 확인하세요.</strong> Buried City의 Bird City 컨디션은 굴뚝 새 떼 근처에 전리품이 몰리고, Spaceport의 Launch Tower Loot·Hidden Bunker는 라운드가 40분으로 늘어납니다.</li>
             <li><strong>무게 계산은 탄약부터.</strong> 1발 무게는 경량 0.017 · 중형 0.025 · 중량 0.05 · 산탄 0.085 · 에너지 0.3 · 런처 0.1입니다. 한도의 60~70%만 탄약·장비로 써야 루팅품을 담을 자리가 남습니다.</li>
-            <li><strong>칸수가 필요하면 Looting 계열.</strong> Looting Mk.2는 22칸으로 가장 많고, Looting Mk.3 (Survivor)는 한도 80에 중형 방패까지 됩니다. 증강은 탑사이드에서 교체할 수 없으니 출격 전에 정하세요.</li>
+            <li><strong>칸수가 필요하면 Looting 계열.</strong> Looting Mk.2는 22칸으로 가장 많고, 노획 마크 3(생존형, Looting Mk.3 Survivor)는 한도 80에 준중량 실드까지 됩니다. 증강은 탑사이드에서 교체할 수 없으니 출격 전에 정하세요.</li>
             <li><strong>라이더 툴을 빼먹지 마세요.</strong> ARC 프로브 개방과 문 브리칭에 씁니다. 없으면 맵의 잠긴 방을 그냥 지나치게 됩니다.</li>
           </ul>
         </div>
@@ -1537,7 +1537,7 @@
         <div class="nx-ch"><h2>시간 없을 때 · 10분 루틴</h2><small>이것만 하고 끄기</small></div>
         <div class="nx-cb">
           <ul class="g-list">
-            <li><strong>1분 · 잃어도 되는 세팅.</strong> 잃어도 되는 무기와 방패·실드 리차저부터 챙기세요. 비싼 장비는 시간 많을 때 일입니다.</li>
+            <li><strong>1분 · 잃어도 되는 세팅.</strong> 잃어도 되는 무기와 실드·실드 리차저부터 챙기세요. 비싼 장비는 시간 많을 때 일입니다.</li>
             <li><strong>5분 · 목표 하나.</strong> 파밍이든 퀘스트든 목표를 하나만 정하고, 가방은 다 채우지 말고 탈출 여유를 남기세요.</li>
             <li><strong>남은 시간 · 탈출부터.</strong> 추출 지점은 시간이 지나면 닫힙니다. 위치와 마감 시간을 확인하고 일찍 빠져나오세요.</li>
           </ul>
@@ -1557,7 +1557,7 @@
           <li><b>주무기</b><span class="rail-load-w"><span class="rail-wthumb" data-rail-weapon-icon="ferro" aria-hidden="true"></span><span><strong>페로</strong> <span class="w-en">Ferro</span> · 중량 관통</span></span></li>
           <li><b>보조</b><span class="rail-load-w"><span class="rail-wthumb" data-rail-weapon-icon="stitcher" aria-hidden="true"></span><span><strong>스티처</strong> <span class="w-en">Stitcher</span> · 근접 연사</span></span></li>
           <li><b>증강</b><span>루팅 Mk.1 · Looting Mk.1 (한도 50 · 18칸)</span></li>
-          <li><b>방패</b><span>경량 방패 · Light Shield (충전 40 · 경감 40%)</span></li>
+          <li><b>실드</b><span>경량 실드 · Light Shield (충전 40 · 경감 40%)</span></li>
           <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 연막</span></li>
         </ul>
         <p class="note" style="margin-bottom:9px">페로·스티처·케틀은 설계도 없이 제작됩니다. 첫 판은 <strong>댐 전장</strong> 추천.</p>
@@ -1620,7 +1620,8 @@
   <div class="nx-shell foot-inner">
     <div>
       <p class="foot-brand">NEXA</p>
-      <p class="foot-note">무기·탄약·증강 수치는 ARC Raiders 위키 표(2.9.0 반영), 방패 수치는 공식 패치 노트(2.0 이속 패널티 · 2.3.0 Heavy Shield 충전 90)와 위키 표를, 버전·컨디션·일정은 공식 패치 노트(2.9.0 · 2.10.0 · 2.11.0)를 근거로 정리했습니다. PvE/PvP 티어는 RATWATCH.GG·gamer-guides·SavyGames 등 커뮤니티 집계를 종합한 NEXA 판단이며, 매체마다 등급이 다릅니다. NEXA는 Embark Studios와 무관한 비공식 팬 사이트입니다. 무기·파츠·방패·맵·ARC 적 등 게임 이미지는 ARC Raiders 커뮤니티 위키(arcraiders.wiki) 파일을 식별·정보 제공 목적으로 표시하며, 모든 권리는 Embark Studios에 있습니다. 권리자 삭제 요청 시 즉시 제거합니다. 삭제 요청·문의: <a href="https://github.com/GoldMir-95/goldmir-95.github.io/issues">GitHub 이슈</a> 또는 <a href="{{BASE}}/ko/contact/">문의 페이지</a>.</p>
+      <section class="nx-card" data-arc-skills-slot aria-label="스킬 트리·추출 가이드"><div class="nx-ch"><h3>스킬 트리 · 맵별 추출 가이드</h3><span class="nx-sp">준비 중</span></div><p class="note">3갈래 스킬 트리 플래너와 맵별 추출 가이드는 데이터 연결(data-skills-src) 후 이 슬롯에 표시됩니다.</p></section>
+      <p class="foot-note">무기·탄약·증강 수치는 ARC Raiders 위키 표(2.9.0 반영), 실드 수치는 공식 패치 노트(2.0 이속 패널티 · 2.3.0 Heavy Shield 충전 90)와 위키 표를, 버전·컨디션·일정은 공식 패치 노트(2.9.0 · 2.10.0 · 2.11.0)를 근거로 정리했습니다. PvE/PvP 티어는 RATWATCH.GG·gamer-guides·SavyGames 등 커뮤니티 집계를 종합한 NEXA 판단이며, 매체마다 등급이 다릅니다. NEXA는 Embark Studios와 무관한 비공식 팬 사이트입니다. 무기·파츠·실드·맵·ARC 적 등 게임 이미지는 ARC Raiders 커뮤니티 위키(arcraiders.wiki) 파일을 식별·정보 제공 목적으로 표시하며, 모든 권리는 Embark Studios에 있습니다. 권리자 삭제 요청 시 즉시 제거합니다. 삭제 요청·문의: <a href="https://github.com/GoldMir-95/goldmir-95.github.io/issues">GitHub 이슈</a> 또는 <a href="{{BASE}}/ko/contact/">문의 페이지</a>.</p>
     </div>
     <ul class="foot-links">
       <li><a href="{{BASE}}/">NEXA 홈</a></li>
@@ -1667,32 +1668,32 @@
 {"n":"Equalizer","ko":"이퀄라이저","cls":"특수","ammo":"energy","rar":"Legendary","mode":"완전자동","dmg":"8","rpm":"600","mag":"50","head":"16","range":68.6,"pvp":"C","pve":"S","slots":[],"note":"장갑 관통 빔. ARC 상대로는 최상급이지만 레이더 상대로는 화력이 눕습니다.","one":"장갑 관통 빔, ARC 상대로 최상급인 에너지 무기"}
 ],
 "arc":[
-{"n":"Wasp","k":"전투 드론 · 소형 비행","cat":"fs","icon":"7/7f","weak":"스러스터","tip":"2~5기 편대가 흔합니다. 스러스터를 부수면 추락하니 한 기씩 처리하세요.","drop":"경량탄 · Simple Gun Parts · Wasp Driver","xp":"파괴 +100 / 루팅 +200"},
-{"n":"Hornet","k":"전투 드론 · 소형 비행","cat":"fs","icon":"6/6d","weak":"후방 스러스터(비장갑)","tip":"공격음을 내면 회피 구르기. 중량탄을 떨어뜨리는 좋은 수급원입니다.","drop":"중형탄 · ARC Performance Steel · Hornet Driver","xp":"파괴 +150 / 루팅 +250"},
-{"n":"Firefly","k":"전투 드론 · 소형 비행","cat":"fs","icon":"c/c6","weak":"노란 카니스터","tip":"2.9.0에서 스폰이 줄고 카니스터·장갑이 부수기 쉬워졌습니다. 불길 위에 서 있으면 피해가 커집니다.","drop":"ARC Performance Steel · ARC Coolant · Firefly Burner","xp":"파괴 +150 / 루팅 +250"},
-{"n":"Snitch","k":"정찰 드론 · 소형 비행","cat":"fs","icon":"5/5e","weak":"스러스터","tip":"무장은 없지만 주변 ARC에 위치를 방송합니다. 증원 전에 최우선 제거.","drop":"ARC Synthetic Resin · Sensors · Snitch Scanner","xp":"파괴 +100 / 루팅 +200"},
-{"n":"Spotter","k":"정찰 드론 · 소형 비행","cat":"fs","icon":"c/ca","weak":"스러스터","tip":"Bombardier 포격을 유도합니다. 락온 전에 부수고, 이미 락온이면 수직 엄폐로 피하세요.","drop":"ARC Synthetic Resin · Sensors · Spotter Relay","xp":"파괴 +100 / 루팅 +200"},
-{"n":"ARC Reclaimer","k":"정찰 드론 · 소형 비행","cat":"fs","icon":"c/c2","weak":"레이더 툴로 교란","tip":"프리깃 진입용 수송 드론. 맞으면 실드를 펼치고, 레이더 툴로 쉽게 무력화됩니다.","drop":"경량·중형·중량·산탄탄","xp":"파괴 +0 / 루팅 +0"},
-{"n":"Rocketeer","k":"전투 드론 · 대형 비행","cat":"fl","icon":"1/17","weak":"스러스터 · 스캐너 위","tip":"개활지에서 마주치면 치명적. 스러스터를 부수거나 등 쪽 은색 카니스터, 울프팩 수류탄을 노리세요.","drop":"Electrical Components · ARC Circuitry · Rocketeer Driver · 런처탄","xp":"파괴 +500 / 루팅 +600(+스러스터 500)"},
-{"n":"Vaporizer","k":"전투 드론 · 대형 비행","cat":"fl","icon":"2/26","weak":"스러스터 · 스캐너 위","tip":"마트리아크식 에너지 실드를 씁니다. 아무 투척물이나 던져 실드를 빼고, 쿨다운 사이에 울프팩을 넣으세요.","drop":"Advanced ARC Powercell · 에너지 클립 · Vaporizer Regulator","xp":"파괴 +500 / 루팅 +600(+스러스터 500)"},
-{"n":"ARC Turbine","k":"호버 드론 · 대형 비행","cat":"fl","icon":"a/a2","weak":"착지 후 회전하는 약점","tip":"착지 전 지뢰를 깔고 폭격을 뿌립니다. 지뢰는 움직임 감지라 앉아서 멈추면 안전합니다.","drop":"Advanced ARC Powercell · 런처탄 · Turbine Compressor","xp":"파괴 +700 / 루팅 +700(+껍질 200)"},
-{"n":"Pop","k":"구형 · 지상 소형","cat":"gs","icon":"5/57","weak":"없음(즉폭)","tip":"어떤 무기로도 터집니다. 구르기로 폭발을 유인할 수 있고, 매복당하면 올라가서 피하세요.","drop":"ARC Coolant · Crude Explosives · Pop Trigger","xp":"파괴 +50 / 루팅 +100"},
-{"n":"Fireball","k":"구형 · 지상 소형","cat":"gs","icon":"c/cc","weak":"공격할 때 드러나는 흰 코어","tip":"중량탄 1발 또는 코어 노출 시 사격. 파괴 후 불길이 남으니 달리거나 구르세요.","drop":"Crude Explosives · ARC Coolant · Fireball Burner","xp":"파괴 +100 / 루팅 +200"},
-{"n":"Comet","k":"구형 · 지상 소형","cat":"gs","icon":"5/59","weak":"측면 장갑판(2.9.0에서 개별 파괴)","tip":"스캐너가 좋아져 멀리서도 먼저 봅니다. 중량탄·수류탄이 정답, 터지기 전에 옆으로 구르세요.","drop":"Crude Explosives · ARC Coolant · Comet Igniter","xp":"파괴 +100 / 루팅 +200"},
-{"n":"Surveyor","k":"구형 · 지상 소형","cat":"gs","icon":"b/b1","weak":"광선을 쏠 때 드러나는 코어","tip":"빠르게 도망갑니다. Hornet Driver·쇼스토퍼로 스턴을 걸고 폭발물로 마무리하세요.","drop":"Advanced ARC Powercell · ARC Circuitry · Surveyor Vault","xp":"파괴 +200 / 루팅 +300(+부위 100)"},
-{"n":"Tick","k":"육각형 · 지상 소형","cat":"gs","icon":"7/7c","weak":"어떤 무기든","tip":"달라붙으면 구르기로 떼어내세요. 2.9.0에서 시야·점프가 더 공격적으로 바뀌었습니다.","drop":"ARC Flex Rubber · Tick Pod","xp":"파괴 +50 / 루팅 +100"},
-{"n":"Shredder","k":"호버 드론 · 지상 소형","cat":"gs","icon":"b/b6","weak":"스러스터","tip":"2.9.0에서 실내 위주로 배치가 바뀌고 갈라진 물결에서는 제거됐습니다. 신호하면 엄폐, 중량탄·Hullcracker가 편합니다.","drop":"Mechanical Components · Shredder Gyro","xp":"파괴 +200 / 루팅 +250"},
-{"n":"Skulker","k":"호버 드론 · 지상 소형","cat":"gs","icon":"6/63","weak":"스러스터","tip":"무리로 붙어 한 번에 3~7발을 쏩니다. 엄폐 이동을 끊지 말고 하나씩 끊으세요.","drop":"Advanced ARC Powercell · 중량탄 · Skulker Targeter","xp":"파괴 +200 / 루팅 +250"},
-{"n":"Turret","k":"터렛 · 지상 소형","cat":"gs","icon":"5/54","weak":"사격 직전 노출","tip":"사격을 유인해 엄폐 뒤로 숨으면 됩니다. 중량탄 두 발이면 정리됩니다.","drop":"경량탄 · ARC Synthetic Resin · ARC Thermo Lining","xp":"파괴 +100 / 루팅 +200"},
-{"n":"Sentinel","k":"터렛 · 지상 소형","cat":"gs","icon":"f/f1","weak":"팔의 노란 카니스터","tip":"저격 터렛. 붉은 빔이 붙으면 이미 조준된 상태, 노란 빔 4개가 모이면 사격 직전입니다. 엄폐 후 카니스터.","drop":"중량탄 · Advanced ARC Powercell · Sentinel Firing Core","xp":"파괴 +200 / 루팅 +300"},
-{"n":"Hydra","k":"터렛 · 지상 소형","cat":"gs","icon":"4/40","weak":"뒤쪽 약점 · 헤드","tip":"2.9.0에서 체력·장갑이 내려가고 연막 관통 버그가 고쳐졌습니다. Hullcracker나 광전식 은폐로 우회하세요.","drop":"경량탄 · ARC Powercell · ARC Alloy","xp":"파괴 +500 / 루팅 +500(+터렛 400)"},
-{"n":"Bastion","k":"육각형 · 지상 대형","cat":"gl","icon":"b/b8","weak":"다리 관절 · 후방 카니스터","tip":"느리지만 포신은 빨리 돕니다. 모퉁이로 유인해 다리 관절을 쏘고, Hornet Driver로 스턴을 걸면 무력합니다.","drop":"중형탄 · ARC Circuitry · Bastion Cell","xp":"파괴 +500 / 루팅 +250(부위)"},
-{"n":"Bombardier","k":"육각형 · 지상 대형","cat":"gl","icon":"0/07","weak":"다리 관절 · 후방 카니스터","tip":"Spotter를 먼저 부수면 시야가 줄어듭니다. 근접 충격파를 피하고 중량탄·Hullcracker로.","drop":"런처탄 · ARC Performance Steel · Bombardier Cell","xp":"파괴 +500 / 루팅 +300(부위)"},
-{"n":"Leaper","k":"사족 · 지상 대형","cat":"gl","icon":"2/2e","weak":"다리 관절 · 눈","tip":"들어갈 수 없는 문틀 뒤에서 다리·눈을 쏘는 게 정석. 폭발물과 스턴에 약합니다.","drop":"Advanced ARC Powercell · Leaper Pulse Unit","xp":"파괴 +500 / 루팅 +600(눈)"},
-{"n":"Bully","k":"사족 · 지상 대형","cat":"gl","icon":"0/04","weak":"머리 · 다리","tip":"닿을 수 없는 엄폐에 붙어 머리와 다리를 부수세요. 울프팩이 효과적입니다.","drop":"Bully Fragmenter · ARC Motion Core · 런처·산탄탄","xp":"루팅 +500(몸통·머리)"},
-{"n":"Queen","k":"거대 · 육각형","cat":"gg","icon":"3/3f","weak":"붉은 코어 · 다리 노란 약점","tip":"장갑판을 벗긴 뒤 코어. 2.9.0부터 다리 파괴가 본체 격파에 크게 기여하니 다리를 노리세요.","drop":"Advanced Electrical Components · Magnetic Accelerator · Queen Reactor","xp":"파괴 +1000 / 루팅 +1000(+부위 500)"},
-{"n":"Matriarch","k":"거대 · 육각형","cat":"gg","icon":"2/26","weak":"붉은 코어 · 다리 노란 약점","tip":"퀸과 같은 패턴. 주변 새끼 ARC를 정리한 뒤 다리→코어 순서로.","drop":"Advanced Electrical Components · Magnetic Accelerator · Matriarch Reactor","xp":"파괴 +1000 / 루팅 +1000(+부위 500)"},
-{"n":"ARC Frigate","k":"거대 · 채굴 드론","cat":"gg","icon":"0/04","weak":"코어(중앙·화물)","tip":"최소 3인(중앙부), 화물 해제는 2인. 광전식 은폐로 방어망을 피하고 Hullcracker·Deadline으로 코어를 뜯습니다.","drop":"ARC Data Module · Frigate Diagnostic Node · Frigate Inductor","xp":"루팅 +500"}
+{"n":"Wasp","ko":"와스프","k":"전투 드론 · 소형 비행","cat":"fs","icon":"7/7f","weak":"스러스터","tip":"2~5기 편대가 흔합니다. 스러스터를 부수면 추락하니 한 기씩 처리하세요.","drop":"경량탄 · Simple Gun Parts · Wasp Driver","xp":"파괴 +100 / 루팅 +200"},
+{"n":"Hornet","ko":"호넷","k":"전투 드론 · 소형 비행","cat":"fs","icon":"6/6d","weak":"후방 스러스터(비장갑)","tip":"공격음을 내면 회피 구르기. 중량탄을 떨어뜨리는 좋은 수급원입니다.","drop":"중형탄 · ARC Performance Steel · Hornet Driver","xp":"파괴 +150 / 루팅 +250"},
+{"n":"Firefly","ko":"파이어플라이","k":"전투 드론 · 소형 비행","cat":"fs","icon":"c/c6","weak":"노란 카니스터","tip":"2.9.0에서 스폰이 줄고 카니스터·장갑이 부수기 쉬워졌습니다. 불길 위에 서 있으면 피해가 커집니다.","drop":"ARC Performance Steel · ARC Coolant · Firefly Burner","xp":"파괴 +150 / 루팅 +250"},
+{"n":"Snitch","ko":"스니치","k":"정찰 드론 · 소형 비행","cat":"fs","icon":"5/5e","weak":"스러스터","tip":"무장은 없지만 주변 ARC에 위치를 방송합니다. 증원 전에 최우선 제거.","drop":"ARC Synthetic Resin · Sensors · Snitch Scanner","xp":"파괴 +100 / 루팅 +200"},
+{"n":"Spotter","ko":"스포터","k":"정찰 드론 · 소형 비행","cat":"fs","icon":"c/ca","weak":"스러스터","tip":"Bombardier 포격을 유도합니다. 락온 전에 부수고, 이미 락온이면 수직 엄폐로 피하세요.","drop":"ARC Synthetic Resin · Sensors · Spotter Relay","xp":"파괴 +100 / 루팅 +200"},
+{"n":"ARC Reclaimer","ko":"리클레이머","k":"정찰 드론 · 소형 비행","cat":"fs","icon":"c/c2","weak":"레이더 툴로 교란","tip":"프리깃 진입용 수송 드론. 맞으면 실드를 펼치고, 레이더 툴로 쉽게 무력화됩니다.","drop":"경량·중형·중량·산탄탄","xp":"파괴 +0 / 루팅 +0"},
+{"n":"Rocketeer","ko":"로켓티어","k":"전투 드론 · 대형 비행","cat":"fl","icon":"1/17","weak":"스러스터 · 스캐너 위","tip":"개활지에서 마주치면 치명적. 스러스터를 부수거나 등 쪽 은색 카니스터, 울프팩 수류탄을 노리세요.","drop":"Electrical Components · ARC Circuitry · Rocketeer Driver · 런처탄","xp":"파괴 +500 / 루팅 +600(+스러스터 500)"},
+{"n":"Vaporizer","ko":"베이퍼라이저","k":"전투 드론 · 대형 비행","cat":"fl","icon":"2/26","weak":"스러스터 · 스캐너 위","tip":"마트리아크식 에너지 실드를 씁니다. 아무 투척물이나 던져 실드를 빼고, 쿨다운 사이에 울프팩을 넣으세요.","drop":"Advanced ARC Powercell · 에너지 클립 · Vaporizer Regulator","xp":"파괴 +500 / 루팅 +600(+스러스터 500)"},
+{"n":"ARC Turbine","ko":"터빈","k":"호버 드론 · 대형 비행","cat":"fl","icon":"a/a2","weak":"착지 후 회전하는 약점","tip":"착지 전 지뢰를 깔고 폭격을 뿌립니다. 지뢰는 움직임 감지라 앉아서 멈추면 안전합니다.","drop":"Advanced ARC Powercell · 런처탄 · Turbine Compressor","xp":"파괴 +700 / 루팅 +700(+껍질 200)"},
+{"n":"Pop","ko":"팝","k":"구형 · 지상 소형","cat":"gs","icon":"5/57","weak":"없음(즉폭)","tip":"어떤 무기로도 터집니다. 구르기로 폭발을 유인할 수 있고, 매복당하면 올라가서 피하세요.","drop":"ARC Coolant · Crude Explosives · Pop Trigger","xp":"파괴 +50 / 루팅 +100"},
+{"n":"Fireball","ko":"파이어볼","k":"구형 · 지상 소형","cat":"gs","icon":"c/cc","weak":"공격할 때 드러나는 흰 코어","tip":"중량탄 1발 또는 코어 노출 시 사격. 파괴 후 불길이 남으니 달리거나 구르세요.","drop":"Crude Explosives · ARC Coolant · Fireball Burner","xp":"파괴 +100 / 루팅 +200"},
+{"n":"Comet","ko":"코멧","k":"구형 · 지상 소형","cat":"gs","icon":"5/59","weak":"측면 장갑판(2.9.0에서 개별 파괴)","tip":"스캐너가 좋아져 멀리서도 먼저 봅니다. 중량탄·수류탄이 정답, 터지기 전에 옆으로 구르세요.","drop":"Crude Explosives · ARC Coolant · Comet Igniter","xp":"파괴 +100 / 루팅 +200"},
+{"n":"Surveyor","ko":"서베이어","k":"구형 · 지상 소형","cat":"gs","icon":"b/b1","weak":"광선을 쏠 때 드러나는 코어","tip":"빠르게 도망갑니다. Hornet Driver·쇼스토퍼로 스턴을 걸고 폭발물로 마무리하세요.","drop":"Advanced ARC Powercell · ARC Circuitry · Surveyor Vault","xp":"파괴 +200 / 루팅 +300(+부위 100)"},
+{"n":"Tick","ko":"틱","k":"육각형 · 지상 소형","cat":"gs","icon":"7/7c","weak":"어떤 무기든","tip":"달라붙으면 구르기로 떼어내세요. 2.9.0에서 시야·점프가 더 공격적으로 바뀌었습니다.","drop":"ARC Flex Rubber · Tick Pod","xp":"파괴 +50 / 루팅 +100"},
+{"n":"Shredder","ko":"슈레더","k":"호버 드론 · 지상 소형","cat":"gs","icon":"b/b6","weak":"스러스터","tip":"2.9.0에서 실내 위주로 배치가 바뀌고 갈라진 물결에서는 제거됐습니다. 신호하면 엄폐, 중량탄·Hullcracker가 편합니다.","drop":"Mechanical Components · Shredder Gyro","xp":"파괴 +200 / 루팅 +250"},
+{"n":"Skulker","ko":"스컬커","k":"호버 드론 · 지상 소형","cat":"gs","icon":"6/63","weak":"스러스터","tip":"무리로 붙어 한 번에 3~7발을 쏩니다. 엄폐 이동을 끊지 말고 하나씩 끊으세요.","drop":"Advanced ARC Powercell · 중량탄 · Skulker Targeter","xp":"파괴 +200 / 루팅 +250"},
+{"n":"Turret","ko":"포탑","k":"터렛 · 지상 소형","cat":"gs","icon":"5/54","weak":"사격 직전 노출","tip":"사격을 유인해 엄폐 뒤로 숨으면 됩니다. 중량탄 두 발이면 정리됩니다.","drop":"경량탄 · ARC Synthetic Resin · ARC Thermo Lining","xp":"파괴 +100 / 루팅 +200"},
+{"n":"Sentinel","ko":"센티넬","k":"터렛 · 지상 소형","cat":"gs","icon":"f/f1","weak":"팔의 노란 카니스터","tip":"저격 터렛. 붉은 빔이 붙으면 이미 조준된 상태, 노란 빔 4개가 모이면 사격 직전입니다. 엄폐 후 카니스터.","drop":"중량탄 · Advanced ARC Powercell · Sentinel Firing Core","xp":"파괴 +200 / 루팅 +300"},
+{"n":"Hydra","ko":"히드라","k":"터렛 · 지상 소형","cat":"gs","icon":"4/40","weak":"뒤쪽 약점 · 헤드","tip":"2.9.0에서 체력·장갑이 내려가고 연막 관통 버그가 고쳐졌습니다. Hullcracker나 광전식 은폐로 우회하세요.","drop":"경량탄 · ARC Powercell · ARC Alloy","xp":"파괴 +500 / 루팅 +500(+터렛 400)"},
+{"n":"Bastion","ko":"바스티온","k":"육각형 · 지상 대형","cat":"gl","icon":"b/b8","weak":"다리 관절 · 후방 카니스터","tip":"느리지만 포신은 빨리 돕니다. 모퉁이로 유인해 다리 관절을 쏘고, Hornet Driver로 스턴을 걸면 무력합니다.","drop":"중형탄 · ARC Circuitry · Bastion Cell","xp":"파괴 +500 / 루팅 +250(부위)"},
+{"n":"Bombardier","ko":"봄바디어","k":"육각형 · 지상 대형","cat":"gl","icon":"0/07","weak":"다리 관절 · 후방 카니스터","tip":"Spotter를 먼저 부수면 시야가 줄어듭니다. 근접 충격파를 피하고 중량탄·Hullcracker로.","drop":"런처탄 · ARC Performance Steel · Bombardier Cell","xp":"파괴 +500 / 루팅 +300(부위)"},
+{"n":"Leaper","ko":"리퍼","k":"사족 · 지상 대형","cat":"gl","icon":"2/2e","weak":"다리 관절 · 눈","tip":"들어갈 수 없는 문틀 뒤에서 다리·눈을 쏘는 게 정석. 폭발물과 스턴에 약합니다.","drop":"Advanced ARC Powercell · Leaper Pulse Unit","xp":"파괴 +500 / 루팅 +600(눈)"},
+{"n":"Bully","ko":"불리","k":"사족 · 지상 대형","cat":"gl","icon":"0/04","weak":"머리 · 다리","tip":"닿을 수 없는 엄폐에 붙어 머리와 다리를 부수세요. 울프팩이 효과적입니다.","drop":"Bully Fragmenter · ARC Motion Core · 런처·산탄탄","xp":"루팅 +500(몸통·머리)"},
+{"n":"Queen","ko":"퀸","k":"거대 · 육각형","cat":"gg","icon":"3/3f","weak":"붉은 코어 · 다리 노란 약점","tip":"장갑판을 벗긴 뒤 코어. 2.9.0부터 다리 파괴가 본체 격파에 크게 기여하니 다리를 노리세요.","drop":"Advanced Electrical Components · Magnetic Accelerator · Queen Reactor","xp":"파괴 +1000 / 루팅 +1000(+부위 500)"},
+{"n":"Matriarch","ko":"마트리아크","k":"거대 · 육각형","cat":"gg","icon":"2/26","weak":"붉은 코어 · 다리 노란 약점","tip":"퀸과 같은 패턴. 주변 새끼 ARC를 정리한 뒤 다리→코어 순서로.","drop":"Advanced Electrical Components · Magnetic Accelerator · Matriarch Reactor","xp":"파괴 +1000 / 루팅 +1000(+부위 500)"},
+{"n":"ARC Frigate","ko":"아크 프리깃","k":"거대 · 채굴 드론","cat":"gg","icon":"0/04","weak":"코어(중앙·화물)","tip":"최소 3인(중앙부), 화물 해제는 2인. 광전식 은폐로 방어망을 피하고 Hullcracker·Deadline으로 코어를 뜯습니다.","drop":"ARC Data Module · Frigate Diagnostic Node · Frigate Inductor","xp":"루팅 +500"}
 ],
 "maps":[
 {"n":"Dam Battlegrounds","ko":"댐 전장","rounds":0,"dur":"30분","img":"a/a6","alt":"댐 · 알칸타라 발전소","tip":"첫 판 맵. 추출 지점은 400m 안에 들어오면 HUD 상단에 뜨고, 시간이 지나면 하나씩 닫힙니다."},
@@ -1725,6 +1726,9 @@
   var CHO_A = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
   function rarLabel(r) { return RAR_KO[r] || r; }
   function wLabel(w) { return (w && w.ko) ? w.ko : (w ? w.n : ''); }
+  /* 217-B: 공식 ko(data/games SSOT) 표시 확대 — ARC·증강·실드·파츠 */
+  function koLabel(x) { return x ? (x.ko || x.n || '') : ''; }
+  function koWithEn(x) { return x ? (x.ko ? x.ko + ' (' + x.n + ')' : x.n) : ''; }
   function wByName(n) { return W.filter(function (x) { return x.n === n; })[0] || null; }
   function choseongA(str) {
     var out = '';
@@ -1749,27 +1753,27 @@
     { id: 'gg', label: '거대' }
   ];
   var AUGS = [
-    { id: 'loot1', n: 'Looting Mk.1', limit: 50, slots: 18, shields: ['light'] },
-    { id: 'loot2', n: 'Looting Mk.2', limit: 60, slots: 22, shields: ['light'] },
-    { id: 'loot3s', n: 'Looting Mk.3 (Survivor)', limit: 80, slots: 20, shields: ['light', 'medium'] },
-    { id: 'loot3k', n: 'Looting Mk.3 (Safekeeper)', limit: 65, slots: 18, shields: ['light', 'medium', 'heavy'] },
-    { id: 'combat1', n: 'Combat Mk.1', limit: 45, slots: 16, shields: ['light', 'medium'] },
-    { id: 'combat2', n: 'Combat Mk.2', limit: 55, slots: 18, shields: ['light', 'medium', 'heavy'] },
-    { id: 'combat3', n: 'Combat Mk.3 (Aggressive)', limit: 65, slots: 18, shields: ['light', 'medium', 'heavy'] },
-    { id: 'tac2', n: 'Tactical Mk.2', limit: 45, slots: 17, shields: ['light', 'medium'] },
-    { id: 'tac3', n: 'Tactical Mk.3 (Defensive)', limit: 60, slots: 20, shields: ['light', 'medium', 'heavy'] },
-    { id: 'free', n: 'Free Loadout Augment', limit: 35, slots: 14, shields: ['light'] }
+    { id: 'loot1', n: 'Looting Mk.1', ko: '노획 마크 1', limit: 50, slots: 18, shields: ['light'] },
+    { id: 'loot2', n: 'Looting Mk.2', ko: '노획 마크 2', limit: 60, slots: 22, shields: ['light'] },
+    { id: 'loot3s', n: 'Looting Mk.3 (Survivor)', ko: '노획 마크 3(생존형)', limit: 80, slots: 20, shields: ['light', 'medium'] },
+    { id: 'loot3k', n: 'Looting Mk.3 (Safekeeper)', ko: '노획 마크 3(보관형)', limit: 65, slots: 18, shields: ['light', 'medium', 'heavy'] },
+    { id: 'combat1', n: 'Combat Mk.1', ko: '전투 마크 1', limit: 45, slots: 16, shields: ['light', 'medium'] },
+    { id: 'combat2', n: 'Combat Mk.2', ko: '전투 마크 2', limit: 55, slots: 18, shields: ['light', 'medium', 'heavy'] },
+    { id: 'combat3', n: 'Combat Mk.3 (Aggressive)', ko: '전투 마크 3(공격형)', limit: 65, slots: 18, shields: ['light', 'medium', 'heavy'] },
+    { id: 'tac2', n: 'Tactical Mk.2', ko: '전술 마크 2', limit: 45, slots: 17, shields: ['light', 'medium'] },
+    { id: 'tac3', n: 'Tactical Mk.3 (Defensive)', ko: '전술 마크 3(방어형)', limit: 60, slots: 20, shields: ['light', 'medium', 'heavy'] },
+    { id: 'free', n: 'Free Loadout Augment', ko: '무료 로드아웃 증강물', limit: 35, slots: 14, shields: ['light'] }
   ];
   var SHIELDS = [
-    { id: 'light', n: 'Light Shield', charge: 40, mit: '40%', w: 5.0 },
-    { id: 'medium', n: 'Medium Shield', charge: 70, mit: '42.5%', w: 7.0 },
-    { id: 'heavy', n: 'Heavy Shield', charge: 90, mit: '52.5%', w: 9.0 }
+    { id: 'light', n: 'Light Shield', ko: '경량 실드', charge: 40, mit: '40%', w: 5.0 },
+    { id: 'medium', n: 'Medium Shield', ko: '준중량 실드', charge: 70, mit: '42.5%', w: 7.0 },
+    { id: 'heavy', n: 'Heavy Shield', ko: '중량 실드', charge: 90, mit: '52.5%', w: 9.0 }
   ];
   var QUICK = ['밴디지', '실드 리차저', '연막 수류탄', '아드레날린 샷', '제세동기', '울프팩 수류탄', '시커 수류탄', '스냅 블라스트', '라이더 툴', '레이더 해치 키'];
   var CHECKS = [
     { g: '출격 전 (스퍼란자)', items: [
-      { k: 'aug', t: '증강 장착 확인', d: '무게 한도·방패 호환·인벤 칸이 여기서 정해집니다. 탑사이드에서는 교체 불가.' },
-      { k: 'shield', t: '방패 충전', d: '경량 40 · 중형 70 · 중량 90. 내구도가 닳았으면 워크숍에서 수리.' },
+      { k: 'aug', t: '증강 장착 확인', d: '무게 한도·실드 호환·인벤 칸이 여기서 정해집니다. 탑사이드에서는 교체 불가.' },
+      { k: 'shield', t: '실드 충전', d: '경량 40 · 중형 70 · 중량 90. 내구도가 닳았으면 워크숍에서 수리.' },
       { k: 'ammo1', t: '주무기 탄약 지참', d: '경량 100 · 중형 80 · 중량 60 · 산탄 20 · 에너지 5클립 · 런처 24발이 한 스택.' },
       { k: 'ammo2', t: '보조무기 탄약 따로', d: '탄약 종류가 다르면 무게와 칸을 따로 씁니다. 경량+중량 조합이 가장 흔합니다.' },
       { k: 'meds', t: '밴디지 5 · 실드 리차저 5', d: '퀵유즈 슬롯당 5개까지 겹칩니다. 실드 리차저가 밴디지보다 먼저 떨어지는 판이 많습니다.' },
@@ -1878,19 +1882,19 @@
   function partsFor(w) {
     var s = w.slots || [], out = [];
     if (s.indexOf('Muzzle') >= 0) {
-      if (w.cls === '저격소총') out.push(['extended_barrel_ii', '머즐 · Extended Barrel II — 탄속 20%↑, 유효사거리 10%↑']);
-      else out.push(['muzzle_brake_ii', '머즐 · Muzzle Brake II — 수평·수직 반동 20% 감소']);
+      if (w.cls === '저격소총') out.push(['extended_barrel_ii', '머즐 · 확장형 총열 II (Extended Barrel II) — 탄속 20%↑, 유효사거리 10%↑']);
+      else out.push(['muzzle_brake_ii', '머즐 · 총구 제동기 II (Muzzle Brake II) — 수평·수직 반동 20% 감소']);
     }
-    if (s.indexOf('Shotgun Muzzle') >= 0) out.push(['shotgun_choke_ii', '산탄 머즐 · Shotgun Choke II — 기본 확산 20% 감소']);
-    if (s.indexOf('Underbarrel') >= 0) out.push(['angled_grip_i', '언더배럴 · Angled Grip I — 수평 반동 20% 감소']);
-    if (s.indexOf('Light Magazine') >= 0) out.push(['extended_light_mag_ii', '경량 탄창 · Extended Light Mag II — +10발']);
-    if (s.indexOf('Medium Magazine') >= 0) out.push(['extended_medium_mag_ii', '중형 탄창 · Extended Medium Mag II — +8발']);
-    if (s.indexOf('Shotgun Magazine') >= 0) out.push(['extended_shotgun_mag_ii', '산탄 탄창 · Extended Shotgun Mag II — +4발']);
-    if (s.indexOf('Stock') >= 0) out.push(['padded_stock', '개머리판 · Padded Stock — 반동·분산 15~20% 감소(ADS 느려짐)']);
+    if (s.indexOf('Shotgun Muzzle') >= 0) out.push(['shotgun_choke_ii', '산탄 머즐 · 산탄총 초크 II (Shotgun Choke II) — 기본 확산 20% 감소']);
+    if (s.indexOf('Underbarrel') >= 0) out.push(['angled_grip_i', '언더배럴 · 앵글 그립 I (Angled Grip I) — 수평 반동 20% 감소']);
+    if (s.indexOf('Light Magazine') >= 0) out.push(['extended_light_mag_ii', '경량 탄창 · 확장형 경량 탄창 II (Extended Light Mag II) — +10발']);
+    if (s.indexOf('Medium Magazine') >= 0) out.push(['extended_medium_mag_ii', '중형 탄창 · 확장형 준중량 탄창 II (Extended Medium Mag II) — +8발']);
+    if (s.indexOf('Shotgun Magazine') >= 0) out.push(['extended_shotgun_mag_ii', '산탄 탄창 · 확장형 산탄총 탄창 II (Extended Shotgun Mag II) — +4발']);
+    if (s.indexOf('Stock') >= 0) out.push(['padded_stock', '개머리판 · 패드 개머리판 (Padded Stock) — 반동·분산 15~20% 감소(ADS 느려짐)']);
     if (!out.length) out.push(['', '모드 슬롯 없음 — 업그레이드(I~IV)와 증폭으로만 성능을 올립니다']);
     return out.slice(0, 4);
   }
-  // 실제 파츠·방패·맵·ARC 적 이미지(공정 이용 고지 참조). 없거나 로드 실패 시 기존 표시로 폴백합니다.
+  // 실제 파츠·실드·맵·ARC 적 이미지(공정 이용 고지 참조). 없거나 로드 실패 시 기존 표시로 폴백합니다.
   function hubImg(group, name) {
     var slug = String(name || '').toLowerCase().replace(/ /g, '_');
     return ((window.ARC_HUB_IMAGES || {})[group] || {})[slug] || '';
@@ -2374,7 +2378,7 @@
       + '<div><p class="m-sub">추천 파츠</p><ul class="m-parts" style="margin-top:5px">'
       + parts.map(function (p) { return '<li>' + partIcon(p[0], p[1].split('· ')[1] ? p[1].split('· ')[1].split(' —')[0] : p[1]) + '<span>' + esc(p[1]) + '</span></li>'; }).join('')
       + '</ul></div>'
-      + '<p class="note">소음을 줄이고 싶으면 머즐 슬롯에 ' + partIcon('silencer_ii', 'Silencer II', 'part-icon--inline') + 'Silencer II(소음 -40%)를, 반동보다 기동이 중요하면 개머리판에 ' + partIcon('lightweight_stock', 'Lightweight Stock', 'part-icon--inline') + 'Lightweight Stock(ADS 200%↑)을 씁니다. 파츠는 Gunsmith에서 만들고 자유롭게 탈착됩니다.</p>'
+      + '<p class="note">소음을 줄이고 싶으면 머즐 슬롯에 ' + partIcon('silencer_ii', '소음기 II', 'part-icon--inline') + '소음기 II (Silencer II, 소음 -40%)를, 반동보다 기동이 중요하면 개머리판에 ' + partIcon('lightweight_stock', '경량 개머리판', 'part-icon--inline') + '경량 개머리판 (Lightweight Stock, ADS 200%↑)을 씁니다. 파츠는 Gunsmith에서 만들고 자유롭게 탈착됩니다.</p>'
       + '<div><p class="m-sub">같은 ' + esc(w.cls) + ' 다른 무기</p><div class="m-similar">'
       + W.filter(function (x) { return x.cls === w.cls && x.n !== w.n; })
           .sort(function (a, b) { return 'SABCD'.indexOf(a.pve) - 'SABCD'.indexOf(b.pve); }).slice(0, 4)
@@ -2448,9 +2452,9 @@
   }
   function fillSelects() {
     var aug = document.getElementById('pl-aug');
-    aug.innerHTML = AUGS.map(function (a) { return '<option value="' + a.id + '">' + a.n + ' (한도 ' + a.limit + ')</option>'; }).join('');
+    aug.innerHTML = AUGS.map(function (a) { return '<option value="' + a.id + '">' + koWithEn(a) + ' (한도 ' + a.limit + ')</option>'; }).join('');
     var sh = document.getElementById('pl-shield');
-    sh.innerHTML = SHIELDS.map(function (s) { return '<option value="' + s.id + '">' + s.n + ' (충전 ' + s.charge + ')</option>'; }).join('');
+    sh.innerHTML = SHIELDS.map(function (s) { return '<option value="' + s.id + '">' + koWithEn(s) + ' (충전 ' + s.charge + ')</option>'; }).join('');
     var w1 = document.getElementById('pl-w1'), w2 = document.getElementById('pl-w2');
     var opts = weaponOptions();
     w1.innerHTML = opts; w2.innerHTML = opts;
@@ -2459,7 +2463,7 @@
         return '<option value="' + q + '">' + q + '</option>';
       }).join('');
     });
-    document.getElementById('pl-map').innerHTML = MAPS.map(function (m) { return '<option value="' + m.n + '">' + m.n + ' · ' + m.ko + '</option>'; }).join('');
+    document.getElementById('pl-map').innerHTML = MAPS.map(function (m) { return '<option value="' + m.n + '">' + koWithEn(m) + '</option>'; }).join('');
   }
 
   function loadPlan() {
@@ -2553,10 +2557,10 @@
     var bad = aug.shields.indexOf(plan.shield) < 0;
     if (bad) {
       warn.hidden = false;
-      warn.textContent = aug.n + '은(는) ' + sh.n + '와 호환되지 않습니다. 방패를 ' + aug.shields.map(function (id) { return SHIELDS.filter(function (x) { return x.id === id; })[0].n; }).join(' · ') + ' 중에서 고르세요.';
+      warn.textContent = aug.n + '은(는) ' + sh.n + '와 호환되지 않습니다. 실드를 ' + aug.shields.map(function (id) { return SHIELDS.filter(function (x) { return x.id === id; })[0].n; }).join(' · ') + ' 중에서 고르세요.';
     } else if (weight > aug.limit * 0.7) {
       warn.hidden = false;
-      warn.textContent = '탄약 무게만 ' + weight + '. 무기·방패·도구까지 더하면 한도 ' + aug.limit + '에 근접합니다. 탄약을 줄이거나 증강을 올리세요.';
+      warn.textContent = '탄약 무게만 ' + weight + '. 무기·실드·도구까지 더하면 한도 ' + aug.limit + '에 근접합니다. 탄약을 줄이거나 증강을 올리세요.';
     } else {
       warn.hidden = true;
     }
@@ -2587,7 +2591,7 @@
     applyPlanToForm();
     onPlan();
   }
-  /* 066-C: 플래너 진단 — 기존 경고(방패 호환·탄약 무게) 밖의 실수를 잡는다.
+  /* 066-C: 플래너 진단 — 기존 경고(실드 호환·탄약 무게) 밖의 실수를 잡는다.
      새 수치 없음: 스택 수는 기존 AMMO.stack, 나머지는 선택값 비교뿐이다. */
   function renderPlanDiag(w1, w2, weight, aug) {
     var host = document.getElementById('plan-diag'); if (!host) return;
@@ -2609,7 +2613,7 @@
     var aug = AUGS.filter(function (a) { return a.id === plan.aug; })[0];
     var sh = SHIELDS.filter(function (x) { return x.id === plan.shield; })[0];
     var text = 'ARC 로드아웃 · ' + plan.map + '\n'
-      + '증강 ' + (aug ? aug.n : plan.aug) + ' · 방패 ' + (sh ? sh.n : plan.shield) + '\n'
+      + '증강 ' + (aug ? aug.n : plan.aug) + ' · 실드 ' + (sh ? sh.n : plan.shield) + '\n'
       + '주무기 ' + plan.w1 + ' (탄약 ' + plan.ammo + '발) · 보조무기 ' + plan.w2 + '\n'
       + '퀵유즈 ' + (plan.q.filter(Boolean).join(' · ') || '없음');
     if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
@@ -2742,7 +2746,7 @@
     return false;
   }
   function resetPlan() {
-    return confirmReset('arc-plan', '플래너 저장값(증강·방패·무기·탄약·퀵유즈·맵)만 지웁니다. 체크리스트 기록은 남습니다', doResetPlan);
+    return confirmReset('arc-plan', '플래너 저장값(증강·실드·무기·탄약·퀵유즈·맵)만 지웁니다. 체크리스트 기록은 남습니다', doResetPlan);
   }
   function doResetPlan() {
     var removed = false;
@@ -2964,7 +2968,7 @@
   function arcIcon(a, ic) {
     var uri = hubImg('arc', a.n);
     if (!uri) return arcSeal(a, ic);
-    return '<img class="arc-icon" src="' + uri + '" alt="' + esc(a.n) + ' 이미지" decoding="async" loading="lazy" width="76" height="57" data-n="' + esc(a.n) + '" onerror="this.outerHTML=window.__arcSealFallback(this.getAttribute(\'data-n\'))">';
+    return '<img class="arc-icon" src="' + uri + '" alt="' + esc(koLabel(a)) + ' 이미지" decoding="async" loading="lazy" width="76" height="57" data-n="' + esc(a.n) + '" onerror="this.outerHTML=window.__arcSealFallback(this.getAttribute(\'data-n\'))">';
   }
   /* 073-C: ARC 상대 무기 역찾기 (역링크 방식, 추천).
      공략 문구에 무기 이름이 있으면 먼저, 나머지는 분류별 기준으로 채운다:
@@ -2991,11 +2995,11 @@
     var q = state.arcQ.trim().toLowerCase(); /* 066-C */
     var list = ARCS.filter(function (a) {
       if (state.arcCat !== 'all' && a.cat !== state.arcCat) return false;
-      if (q && (a.n + ' ' + a.k + ' ' + a.weak + ' ' + a.tip + ' ' + a.drop).toLowerCase().indexOf(q) < 0) return false;
+      if (q && (a.n + ' ' + (a.ko || '') + ' ' + a.k + ' ' + a.weak + ' ' + a.tip + ' ' + a.drop).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
     if (state.arcSort === '경험치순') list = list.slice().sort(function (a, b) { return arcXp(b) - arcXp(a); });
-    if (state.arcSort === '이름순') list = list.slice().sort(function (a, b) { return a.n < b.n ? -1 : a.n > b.n ? 1 : 0; });
+    if (state.arcSort === '이름순') list = list.slice().sort(function (a, b) { return koLabel(a).localeCompare(koLabel(b), 'ko'); });
     document.getElementById('acount').textContent = list.length + ' / ' + ARCS.length + '종';
     if (!list.length) {
       document.getElementById('arc-grid').innerHTML = '<div class="empty">조건에 맞는 ARC가 없습니다.<button type="button" class="f-reset" onclick="resetArcFilter()">필터 초기화</button></div>';
@@ -3005,14 +3009,14 @@
       var ic = a.cat === 'gg' || a.cat === 'gl';
       return '<article class="arc-card' + (ic ? ' ic' : '') + '">'
         + arcIcon(a, ic)
-        + '<div><h4>' + esc(a.n) + ' <span class="kind">' + esc(a.k) + '</span></h4>'
+        + '<div><h4>' + esc(koWithEn(a)) + ' <span class="kind">' + esc(a.k) + '</span></h4>'
         + '<dl><dt>약점</dt><dd>' + esc(a.weak) + '</dd>'
         + '<dt>공략</dt><dd>' + esc(a.tip) + '</dd>'
         + '<dt>드랍</dt><dd>' + esc(a.drop) + '</dd>'
         + '<dt>경험치</dt><dd>' + esc(a.xp) + '</dd></dl>'
         + '<div class="arc-counter"><span class="lb">상대 무기 · 추천</span>' /* 073-C */
         + counterWeapons(a).map(function (w) {
-            return '<button type="button" onclick="openDetail(\'' + esc(w.n) + '\')" aria-label="' + esc(a.n) + ' 상대 무기 ' + esc(w.n) + ' 상세">' + esc(w.n) + ' · PvE ' + w.pve + '</button>';
+            return '<button type="button" onclick="openDetail(\'' + esc(w.n) + '\')" aria-label="' + esc(koLabel(a)) + ' 상대 무기 ' + esc(wLabel(w)) + ' 상세">' + esc(wLabel(w)) + ' · PvE ' + w.pve + '</button>';
           }).join('') + '</div></div>'
         + '</article>';
     }).join('');

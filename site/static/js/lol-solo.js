@@ -52,6 +52,8 @@
     (SOLO_EDIT[pos] || []).forEach(function (r) { editById[r.id] = { pos: pos, tier: r.tier, counter: r.counter, tip: r.tip }; });
   });
   var TOP_META = window.__NEXA_LOL_SOLO_TOP_META__ || {};
+  /* 217-B: champion-live-tier SSOT opt-in. data-live-tier-src/window src가 있을 때만 fetch. */
+  var liveById = {}, liveByName = {};
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
@@ -119,6 +121,40 @@
   function lowSampleBadge(row) {
     return isLowSample(row)
       ? ' <span class="lsx-badge is-low-sample" title="표본 2,000판 미만 — 승률 변동이 큽니다">표본 적음</span>' : '';
+  }
+  function liveRowOf(c) { return liveById[c.id] || liveByName[c.name] || null; }
+  function sampleBadgeOf(c) {
+    var live = liveRowOf(c);
+    if (live && isLowSample(live)) return lowSampleBadge(live);
+    return lowSampleBadge(measuredById[c.id]);
+  }
+  function liveTierBadge(c) {
+    var live = liveRowOf(c), t = live && (live.live_tier || live.liveTier || live.tier);
+    return t ? ' <span class="lsx-badge is-live-tier" title="실시간 티어 SSOT">실시간 ' + esc(t) + '</span>' : '';
+  }
+  function applyLiveTier(payload) {
+    var rows = Array.isArray(payload) ? payload
+      : (payload && (payload.champions || payload.rows || payload.data)) || null;
+    if (!rows && payload && typeof payload === 'object') {
+      rows = Object.keys(payload).map(function (k) {
+        var r = payload[k]; if (r && typeof r === 'object' && !r.id) r = Object.assign({ id: k }, r); return r;
+      });
+    }
+    if (!Array.isArray(rows)) return;
+    rows.forEach(function (r) {
+      if (!r || typeof r !== 'object') return;
+      if (r.id) liveById[r.id] = r;
+      if (r.name) liveByName[r.name] = r;
+    });
+    render();
+  }
+  function loadLiveTier() {
+    var el = document.querySelector('[data-live-tier-src]');
+    var src = (el && el.getAttribute('data-live-tier-src')) || window.__TIERQ_LIVE_TIER_SRC__ || '';
+    if (window.__TIERQ_LIVE_TIER__) { applyLiveTier(window.__TIERQ_LIVE_TIER__); return; }
+    if (!src || typeof fetch !== 'function') return; /* 미주입 시 fetch 0건 */
+    fetch(src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(applyLiveTier).catch(function () { /* 내장 데이터 유지 */ });
   }
   function duoRowsOf(c) {
     var src = (window.__NEXA_LOL_DUO__ && window.__NEXA_LOL_DUO__[c.id])
@@ -494,10 +530,10 @@
       var sub = (c.tags || []).map(function (x) { return ROLE_KO[x] || x; }).join(' · ');
       h += '<tr data-lsx-row="' + esc(c.id) + '" tabindex="0" aria-label="' + esc(c.name) + ' 상세">'
         + '<td>' + (i + 1) + '</td>'
-        + '<td class="lsx-champ"><img src="' + champIcon(c.id) + '" alt="" width="34" height="34" loading="lazy"><span><b>' + esc(c.name) + '</b>'
+        + '<td class="lsx-champ"><img src="' + champIcon(c.id) + '" alt="" width="34" height="34" loading="lazy"><span><b>' + esc(c.name) + '</b>' + sampleBadgeOf(c) + liveTierBadge(c)
         + '<small>' + esc(sub) + '</small></span></td>'
         + '<td><span class="lsx-tier is-' + meta.tier.toLowerCase() + '">' + meta.tier + '</span> <small class="lsx-score">' + meta.score + '점</small></td>'
-        + (state.sort === 'win' ? '<td class="lsx-win">' + (win == null ? '<span class="lsx-none">—</span>' : win.toFixed(2) + '%' + lowSampleBadge(measuredById[c.id])) + '</td>' : '')
+        + (state.sort === 'win' ? '<td class="lsx-win">' + (win == null ? '<span class="lsx-none">—</span>' : win.toFixed(2) + '%' + sampleBadgeOf(c)) + '</td>' : '')
         + '<td>' + (mp ? esc(mp.label) : '분류 없음') + '</td>'
         + '<td class="lsx-rate"><span class="lsx-rate-bar"><i style="width:' + Math.min(100, sortRate(c) * 10) + '%"></i></span>' + pct(sortRate(c)) + '</td>'
         + '<td class="lsx-rune-cell">' + (info ? '<img src="https://ddragon.leagueoflegends.com/cdn/img/' + esc(info.rune.icon) + '" alt="" width="24" height="24" loading="lazy">' : '') + esc(r.key) + '</td>'
@@ -671,6 +707,7 @@
     if (!view || document.getElementById('lsx-root')) return;
     view.innerHTML = '<div class="card lsx-card"><div id="lsx-root"></div></div>';
     applyHash();
+    loadLiveTier();
     window.addEventListener('hashchange', function () { if (applyHash()) render(); });
     load();
   }
