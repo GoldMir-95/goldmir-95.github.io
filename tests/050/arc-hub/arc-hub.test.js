@@ -44,7 +44,7 @@ ok(arc.includes('ammoSpec(w)') && arc.includes('/발 · 스택'), '행 탄약 1�
 ok(arc.includes('id="f-armor"') && arc.includes('function setArmor'), '장갑 효과 필터');
 ok(arc.includes("AMMO[w.ammo].armor !== state.armor"), '장갑 효과 필터 적용');
 ok(arc.includes("['장갑 효과성'") && arc.includes("['탄약 무게'"), '비교표 장갑·탄약 무게 행');
-ok(arc.includes('<span>개조 슬롯</span>') && arc.includes('<span>탄약 무게</span>'), '모달 핵심 스펙');
+ok(arc.includes('<span>개조 슬롯</span>') && arc.includes('<span>탄약 무게 (1발)</span>'), '모달 핵심 스펙');
 
 // --- 가이드 탭 ---
 ok(arc.includes('id="tab-guide"') && arc.includes('id="view-guide"'), '가이드 탭·패널');
