@@ -84,6 +84,22 @@ def ts_array(text: str, name: str, kind: str = "string") -> list[str]:
     return re.findall(r'"([^"]+)"', match.group(1))
 
 
+def ts_string_record(text: str, name: str) -> dict[str, str]:
+    """`export const NAME: Record<K, string> = { key: "value", ... };` 리터럴 추출."""
+    match = re.search(rf"\b{name}\s*(?::[^=]+)?=\s*\{{(.*?)\}}\s*;", text, re.S)
+    assert match, f"TS 레코드 {name} 를 찾지 못했습니다"
+    return dict(re.findall(r'(\w+)\s*:\s*"([^"]*)"', match.group(1)))
+
+
+def unified_supports_tft_items(unified_text: str) -> bool:
+    """212-A(PR #373) 연결 여부 — tft-items 소스가 있으면 기대 건수는 749건 · 9소스다.
+
+    #373 병합 전 `source` 기준에서도 같은 테스트 파일이 초록이도록, 기대값은 코드의 실제
+    수록 여부로 파생한다(705/8소스 ↔ 749/9소스).
+    """
+    return ('"tft-items"' in unified_text) and ('"tft/items.json"' in unified_text)
+
+
 def code_lines(text: str) -> str:
     """주석을 뺀 실행 코드 라인만."""
     out = []
@@ -397,6 +413,7 @@ class StaticContractTests(unittest.TestCase):
         cls.search_route = read(SEARCH_ROUTE_TS)
         cls.alerts_route = read(ALERTS_ROUTE_TS)
         cls.search_ts = read(SEARCH_TS)
+        cls.has_tft_items = unified_supports_tft_items(cls.unified)
 
     def test_unified_search_exports_and_pure_surface(self):
         for token in (
@@ -430,8 +447,17 @@ class StaticContractTests(unittest.TestCase):
         )
         self.assertEqual(
             ts_array(self.unified, "UNIFIED_TYPES"),
-            ["champion", "duo", "deck", "mission", "character", "coupon", "tool"],
+            ["champion", "duo", "deck"]
+            + (["item"] if self.has_tft_items else [])
+            + ["mission", "character", "coupon", "tool"],
         )
+        # 타입 라벨 — 212-A: item = "TFT 아이템" (8타입 모두 라벨 1:1)
+        type_labels = ts_string_record(self.unified, "UNIFIED_TYPE_LABELS")
+        self.assertEqual(set(type_labels), set(ts_array(self.unified, "UNIFIED_TYPES")))
+        self.assertEqual(type_labels["champion"], "LoL 챔피언")
+        self.assertEqual(type_labels["deck"], "TFT 메타 덱")
+        if self.has_tft_items:
+            self.assertEqual(type_labels["item"], "TFT 아이템")
         self.assertEqual(ts_array(self.unified, "UNIFIED_GAME_FILTERS"), UNIFIED_GAME_FILTERS)
         # 공용 엔진은 top-level node: import 없음 — 동적 import 만 서버 로더 안에서
         top_imports = [ln for ln in self.unified.splitlines() if re.match(r"^\s*import\b", ln)]
@@ -465,6 +491,8 @@ class StaticContractTests(unittest.TestCase):
             '"tool-pages.json"',
         ):
             self.assertIn(rel, self.unified)
+        if self.has_tft_items:
+            self.assertIn('"tft/items.json"', self.unified)
         for token in ('status: "ok" | "missing" | "invalid"', "emptyUnifiedDatasets()", '"missing"', '"invalid"'):
             self.assertIn(token, self.unified)
         # 저장·로깅 없음
@@ -683,10 +711,12 @@ function ok(label, cond, extra) {
 }
 function ids(r) { return r.results.map((h) => h.id); }
 
-// 1) 실제 data/** 로드 — 202-A lol-duos(432쌍) 포함 705건 · 8/8 ok
+// 1) 실제 data/** 로드 — 202-A lol-duos(432쌍) 포함 705건 · 8/8 ok · 212-A tft-items 연결 시 749건 · 9/9 ok
+const HAS_TFT_ITEMS = __HAS_TFT_ITEMS__;
+const EXPECTED_ITEMS = HAS_TFT_ITEMS ? 749 : 705;
 u.resetUnifiedSearchCacheForTests();
 const loaded = await u.getUnifiedSearchIndex({ dataDir: DATA });
-ok("item_count 705", loaded.item_count === 705, loaded.item_count);
+ok("item_count " + EXPECTED_ITEMS, loaded.item_count === EXPECTED_ITEMS, loaded.item_count);
 ok("cached false first", loaded.cached === false);
 const byType = {};
 for (const it of loaded.items) byType[it.type] = (byType[it.type] || 0) + 1;
@@ -697,6 +727,7 @@ ok("character 20", byType.character === 20, byType);
 ok("coupon 2", byType.coupon === 2, byType);
 ok("tool 15", byType.tool === 15, byType);
 ok("duo 432 loaded", byType.duo === 432, byType);
+if (HAS_TFT_ITEMS) ok("item 44 (212-A tft-items)", byType.item === 44, byType);
 const src = Object.fromEntries(loaded.sources.map((s) => [s.key, s]));
 ok("src missions ok 52", src["silver-palace-missions"].status === "ok" && src["silver-palace-missions"].count === 52, src["silver-palace-missions"]);
 ok("src characters ok 20", src["silver-palace-characters"].status === "ok" && src["silver-palace-characters"].count === 20, src["silver-palace-characters"]);
@@ -704,6 +735,7 @@ ok("src attributes ok 7", src["silver-palace-attributes"].status === "ok" && src
 ok("src lol-champions ok 173", src["lol-champions"].status === "ok" && src["lol-champions"].count === 173, src["lol-champions"]);
 ok("src lol-duos ok 432", src["lol-duos"].status === "ok" && src["lol-duos"].count === 432, src["lol-duos"]);
 ok("src tft-decks ok 11", src["tft-decks"].status === "ok" && src["tft-decks"].count === 11, src["tft-decks"]);
+if (HAS_TFT_ITEMS) ok("src tft-items ok 44", src["tft-items"].status === "ok" && src["tft-items"].count === 44, src["tft-items"]);
 ok("src coupons ok 2", src["coupons"].status === "ok" && src["coupons"].count === 2, src["coupons"]);
 ok("src tools ok 15", src["tools"].status === "ok" && src["tools"].count === 15, src["tools"]);
 ok("src file paths under data/", loaded.sources.every((s) => s.file.startsWith("data/")));
@@ -900,6 +932,8 @@ async function call(url, opts) {
   return { status: r.status, headers: r.headers, json: r.body, text: JSON.stringify(r.body) };
 }
 const q = encodeURIComponent;
+const HAS_TFT_ITEMS = __HAS_TFT_ITEMS__;
+const EXPECTED_ITEMS = HAS_TFT_ITEMS ? 749 : 705;
 
 // 1) 200 + 헤더 + 결과
 route.resetUnifiedSearchRateLimiterForTests();
@@ -920,7 +954,7 @@ ok("200 rate headers", out.headers["X-RateLimit-Limit"] === "30" && out.headers[
 ok("200 sources ok 432", Array.isArray(out.json.sources) && out.json.sources.some((s) => s.key === "lol-duos" && s.status === "ok" && s.count === 432), out.json.sources);
 ok("200 groups", Array.isArray(out.json.groups) && out.json.groups.reduce((a, g) => a + g.count, 0) === out.json.total, out.json.groups);
 ok("200 X-Search-Took-Ms", typeof out.headers["X-Search-Took-Ms"] === "string");
-ok("200 X-Search-Items 705", out.headers["X-Search-Items"] === "705", out.headers["X-Search-Items"]);
+ok("200 X-Search-Items " + EXPECTED_ITEMS, out.headers["X-Search-Items"] === String(EXPECTED_ITEMS), out.headers["X-Search-Items"]);
 
 // 2) game · limit · all
 route.resetUnifiedSearchRateLimiterForTests();
@@ -1254,6 +1288,7 @@ class NodeRuntimeHarnessTests(unittest.TestCase):
         (cls.tmp / "alerts-route.ts").write_text(alerts_route, encoding="utf-8")
         cls.pii_json = json.dumps(PII_VARIANTS, ensure_ascii=False)
         cls.data_json = json.dumps(str(DATA_DIR), ensure_ascii=False)
+        cls.has_tft_items_js = "true" if unified_supports_tft_items(read(UNIFIED_TS)) else "false"
 
     @classmethod
     def tearDownClass(cls):
@@ -1280,6 +1315,7 @@ class NodeRuntimeHarnessTests(unittest.TestCase):
             ENGINE_HARNESS
             .replace("__DATA_DIR_JSON__", self.data_json)
             .replace("__PII_JSON__", self.pii_json)
+            .replace("__HAS_TFT_ITEMS__", self.has_tft_items_js)
         )
         out = self._run("engine-harness.mjs", script)
         m = re.search(r"SUMMARY (\d+)/", out)
@@ -1290,6 +1326,7 @@ class NodeRuntimeHarnessTests(unittest.TestCase):
             SEARCH_ROUTE_HARNESS
             .replace("__DATA_DIR_JSON__", self.data_json)
             .replace("__PII_JSON__", self.pii_json)
+            .replace("__HAS_TFT_ITEMS__", self.has_tft_items_js)
         )
         out = self._run("search-route-harness.mjs", script)
         m = re.search(r"SUMMARY (\d+)/", out)
