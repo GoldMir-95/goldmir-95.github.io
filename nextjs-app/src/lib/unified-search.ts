@@ -992,21 +992,48 @@ export function registerBundledUnifiedRawFiles(
 }
 
 /**
+ * 201-A — 정적 번들(`registerBundledUnifiedRawFiles`)에서 key 에 해당하는 원본 JSON 을 찾는다.
+ * lol-duos 처럼 번들에 없는 key 는 found:false 로 정직한 missing 을 유지한다.
+ */
+function bundledRawValue(key: UnifiedSourceKey): { found: boolean; value: unknown } {
+  if (
+    bundledRawFiles !== null &&
+    Object.prototype.hasOwnProperty.call(bundledRawFiles, key) &&
+    bundledRawFiles[key] !== undefined
+  ) {
+    return { found: true, value: bundledRawFiles[key] };
+  }
+  return { found: false, value: null };
+}
+
+/**
  * data/** 실제 파일을 읽어 데이터셋을 만든다.
  * 없는 파일은 빈 배열 + status "missing", 깨진 JSON/모양 위반은 빈 배열 + status "invalid" (throw 하지 않음).
+ *
+ * 201-A — 런타임에 data 디렉터리(`dir`)가 잡혀도 개별 파일이 ENOENT/missing 이면(
+ * 호출자가 명시 경로를 주지 않았을 때만) 파일 단위로 정적 번들(`bundledRawFiles`)에 폴백한다.
+ * `options.allowBundledFallback` 는 getUnifiedSearchIndex 처럼 이미 해석한 dir 을 넘길 때
+ * "명시 경로가 아니었음"을 유지하기 위한 내부 스위치다. 깨진 JSON(invalid)은 폴백하지 않는다.
  */
-export async function loadUnifiedDatasets(dataDir?: string | null): Promise<UnifiedLoadedDatasets> {
+export async function loadUnifiedDatasets(
+  dataDir?: string | null,
+  options: { allowBundledFallback?: boolean } = {},
+): Promise<UnifiedLoadedDatasets> {
   const { fs, pathMod } = await loadNodeModules();
   const dir = await resolveUnifiedDataDir(dataDir, fs, pathMod);
+  const bundledFallbackAllowed = bundledRawFiles !== null && (options.allowBundledFallback ?? !dataDir);
   const useBundled = dir === null && !dataDir && bundledRawFiles !== null;
   const readSource = async (key: UnifiedSourceKey, rel: string): Promise<RawFileRead> => {
     if (useBundled && bundledRawFiles) {
-      if (Object.prototype.hasOwnProperty.call(bundledRawFiles, key) && bundledRawFiles[key] !== undefined) {
-        return { status: "ok", value: bundledRawFiles[key] };
-      }
-      return { status: "missing", value: null };
+      const bundled = bundledRawValue(key);
+      return bundled.found ? { status: "ok", value: bundled.value } : { status: "missing", value: null };
     }
-    return readJsonAt(fs, pathMod, dir, rel);
+    const direct = await readJsonAt(fs, pathMod, dir, rel);
+    if (direct.status === "missing" && bundledFallbackAllowed) {
+      const bundled = bundledRawValue(key);
+      if (bundled.found) return { status: "ok", value: bundled.value };
+    }
+    return direct;
   };
   const datasets = emptyUnifiedDatasets();
   const sources: UnifiedSourceStatus[] = [];
@@ -1202,7 +1229,10 @@ export async function getUnifiedSearchIndex(options: { dataDir?: string | null }
       cached: true,
     };
   }
-  const loaded = await loadUnifiedDatasets(dir ?? options.dataDir);
+  // 201-A — 해석된 dir 을 넘기더라도 호출자가 명시 경로를 준 게 아니면 파일 단위 번들 폴백을 허용한다.
+  const loaded = await loadUnifiedDatasets(dir ?? options.dataDir, {
+    allowBundledFallback: !options.dataDir && bundledRawFiles !== null,
+  });
   const items = unifiedDatasetsToItems(loaded.datasets);
   const index = buildUnifiedIndex(items);
   unifiedCache = {
