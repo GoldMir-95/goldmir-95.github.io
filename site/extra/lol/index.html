@@ -1610,10 +1610,24 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     #view-mayhem>.cmp-card{order:3}
     #view-mayhem>.nx099b-subtabs{margin-bottom:8px}
   }
-  /* 147-B(B-3) /lol/ @390 CLS 0.0892→<0.05 여유: JS 렌더 전 빈 그리드가 아래
-     카드를 화면 안에 두었다 밀어내는 시프트 제거 — 빈 상태에만 높이 예약.
-     필터 0건은 .cp-empty 행이 들어가 :empty 가 아니므로 예약이 재발하지 않음. */
-  #champ-grid:empty,#b074-all-grid:empty{min-height:150vh;
+  /* 147-B(B-3) /lol/ @390 CLS: JS 렌더 전 빈 그리드가 아래 카드를 밀어내는
+     시프트 제거 — 빈 상태에만 높이 예약. 필터 0건은 .cp-empty 행이 들어가
+     :empty 가 아니므로 예약이 재발하지 않음.
+     209-B: 150vh 일괄 예약은 실제 채워진 높이와 어긋나(@390 2열 12행 ≈3086px
+     vs 150vh≈1266px, 데스크톱 6열 4행 ≈1035px vs 150vh≈1350px) 초기화 때
+     아래 콘텐츠가 그 차이만큼 이동하는 간헐 CLS(0.117~0.380)가 남았다.
+     카드 행 높이 246.3px(버튼 170.3+간격6+아이템20+간격6+상세44, line-height
+     고정이라 폰트 무관) 기준으로 열 수별 실제 높이를 그대로 예약한다.
+     상세 추천 수가 바뀌면 tests/209b 가 이 값을 다시 계산해 잡아낸다. */
+  #champ-grid:empty{min-height:1035px;
+    background:repeating-linear-gradient(180deg,var(--panel-2,#f4f6fb) 0 246px,transparent 246px 256px)}
+  @media (max-width:1000px){#champ-grid:empty{min-height:1548px}}
+  @media (max-width:700px){#champ-grid:empty{min-height:3086px}}
+  /* 209-B: #b074-all-grid 는 :empty 예약이 무효였다 — init 의 renderChampGrid
+     →renderMayhemAll 이 로스터 fetch 전에 '불러오는 중' <li> 를 넣어 예약이
+     즉시 무너지고(약 40px), fetch 완료 후 전체 목록으로 다시 팽창해 아래
+     카드가 두 번 이동했다. 실제 목록이 렌더될 때만 .b209b-filled 로 해제. */
+  #b074-all-grid:not(.b209b-filled){min-height:150vh;
     background:repeating-linear-gradient(180deg,var(--panel-2,#f4f6fb) 0 120px,transparent 120px 128px)}
   #d068-flow:empty{min-height:120px;box-sizing:border-box}
   #rail-champ:empty{min-height:180px;box-sizing:border-box}
@@ -4651,6 +4665,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       return;
     }
     var ver = rosterVer();
+    box.classList.add('b209b-filled'); /* 209-B: 실제 목록 렌더 시에만 높이 예약 해제 */
     box.innerHTML = list.map(function (c) {
       var detail = byId(c.id);
       return '<li><button type="button" class="b074-cell" data-b074-champ="' + esc(c.id) + '"'

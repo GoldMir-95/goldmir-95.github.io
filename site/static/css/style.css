@@ -2726,6 +2726,8 @@ html[data-theme="light"] .pop-card:focus-within {
 /* 104-A: 검색 0건 — 인기 도구 3개와 제보·문의 링크 */
 .quick-empty-tools { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; margin-top: 0.45rem; }
 .quick-empty-tools-label { font-size: 0.72rem; color: var(--muted-2); font-weight: 700; }
+/* 209-B: 0건 폴백 칩은 1클릭 재검색이 본업이라 터치 타깃 44px 확보 */
+.quick-empty-top5 .quick-chip { min-height: 44px; padding: 0.55rem 0.95rem; font-size: 0.9rem; font-weight: 700; }
 .quick-empty-report { margin: 0.5rem 0 0; font-size: 0.78rem; }
 .quick-empty-report a { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 
