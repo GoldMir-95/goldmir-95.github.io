@@ -54,6 +54,6 @@ def test_pokemon_description_length_and_facts():
 def test_arc_raiders_description_length_and_facts():
     desc = _meta(_head("arc-raiders"), "name", "description")
     assert 80 <= len(desc) <= 110, (len(desc), desc)
-    for fact in ["아크 레이더스", "2.11.0", "무기 26종 티어·비교표", "출격 로드아웃 플래너",
+    for fact in ["아크 레이더스", "2.12.0", "무기 26종 티어·비교표", "출격 로드아웃 플래너",
                  "맵 7종", "ARC 적 26종 공략", "초보·상황별 추천 로드아웃"]:
         assert fact in desc, fact

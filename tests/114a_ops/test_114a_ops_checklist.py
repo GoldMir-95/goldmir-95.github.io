@@ -61,7 +61,7 @@ PR_HEADS = {
 
 NOINDEX_EXPECTED = {
     "404.html",
-    "index.html",
+    # 220-A: 루트 index.html 은 noindex 를 걷어내고 색인 가능한 첫 페이지(lang=ko · canonical /)로 바꿨습니다.
     "ananta/index.html",
     "dednet/index.html",
     "gta-6/index.html",

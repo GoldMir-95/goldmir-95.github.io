@@ -366,9 +366,11 @@ def test_export_real_sitemap_smoke():
     assert report["summary"]["canonical_issue_urls"] == 0
     assert all(u["canonical"] == "ok" for u in urls)
     assert all(u["canonical_href"] == u["url"] for u in urls)
-    # 루트(`/`) · 404 · noindex 페이지는 목록에 없다
+    # 220-A: 루트(`/`)는 noindex 를 걷어낸 색인 가능한 페이지라 목록에 포함되고, 404 는 빠진다.
     paths = {u["path"] for u in urls}
-    assert "/" not in paths and "/404.html" not in paths
+    assert "/" in paths and "/404.html" not in paths
+    root_rec = next(u for u in urls if u["path"] == "/")
+    assert root_rec["canonical"] == "ok" and root_rec["in_dist"] is True
     excluded = {e["path"]: e for e in report["excluded"]}
     assert excluded["/404.html"]["reason"] == "not_found_404"
     assert any(e["reason"] == "noindex_meta" for e in report["excluded"])

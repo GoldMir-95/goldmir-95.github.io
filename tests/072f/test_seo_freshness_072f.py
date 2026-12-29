@@ -46,14 +46,21 @@ if bad:
     print("  bad:", bad[:5])
 
 apps = json.loads((ROOT / "data" / "apps.json").read_text(encoding="utf-8"))["apps"]
+# 220-A: 허브 dateModified·화면 <time>·sitemap lastmod 는 세 곳이 같은 값이어야 하고,
+# apps.json updated(선언값)보다 실제 데이터 기준일이 더 최신이면 그 날짜(patch-pipeline checked_at ·
+# data checked_at/updated)를 반영한다 — 선언값 이전으로 되돌아가는 것만 금지.
+hub_lastmod = {loc.rstrip("/").split("/")[-1]: mod
+               for loc, mod in entries if loc.rstrip("/").count("/") == 3}
 bad_hub = []
 for slug, meta in sorted(apps.items()):
     raw = (DIST / slug / "index.html").read_text(encoding="utf-8")
     dm = re.findall(r'"dateModified":"([^"]+)"', raw)
     visible = re.findall(r'데이터 갱신일 <time datetime="([^"]+)">', raw)
-    if dm != [meta["updated"]] or visible != [meta["updated"]]:
-        bad_hub.append((slug, dm, visible, meta["updated"]))
-check("extra hubs dateModified + visible <time> == apps.json updated",
+    expected = max(meta["updated"], hub_lastmod.get(slug, meta["updated"]))
+    if dm != [hub_lastmod.get(slug)] or visible != [hub_lastmod.get(slug)] \
+            or hub_lastmod.get(slug, "") < meta["updated"] or expected != hub_lastmod.get(slug):
+        bad_hub.append((slug, dm, visible, meta["updated"], hub_lastmod.get(slug)))
+check("extra hubs dateModified + visible <time> == sitemap lastmod (>= apps.json updated)",
       not bad_hub)
 if bad_hub:
     print("  bad:", bad_hub[:5])
