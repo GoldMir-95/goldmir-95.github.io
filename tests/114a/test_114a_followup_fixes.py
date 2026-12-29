@@ -77,13 +77,19 @@ def hub_version(slug: str):
     elif slug == "wuwa":
         m = re.search(r'<span id="phase-tag-top">([0-9]+\.[0-9]+) ', html)
     elif slug == "lol":
-        m = re.search(r"리그 오브 레전드 ([0-9]+\.[0-9]+)</title>", html)
+        # 114-A 당시 <title> 끝의 패치 버전이 사라져 히어로 eyebrow 의 '패치 26.24' 를 읽는다.
+        m = re.search(r"<title>리그 오브 레전드 ([0-9]+\.[0-9]+)</title>", html) or re.search(r"패치 ([0-9]+\.[0-9]+)", html)
     elif slug == "tft":
-        m = re.search(r"현재 패치 ([0-9]+\.[0-9]+)</title>", html)
+        m = (re.search(r"현재 패치 ([0-9]+\.[0-9]+)</title>", html)
+             or re.search(r"<title>롤토체스 ([0-9]+\.[0-9]+) ", html)
+             or re.search(r"패치 ([0-9]+\.[0-9]+)", html))
     elif slug == "pokemon":
         m = re.search(r'<span class="nx-chip nx-chip--data">시즌 (M-[0-9]+)', html)
     elif slug == "silver-palace":
-        m = re.search(r"실버 팰리스\(Silver Palace\) ([0-9]+\.[0-9]+) 공략 허브", html)
+        # 114-A 당시 타이틀의 '실버 팰리스(Silver Palace) X.Y 공략 허브' 문구는 사라졌고
+        # 지금 현행 버전은 상단 데이터 칩 'VER 1.0 기준' 에 있다.
+        m = (re.search(r"실버 팰리스\(Silver Palace\) ([0-9]+\.[0-9]+) 공략 허브", html)
+             or re.search(r"<span class=\"nx-chip nx-chip--data\">VER ([0-9]+\.[0-9]+) 기준", html))
     else:
         m = None
     return m.group(1) if m else None
@@ -116,7 +122,9 @@ for slug in ("silver-palace", "wuwa", "pokemon", "lol"):
 
 dist_chrome_path = DIST / "assets/js/chrome.js"
 dist_chrome = dist_chrome_path.read_text(encoding="utf-8") if dist_chrome_path.is_file() else ""
-if (DIST / "feed/index.html").is_file() and dist_chrome == CHROME:
+# 208-A brandify: dist/assets/js/chrome.js 는 첫 줄 주석의 NEXA→TIERQ 만 다르다(본문 동일).
+_chrome_aligned = dist_chrome == CHROME or dist_chrome == CHROME.replace("/* NEXA —", "/* TIERQ —", 1)
+if (DIST / "feed/index.html").is_file() and _chrome_aligned:
     dist_feed = (DIST / "feed/index.html").read_text(encoding="utf-8")
     check("dist/feed: 원신 허브 <span>7.3</span> 반영", "원신 허브 <span>7.3</span>" in dist_feed)
     check("dist/feed: 스타레일 허브 <span>4.8</span> 반영", "스타레일 허브 <span>4.8</span>" in dist_feed)

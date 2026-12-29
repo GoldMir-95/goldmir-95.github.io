@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""OG(공유 미리보기) 대표 이미지 — NEXA 공용 한 장 (1200×630).
+"""[DEPRECATED · 209-A] 옛 NEXA OG(공유 미리보기) 대표 이미지 — NEXA 공용 한 장 (1200×630).
+
+    ⚠ 이 스크립트는 옛 NEXA 로고/워드마크로 OG 이미지를 다시 씁니다. TIERQ 전환(208-B) 뒤 실행하면
+      site/static/img/og-default.png 가 NEXA 자산으로 롤백됩니다.
+      → TIERQ 자산 재생성은 `python3 tests/208b/make_tierq_logo.py` 를 쓰세요.
+      → 옛 NEXA 자산을 정말 다시 만들어야 할 때만 `--allow-legacy-nexa` 를 붙여 실행합니다.
 
     python3 scripts/make_og.py
 
@@ -24,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import nexa_mark  # noqa: E402  (심볼 좌표를 한 곳에서 가져옵니다)
+from legacy_nexa_guard import legacy_nexa_guard  # noqa: E402
 
 OUT = ROOT / "site" / "static" / "img" / "og-default.png"
 W, H = 1200, 630
@@ -69,6 +75,7 @@ def font(size: int, bold: bool = False):
 
 
 def main() -> int:
+    legacy_nexa_guard("make_og.py")
     base = Image.new("RGB", (W, H), (8, 9, 15))
     draw = ImageDraw.Draw(base, "RGBA")
 

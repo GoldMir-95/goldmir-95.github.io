@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""NEXA A안 「프리즘 넥서스」 브랜드 로고 세트 — 헤더 로고·파비콘·앱 아이콘 생성.
+"""[DEPRECATED · 209-A] 옛 NEXA A안 「프리즘 넥서스」 브랜드 로고 세트 — 헤더 로고·파비콘·앱 아이콘 생성.
+
+    ⚠ 이 스크립트는 옛 NEXA 로고 세트를 다시 씁니다. TIERQ 전환(208-B) 뒤 실행하면
+      site/static/img/brand/** · apple-touch-icon.png · PWA 아이콘 번들이 NEXA 자산으로 롤백됩니다.
+      → TIERQ 자산 재생성은 `python3 tests/208b/make_tierq_logo.py` 를 쓰세요.
+      → 옛 NEXA 자산을 정말 다시 만들어야 할 때만 `--allow-legacy-nexa` 를 붙여 실행합니다.
 
     python3 scripts/make_brand_assets.py \
         --dark  path/to/nexa-logo-a-dark-horizontal.png \
@@ -26,6 +31,8 @@ import base64
 import io
 import re
 from pathlib import Path
+
+from legacy_nexa_guard import legacy_nexa_guard
 
 try:
     from PIL import Image, ImageDraw
@@ -207,7 +214,9 @@ def _bundle_icon(img: Image.Image, name: str) -> Path:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    legacy_nexa_guard("make_brand_assets.py")
+    ap = argparse.ArgumentParser(description="[DEPRECATED] 옛 NEXA 브랜드 로고 세트 — TIERQ 는 tests/208b/make_tierq_logo.py")
+    ap.add_argument("--allow-legacy-nexa", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--dark", required=True, help="다크 배경 가로 로고 원본 PNG")
     ap.add_argument("--light", required=True, help="라이트 배경 가로 로고 원본 PNG")
     ap.add_argument("--icon", required=True, help="정사각 아이콘 원본 PNG")

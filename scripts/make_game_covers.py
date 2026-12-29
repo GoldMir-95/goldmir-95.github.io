@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Generate 18 legally safe NEXA brand cover images (720x405 WebP).
+"""[DEPRECATED · 209-A] Generate 18 legally safe NEXA brand cover images (720x405 WebP).
+
+⚠ 옛 NEXA 브랜드 문구('NEXA CENTER'·'MY NEXA')가 들어가는 게임 커버를 다시 씁니다.
+  TIERQ 전환(208-B) 뒤 실행하면 site/static/img/games/*.webp 가 NEXA 표기로 롤백될 수 있습니다.
+  → TIERQ 자산 재생성은 `python3 tests/208b/make_tierq_logo.py` 를 쓰세요.
+  → 옛 NEXA 커버를 정말 다시 만들어야 할 때만 `--allow-legacy-nexa` 를 붙여 실행합니다.
 
 Replaces generic AI-generated landscape art with unmistakable, instant-recognition
 esports/studio typography + custom minimalist vector emblem + signature color glow.
@@ -14,6 +19,8 @@ import io
 import pathlib
 from PIL import Image
 from playwright.sync_api import sync_playwright
+
+from legacy_nexa_guard import legacy_nexa_guard
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "site" / "static" / "img" / "games"
@@ -453,7 +460,9 @@ def render_html(c: dict) -> str:
 
 
 def main():
+    legacy_nexa_guard("make_game_covers.py")
     ap = argparse.ArgumentParser()
+    ap.add_argument("--allow-legacy-nexa", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--preview", default="")
     args = ap.parse_args()
 

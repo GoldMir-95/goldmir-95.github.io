@@ -60,7 +60,9 @@ check("codes: 079 helpers exposed for tests", "readGameParam: readGameParam" in 
 check("codes: chip unused badge markup + data-unused", "co-chip-unused" in codes and "data-unused=" in codes and "미사용 " in codes)
 check("codes: chipRow keeps active <small> + separate unused badge", "unusedBadge(\"all\")" in codes and "unusedBadge(g)" in codes)
 check("codes: live chip update from setUsedState", "function updateChipsLive" in codes and "updateChipsLive(now);" in codes.split("function setUsedState")[1][:800])
-check("codes: unused badge hides when nothing used", "hasUsed ? '' : ' hidden'" in codes)
+# 141-B: 전부 미사용이어도 배지를 보이고 '미사용 0' 일 때만 숨긴다(079 의 hasUsed 규칙을 141-B 가 대체).
+check("codes: unused badge hidden only when unused is 0 (141-B)", "unused > 0 ? '' : ' hidden'" in codes
+      and 'if (unused > 0) badge.removeAttribute("hidden")' in codes)
 check("codes: unused badge touch/style rule", ".co-chip-unused" in codes and "font-size: 11.5px" in codes.split(".co-chip-unused {")[1][:200])
 
 # ------------------------------------------------------------ /codes/ 3. copy feedback
@@ -93,7 +95,13 @@ check("shared: AZHGG7H2ZQZS moved to EXPIRED", '"code": "AZHGG7H2ZQZS"' not in a
 check("shared: 2BJ64QRZ7RT8 moved to EXPIRED", '"code": "2BJ64QRZ7RT8"' not in active_block and '"code": "2BJ64QRZ7RT8"' in expired_block)
 check("shared: both marked s=dead with 2026-12-22 사용자 실측", all(('"code": "%s"' % c) in expired_block and '사용자 실측 만료 확인' in expired_block.split('"code": "%s"' % c)[1][:600] for c in ("AZHGG7H2ZQZS", "2BJ64QRZ7RT8")))
 check("shared: both dead entries use s dead", all('"s": "dead"' in expired_block.split('"code": "%s"' % c)[1][:200] for c in ("AZHGG7H2ZQZS", "2BJ64QRZ7RT8")))
-check("shared: 13 keep-active codes not marked dead", all(('"code": "%s"' % c) in active_block for c in ("GENSHINGIFT", "GS73XIABBB", "GS73XDGELU", "QYJWFB784MFL", "YSUQJBOHAYII", "QYJW92K1DS3X", "QYJW21ZVV5Z8", "QYJWQVRI39BE", "KHTQ9H12ZRJO", "GS73XANLRT", "GS73XANALH", "QIZSPTZEZGVG", "IVYY6F3FI6ZM")))
+# 12-23 정합: GENSHINGIFT 는 2026-05-20 사용 한도 도달로 만료가 확인돼 EXPIRED 로 이동(13 → 12 종).
+KEEP_ACTIVE_12 = ("GS73XIABBB", "GS73XDGELU", "QYJWFB784MFL", "YSUQJBOHAYII", "QYJW92K1DS3X",
+                  "QYJW21ZVV5Z8", "QYJWQVRI39BE", "KHTQ9H12ZRJO", "GS73XANLRT", "GS73XANALH",
+                  "QIZSPTZEZGVG", "IVYY6F3FI6ZM")
+check("shared: 12 keep-active codes not marked dead", all(('"code": "%s"' % c) in active_block for c in KEEP_ACTIVE_12))
+check("shared: GENSHINGIFT moved to EXPIRED (2026-05-20 사용 한도 도달)", '"code": "GENSHINGIFT"' not in active_block
+      and '"code": "GENSHINGIFT"' in expired_block and '"s": "dead"' in expired_block.split('"code": "GENSHINGIFT"')[1][:200])
 check("shared: reported key + load/save exported", 'var REPORTED_KEY = "nexa:codes:reportedExpired"' in shared_src and "function loadReportedExpired" in shared_src and "function saveReportedExpired" in shared_src and "reportedKey: REPORTED_KEY" in shared_src)
 check("shared: splitCodes/summarize/getEligibleCodes take reportedMap", "function splitCodes(nowDate, reportedMap)" in shared_src and "function summarize(usedMap, nowDate, gameFilter, reportedMap)" in shared_src and "function getEligibleCodes(usedMap, nowDate, reportedMap)" in shared_src)
 check("shared: reported status coerced to expired in summarize", 'if (reportedMap && reportedMap[c.g + ":" + c.code] && st !== "expired") st = "expired";' in shared_src)
@@ -106,8 +114,9 @@ hub_dead = genshin_src.split("var CODES_DEAD = [")[1].split("];")[0]
 check("genshin hub: AZHGG7H2ZQZS removed from active/soft lists", "AZHGG7H2ZQZS" not in hub_ok and "AZHGG7H2ZQZS" not in hub_soft)
 check("genshin hub: 2BJ64QRZ7RT8 removed from active/soft lists", "2BJ64QRZ7RT8" not in hub_ok and "2BJ64QRZ7RT8" not in hub_soft)
 check("genshin hub: both added to CODES_DEAD with 2026-12-22", all(c in hub_dead and "2026-12-22 사용자 실측 만료 확인" in hub_dead.split(c)[1][:200] for c in ("AZHGG7H2ZQZS", "2BJ64QRZ7RT8")))
-check("genshin hub: FAQ says AZHGG7H2ZQZS 만료 확인", "AZHGG7H2ZQZS는 2026년 12월 22일 사용자 실측으로 만료가 확인됐고" in genshin_src)
-check("genshin hub: 13 keep codes still active somewhere in hub lists", all(c in (hub_ok + hub_soft) for c in ("GENSHINGIFT", "GS73XIABBB", "GS73XDGELU", "QYJWFB784MFL", "YSUQJBOHAYII", "QYJW92K1DS3X", "QYJW21ZVV5Z8", "QYJWQVRI39BE", "KHTQ9H12ZRJO", "GS73XANLRT", "GS73XANALH", "QIZSPTZEZGVG", "IVYY6F3FI6ZM")))
+check("genshin hub: FAQ says AZHGG7H2ZQZS 만료 확인", "AZHGG7H2ZQZS는 2026년 12월 22일 사용자 실측으로 만료가 확인됐습니다" in genshin_src)
+check("genshin hub: 12 keep codes still active somewhere in hub lists", all(c in (hub_ok + hub_soft) for c in KEEP_ACTIVE_12))
+check("genshin hub: GENSHINGIFT moved to CODES_DEAD", "GENSHINGIFT" in hub_dead and "2026-05-20" in hub_dead.split("GENSHINGIFT")[1][:200])
 
 # ------------------------------------------------------------ /calendar/ Google Calendar
 check("calendar: googleLink TEMPLATE URL order action/text/dates/details", "params.push(\"action=TEMPLATE\")" in cal and "params.push(\"text=\" + encodeURIComponent(\"[게임] \" + ev.title))" in cal and "params.push(\"dates=\" + compactDT(startD)" in cal and "params.push(\"details=\" + encodeURIComponent(" in cal)

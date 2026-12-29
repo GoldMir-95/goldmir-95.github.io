@@ -26,7 +26,11 @@ for marker in ('rel="manifest"', "application/rss+xml", 'property="og:image:alt"
     if missing: print("  missing:", missing[:5])
 
 guides = sorted(DIST.glob("*/guides/*/index.html"))
-check("guides 75", len(guides) == 75)
+# 070-F 당시 75쪽(25×3) → 가이드 데이터가 늘어난 만큼 기대값을 고정 숫자 대신 원본에서 계산한다.
+_cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+_guide_sources = sorted((ROOT / "data" / "guides").glob("*.json"))
+_expected_guides = len(_guide_sources) * len(_cfg.get("languages", []))
+check(f"guides {_expected_guides} ({len(_guide_sources)}×{len(_cfg.get('languages', []))}언어)", len(guides) == _expected_guides)
 bad = []
 for p in guides:
     raw = p.read_text(encoding="utf-8")
@@ -42,7 +46,8 @@ if bad: print("  bad:", bad[:5])
 
 man = json.loads((DIST / "manifest.webmanifest").read_text(encoding="utf-8"))
 check("manifest name/short", bool(man.get("name")) and man.get("short_name") == "TIERQ")
-check("manifest bright theme", man.get("theme_color") == "#f7f8fa" == man.get("background_color"))
+# 088-A 디자인 토큰: 070-F 의 밝은 기본(#f7f8fa) → 다크 토큰(#0b0d12)으로 바뀌었다.
+check("manifest theme token #0b0d12 (088-A)", man.get("theme_color") == "#0b0d12" == man.get("background_color"))
 check("manifest start_url file", (DIST / man["start_url"].lstrip("/") / "index.html").exists())
 check("manifest icons exist", bool(man.get("icons")) and all(
     (DIST / i["src"].lstrip("/")).exists() and i.get("sizes") and i.get("type")

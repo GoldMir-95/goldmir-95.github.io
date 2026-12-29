@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""NEXA 심볼 — 한 벌의 좌표로 SVG·파비콘·OG 마크를 그립니다.
+"""[DEPRECATED · 209-A] 옛 NEXA 심볼 — 한 벌의 좌표로 SVG·파비콘·OG 마크를 그립니다.
+
+    ⚠ 이 스크립트는 옛 NEXA 로고 자산을 다시 씁니다. TIERQ 전환(208-B) 뒤 실행하면
+      site/static/img/nexa-mark.svg · favicon.svg 가 NEXA 심볼로 롤백됩니다.
+      → TIERQ 자산 재생성은 `python3 tests/208b/make_tierq_logo.py` 를 쓰세요.
+      → 옛 NEXA 자산을 정말 다시 만들어야 할 때만 `--allow-legacy-nexa` 를 붙여 실행합니다.
 
     python3 scripts/nexa_mark.py            # site/static/img/nexa-mark.svg · favicon.svg 다시 쓰기
     python3 scripts/nexa_mark.py --preview  # 확인용 PNG(64·128·256px)를 reports/ 에 남기기
@@ -17,6 +22,8 @@ from __future__ import annotations
 import argparse
 import math
 from pathlib import Path
+
+from legacy_nexa_guard import legacy_nexa_guard
 
 ROOT = Path(__file__).resolve().parent.parent
 IMG = ROOT / "site" / "static" / "img"
@@ -318,8 +325,10 @@ def preview(out_dir: Path) -> list[Path]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="NEXA 심볼 SVG 생성")
+    legacy_nexa_guard("nexa_mark.py")
+    parser = argparse.ArgumentParser(description="[DEPRECATED] 옛 NEXA 심볼 SVG 생성 — TIERQ 는 tests/208b/make_tierq_logo.py")
     parser.add_argument("--preview", action="store_true", help="확인용 PNG 를 reports/ 에 남깁니다")
+    parser.add_argument("--allow-legacy-nexa", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     for path in write_assets():
         print(f"[mark] wrote {path.relative_to(ROOT)}")

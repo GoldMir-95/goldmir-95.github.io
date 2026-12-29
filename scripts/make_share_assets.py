@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""073-F: 게임별 공유 카드(OG) 생성.
+"""[DEPRECATED · 209-A] 073-F: 게임별 공유 카드(OG) 생성 — 옛 NEXA 마크·표기로 다시 그립니다.
+
+    ⚠ 이 스크립트는 옛 NEXA 마크(scripts/nexa_mark.py)와 'NEXA' 표기로 공유 카드를 다시 씁니다.
+      TIERQ 전환(208-B) 뒤 실행하면 site/static/img/og/<slug>.jpg 가 NEXA 자산으로 롤백됩니다.
+      → TIERQ 자산 재생성은 `python3 tests/208b/make_tierq_logo.py` 를 쓰세요.
+      → 옛 NEXA 자산을 정말 다시 만들어야 할 때만 `--allow-legacy-nexa` 를 붙여 실행합니다.
 
     python3 scripts/make_share_assets.py
 
@@ -31,6 +36,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import build as builder  # noqa: E402  (EXTRA_APPS 강조색·영문명을 한 곳에서)
 import nexa_mark  # noqa: E402
+from legacy_nexa_guard import legacy_nexa_guard  # noqa: E402
 
 IMG = ROOT / "site" / "static" / "img"
 OG_DIR = IMG / "og"
@@ -122,6 +128,7 @@ def make_icon(size: int, mark_ratio: float, name: str) -> Path:
 
 
 def main() -> int:
+    legacy_nexa_guard("make_share_assets.py")
     written = []
     for slug, title_en, title_ko, accent in titles():
         written.append(make_card(slug, title_en, title_ko, accent))
