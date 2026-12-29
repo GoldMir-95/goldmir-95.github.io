@@ -10,6 +10,7 @@ import silverPalaceCharacters from "../../../data/game-data/silver-palace/charac
 import silverPalaceAttributes from "../../../data/game-data/silver-palace/attributes.json";
 import lolChampions from "../../../data/lol/solo-snapshot.json";
 import tftDecks from "../../../data/tft/meta.json";
+import tftItems from "../../../data/tft/items.json";
 import couponsBanner from "../../../data/generated/home-alerts-banner.json";
 import tools from "../../../data/tool-pages.json";
 import type { UnifiedSourceKey } from "./unified-search";
@@ -20,6 +21,7 @@ export const BUNDLED_UNIFIED_RAW_FILES: Readonly<Partial<Record<UnifiedSourceKey
   "silver-palace-attributes": silverPalaceAttributes,
   "lol-champions": lolChampions,
   "tft-decks": tftDecks,
+  "tft-items": tftItems,
   coupons: couponsBanner,
   tools,
 };
