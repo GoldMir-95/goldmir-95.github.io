@@ -168,7 +168,7 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
 
 ### 4.4 기계 판독용 스냅샷
 
-`python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --json` 출력 그대로입니다. `tests/128a` 가 이 블록과 현재 데이터 실행 결과의 완전 일치를 검사합니다.
+`python3 scripts/patch_pipeline_check.py --as-of "2026-12-29 22:40" --json` 출력 그대로입니다(218차 통합: #385 가 ARC 허브를 2.12.0/12-29 로 올려 기준선이 **error 1**(PM2 TFT) · **warn 2**(APP1 tft·arc-raiders) · info 5 로 바뀌었습니다). `tests/128a` 가 이 블록과 현재 데이터 실행 결과의 완전 일치를 검사합니다.
 
 <!-- 128A-PIPELINE -->
 ```json
@@ -218,9 +218,9 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
     "arc-raiders": {
       "label": "아크 레이더스",
       "version": "2.12.0",
-      "hub_version": "2.11.0",
+      "hub_version": "2.12.0",
       "checked_at": "2026-12-29",
-      "hub_checked_at": "2026-12-22",
+      "hub_checked_at": "2026-12-29",
       "checked_age_days": 0,
       "stale_after_days": 14,
       "stale": false,
@@ -231,7 +231,7 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "next_patch_unpublished": true,
       "source_url": "https://arcraiders.com/news/store-update-2-12-0",
       "apps_updated": "2026-12-22",
-      "apps_matches_hub_date": true
+      "apps_matches_hub_date": false
     },
     "silver-palace": {
       "label": "실버 팰리스",
@@ -265,8 +265,8 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
     },
     "arc-raiders": {
       "apps_updated": "2026-12-22",
-      "hub_basis_date": "2026-12-22",
-      "match": true
+      "hub_basis_date": "2026-12-29",
+      "match": false
     },
     "pokemon": {
       "apps_updated": "2026-12-15",
@@ -327,8 +327,8 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
     ]
   },
   "summary": {
-    "errors": 3,
-    "warnings": 1,
+    "errors": 1,
+    "warnings": 2,
     "info": 5
   },
   "findings": [
@@ -337,20 +337,6 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "level": "error",
       "message": "TFT: 허브 기준일 2026-12-29 ≠ 레지스트리 2026-12-26",
       "game": "tft",
-      "item": "checked_at"
-    },
-    {
-      "rule": "PM1",
-      "level": "error",
-      "message": "아크 레이더스: 허브 버전 2.11.0 ≠ 레지스트리 2.12.0",
-      "game": "arc-raiders",
-      "item": "version"
-    },
-    {
-      "rule": "PM2",
-      "level": "error",
-      "message": "아크 레이더스: 허브 기준일 2026-12-22 ≠ 레지스트리 2026-12-29",
-      "game": "arc-raiders",
       "item": "checked_at"
     },
     {
@@ -393,6 +379,13 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "level": "warn",
       "message": "TFT: data/apps.json tft.updated 2026-12-26 ≠ 허브 기준일 2026-12-29",
       "game": "tft",
+      "item": "updated"
+    },
+    {
+      "rule": "APP1",
+      "level": "warn",
+      "message": "아크 레이더스: data/apps.json arc-raiders.updated 2026-12-22 ≠ 허브 기준일 2026-12-29",
+      "game": "arc-raiders",
       "item": "updated"
     }
   ]
