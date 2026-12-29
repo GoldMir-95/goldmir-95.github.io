@@ -797,7 +797,14 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
             <div class="bc-box is-dim"><b id="sum-month">0</b><span>월간 보스 합계</span></div>
             <div class="bc-box is-dim"><b id="sum-pick">0종</b><span id="sum-pick-sub">체크한 주간 보스</span></div>
             <div class="bc-box is-alert"><b id="sum-cut">0종</b><span>12종 넘어 제외</span></div>
-            <div class="bc-box is-dim"><b id="sum-id90">0 / 90개</b><span>메이플ID 판매 한도 (이 캐릭터 몫)</span></div>
+            <div class="bc-box is-dim"><b id="sum-id90">0 / 90개</b><span id="sum-id90-sub">메이플ID 판매 한도 (본캐 0 + 타캐 0)</span></div>
+          </div>
+          <div class="bc-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px">
+            <label for="other-id90" style="font-weight:700">타 캐릭터 판매 결정석</label>
+            <input id="other-id90" type="number" min="0" max="90" step="1" inputmode="numeric" value="0"
+                   oninput="onOther90(this.value)" aria-label="타 캐릭터 판매 결정석 수"
+                   style="width:84px;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);font-size:16px">
+            <span class="bc-note" id="id90-note" role="status" aria-live="polite">본캐 0개 + 타캐 0개 = 0 / 90개 · 남은 한도 90개</span>
           </div>
           <p class="bc-note" id="boss-msg">잡을 보스를 체크하면 결정석 단가가 높은 순서로 상위 12종만 합산합니다.</p>
           <button type="button" class="e70-copy" data-070e="boss-copy" onclick="copyBossSummary()">이번 주 수익 한 줄 복사</button>
@@ -1313,6 +1320,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
     jobClass: 'all',
     jobQuery: '',
     party: 1,
+    other90: 0,
     bossTier: '전체',
     bossQuery: '',
     bossPickedOnly: false,
@@ -1729,8 +1737,17 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
     $('sum-pick').textContent = week.length + '종';
     $('sum-pick-sub').textContent = month.length ? '주간 ' + week.length + '종 · 월간 ' + month.length + '종' : '체크한 주간 보스';
     $('sum-cut').textContent = cut.length + '종';
-    /* 219-B: 캐릭터당 주간 12개 · 메이플ID당 90개 한도 실시간 카운터 */
-    var id90 = $('sum-id90'); if (id90) id90.textContent = top.length + ' / 90개';
+    /* 219-B + 222-B: 메이플ID당 90개 한도 = 본캐 상위 12종 + 타 캐릭터 판매분 합산 */
+    var other90 = Math.max(0, Math.min(90, Math.floor(state.other90 || 0)));
+    var total90 = top.length + other90;
+    var id90 = $('sum-id90'); if (id90) id90.textContent = total90 + ' / 90개';
+    var id90sub = $('sum-id90-sub');
+    if (id90sub) id90sub.textContent = '메이플ID 판매 한도 (본캐 ' + top.length + ' + 타캐 ' + other90 + ')';
+    var id90note = $('id90-note');
+    if (id90note) id90note.textContent = '본캐 ' + top.length + '개 + 타캐 ' + other90 + '개 = ' + total90 + ' / 90개 · ' +
+      (total90 > 90 ? '한도 ' + (total90 - 90) + '개 초과 — 단가 낮은 결정석부터 빼세요' : '남은 한도 ' + (90 - total90) + '개');
+    var otherInput = $('other-id90');
+    if (otherInput && document.activeElement !== otherInput) otherInput.value = other90;
 
     each('#boss-rows .bcut', function (el) {
       var i = parseInt(el.getAttribute('data-cut'), 10);
@@ -1842,7 +1859,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
 
   function saveBoss() {
     try {
-      var raw = JSON.stringify({ picked: state.picked, party: state.party });
+      var raw = JSON.stringify({ picked: state.picked, party: state.party, other90: state.other90 || 0 });
       localStorage.setItem('nexa:maple:boss', raw);
       return localStorage.getItem('nexa:maple:boss') === raw;
     } catch (e) { return false; }
@@ -1863,6 +1880,8 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
       }
       var party = parseInt(o.party, 10);
       if (party >= 1 && party <= 6) state.party = party;
+      var other90 = parseInt(o.other90, 10);
+      if (other90 >= 0 && other90 <= 90) state.other90 = other90;
     } catch (e) {}
   }
 
@@ -2192,6 +2211,12 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
   window.resetSF = resetSF;
   window.calcSF = calcSF;
   window.onBossSearch = onBossSearch;
+  /* 222-B: 타 캐릭터 판매분 입력 — 같은 nexa:maple:boss 키에 other90으로 저장(하위 호환) */
+  window.onOther90 = function (v) {
+    var n = parseInt(v, 10);
+    state.other90 = isNaN(n) ? 0 : Math.max(0, Math.min(90, n));
+    saveBoss(); computeBoss();
+  };
   window.toggleBossPickedOnly = toggleBossPickedOnly;
   window.resetBossFilter = resetBossFilter;
   window.clearJobQueryOnly = clearJobQueryOnly;
