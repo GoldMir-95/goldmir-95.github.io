@@ -573,6 +573,12 @@
   .db-tag--attr {
     color: var(--attr-color, var(--gold)); border-color: var(--attr-color, var(--gold)); background: transparent;
   }
+  /* 207-B: 속성색은 다크 기준 밝은 값이라 라이트 카드 위 1.52~2.72:1 로 AA 미달.
+     글자만 같은 색상 48%로 어둡게(테두리는 원색 유지) — 최악 전격 #f2cf4a 도
+     카드 오버레이·선택 상태 합성 배경 위 5.05:1, 흰 카드 위 5.60:1. */
+  html[data-theme="light"] .db-tag--attr {
+    color: color-mix(in srgb, var(--attr-color, var(--gold)) 48%, #000);
+  }
   .db-tag--free { color: var(--emerald); border-color: rgba(67, 214, 163, .38); background: var(--emerald-soft); }
   .db-tag--soon { color: var(--text-3); border-style: dashed; }
   .db-card-meta { font-size: 11.5px; color: var(--text-3); line-height: 1.45; }
