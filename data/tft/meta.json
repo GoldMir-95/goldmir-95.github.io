@@ -278,7 +278,108 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yorick.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "item",
+        "reroll",
+        "tempo"
+      ],
+      "core_augments": {
+        "prism": [
+          "프리즘 티켓"
+        ],
+        "gold": [
+          "파묻힌 보물 III"
+        ],
+        "silver": []
+      },
+      "buildup_levels": {
+        "4": [
+          "DA_Kobuko19",
+          "DA_Taric19",
+          "DA_Ziggs19",
+          "DA_Ashe19"
+        ],
+        "5": [
+          "DA_Taric19",
+          "DA_Ziggs19",
+          "DA_Annie19",
+          "DA_Ashe19",
+          "DA_Lulu19"
+        ],
+        "6": [
+          "DA_Taric19",
+          "DA_Ziggs19",
+          "DA_Annie19",
+          "DA_Ashe19",
+          "DA_Lulu19",
+          "DA_Syndra19"
+        ],
+        "7": [
+          "DA_Taric19",
+          "DA_Ziggs19",
+          "DA_Annie19",
+          "DA_Ashe19",
+          "DA_Lulu19",
+          "DA_Syndra19",
+          "DA_Zac19"
+        ]
+      },
+      "buildup_status": {
+        "4": "verified",
+        "5": "verified",
+        "6": "verified",
+        "7": "verified"
+      },
+      "buildup_evidence": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps/juggernaut-ashe",
+        "opgg_comp_id": "c24e8c1a24b4d60060ebe6b568c87c3a",
+        "opgg_comp_name": "전쟁기계 애쉬",
+        "levels": {
+          "4": {
+            "play": 927,
+            "win": 314,
+            "lose": 564
+          },
+          "5": {
+            "play": 1743,
+            "win": 891,
+            "lose": 815
+          },
+          "6": {
+            "play": 9146,
+            "win": 5369,
+            "lose": 3525
+          },
+          "7": {
+            "play": 1222,
+            "win": 585,
+            "lose": 585
+          }
+        },
+        "dropped_units": [
+          {
+            "level": "6",
+            "key": "DA_OceanSong19_Maracas",
+            "name": "마라카스"
+          },
+          {
+            "level": "7",
+            "key": "DA_OceanSong19_Maracas",
+            "name": "마라카스"
+          }
+        ],
+        "remapped_units": []
+      },
+      "carousel_priority": [
+        "recurvebow",
+        "tearofthegoddess",
+        "chainvest",
+        "sparringgloves"
+      ],
+      "carousel_status": "verified",
+      "carousel_basis": "hub-guide-itemOrder"
     },
     {
       "id": "jhin",
@@ -481,7 +582,102 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Mel.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "reroll",
+        "scaling",
+        "tank",
+        "tempo"
+      ],
+      "core_augments": {
+        "prism": [
+          "남작의 소굴"
+        ],
+        "gold": [
+          "서사적 새로고침"
+        ],
+        "silver": []
+      },
+      "buildup_levels": {
+        "4": [
+          "DA_Katarina19",
+          "DA_Nasus19",
+          "DA_RenataGlasc19",
+          "DA_Samira19"
+        ],
+        "5": [
+          "DA_Katarina19",
+          "DA_Nasus19",
+          "DA_RenataGlasc19",
+          "DA_Samira19",
+          "DA_KSante19"
+        ],
+        "6": [
+          "DA_Nasus19",
+          "DA_RenataGlasc19",
+          "DA_Samira19",
+          "DA_Galio19",
+          "DA_KSante19",
+          "DA_Thresh19"
+        ],
+        "7": [
+          "DA_Lucian19",
+          "DA_Nasus19",
+          "DA_RenataGlasc19",
+          "DA_Samira19",
+          "DA_Galio19",
+          "DA_KSante19",
+          "DA_Thresh19"
+        ]
+      },
+      "buildup_status": {
+        "4": "verified",
+        "5": "verified",
+        "6": "verified",
+        "7": "verified"
+      },
+      "buildup_evidence": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps/classical-jhin",
+        "opgg_comp_id": "6c1e36df25bbe645af06b1c4532b4e13",
+        "opgg_comp_name": "클래식 진",
+        "levels": {
+          "4": {
+            "play": 2959,
+            "win": 1258,
+            "lose": 1568
+          },
+          "5": {
+            "play": 1823,
+            "win": 992,
+            "lose": 777
+          },
+          "6": {
+            "play": 797,
+            "win": 375,
+            "lose": 390
+          },
+          "7": {
+            "play": 1668,
+            "win": 573,
+            "lose": 1064
+          }
+        },
+        "dropped_units": [],
+        "remapped_units": []
+      },
+      "carousel_priority": [
+        "bfsword",
+        "tearofthegoddess",
+        "needlesslylargerod",
+        "chainvest",
+        "giantsbelt",
+        "sparringgloves",
+        "recurvebow",
+        "negatroncloak"
+      ],
+      "carousel_status": "unverified",
+      "carousel_basis": "deck-item-demand"
     },
     {
       "id": "kayle",
@@ -700,7 +896,102 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Bard.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "ap",
+        "item",
+        "reroll",
+        "tempo"
+      ],
+      "core_augments": {
+        "prism": [
+          "넘치는 지팡이"
+        ],
+        "gold": [
+          "서사적 새로고침"
+        ],
+        "silver": []
+      },
+      "buildup_levels": {
+        "4": [
+          "DA_Gnar19",
+          "DA_Olaf19",
+          "DA_Taric19",
+          "DA_Karthus19"
+        ],
+        "5": [
+          "DA_Gnar19",
+          "DA_Olaf19",
+          "DA_Karthus19",
+          "DA_Galio19",
+          "DA_Swain19"
+        ],
+        "6": [
+          "DA_Gnar19",
+          "DA_Olaf19",
+          "DA_Karthus19",
+          "DA_Bard19",
+          "DA_Galio19",
+          "DA_Swain19"
+        ],
+        "7": [
+          "DA_Olaf19",
+          "DA_Bard19",
+          "DA_Galio19",
+          "DA_Swain19",
+          "DA_Kayle19",
+          "DA_Mel19",
+          "DA_Yorick19"
+        ]
+      },
+      "buildup_status": {
+        "4": "verified",
+        "5": "unverified",
+        "6": "verified",
+        "7": "verified"
+      },
+      "buildup_evidence": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps/swiftstriker-kayle",
+        "opgg_comp_id": "b1277196eb5690319ce209148e894b11",
+        "opgg_comp_name": "신속타격대 케일",
+        "levels": {
+          "4": {
+            "play": 763,
+            "win": 504,
+            "lose": 234
+          },
+          "5": {
+            "play": 191,
+            "win": 126,
+            "lose": 61
+          },
+          "6": {
+            "play": 299,
+            "win": 121,
+            "lose": 171
+          },
+          "7": {
+            "play": 287,
+            "win": 163,
+            "lose": 115
+          }
+        },
+        "dropped_units": [],
+        "remapped_units": []
+      },
+      "carousel_priority": [
+        "needlesslylargerod",
+        "giantsbelt",
+        "recurvebow",
+        "chainvest",
+        "bfsword",
+        "tearofthegoddess",
+        "negatroncloak",
+        "sparringgloves"
+      ],
+      "carousel_status": "unverified",
+      "carousel_basis": "deck-item-demand"
     },
     {
       "id": "qiyana",
@@ -904,7 +1195,100 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Graves.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "ad",
+        "item",
+        "reroll"
+      ],
+      "core_augments": {
+        "prism": [
+          "넘치는 대검"
+        ],
+        "gold": [
+          "복제 생성"
+        ],
+        "silver": []
+      },
+      "buildup_levels": {
+        "4": [
+          "DA_Kennen19",
+          "DA_Gragas19",
+          "DA_Qiyana19",
+          "DA_Evelynn19"
+        ],
+        "5": [
+          "DA_Kennen19",
+          "DA_Gragas19",
+          "DA_Qiyana19",
+          "DA_Ekko19",
+          "DA_Evelynn19"
+        ],
+        "6": [
+          "DA_Kennen19",
+          "DA_Gragas19",
+          "DA_Qiyana19",
+          "DA_Ekko19",
+          "DA_Evelynn19",
+          "DA_KSante19"
+        ],
+        "7": [
+          "DA_Kennen19",
+          "DA_Gragas19",
+          "DA_Qiyana19",
+          "DA_Ekko19",
+          "DA_Evelynn19",
+          "DA_KSante19",
+          "DA_Graves19"
+        ]
+      },
+      "buildup_status": {
+        "4": "verified",
+        "5": "verified",
+        "6": "verified",
+        "7": "verified"
+      },
+      "buildup_evidence": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps/renegade-qiyana",
+        "opgg_comp_id": "4852cfb894cbd33aa7a0de965c9e15fd",
+        "opgg_comp_name": "무법자 키아나",
+        "levels": {
+          "4": {
+            "play": 1344,
+            "win": 530,
+            "lose": 742
+          },
+          "5": {
+            "play": 2592,
+            "win": 1359,
+            "lose": 1159
+          },
+          "6": {
+            "play": 35755,
+            "win": 20219,
+            "lose": 14517
+          },
+          "7": {
+            "play": 23179,
+            "win": 12459,
+            "lose": 9987
+          }
+        },
+        "dropped_units": [],
+        "remapped_units": []
+      },
+      "carousel_priority": [
+        "bfsword",
+        "chainvest",
+        "sparringgloves",
+        "tearofthegoddess",
+        "recurvebow",
+        "needlesslylargerod",
+        "negatroncloak"
+      ],
+      "carousel_status": "unverified",
+      "carousel_basis": "deck-item-demand"
     },
     {
       "id": "morde",
@@ -1100,7 +1484,112 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Viego.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "ap",
+        "item",
+        "reroll",
+        "scaling",
+        "tank",
+        "tempo"
+      ],
+      "core_augments": {
+        "prism": [
+          "남작의 소굴",
+          "넘치는 지팡이"
+        ],
+        "gold": [
+          "서사적 새로고침",
+          "파묻힌 보물 III"
+        ],
+        "silver": []
+      },
+      "buildup_levels": {
+        "4": [
+          "DA_Gnar19",
+          "DA_Olaf19",
+          "DA_Taric19",
+          "DA_Karthus19"
+        ],
+        "5": [
+          "DA_Gnar19",
+          "DA_Olaf19",
+          "DA_Annie19",
+          "DA_Karthus19",
+          "DA_Viego19"
+        ],
+        "6": [
+          "DA_Gnar19",
+          "DA_Olaf19",
+          "DA_Camille19",
+          "DA_Karthus19",
+          "DA_Swain19",
+          "DA_Viego19"
+        ],
+        "7": [
+          "DA_Gnar19",
+          "DA_Olaf19",
+          "DA_Karthus19",
+          "DA_Swain19",
+          "DA_Viego19",
+          "DA_Kayle19",
+          "DA_Mordekaiser19"
+        ]
+      },
+      "buildup_status": {
+        "4": "verified",
+        "5": "unverified",
+        "6": "unverified",
+        "7": "unverified"
+      },
+      "buildup_evidence": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps/pentakill-kayle",
+        "opgg_comp_id": "20ae5d45f6414c336a3901852b8b883f",
+        "opgg_comp_name": "펜타킬 케일",
+        "levels": {
+          "4": {
+            "play": 275,
+            "win": 187,
+            "lose": 86
+          },
+          "5": {
+            "play": 56,
+            "win": 29,
+            "lose": 24
+          },
+          "6": {
+            "play": 71,
+            "win": 34,
+            "lose": 36
+          },
+          "7": {
+            "play": 98,
+            "win": 60,
+            "lose": 37
+          }
+        },
+        "dropped_units": [
+          {
+            "level": "6",
+            "key": "DA_Demonvision19_InfernalIdol",
+            "name": "지옥의 우상"
+          }
+        ],
+        "remapped_units": []
+      },
+      "carousel_priority": [
+        "sparringgloves",
+        "recurvebow",
+        "needlesslylargerod",
+        "chainvest",
+        "giantsbelt",
+        "bfsword",
+        "tearofthegoddess",
+        "negatroncloak"
+      ],
+      "carousel_status": "unverified",
+      "carousel_basis": "deck-item-demand"
     },
     {
       "id": "draven",
@@ -1292,7 +1781,106 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Olaf.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "item",
+        "reroll",
+        "tank",
+        "tempo"
+      ],
+      "core_augments": {
+        "prism": [
+          "프리즘 티켓",
+          "넘치는 허리띠"
+        ],
+        "gold": [
+          "복제 생성",
+          "거래 중심지"
+        ],
+        "silver": []
+      },
+      "buildup_levels": {
+        "4": [
+          "DA_Gnar19",
+          "DA_Olaf19",
+          "DA_Taric19",
+          "DA_Draven19"
+        ],
+        "5": [
+          "DA_Olaf19",
+          "DA_Illaoi19",
+          "DA_Braum19",
+          "DA_Draven19",
+          "DA_Kaisa19"
+        ],
+        "6": [
+          "DA_Olaf19",
+          "DA_Illaoi19",
+          "DA_Braum19",
+          "DA_Draven19",
+          "DA_Kaisa19",
+          "DA_Swain19"
+        ],
+        "7": [
+          "DA_Olaf19",
+          "DA_Illaoi19",
+          "DA_Braum19",
+          "DA_Draven19",
+          "DA_Kaisa19",
+          "DA_Swain19",
+          "DA_Vayne19"
+        ]
+      },
+      "buildup_status": {
+        "4": "verified",
+        "5": "verified",
+        "6": "verified",
+        "7": "verified"
+      },
+      "buildup_evidence": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps/illbeats-draven-kaisa",
+        "opgg_comp_id": "13e2cda5015b43ef1bb194342026c722",
+        "opgg_comp_name": "일류 비트 드레이븐/카이사",
+        "levels": {
+          "4": {
+            "play": 344,
+            "win": 172,
+            "lose": 158
+          },
+          "5": {
+            "play": 736,
+            "win": 387,
+            "lose": 326
+          },
+          "6": {
+            "play": 1999,
+            "win": 966,
+            "lose": 973
+          },
+          "7": {
+            "play": 53041,
+            "win": 28426,
+            "lose": 22956
+          }
+        },
+        "dropped_units": [
+          {
+            "level": "7",
+            "key": "DA_Demonvision19_InfernalIdol",
+            "name": "지옥의 우상"
+          }
+        ],
+        "remapped_units": []
+      },
+      "carousel_priority": [
+        "bfsword",
+        "recurvebow",
+        "sparringgloves",
+        "tearofthegoddess"
+      ],
+      "carousel_status": "verified",
+      "carousel_basis": "hub-guide-itemOrder"
     },
     {
       "id": "jax",
@@ -1472,7 +2060,113 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/KSante.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "reroll",
+        "scaling",
+        "tank"
+      ],
+      "core_augments": {
+        "prism": [
+          "남작의 소굴"
+        ],
+        "gold": [
+          "교환의 장"
+        ],
+        "silver": []
+      },
+      "buildup_levels": {
+        "4": [
+          "DA_Kennen19",
+          "DA_Lillia19",
+          "DA_Jax19",
+          "DA_Seraphine19_Indie"
+        ],
+        "5": [
+          "DA_Kennen19",
+          "DA_Lillia19",
+          "DA_Jax19",
+          "DA_Nasus19",
+          "DA_Seraphine19_Indie"
+        ],
+        "6": [
+          "DA_Kennen19",
+          "DA_Lillia19",
+          "DA_Jax19",
+          "DA_Nasus19",
+          "DA_KSante19",
+          "DA_Seraphine19_Indie"
+        ],
+        "7": [
+          "DA_Kennen19",
+          "DA_Lillia19",
+          "DA_Jax19",
+          "DA_Nasus19",
+          "DA_KSante19",
+          "DA_Leona19",
+          "DA_Seraphine19_Indie"
+        ]
+      },
+      "buildup_status": {
+        "4": "verified",
+        "5": "verified",
+        "6": "verified",
+        "7": "verified"
+      },
+      "buildup_evidence": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps/bodyguard-jax",
+        "opgg_comp_id": "c387c44930c6586cd02366c296a9a43c",
+        "opgg_comp_name": "경호대 잭스",
+        "levels": {
+          "4": {
+            "play": 3266,
+            "win": 1477,
+            "lose": 1638
+          },
+          "5": {
+            "play": 9207,
+            "win": 4481,
+            "lose": 4398
+          },
+          "6": {
+            "play": 11694,
+            "win": 5174,
+            "lose": 6178
+          },
+          "7": {
+            "play": 6175,
+            "win": 4034,
+            "lose": 1985
+          }
+        },
+        "dropped_units": [],
+        "remapped_units": [
+          {
+            "level": "6",
+            "key": "DA_SeraphineRisingStar19",
+            "name": "세라핀",
+            "to": "DA_Seraphine19_Indie"
+          },
+          {
+            "level": "7",
+            "key": "DA_SeraphineSuperstar19",
+            "name": "세라핀",
+            "to": "DA_Seraphine19_Indie"
+          }
+        ]
+      },
+      "carousel_priority": [
+        "tearofthegoddess",
+        "bfsword",
+        "recurvebow",
+        "chainvest",
+        "needlesslylargerod",
+        "giantsbelt",
+        "negatroncloak"
+      ],
+      "carousel_status": "unverified",
+      "carousel_basis": "deck-item-demand"
     },
     {
       "id": "viego",
@@ -1656,7 +2350,100 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yasuo.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "reroll",
+        "scaling",
+        "universal"
+      ],
+      "core_augments": {
+        "prism": [
+          "미친 과학"
+        ],
+        "gold": [
+          "복제 생성"
+        ],
+        "silver": []
+      },
+      "buildup_levels": {
+        "4": [
+          "DA_Katarina19",
+          "DA_Kayn19",
+          "DA_Camille19",
+          "DA_Viego19"
+        ],
+        "5": [
+          "DA_Katarina19",
+          "DA_Kayn19",
+          "DA_Camille19",
+          "DA_Amumu19",
+          "DA_Viego19"
+        ],
+        "6": [
+          "DA_Katarina19",
+          "DA_Kayn19",
+          "DA_Camille19",
+          "DA_Amumu19",
+          "DA_Briar19",
+          "DA_Viego19"
+        ],
+        "7": [
+          "DA_Kayn19",
+          "DA_Camille19",
+          "DA_Amumu19",
+          "DA_Briar19",
+          "DA_Viego19",
+          "DA_Yasuo19",
+          "DA_Yone19"
+        ]
+      },
+      "buildup_status": {
+        "4": "verified",
+        "5": "verified",
+        "6": "verified",
+        "7": "verified"
+      },
+      "buildup_evidence": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps/slayer-viego",
+        "opgg_comp_id": "b5b937b4790ea707493a42a612d7f09a",
+        "opgg_comp_name": "학살자 비에고",
+        "levels": {
+          "4": {
+            "play": 305,
+            "win": 204,
+            "lose": 95
+          },
+          "5": {
+            "play": 320,
+            "win": 219,
+            "lose": 89
+          },
+          "6": {
+            "play": 463,
+            "win": 235,
+            "lose": 215
+          },
+          "7": {
+            "play": 8294,
+            "win": 3853,
+            "lose": 4149
+          }
+        },
+        "dropped_units": [],
+        "remapped_units": []
+      },
+      "carousel_priority": [
+        "bfsword",
+        "giantsbelt",
+        "chainvest",
+        "sparringgloves",
+        "recurvebow",
+        "negatroncloak",
+        "tearofthegoddess"
+      ],
+      "carousel_status": "unverified",
+      "carousel_basis": "deck-item-demand"
     },
     {
       "id": "malzahar",
@@ -1827,7 +2614,105 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Neeko.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "ap",
+        "item",
+        "reroll",
+        "scaling",
+        "tank"
+      ],
+      "core_augments": {
+        "prism": [
+          "넘치는 지팡이",
+          "남작의 소굴"
+        ],
+        "gold": [
+          "복제 생성",
+          "파묻힌 보물 III"
+        ],
+        "silver": []
+      },
+      "buildup_levels": {
+        "4": [
+          "DA_Neeko19",
+          "DA_Lux19",
+          "DA_Amumu19",
+          "DA_Malzahar19"
+        ],
+        "5": [
+          "DA_Neeko19",
+          "DA_Lux19",
+          "DA_Amumu19",
+          "DA_Ekko19",
+          "DA_Malzahar19"
+        ],
+        "6": [
+          "DA_Neeko19",
+          "DA_Lux19",
+          "DA_Amumu19",
+          "DA_Braum19",
+          "DA_Ekko19",
+          "DA_Malzahar19"
+        ],
+        "7": [
+          "DA_Neeko19",
+          "DA_Lux19",
+          "DA_Amumu19",
+          "DA_Braum19",
+          "DA_Ekko19",
+          "DA_Malzahar19",
+          "DA_Alune19"
+        ]
+      },
+      "buildup_status": {
+        "4": "unverified",
+        "5": "verified",
+        "6": "verified",
+        "7": "verified"
+      },
+      "buildup_evidence": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps/prodigy-malzahar",
+        "opgg_comp_id": "a737b4ad91fd3ecb04e3d5117ac81c98",
+        "opgg_comp_name": "신동 말자하",
+        "levels": {
+          "4": {
+            "play": 187,
+            "win": 119,
+            "lose": 60
+          },
+          "5": {
+            "play": 315,
+            "win": 179,
+            "lose": 132
+          },
+          "6": {
+            "play": 857,
+            "win": 459,
+            "lose": 376
+          },
+          "7": {
+            "play": 12587,
+            "win": 6432,
+            "lose": 5780
+          }
+        },
+        "dropped_units": [],
+        "remapped_units": []
+      },
+      "carousel_priority": [
+        "needlesslylargerod",
+        "tearofthegoddess",
+        "giantsbelt",
+        "bfsword",
+        "chainvest",
+        "sparringgloves",
+        "recurvebow",
+        "negatroncloak"
+      ],
+      "carousel_status": "unverified",
+      "carousel_basis": "deck-item-demand"
     },
     {
       "id": "ahri",
@@ -2032,7 +2917,103 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Leona.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "ad",
+        "ap",
+        "item",
+        "reroll",
+        "tempo"
+      ],
+      "core_augments": {
+        "prism": [
+          "진형 유지",
+          "넘치는 지팡이"
+        ],
+        "gold": [
+          "거래 중심지"
+        ],
+        "silver": []
+      },
+      "buildup_levels": {
+        "4": [
+          "DA_Gnar19",
+          "DA_Olaf19",
+          "DA_Taric19",
+          "DA_Karthus19"
+        ],
+        "5": [
+          "DA_Elise19",
+          "DA_Neeko19",
+          "DA_Annie19",
+          "DA_Lux19",
+          "DA_Braum19"
+        ],
+        "6": [
+          "DA_Lillia19",
+          "DA_Neeko19",
+          "DA_Gragas19",
+          "DA_Ekko19",
+          "DA_KSante19",
+          "DA_Malzahar19"
+        ],
+        "7": [
+          "DA_KSante19",
+          "DA_Malzahar19",
+          "DA_19_Ahri",
+          "DA_Alune19",
+          "DA_Garen19",
+          "DA_Leona19",
+          "DA_Yone19"
+        ]
+      },
+      "buildup_status": {
+        "4": "unverified",
+        "5": "unverified",
+        "6": "unverified",
+        "7": "unverified"
+      },
+      "buildup_evidence": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps/choreographer-ahri",
+        "opgg_comp_id": "1d68772c646265a111546b4f1b5f0b17",
+        "opgg_comp_name": "안무가 아리",
+        "levels": {
+          "4": {
+            "play": 39,
+            "win": 26,
+            "lose": 12
+          },
+          "5": {
+            "play": 9,
+            "win": 4,
+            "lose": 4
+          },
+          "6": {
+            "play": 18,
+            "win": 10,
+            "lose": 8
+          },
+          "7": {
+            "play": 28,
+            "win": 19,
+            "lose": 6
+          }
+        },
+        "dropped_units": [],
+        "remapped_units": []
+      },
+      "carousel_priority": [
+        "needlesslylargerod",
+        "sparringgloves",
+        "bfsword",
+        "tearofthegoddess",
+        "giantsbelt",
+        "chainvest",
+        "negatroncloak"
+      ],
+      "carousel_status": "unverified",
+      "carousel_basis": "deck-item-demand"
     },
     {
       "id": "vayne",
@@ -2236,9 +3217,370 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Olaf.png",
           "icon_source": "ddragon-champion"
         }
-      ]
+      ],
+      "aug_tags": [
+        "ad",
+        "item"
+      ],
+      "core_augments": {
+        "prism": [
+          "넘치는 대검"
+        ],
+        "gold": [
+          "파묻힌 보물 III"
+        ],
+        "silver": []
+      },
+      "buildup_levels": {
+        "4": [
+          "DA_Gnar19",
+          "DA_Olaf19",
+          "DA_Taric19",
+          "DA_Karthus19"
+        ],
+        "5": [
+          "DA_Gnar19",
+          "DA_Olaf19",
+          "DA_Taric19",
+          "DA_Karthus19",
+          "DA_Samira19"
+        ],
+        "6": [
+          "DA_Gnar19",
+          "DA_Olaf19",
+          "DA_Taric19",
+          "DA_Annie19",
+          "DA_Karthus19",
+          "DA_Samira19"
+        ],
+        "7": [
+          "DA_Gnar19",
+          "DA_Olaf19",
+          "DA_Taric19",
+          "DA_Graves19",
+          "DA_Vayne19",
+          "DA_Yorick19",
+          "DA_Zac19"
+        ]
+      },
+      "buildup_status": {
+        "4": "verified",
+        "5": "verified",
+        "6": "unverified",
+        "7": "unverified"
+      },
+      "buildup_evidence": {
+        "provider": "op.gg",
+        "url": "https://op.gg/ko/tft/meta-trends/comps/juggernaut-vayne",
+        "opgg_comp_id": "de78d5b5bc7bbd010fdfec4a11a9f7c5",
+        "opgg_comp_name": "전쟁기계 베인",
+        "levels": {
+          "4": {
+            "play": 695,
+            "win": 444,
+            "lose": 224
+          },
+          "5": {
+            "play": 237,
+            "win": 166,
+            "lose": 64
+          },
+          "6": {
+            "play": 135,
+            "win": 70,
+            "lose": 62
+          },
+          "7": {
+            "play": 113,
+            "win": 46,
+            "lose": 63
+          }
+        },
+        "dropped_units": [
+          {
+            "level": "7",
+            "key": "DA_OceanSong19_Rainstick",
+            "name": "레인스틱"
+          }
+        ],
+        "remapped_units": []
+      },
+      "carousel_priority": [
+        "recurvebow",
+        "chainvest",
+        "giantsbelt",
+        "sparringgloves",
+        "tearofthegoddess",
+        "negatroncloak",
+        "bfsword",
+        "needlesslylargerod"
+      ],
+      "carousel_status": "unverified",
+      "carousel_basis": "deck-item-demand"
     }
   ],
+  "aug_pivot": {
+    "schema_version": "1.0",
+    "status": "editorial",
+    "note": "보유 증강 + 재료 아이템 → 추천 덱 적합도 가중치 매핑. 증강 이름은 허브 #tft-data augments 20종(골드·프리즘, augment_patch 19.1)만 참조하며, 실버 등급은 저장소에 데이터가 없어 지어내지 않고 빈 배열로 둡니다. 가중치는 NEXA 편집 가중치이며 승률·확률이 아닙니다.",
+    "grades": {
+      "prism": "프리즘",
+      "gold": "골드",
+      "silver": "실버"
+    },
+    "grade_status": {
+      "prism": "catalog",
+      "gold": "catalog",
+      "silver": "not_in_catalog"
+    },
+    "tag_vocabulary": {
+      "reroll": "3성 리롤·상점 새로고침 보조",
+      "tempo": "레벨업·골드·초반 타이밍 보조",
+      "item": "조합·완성 아이템 수급",
+      "emblem": "특성 상징·특성 구간 보조",
+      "ad": "공격력(AD) 캐리",
+      "ap": "주문력(AP) 캐리",
+      "tank": "탱커·앞줄",
+      "scaling": "후반 성장·전투 지속",
+      "universal": "전 덱 범용"
+    },
+    "augment_tags": {
+      "고통을 열정으로": [
+        "reroll",
+        "ad"
+      ],
+      "남작의 소굴": [
+        "tank",
+        "scaling"
+      ],
+      "미친 과학": [
+        "universal",
+        "scaling"
+      ],
+      "프리즘 티켓": [
+        "reroll",
+        "tempo"
+      ],
+      "진형 유지": [
+        "ap",
+        "ad"
+      ],
+      "특성 나무": [
+        "emblem"
+      ],
+      "특성 나무+": [
+        "emblem"
+      ],
+      "마법 주사위": [
+        "tempo"
+      ],
+      "서사적 새로고침": [
+        "reroll",
+        "tempo"
+      ],
+      "무작위 상자 II": [
+        "item",
+        "universal"
+      ],
+      "복제 생성": [
+        "reroll"
+      ],
+      "교환의 장": [
+        "reroll"
+      ],
+      "파묻힌 보물 III": [
+        "item"
+      ],
+      "거래 중심지": [
+        "reroll",
+        "tempo"
+      ],
+      "넘치는 대검": [
+        "ad",
+        "item"
+      ],
+      "넘치는 지팡이": [
+        "ap",
+        "item"
+      ],
+      "넘치는 허리띠": [
+        "tank",
+        "item"
+      ],
+      "응징": [
+        "ad"
+      ],
+      "경품 추첨": [
+        "item"
+      ],
+      "마트료시카 모루": [
+        "item",
+        "tempo"
+      ]
+    },
+    "component_tags": {
+      "bf": [
+        "ad"
+      ],
+      "bow": [
+        "ad"
+      ],
+      "rod": [
+        "ap"
+      ],
+      "tear": [
+        "ap"
+      ],
+      "vest": [
+        "tank"
+      ],
+      "cloak": [
+        "tank"
+      ],
+      "belt": [
+        "tank"
+      ],
+      "glove": [
+        "ad"
+      ]
+    },
+    "component_labels": {
+      "bf": "B.F. 대검",
+      "bow": "곡궁",
+      "rod": "쓸데없이 큰 지팡이",
+      "tear": "여신의 눈물",
+      "vest": "쇠사슬 조끼",
+      "cloak": "음전자 망토",
+      "belt": "거인의 허리띠",
+      "glove": "연습용 장갑"
+    },
+    "core_evidence": {
+      "ashe": {
+        "프리즘 티켓": "deck_augs",
+        "파묻힌 보물 III": "deck_augs"
+      },
+      "jhin": {
+        "남작의 소굴": "deck_augs",
+        "서사적 새로고침": "deck_augs"
+      },
+      "kayle": {
+        "넘치는 지팡이": "deck_augs",
+        "서사적 새로고침": "deck_augs"
+      },
+      "qiyana": {
+        "넘치는 대검": "deck_augs",
+        "복제 생성": "augFit+augment_fit"
+      },
+      "morde": {
+        "남작의 소굴": "deck_augs",
+        "넘치는 지팡이": "deck_augs",
+        "서사적 새로고침": "deck_augs",
+        "파묻힌 보물 III": "deck_augs"
+      },
+      "draven": {
+        "프리즘 티켓": "deck_augs",
+        "넘치는 허리띠": "deck_augs",
+        "복제 생성": "deck_augs",
+        "거래 중심지": "deck_augs"
+      },
+      "jax": {
+        "남작의 소굴": "deck_augs",
+        "교환의 장": "augFit+deck_augs"
+      },
+      "viego": {
+        "미친 과학": "catalog_universal(전 덱)",
+        "복제 생성": "deck_augs+augFit"
+      },
+      "malzahar": {
+        "넘치는 지팡이": "deck_augs",
+        "남작의 소굴": "deck_augs",
+        "복제 생성": "deck_augs",
+        "파묻힌 보물 III": "deck_augs"
+      },
+      "ahri": {
+        "진형 유지": "augFit+deck_augs",
+        "넘치는 지팡이": "deck_augs",
+        "거래 중심지": "augment_fit(리롤 · 아리)"
+      },
+      "vayne": {
+        "넘치는 대검": "deck_augs",
+        "파묻힌 보물 III": "augment_fit(펜타킬 · 베인)"
+      }
+    },
+    "weights": {
+      "core_augment": 50,
+      "tag_match": 10,
+      "tag_match_cap": 2,
+      "universal": 6,
+      "component_item": 12,
+      "component_item_cap": 3,
+      "component_tag": 6,
+      "deck_tier": {
+        "S": 4,
+        "A": 2
+      }
+    },
+    "sources": {
+      "augments": "site/extra/tft/index.html #tft-data augments (20종 · augment_patch 19.1 등급)",
+      "deck_augs": "site/extra/tft/index.html #tft-data decks[].augs · augFit",
+      "items": "site/extra/tft/index.html #tft-data items (완성 36종 · 재료 8종) · decks[].units[].items"
+    }
+  },
+  "buildup": {
+    "schema_version": "1.0",
+    "kind": "tft-level-buildup-and-carousel-priority",
+    "note": "덱별 4→5→6→7레벨 추천 유닛(OP.GG 조합 상세 buildUp 관측 보드 중 레벨별 최다 플레이 보드 1개를 Data Dragon 16.24.1 tft_champions[].id 로 정규화)과 초밥(회전 초밥) 재료 우선순위. 표본 200판 미만 레벨은 status='unverified', 재료 우선순위는 허브 itemOrder 문구에 명시된 덱(2개)만 verified 이고 나머지는 최종 아이템 재료 수요로 결정론적 유도한 편집 순서(status='unverified')입니다. 승률·확률·추측 수치는 없습니다.",
+    "source": {
+      "provider": "op.gg",
+      "dataset": "TFT 조합 상세 buildUp (레벨별 관측 보드 최다 플레이 1개)",
+      "url_template": "https://op.gg/ko/tft/meta-trends/comps/{slug}",
+      "patch_version": "19.2b",
+      "region": "global",
+      "tier": "ALL",
+      "window_hours": 48,
+      "generation": "set19-v54 / 20261227T054430Z",
+      "fetched_at": "2026-12-27",
+      "unit_id_catalog": "data/tft/sources/ddragon_16.24.1.json tft_champions[].id",
+      "component_id_catalog": "site/extra/tft/index.html #tft-data components[].s (아이콘 ID)"
+    },
+    "sample_threshold": 200,
+    "sample_threshold_basis": "NEXA 편집 기준 — OP.GG 공식 기준이 아님",
+    "status_vocabulary": {
+      "verified": "출처로 확인 — buildUp 표본 200판 이상 / 허브 itemOrder에 재료 우선순위 명시",
+      "unverified": "출처 미확인 — buildUp 표본 200판 미만 / 재료 우선순위는 최종 아이템 수요 기반 편집 유도"
+    },
+    "carousel_basis": {
+      "hub-guide-itemOrder": "허브 덱 상세 itemOrder 문구의 '재료 우선순위는 A>B>C>D'를 허브 components[].s 아이콘 ID로 변환",
+      "deck-item-demand": "meta.json 덱 units[].items 의 완성 아이템을 허브 items(a,b) 조합으로 풀어 재료별 수요 개수 내림차순(동률 허브 components 순)"
+    },
+    "counts": {
+      "decks": 11,
+      "levels": {
+        "4": {
+          "verified": 9,
+          "unverified": 2
+        },
+        "5": {
+          "verified": 8,
+          "unverified": 3
+        },
+        "6": {
+          "verified": 8,
+          "unverified": 3
+        },
+        "7": {
+          "verified": 8,
+          "unverified": 3
+        }
+      },
+      "verified_levels": 33,
+      "unverified_levels": 11,
+      "carousel_verified": 2,
+      "carousel_unverified": 9,
+      "dropped_special_units": 5,
+      "remapped_units": 2
+    }
+  },
   "traits_meta": {
     "전쟁기계": {
       "name": "전쟁기계",
@@ -3516,7 +4858,12 @@
       "traits_meta.count: 매칭된 OP.GG 조합의 특성 표기('4 전쟁기계')에서 개수를 가져옴 — 조합에 표기가 없는 로컬 특성은 count=null, short_label 은 이름 폴백",
       "qiyana: OP.GG '무법자 키아나 리롤' 와 로스터 4/8 일치(jaccard 0.364) — 신뢰도 low, OP.GG 수치를 잠정 적용. 로컬 보드는 별도 변형이며 사람 판단 필요",
       "qiyana: 시너지 '일류 비트' 은 매칭된 OP.GG 조합에 표기가 없어 개수 미확인(count=null) — 짧은 라벨은 이름 그대로 사용",
-      "viego: 시너지 '안무가' 은 매칭된 OP.GG 조합에 표기가 없어 개수 미확인(count=null) — 짧은 라벨은 이름 그대로 사용"
+      "viego: 시너지 '안무가' 은 매칭된 OP.GG 조합에 표기가 없어 개수 미확인(count=null) — 짧은 라벨은 이름 그대로 사용",
+      "aug_pivot.core_augments: 허브 증강 카탈로그 20종(골드·프리즘)만 참조 — 실버 등급 증강 데이터 없음(core_augments.silver 는 전 덱 빈 배열)",
+      "aug_pivot.weights: 덱 적합도 가중치는 NEXA 편집 가중치(승률·확률 아님) — 실측 통계 아님",
+      "buildup_levels: OP.GG buildUp 레벨별 최다 플레이 관측 보드(전체 지역·ALL 티어·최근 48시간, 패치 19.2b) 중 표본 200판 미만 레벨은 status='unverified' (NEXA 편집 표본 기준)",
+      "carousel_priority: 허브 itemOrder 문구에 재료 우선순위가 명시된 ashe·draven 외 9개 덱은 최종 아이템 재료 수요로 유도한 편집 순서(status='unverified', 승률 아님)",
+      "buildup_levels: buildUp 보드의 특성 전용 기물(코부코 제외—DDragon 존재, 마라카스·레인스틱·지옥의 우상)과 세라핀 변형 ID(DA_SeraphineRisingStar19·DA_SeraphineSuperstar19)는 Data Dragon 16.24.1 tft_champions 에 없어 제외하거나 세라핀(DA_Seraphine19_Indie)으로 매핑"
     ],
     "traits": {
       "source": "Data Dragon 16.24.1 tft-trait.json (ko_KR)",

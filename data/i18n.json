@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "updated_at": "2026-12-26T11:40:00Z",
+  "updated_at": "2026-12-27T09:45:00Z",
   "languages": [
     "ko",
     "en",
@@ -3702,6 +3702,401 @@
       "ko": "출시 전 무한대(ANANTA)의 공개 정보를 모은 허브입니다. 무기 공격력·관통으로 유효 DPS를 비교하고, 구역별 지점과 수집 요소, 공식 공개와 보도 자료를 구분한 캐릭터 표를 확인하세요.",
       "en": "A hub for confirmed pre-launch ANANTA information: compare effective DPS from weapon attack and penetration, toggle district points and collectibles, and read a character table that separates official listings from press reports.",
       "zh-Hant": "整理《無限大》上市前公開資訊的專站：以攻擊力與穿透比較有效 DPS、開關各區點位與收集要素，並提供區分官方公開與報導資料的角色表。"
+    },
+    "lol.duo.title": {
+      "ko": "LoL 듀오 시너지",
+      "en": "LoL duo synergy",
+      "zh-Hant": "LoL 雙人默契"
+    },
+    "lol.duo.sub": {
+      "ko": "두 챔피언을 고르면 함께 뛴 판의 승률과 시너지 보정치를 보여줍니다.",
+      "en": "Pick two champions to see their shared win rate and synergy delta.",
+      "zh-Hant": "選擇兩名英雄，查看一起出戰時的勝率與默契加成。"
+    },
+    "lol.duo.pick": {
+      "ko": "챔피언 두 명 선택",
+      "en": "Pick two champions",
+      "zh-Hant": "選擇兩名英雄"
+    },
+    "lol.duo.search": {
+      "ko": "챔피언 검색",
+      "en": "Search champion",
+      "zh-Hant": "搜尋英雄"
+    },
+    "lol.duo.win_rate": {
+      "ko": "함께 뛴 판 승률",
+      "en": "Duo win rate",
+      "zh-Hant": "同場勝率"
+    },
+    "lol.duo.delta": {
+      "ko": "시너지 보정 {delta}",
+      "en": "Synergy delta {delta}",
+      "zh-Hant": "默契加成 {delta}"
+    },
+    "lol.duo.games": {
+      "ko": "{n}판 표본",
+      "en": "{n} games",
+      "zh-Hant": "{n} 場樣本"
+    },
+    "lol.duo.tip": {
+      "ko": "한 줄 팁",
+      "en": "Quick tip",
+      "zh-Hant": "一句提示"
+    },
+    "lol.duo.counter_duos": {
+      "ko": "상대하기 까다로운 듀오",
+      "en": "Duos that counter this pair",
+      "zh-Hant": "難纏的對手雙人組"
+    },
+    "lol.duo.pair.bot_duo": {
+      "ko": "원딜 + 서폿",
+      "en": "Bot + Support",
+      "zh-Hant": "射手 + 輔助"
+    },
+    "lol.duo.pair.jg_mid": {
+      "ko": "정글 + 미드",
+      "en": "Jungle + Mid",
+      "zh-Hant": "打野 + 中路"
+    },
+    "lol.duo.pair.top_jg": {
+      "ko": "탑 + 정글",
+      "en": "Top + Jungle",
+      "zh-Hant": "上路 + 打野"
+    },
+    "lol.duo.tier.op": {
+      "ko": "OP",
+      "en": "OP",
+      "zh-Hant": "OP"
+    },
+    "lol.duo.tier.1": {
+      "ko": "1티어",
+      "en": "Tier 1",
+      "zh-Hant": "第 1 梯隊"
+    },
+    "lol.duo.tier.2": {
+      "ko": "2티어",
+      "en": "Tier 2",
+      "zh-Hant": "第 2 梯隊"
+    },
+    "lol.duo.tier.3": {
+      "ko": "3티어",
+      "en": "Tier 3",
+      "zh-Hant": "第 3 梯隊"
+    },
+    "lol.duo.no_result": {
+      "ko": "이 조합의 듀오 표본이 부족합니다.",
+      "en": "Not enough duo games for this pair.",
+      "zh-Hant": "這組雙人搭配的樣本不足。"
+    },
+    "lol.duo.tier_note": {
+      "ko": "티어는 실측 시너지 보정 구간을 NEXA가 나눈 편집 등급입니다.",
+      "en": "Tiers are NEXA's editorial bands of the measured synergy delta.",
+      "zh-Hant": "梯隊是 NEXA 依實測默契加成區間自訂的分級。"
+    },
+    "lol.duo.verified": {
+      "ko": "실측",
+      "en": "Measured",
+      "zh-Hant": "實測"
+    },
+    "lol.duo.unverified": {
+      "ko": "미확인",
+      "en": "Unverified",
+      "zh-Hant": "未確認"
+    },
+    "lol.counter.title": {
+      "ko": "LoL 포지션별 카운터",
+      "en": "LoL counters by lane",
+      "zh-Hant": "LoL 各路對線剋制"
+    },
+    "lol.counter.sub": {
+      "ko": "주 포지션 기준으로 상대하기 어려운 상대 3명과 쉬운 상대 3명을 보여줍니다.",
+      "en": "Shows the three hardest and three easiest opponents in the champion's main lane.",
+      "zh-Hant": "以主要位置為準，列出最難打與最好打的 3 名對手。"
+    },
+    "lol.counter.lane": {
+      "ko": "포지션",
+      "en": "Lane",
+      "zh-Hant": "位置"
+    },
+    "lol.counter.hard": {
+      "ko": "어려운 상대",
+      "en": "Hard matchups",
+      "zh-Hant": "難打的對手"
+    },
+    "lol.counter.easy": {
+      "ko": "쉬운 상대",
+      "en": "Easy matchups",
+      "zh-Hant": "好打的對手"
+    },
+    "lol.counter.vs_win_rate": {
+      "ko": "맞대결 승률 {rate}%",
+      "en": "Head-to-head win rate {rate}%",
+      "zh-Hant": "對位勝率 {rate}%"
+    },
+    "lol.counter.games": {
+      "ko": "{n}판 표본",
+      "en": "{n} games",
+      "zh-Hant": "{n} 場樣本"
+    },
+    "lol.counter.tip": {
+      "ko": "라인 팁",
+      "en": "Lane tip",
+      "zh-Hant": "對線提示"
+    },
+    "lol.counter.patch": {
+      "ko": "패치 {patch} · {tier}",
+      "en": "Patch {patch} · {tier}",
+      "zh-Hant": "版本 {patch} · {tier}"
+    },
+    "lol.counter.empty": {
+      "ko": "표본이 부족해 카운터를 계산하지 못했습니다.",
+      "en": "Not enough games to compute counters.",
+      "zh-Hant": "樣本不足，無法計算剋制關係。"
+    },
+    "lol.counter.unverified": {
+      "ko": "미확인",
+      "en": "Unverified",
+      "zh-Hant": "未確認"
+    },
+    "silver.optimizer.title": {
+      "ko": "실버 팰리스 계정 최적화",
+      "en": "Silver Palace account optimizer",
+      "zh-Hant": "白銀之城帳號最佳化"
+    },
+    "silver.optimizer.sub": {
+      "ko": "보유 캐릭터로 지금 짤 수 있는 최적의 4인 파티 TOP 3와 오늘 활력 루트",
+      "en": "Top 3 four-member parties from your roster, plus today's stamina route",
+      "zh-Hant": "用現有角色排出最佳 4 人隊伍前三名，並附今日體力路線"
+    },
+    "silver.optimizer.owned": {
+      "ko": "보유 캐릭터 {n}명",
+      "en": "{n} characters owned",
+      "zh-Hant": "已擁有 {n} 名角色"
+    },
+    "silver.optimizer.party": {
+      "ko": "{rank}순위 파티",
+      "en": "Party #{rank}",
+      "zh-Hant": "第 {rank} 名隊伍"
+    },
+    "silver.optimizer.score": {
+      "ko": "총점 {score}",
+      "en": "Score {score}",
+      "zh-Hant": "總分 {score}"
+    },
+    "silver.optimizer.missing_role": {
+      "ko": "부족 포지션: {role}",
+      "en": "Missing role: {role}",
+      "zh-Hant": "缺少定位：{role}"
+    },
+    "silver.optimizer.vitality": {
+      "ko": "오늘 활력 {cap} 소모 루트",
+      "en": "Today's stamina {cap} route",
+      "zh-Hant": "今日體力 {cap} 消耗路線"
+    },
+    "silver.optimizer.stage.early": {
+      "ko": "초반 · 위기 등급 1 · Lv.1~30",
+      "en": "Early · Threat 1 · Lv.1–30",
+      "zh-Hant": "前期 · 危機等級 1 · Lv.1~30"
+    },
+    "silver.optimizer.stage.mid": {
+      "ko": "중반 · 위기 등급 2~4 · Lv.20~60",
+      "en": "Mid · Threat 2–4 · Lv.20–60",
+      "zh-Hant": "中期 · 危機等級 2~4 · Lv.20~60"
+    },
+    "silver.optimizer.stage.end": {
+      "ko": "후반 · 위기 등급 4~7 · Lv.60~80",
+      "en": "Late · Threat 4–7 · Lv.60–80",
+      "zh-Hant": "後期 · 危機等級 4~7 · Lv.60~80"
+    },
+    "silver.optimizer.editorial": {
+      "ko": "파티 점수는 NEXA 편집 가중치이며 게임 확률·승률이 아닙니다.",
+      "en": "Party scores are NEXA editorial weights, not in-game odds or win rates.",
+      "zh-Hant": "隊伍分數是 NEXA 自訂權重，並非遊戲機率或勝率。"
+    },
+    "silver.build.title": {
+      "ko": "실버 팰리스 20인 육성 빌드",
+      "en": "Silver Palace 20-character builds",
+      "zh-Hant": "白銀之城 20 名角色養成配置"
+    },
+    "silver.build.sub": {
+      "ko": "캐릭터별 추천 임플리먼트·주능력치·무과금 무기·스킬 우선순위",
+      "en": "Recommended implements, main stats, free-to-play weapons, and skill priority per character",
+      "zh-Hant": "各角色推薦聖遺物、主屬性、無課武器與技能優先順序"
+    },
+    "silver.build.relics": {
+      "ko": "추천 임플리먼트",
+      "en": "Recommended implements",
+      "zh-Hant": "推薦聖遺物"
+    },
+    "silver.build.main_stats": {
+      "ko": "부위별 주능력치",
+      "en": "Main stats by slot",
+      "zh-Hant": "各部位主屬性"
+    },
+    "silver.build.f2p_weapon": {
+      "ko": "무과금 추천 무기",
+      "en": "Free-to-play weapon",
+      "zh-Hant": "無課推薦武器"
+    },
+    "silver.build.skill_priority": {
+      "ko": "스킬 우선순위",
+      "en": "Skill priority",
+      "zh-Hant": "技能優先順序"
+    },
+    "silver.build.verified": {
+      "ko": "확인됨",
+      "en": "Verified",
+      "zh-Hant": "已確認"
+    },
+    "silver.build.unverified": {
+      "ko": "미확인",
+      "en": "Unverified",
+      "zh-Hant": "未確認"
+    },
+    "silver.build.conflict": {
+      "ko": "저장소 가이드와 출처가 달라 최신 출처를 채택했습니다.",
+      "en": "The source differs from the in-repo guide; the newer source was adopted.",
+      "zh-Hant": "與站內指南不一致，已採用較新的來源。"
+    },
+    "patch.digest.title": {
+      "ko": "패치 3줄 요약",
+      "en": "Patch in three lines",
+      "zh-Hant": "版本三行摘要"
+    },
+    "patch.digest.sub": {
+      "ko": "3대 주력 게임의 최신 패치 핵심 변경점",
+      "en": "Key changes from the latest patch for the three main games",
+      "zh-Hant": "三款主力遊戲最新版本的重點變更"
+    },
+    "patch.digest.as_of": {
+      "ko": "{date} 기준",
+      "en": "As of {date}",
+      "zh-Hant": "截至 {date}"
+    },
+    "patch.digest.buff": {
+      "ko": "▲ 상향",
+      "en": "▲ Buff",
+      "zh-Hant": "▲ 增強"
+    },
+    "patch.digest.nerf": {
+      "ko": "▼ 하향",
+      "en": "▼ Nerf",
+      "zh-Hant": "▼ 削弱"
+    },
+    "patch.digest.adjust": {
+      "ko": "◆ 조정",
+      "en": "◆ Adjust",
+      "zh-Hant": "◆ 調整"
+    },
+    "patch.digest.counts": {
+      "ko": "▲ {buff} · ▼ {nerf} · ◆ {adjust}",
+      "en": "▲ {buff} · ▼ {nerf} · ◆ {adjust}",
+      "zh-Hant": "▲ {buff} · ▼ {nerf} · ◆ {adjust}"
+    },
+    "patch.digest.more": {
+      "ko": "변경점 전체 보기",
+      "en": "See all changes",
+      "zh-Hant": "查看全部變更"
+    },
+    "patch.digest.unverified": {
+      "ko": "미확인 {n}건",
+      "en": "{n} unverified",
+      "zh-Hant": "{n} 項未確認"
+    },
+    "patch.digest.source": {
+      "ko": "공식 패치 노트",
+      "en": "Official patch notes",
+      "zh-Hant": "官方版本更新公告"
+    },
+    "patch.digest.next_patch": {
+      "ko": "다음 패치 {patch} · {date}",
+      "en": "Next patch {patch} · {date}",
+      "zh-Hant": "下一版本 {patch} · {date}"
+    },
+    "tft.pivot.title": {
+      "ko": "TFT 증강·재료 복합 피벗",
+      "en": "TFT augment & component pivot",
+      "zh-Hant": "TFT 強化符文與組件綜合配對"
+    },
+    "tft.pivot.sub": {
+      "ko": "보유 증강과 재료를 고르면 19.2 메타 덱 11종 적합도를 비교합니다.",
+      "en": "Pick your augments and components to rank the 11 meta decks for patch 19.2.",
+      "zh-Hant": "選擇持有的強化符文與組件，比較 19.2 版本 11 套主流陣容的契合度。"
+    },
+    "tft.pivot.augments": {
+      "ko": "보유 증강",
+      "en": "Your augments",
+      "zh-Hant": "持有強化符文"
+    },
+    "tft.pivot.components": {
+      "ko": "보유 재료",
+      "en": "Your components",
+      "zh-Hant": "持有組件"
+    },
+    "tft.pivot.rank": {
+      "ko": "{rank}순위",
+      "en": "Rank {rank}",
+      "zh-Hant": "第 {rank} 名"
+    },
+    "tft.pivot.fit": {
+      "ko": "적합도 {score}",
+      "en": "Fit {score}",
+      "zh-Hant": "契合度 {score}"
+    },
+    "tft.pivot.editorial": {
+      "ko": "적합도는 NEXA 편집 가중치이며 승률·확률이 아닙니다.",
+      "en": "Fit scores are NEXA editorial weights, not win rates or odds.",
+      "zh-Hant": "契合度是 NEXA 自訂權重，並非勝率或機率。"
+    },
+    "tft.pivot.silver_note": {
+      "ko": "실버 등급 증강은 저장소에 데이터가 없어 계산에서 뺍니다.",
+      "en": "Silver-tier augments are left out because the repository has no data for them.",
+      "zh-Hant": "資料庫沒有銀色強化符文資料，因此不列入計算。"
+    },
+    "tft.buildup.title": {
+      "ko": "4→5→6→7레벨 빌드업",
+      "en": "Level 4→5→6→7 buildup",
+      "zh-Hant": "4→5→6→7 等建隊節奏"
+    },
+    "tft.buildup.level": {
+      "ko": "{level}레벨",
+      "en": "Level {level}",
+      "zh-Hant": "{level} 等"
+    },
+    "tft.buildup.units": {
+      "ko": "추천 유닛 {n}명",
+      "en": "{n} recommended units",
+      "zh-Hant": "推薦 {n} 名單位"
+    },
+    "tft.buildup.carousel": {
+      "ko": "초밥 재료 우선순위",
+      "en": "Carousel component priority",
+      "zh-Hant": "選秀組件優先順序"
+    },
+    "tft.buildup.carousel_first": {
+      "ko": "초밥 1순위 재료",
+      "en": "Top carousel pick",
+      "zh-Hant": "選秀首選組件"
+    },
+    "tft.buildup.verified": {
+      "ko": "표본 {n}판 확인",
+      "en": "Confirmed on {n} games",
+      "zh-Hant": "已由 {n} 場樣本確認"
+    },
+    "tft.buildup.unverified": {
+      "ko": "표본 부족 · 미확인",
+      "en": "Small sample · unverified",
+      "zh-Hant": "樣本不足 · 未確認"
+    },
+    "tft.buildup.carousel_verified": {
+      "ko": "허브 가이드 우선순위",
+      "en": "From the hub guide priority",
+      "zh-Hant": "取自站內指南的優先順序"
+    },
+    "tft.buildup.carousel_unverified": {
+      "ko": "최종 아이템 수요 기반 유도 · 미확인",
+      "en": "Derived from final-item demand · unverified",
+      "zh-Hant": "依最終裝備需求推算 · 未確認"
     }
   }
 }
