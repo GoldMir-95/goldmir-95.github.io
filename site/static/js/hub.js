@@ -684,7 +684,11 @@
   window.__NEXAHUB__ = { syncPopularSection: syncPopularSection, restoreUndo: restoreUndo, freshRelLabel: freshRelLabel, syncCodesBadge: syncCodesBadge };
 })();
 
-/* ===== 203-B 홈 첫 화면 '1초 복귀' 마감 =====
+/* ===== 203-B 홈 첫 화면 '1초 복귀' 마감 (+204-B 매일 바뀌는 실데이터) =====
+   204-B: 미복사 배지에 가장 가까운 마감 D-day(오늘/내일/D-n, 같은 날 개수 포함)를,
+   ★ 고정 게임 배지에 그 게임의 최근 마감 D-day를 함께 표시하고, KST 자정에
+   다시 그려 열어 둔 탭에서도 날짜가 바뀌면 D-day가 하루 줄어든다.
+   수치는 전부 NEXA_CODES.getEligibleCodes(기존 공용 쿠폰 데이터)에서만 온다.
    기존 동선은 이미 있다: ★ 고정 게임(hub.js renderPinned, 점프바 바로 아래 한 줄) ·
    루틴 스트립(nexa-132b.js, 44px 한 줄 + CLS 예약) · 헤더 미복사 배지(syncCodesBadge).
    델타는 그 스트립을 제자리에서 정확화하는 것뿐이다(새 행·새 키 없음):
@@ -709,15 +713,15 @@
   var lang = String((document.documentElement && document.documentElement.lang) || "ko").slice(0, 2);
   var L = lang === "en"
     ? { cont: "Continue", uncopied: "Uncopied coupons", unit: "", copy: "Copy coupon",
-        copied: "Coupon copied", fail: "Copy failed", today: "Ends today", dday: "D-",
-        pinBadge: "coupons" }
+        copied: "Coupon copied", fail: "Copy failed", today: "Ends today",
+        tomorrow: "Ends tomorrow", ddayPre: "Ends D-", ddaySuf: "", pinBadge: "coupons" }
     : lang === "zh"
     ? { cont: "继续", uncopied: "未复制优惠券", unit: " 个", copy: "复制优惠券",
-        copied: "优惠券已复制", fail: "复制失败", today: "今日截止", dday: "D-",
-        pinBadge: "优惠券" }
+        copied: "优惠券已复制", fail: "复制失败", today: "今日截止",
+        tomorrow: "明日截止", ddayPre: "D-", ddaySuf: " 截止", pinBadge: "优惠券" }
     : { cont: "이어하기", uncopied: "미복사 쿠폰", unit: "개", copy: "쿠폰 복사",
-        copied: "쿠폰 코드 복사됐어요", fail: "복사에 실패했어요", today: "오늘 마감", dday: "D-",
-        pinBadge: "쿠폰" };
+        copied: "쿠폰 코드 복사됐어요", fail: "복사에 실패했어요", today: "오늘 마감",
+        tomorrow: "내일 마감", ddayPre: "D-", ddaySuf: " 마감", pinBadge: "쿠폰" };
 
   function readList(key) {
     try {
@@ -775,6 +779,39 @@
     var favFirst = urgent.filter(function (it) { return favGames[it.code.g]; });
     var rest = urgent.filter(function (it) { return !favGames[it.code.g]; });
     return favFirst.concat(rest).slice(0, limit || 2);
+  }
+
+  /* 순수 함수(204-B): 가장 가까운 마감 — 기한이 확인된 활성 쿠폰만.
+     만료일 미정(dday null)·이미 지난 쿠폰은 제외해 없는 날짜를 만들지 않는다.
+     game 을 주면 그 게임만. 반환 {dday, count(같은 날 마감 수)} 또는 null. */
+  function nearestDeadline(eligible, game) {
+    var best = null, count = 0;
+    (eligible || []).forEach(function (it) {
+      if (!it || !it.code || !it.info || it.info.expired) return;
+      if (game && it.code.g !== game) return;
+      var d = it.info.dday;
+      if (typeof d !== "number" || !isFinite(d) || d < 0) return;
+      if (best === null || d < best) { best = d; count = 1; }
+      else if (d === best) count += 1;
+    });
+    return best === null ? null : { dday: best, count: count };
+  }
+
+  /* 순수 함수(204-B): D-day 표기 — 오늘/내일은 말로, 그 뒤는 D-n. */
+  function deadlineLabel(dday) {
+    if (typeof dday !== "number" || !isFinite(dday) || dday < 0) return "";
+    if (dday === 0) return L.today;
+    if (dday === 1) return L.tomorrow;
+    return L.ddayPre + dday + L.ddaySuf;
+  }
+
+  /* 순수 함수(204-B): 다음 KST 자정까지 ms — dday 가 KST 날짜 기준이라
+     자정 롤오버도 KST 로 맞춘다(nexa-shared-data todayNum 과 같은 기준). */
+  function msUntilNextKstMidnight(now) {
+    var t = (now instanceof Date ? now : new Date()).getTime();
+    var kst = new Date(t + 9 * 3600000);
+    var nextUtcMidnight = Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate() + 1);
+    return nextUtcMidnight - 9 * 3600000 - t;
   }
 
   function couponCountsByGame(eligible) {
@@ -854,7 +891,7 @@
     return (link && link.getAttribute("href")) || "/codes/";
   }
 
-  function renderPinnedBadges(counts) {
+  function renderPinnedBadges(counts, eligible) {
     Array.prototype.forEach.call(document.querySelectorAll("[data-pinned-list] .nh-pinned-item"), function (li) {
       var old = li.querySelector(".nx203-pin-badge");
       if (old) old.remove();
@@ -867,8 +904,11 @@
       if (!link) return;
       var badge = document.createElement("span");
       badge.className = "nx203-pin-badge";
-      badge.textContent = L.pinBadge + " " + n;
-      badge.setAttribute("aria-label", L.uncopied + " " + n + L.unit);
+      var near = nearestDeadline(eligible, game);
+      badge.textContent = L.pinBadge + " " + n + (near ? " · " + deadlineLabel(near.dday) : "");
+      if (near) badge.setAttribute("data-nx204-dday", String(near.dday));
+      badge.setAttribute("aria-label", L.uncopied + " " + n + L.unit +
+        (near ? ", " + deadlineLabel(near.dday) + " " + near.count + L.unit : ""));
       link.appendChild(badge);
     });
   }
@@ -880,7 +920,7 @@
     var favs = readList(FAV_KEY).filter(function (f) { return f && f.slug; });
     var eligible = eligibleNow();
     var counts = couponCountsByGame(eligible || []);
-    renderPinnedBadges(counts);
+    renderPinnedBadges(counts, eligible || []);
 
     var cont = pickContinue(readList(RESUME_KEY), readList(VISIT_KEY),
       favs.map(function (f) { return f.url; }),
@@ -911,12 +951,18 @@
         "<b>" + esc(L.cont) + "</b> " + esc(cont.label) + ' <span aria-hidden="true">→</span></a>';
     }
     if (uncopied > 0) {
+      var nearAll = nearestDeadline(eligible || []);
+      var nearTxt = nearAll
+        ? ' · <em data-nx204-deadline="' + nearAll.dday + '">' + esc(deadlineLabel(nearAll.dday)) +
+          (nearAll.count > 1 ? " " + nearAll.count + esc(L.unit) : "") + "</em>"
+        : "";
       html += '<a class="nx138-chip nx203-badge" href="' + esc(codesHref()) + '" data-nx203-uncopied="' + uncopied + '">' +
-        esc(L.uncopied) + " <em>" + uncopied + esc(L.unit) + '</em> <span aria-hidden="true">→</span></a>';
+        esc(L.uncopied) + " <em>" + uncopied + esc(L.unit) + "</em>" + nearTxt +
+        ' <span aria-hidden="true">→</span></a>';
     }
     urgent.forEach(function (it) {
       var c = it.code;
-      var when = it.info.dday === 0 ? L.today : L.dday + it.info.dday;
+      var when = deadlineLabel(it.info.dday);
       html += '<button type="button" class="nx138-chip nx138-coupon" data-nx203-copy="' +
         esc(c.g + ":" + c.code) + '" data-code="' + esc(c.code) + '" aria-label="' +
         esc((c.label || c.g) + " " + c.code + " " + L.copy) + '">' +
@@ -935,6 +981,13 @@
     else fn();
   }
   ready(render);
+  /* 204-B: 열어 둔 탭도 KST 자정에 D-day 를 다시 계산한다(날짜가 바뀌면 하루 감소). */
+  (function scheduleMidnight() {
+    try {
+      setTimeout(function () { render(); scheduleMidnight(); },
+        Math.min(msUntilNextKstMidnight(new Date()) + 1000, 2147483647));
+    } catch (e) {}
+  })();
   try {
     window.addEventListener("storage", function (event) {
       var keys = [RESUME_KEY, VISIT_KEY, FAV_KEY, USED_KEY, REPORTED_KEY];
@@ -949,5 +1002,7 @@
   } catch (e) {}
 
   window.__NEXA203B__ = { pickContinue: pickContinue, urgentCoupons: urgentCoupons,
-                          couponCountsByGame: couponCountsByGame, render: render };
+                          couponCountsByGame: couponCountsByGame, render: render,
+                          nearestDeadline: nearestDeadline, deadlineLabel: deadlineLabel,
+                          msUntilNextKstMidnight: msUntilNextKstMidnight };
 })();
