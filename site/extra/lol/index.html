@@ -1529,6 +1529,31 @@
     .best{margin:0 10px 10px}
   }
   @media (max-width:390px){ .slots{gap:5px;padding-inline:8px} .slot{padding-inline:6px} }
+
+  /* 214-B(C) 보정치·듀오 시너지 1초 조회: 색=유리/불리(부호 아님, 받피 +는 불리),
+     0·정보 없음은 중립. 칩 배경을 panel-2로 바꿔 양 테마 AA(4.5:1+) 확보
+     (기존 soft 배경+opacity는 라이트 유리 4.3·다크 불리 4.37·중립 3.0~3.3으로 미달).
+     새 상호작용 요소 없음 — 기존 시너지 초상화·조합 버튼 44px 유지, 오버레이 점수는
+     absolute라 레이아웃/CLS 무변화. */
+  .mods{align-items:center;min-height:22px}
+  .mod.pos{background:var(--panel-2)}
+  .mod.neg{background:var(--panel-2)}
+  .mod.zero{opacity:1;background:var(--panel-2);color:var(--text-2);border-color:var(--line);font-weight:700}
+  .d68-mod-row{position:relative;grid-template-columns:68px minmax(0,1fr) 48px;min-height:28px;font-size:12px}
+  .d68-dbar{height:8px}
+  .d68-mod-head{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0}
+  .d68-mod-head b{font-size:12.5px;font-weight:900;color:var(--text)}
+  .d68-mod-legend{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--text-2);white-space:nowrap}
+  .d68-mod-legend .is-good{color:var(--teal);font-weight:900}
+  .d68-mod-legend .is-bad{color:var(--red);font-weight:900}
+  .d68-mod.is-none{display:block}
+  .d68-mod.is-none p{margin:6px 0 0;font-size:11.5px;line-height:1.55;color:var(--text-2);overflow-wrap:anywhere}
+  .b214-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .b214-sample{display:inline-block;padding:1px 7px;border-radius:999px;border:1px solid var(--line-2);background:var(--panel);color:var(--text-2);font-size:11.5px;font-weight:800;white-space:nowrap}
+  .b214-sample.is-low{border-color:color-mix(in srgb,var(--red) 55%,transparent);color:var(--red)}
+  .syn button{position:relative}
+  .b214-syn-sc{position:absolute;right:1px;bottom:1px;padding:0 4px;border-radius:999px;background:var(--panel);border:1px solid var(--line-2);color:var(--gold-2);font-size:11.5px;font-weight:900;line-height:1.35;font-variant-numeric:tabular-nums;pointer-events:none}
+  @media (max-width:700px){.d68-mod-legend{margin-left:0}}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1845,7 +1870,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
             <input id="champ-filter" type="search" placeholder="챔피언 · 초성 · 영문 (ㅇㅅ, ㅈㅋㅅ, mundo)" aria-label="티어표 챔피언 검색" autocomplete="off">
           </label>
         </div>
-        <p class="tier-legend" aria-label="티어 배지 범례"><span class="tier splus">S+</span><span class="tier s">S</span><span class="tier a">A</span><span>추천 티어 · 행을 누르면 상세</span></p>
+        <p class="tier-legend" aria-label="티어 배지 범례"><span class="tier splus">S+</span><span class="tier s">S</span><span class="tier a">A</span><span>추천 티어 · 행을 누르면 상세</span><span class="mod pos">유리</span><span class="mod neg">불리</span><span>보정 색은 유리/불리 기준(받피 +는 불리) · 0·정보 없음은 중립</span></p>
         <p class="table-note" id="table-note">챔피언 24명 기준 · 정렬: 추천순(티어 → 추천 점수) · NEXA 평가 점수 = 추천 증강 상위 3개 점수 평균(100점 만점) · 실경기 승률 아님</p>
         <div class="rows-head" aria-hidden="true"><span>#</span><span></span><span>챔피언 · 역할군</span><span>티어</span><span class="h-sc">NEXA 평가 점수</span><span class="h-mod">밸런스 보정</span><span class="h-aug">1순위 증강</span><span></span></div>
         <div class="rows" id="tier-rows"></div>
@@ -2405,17 +2430,42 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
     });
   }
+  /* 214-B(C): 보정 칩 색은 부호가 아니라 유리/불리 기준이다(받는 피해 +는 불리,
+     -는 유리). 부호는 값에 그대로 남겨 한눈에 비교한다. null(대조 전)은
+     '보정 없음'(확인된 0)과 구분해 '보정 정보 없음'으로 채운다 — 빈칸 금지,
+     없는 보정을 있다고/없다고 단정하지 않는다. */
   function modChips(mod) {
-    var rows = [];
-    function push(label, val) {
-      if (!val || val === '0%' || val === '0') return;
-      rows.push('<span class="mod ' + (val.charAt(0) === '-' ? 'neg' : 'pos') + '">' + label + ' ' + esc(val) + '</span>');
+    var rows = [], missing = 0;
+    function push(label, val, invert) {
+      if (val == null || val === '') { missing++; return; }
+      var num = parseFloat(String(val).replace('%', ''));
+      if (isNaN(num) || num === 0) return;
+      var good = invert ? num < 0 : num > 0;
+      var shown = (num > 0 && String(val).charAt(0) !== '+') ? '+' + val : val;
+      rows.push('<span class="mod ' + (good ? 'pos' : 'neg') + '" title="' + label + ' ' + esc(shown)
+        + ' · ' + (good ? '유리' : '불리') + '">' + label + ' ' + esc(shown) + '</span>');
     }
-    push('딜', mod.dealt); push('받피', mod.taken); push('가속', mod.haste); push('회복', mod.heal);
-    if (rows.length) return rows.join('');
-    /* 074-B: 보정 데이터가 없으면 칸 자체를 숨긴다(확인된 '보정 없음'만 표기) */
-    return (mod.dealt == null && mod.taken == null && mod.haste == null && mod.heal == null)
-      ? '' : '<span class="mod zero">보정 없음</span>';
+    push('딜', mod.dealt, false); push('받피', mod.taken, true);
+    push('가속', mod.haste, false); push('회복', mod.heal, false);
+    if (rows.length) {
+      if (missing) rows.push('<span class="mod zero" title="일부 보정치는 대조 전이라 표시하지 않습니다">일부 정보 없음</span>');
+      return rows.join('');
+    }
+    if (missing === 4) return '<span class="mod zero" title="대조한 챔피언만 보정치를 표시합니다. 보정이 없다는 뜻은 아닙니다">보정 정보 없음</span>';
+    if (missing) return '<span class="mod zero" title="대조한 챔피언만 보정치를 표시합니다">보정 정보 없음</span>';
+    return '<span class="mod zero">보정 없음</span>';
+  }
+  /* 214-B(C): 듀오/시너지 표본 배지. 현재 lol-data에는 games/low_sample 필드가
+     없어(2026-12-29 확인) 실경기 표본이 있는 것처럼 꾸미지 않는다. 나중에
+     games가 들어오면 2,000 미만은 '표본 적음'으로 정직하게 표시한다. */
+  function b214SampleBadge(games) {
+    if (typeof games === 'number' && isFinite(games) && games >= 0) {
+      var n = Math.round(games).toLocaleString('ko-KR');
+      return games < 2000
+        ? '<span class="b214-sample is-low">표본 적음 · ' + n + '경기</span>'
+        : '<span class="b214-sample">표본 ' + n + '경기</span>';
+    }
+    return '<span class="b214-sample">실경기 표본 없음 · 추천</span>';
   }
 
 
@@ -3504,7 +3554,8 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       for (var m = 0; m < mates.length; m++) {
         portraits += '<button type="button" data-open-champ="' + esc(mates[m].id) + '" onclick="openModal(\'' + mates[m].id + '\', this)"'
           + ' aria-label="' + esc(mates[m].name) + ' 상세 빌드 열기" title="' + esc(mates[m].name) + ' · ' + scoreOf(mates[m], a.name) + '점">'
-          + '<img src="' + esc(mates[m].square) + '" alt="" data-fb="' + esc(mates[m].name) + '" width="26" height="26" loading="lazy" decoding="async"></button>';
+          + '<img src="' + esc(mates[m].square) + '" alt="" data-fb="' + esc(mates[m].name) + '" width="26" height="26" loading="lazy" decoding="async">'
+          + '<span class="b214-syn-sc" aria-hidden="true">' + scoreOf(mates[m], a.name) + '</span></button>';
       }
       var syn = synergyOf(a, mates);
       var recScore = (recChamp && state.augHighlight) ? scoreOf(recChamp, a.name) : null;
@@ -3517,7 +3568,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
         + (maxPick ? Math.max(4, Math.round((a.pick || 0) / maxPick * 100)) : 0) + '%"></i></span>'
         + '<p><span class="fx-label">공식 효과</span>' + esc(a.effect) + '</p>'
         + (a.aliases && a.aliases.length ? '<p class="aug-alias">검색어: ' + esc(a.aliases.slice(0, 3).join(', ')) + '</p>' : '')
-        + '<div class="syn"><span class="syn-label">최강 시너지' + (mates.length ? ' ' + mates.length : '') + '</span>' + (portraits || '<span class="syn-none">확인된 챔피언 없음</span>') + '</div>'
+        + '<div class="syn"><span class="syn-label">최강 시너지' + (mates.length ? ' ' + mates.length + '명 · 추천 점수' : '') + '</span>' + (portraits || '<span class="syn-none">확인된 챔피언 없음</span>') + '</div>'
         + '<p class="syn-why"><b>근거</b> ' + esc(syn.text) + '</p>'
         + (state.picks.indexOf(a.name) >= 0
           ? '<button type="button" class="btn btn-mini aug-use is-in" aria-pressed="true" data-aug-use="' + esc(a.name) + '" onclick="useAugInCompare(this.getAttribute(\'data-aug-use\'))">비교기에 있음 · 보기</button>'
@@ -3864,12 +3915,13 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       var names = combo.mates.slice(0, 4).map(function (c) { return c.name; }).join(' · ')
         + (combo.mates.length > 4 ? ' 외 ' + (combo.mates.length - 4) + '명' : '');
       var ga = augByName(combo.a), gb = augByName(combo.b);
+      var avg = combo.mates.length ? Math.round(combo.sum / combo.mates.length / 2) : 0;
       return '<article class="combo-card' + (mine ? ' is-mine' : '') + '">'
         + '<div class="combo-names"><span>' + esc(combo.a) + '</span><span class="plus">+</span><span>' + esc(combo.b) + '</span></div>'
-        + '<span class="combo-tag">추천 조합</span>'
+        + '<span class="combo-tag">추천 조합</span> ' + b214SampleBadge(combo.games)
         + (mine ? ' <span class="combo-tag">현재 챔피언 추천 포함</span>' : '')
         + '<p class="combo-mates">' + esc(ga ? ga.grade : '') + ' + ' + esc(gb ? gb.grade : '')
-        + ' · 함께 추천되는 챔피언 ' + combo.mates.length + '명: ' + esc(names) + '</p>'
+        + ' · 함께 추천되는 챔피언 ' + combo.mates.length + '명 · 평균 추천 점수 ' + avg + '점: ' + esc(names) + '</p>'
         + '<button type="button" class="btn btn-mini" data-combo-champ="' + esc(combo.mates[0].id)
         + '" data-combo-a="' + esc(combo.a) + '" data-combo-b="' + esc(combo.b)
         + '" onclick="useCombo(this.getAttribute(\'data-combo-champ\'), this.getAttribute(\'data-combo-a\'), this.getAttribute(\'data-combo-b\'))">'
@@ -4113,9 +4165,13 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     var pct = Math.min(50, Math.abs(num) / 20 * 50); /* 기존 보정치 범위 ±20 기준 스케일 */
     var style = num === 0 ? 'left:49%;width:2%'
       : num > 0 ? 'left:50%;width:' + pct + '%' : 'left:' + (50 - pct) + '%;width:' + pct + '%';
-    return '<div class="d68-mod-row"><span class="m-label">' + esc(label) + '</span>'
+    var shown = (num > 0 && String(val).charAt(0) !== '+') ? '+' + val : val;
+    var fav = num === 0 ? '중립' : good ? '유리' : '불리';
+    return '<div class="d68-mod-row" title="' + esc(label) + ' ' + esc(shown) + ' · ' + fav + '">'
+      + '<span class="m-label">' + esc(label) + '</span>'
       + '<span class="d68-dbar" aria-hidden="true"><i class="' + cls + '" style="' + style + '"></i></span>'
-      + '<span class="m-val ' + (num === 0 ? 'is-none' : cls) + '">' + esc(val) + '</span></div>';
+      + '<span class="m-val ' + (num === 0 ? 'is-none' : cls) + '">' + esc(shown)
+      + '<span class="b214-sr"> ' + fav + '</span></span></div>';
   }
   /* 스킬 표: P/Q/W/E/R 실제 아이콘 + 선마 우선순위(기존 skillOrder 그대로, 레벨별 표는 만들지 않음) */
   function d68SkillTable(c) {
@@ -4323,10 +4379,18 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
             + d68ModRow('받는 피해', c.mod.taken, true)
             + d68ModRow('스킬 가속', c.mod.haste, false)
             + d68ModRow('회복·보호막', c.mod.heal, false);
-          return modRows
-            ? '<div class="d68-mod" aria-label="칼바람 밸런스 보정치">' + modRows + '</div>'
-              + '<p class="sec-note">칼바람 밸런스 보정치입니다(바는 ±20 기준). 점수·티어·빌드·룬·스킬 순서·카운터·팁은 패치 26.24 기준 NEXA 추천이며 실경기 승률이 아닙니다.</p>'
-            : '<p class="sec-note">점수·티어·빌드·룬·스킬 순서·카운터·팁은 패치 26.24 기준 NEXA 추천이며 실경기 승률이 아닙니다.</p>';
+          var head = '<div class="d68-mod-head"><b>칼바람 밸런스 보정</b>'
+            + '<span class="d68-mod-legend"><span class="is-good">초록 유리</span> · <span class="is-bad">빨강 불리</span> · 0 중립</span></div>';
+          if (!modRows) {
+            return '<div class="d68-mod is-none" aria-label="칼바람 밸런스 보정치">' + head
+              + '<p><b>보정 정보 없음</b> — 대조한 챔피언만 보정치를 표시합니다. 보정이 없다는 뜻은 아닙니다.</p></div>'
+              + '<p class="sec-note">점수·티어·빌드·룬·스킬 순서·카운터·팁은 패치 26.24 기준 NEXA 추천이며 실경기 승률이 아닙니다.</p>';
+          }
+          var allZero = [c.mod.dealt, c.mod.taken, c.mod.haste, c.mod.heal]
+            .every(function (v) { return v != null && parseFloat(String(v).replace('%', '')) === 0; });
+          return '<div class="d68-mod" aria-label="칼바람 밸런스 보정치">' + head + modRows + '</div>'
+            + '<p class="sec-note">' + (allZero ? '확인된 보정 없음(전부 0)입니다. ' : '')
+            + '칼바람 밸런스 보정치입니다(바는 ±20 기준, 받는 피해 +는 불리). 점수·티어·빌드·룬·스킬 순서·카운터·팁은 패치 26.24 기준 NEXA 추천이며 실경기 승률이 아닙니다.</p>';
         })()
       + '</section>'
       + '<section class="m-sec" id="m-sec-build"><h4>추천 빌드 · 구매 순서</h4>'
@@ -6084,7 +6148,8 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     var mine=byId(b071Mine);
     var pool=D.champs.map(function(c){ return {id:c.id,tier:c.tier,role:c.role,score:champScore(c),counters:c.counters}; });
     var top=b071AllyRank(b071Mine,pool).slice(0,5);
-    out.innerHTML='<div class="c074-recs">'+top.map(function(r,i){
+    out.innerHTML='<p class="c074-sub">아군 시너지 추천 · '+b214SampleBadge(null)+' 추천 상성·역할 기준, 점수는 커버 +3·역할 보완 +2</p>'
+      +'<div class="c074-recs">'+top.map(function(r,i){
       var c=byId(r.id);
       var cover=r.cover.map(function(x){return byId(x.id).name;}).join(' · ');
       var reason=(cover && mine)?esc(mine.name)+'의 힘든 상대 '+esc(cover)+' 커버':'';

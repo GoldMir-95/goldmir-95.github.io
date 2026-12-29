@@ -237,6 +237,72 @@
   function lolGradeOf(score) {
     return score >= 94 ? "S+" : score >= 88 ? "S" : score >= 80 ? "A" : "B";
   }
+  /* 214-B 초성 검색: 허브(site/extra/lol/index.html) choseong()과 같은 규칙.
+     공백 무시 부분문자열 + 질의에 자모(ㄱ-ㅎ)가 있을 때만 초성 부분문자열을
+     허용한다(완성 음절 질의가 같은 초성 전부로 번지는 오탐 방지). */
+  var LOL_CHO = ["ㄱ", "ㄲ", "ㄴ", "ㄷ", "ㄸ", "ㄹ", "ㅁ", "ㅂ", "ㅃ", "ㅅ",
+                 "ㅆ", "ㅇ", "ㅈ", "ㅉ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"];
+  function lolChoseong(str) {
+    var s = String(str == null ? "" : str), out = "";
+    for (var i = 0; i < s.length; i++) {
+      var code = s.charCodeAt(i);
+      if (code >= 0xAC00 && code <= 0xD7A3) out += LOL_CHO[Math.floor((code - 0xAC00) / 588)];
+      else out += s.charAt(i);
+    }
+    return out;
+  }
+  function lolSearchNorm(s) {
+    return String(s == null ? "" : s).toLowerCase().replace(/\s+/g, "");
+  }
+  function lolSearchHit(q, candidates) {
+    var query = lolSearchNorm(q);
+    if (!query) return true;
+    var hasJamo = /[ㄱ-ㅎ]/.test(query);
+    var choQ = hasJamo ? lolChoseong(query) : "";
+    var list = Array.isArray(candidates) ? candidates : [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] == null || list[i] === "") continue;
+      var norm = lolSearchNorm(list[i]);
+      if (norm.indexOf(query) >= 0) return true;
+      if (hasJamo && lolChoseong(norm).indexOf(choQ) >= 0) return true;
+    }
+    return false;
+  }
+  /* 214-B 확장 병합: 이름 기준 dedupe. 확장 쪽 비어 있지 않은 필드가
+     embedded 값을 덮어써 최신 why·픽률 등을 즉시 반영하되 순서는 유지. */
+  function lolMergeByName(base, extra) {
+    var out = [], seen = {};
+    (Array.isArray(base) ? base : []).forEach(function (a) {
+      if (!a || !a.name || seen[a.name] != null) return;
+      seen[a.name] = out.length;
+      out.push(a);
+    });
+    (Array.isArray(extra) ? extra : []).forEach(function (a) {
+      if (!a || !a.name) return;
+      if (seen[a.name] == null) {
+        seen[a.name] = out.length;
+        out.push(a);
+        return;
+      }
+      var merged = {}, k;
+      for (k in out[seen[a.name]]) merged[k] = out[seen[a.name]][k];
+      for (k in a) {
+        if (a[k] !== "" && a[k] != null) merged[k] = a[k];
+      }
+      out[seen[a.name]] = merged;
+    });
+    return out;
+  }
+  /* 214-B 1순위 핵심 이유: why 우선, 없으면 등급·티어·픽률 근거만 표기. */
+  function lolAugReason(aug) {
+    if (!aug) return "";
+    if (aug.why) return String(aug.why);
+    var parts = [];
+    if (aug.grade) parts.push(aug.grade + " 등급");
+    if (aug.tier) parts.push(aug.tier + " 티어");
+    if (typeof aug.pick === "number") parts.push("픽률 " + aug.pick.toFixed(1) + "%");
+    return parts.length ? parts.join(" · ") + " 기준" : "";
+  }
   function lolCompare3Pick(champ, picks, augMap) {
     var raw = Array.isArray(picks) ? picks.slice(0, 3) : [];
     var filled = raw.filter(function (p) { return !!p; });
@@ -277,7 +343,7 @@
   function lolFilterAugments(augs, opts) {
     var list = Array.isArray(augs) ? augs : [];
     var o = opts || {};
-    var q = String(o.q || "").trim().toLowerCase();
+    var q = String(o.q || "").trim();
     var grade = o.grade && o.grade !== "전체" ? o.grade : "";
     var tier = o.tier && o.tier !== "전체" ? o.tier : "";
     var sort = o.sort || "pick";
@@ -285,8 +351,15 @@
       if (grade && a.grade !== grade) return false;
       if (tier && a.tier !== tier) return false;
       if (q) {
-        var hay = [a.name, a.effect, a.cat].concat(a.aliases || []).join(" ").toLowerCase();
-        if (hay.indexOf(q) < 0) return false;
+        /* 214-B: 초성은 증강명·별칭에만, 효과·분류는 기존 부분문자열만
+           (긴 효과문의 초성 흐름에서 우연히 걸리는 오탐 방지). 공백 무시. */
+        if (lolSearchHit(q, [a.name].concat(a.aliases || []))) return true;
+        var qn = lolSearchNorm(q);
+        var hay = [a.effect, a.cat];
+        for (var i = 0; i < hay.length; i++) {
+          if (lolSearchNorm(hay[i]).indexOf(qn) >= 0) return true;
+        }
+        return false;
       }
       return true;
     }).slice();
@@ -525,6 +598,8 @@
     pokemonSpeedRank: pokemonSpeedRank, spRemaining: spRemaining,
     formatMeso: formatMeso, mapleBossDivisor: mapleBossDivisor, mapleComputeBoss: mapleComputeBoss,
     lolGradeOf: lolGradeOf, lolCompare3Pick: lolCompare3Pick, lolFilterAugments: lolFilterAugments,
+    lolChoseong: lolChoseong, lolSearchHit: lolSearchHit,
+    lolMergeByName: lolMergeByName, lolAugReason: lolAugReason,
     arcNumOf: arcNumOf, arcDps: arcDps, arcMagDmg: arcMagDmg, arcCompare: arcCompare,
     arcLoadout: arcLoadout, arcFilterWeapons: arcFilterWeapons,
     sts2FilterCards: sts2FilterCards, sts2DeckSummary: sts2DeckSummary,
@@ -1110,16 +1185,35 @@
     var sortSel = qs("[data-tc-lol-sort]", root);
     var rowsBody = qs("[data-tc-lol-rows]", root);
     var countEl = qs("[data-tc-lol-count]", root);
+    /* 214-B: embedded가 기본값. 확장 병합 시 이 배열·맵만 교체된다. */
+    var augments = data.augments.slice();
+    var champs = data.champs.slice();
     var augMap = {};
     var champMap = {};
-    data.augments.forEach(function (a) { augMap[a.name] = a; });
-    data.champs.forEach(function (c) { champMap[c.name] = c; });
+    function rebuildMaps() {
+      augMap = {};
+      champMap = {};
+      augments.forEach(function (a) { augMap[a.name] = a; });
+      champs.forEach(function (c) { champMap[c.name] = c; });
+    }
+    rebuildMaps();
 
+    function augMeta(a) {
+      if (!a) return "";
+      return [a.grade, a.tier ? a.tier + " 티어" : "",
+              "픽률 " + Number(a.pick || 0).toFixed(1) + "%"]
+        .filter(Boolean).join(" · ");
+    }
     function augBrief(name) {
       var a = augMap[name];
       if (!a) return esc(name);
-      return esc(a.name) + " (" + esc(a.grade) + " · " + esc(a.tier) +
-        " · 픽률 " + Number(a.pick || 0).toFixed(1) + "%) — " + esc(a.effect);
+      return esc(a.name) + " (" + esc(augMeta(a)) + ") — " + esc(a.effect);
+    }
+    /* 214-B 미집계 정직 표기: 점수 없는 증강은 우열 단정 없이 기본 등급만. */
+    function missingRow(name) {
+      var a = augMap[name];
+      return '<li><span class="tc-miss214">집계 데이터 없음(기본 등급 참고)</span> ' +
+        esc(name) + (a ? " — " + esc(augMeta(a)) : "") + "</li>";
     }
     function renderCompare() {
       if (!champSel || !cmpResult) return;
@@ -1130,6 +1224,7 @@
       if (res.state === "no-champ") {
         html = '<p class="tc-answer"><strong>상세 24명 밖 챔피언 — 추천 점수 없음</strong></p>' +
           '<p>우열을 단정하지 않고 등급·티어·픽률·효과만 표시합니다.</p>' +
+          '<ul class="tc-list">' + picks.filter(Boolean).map(missingRow).join("") + "</ul>" +
           '<ul class="tc-list">' + picks.filter(Boolean).map(function (n) {
             return "<li>" + augBrief(n) + "</li>";
           }).join("") + "</ul>";
@@ -1143,25 +1238,39 @@
         html = '<p class="tc-answer"><strong>' + esc(champ.name) + ': 선택한 3개 모두 추천 점수 미등록</strong></p>' +
           '<p>우열을 단정하지 않고 등급·티어·픽률·효과만 표시합니다.</p>' +
           '<ul class="tc-list">' + res.rows.map(function (r) {
+            return missingRow(r.name);
+          }).join("") + "</ul>" +
+          '<ul class="tc-list">' + res.rows.map(function (r) {
             return "<li>" + augBrief(r.name) + "</li>";
           }).join("") + "</ul>";
       } else {
         var lead = res.best.map(function (n) { return n + " " + champ.augScores[n] + "점"; }).join(" · ");
-        var tieLbl = res.ties ? " 공동 1위" : " 1위";
-        var sub = res.ranked.map(function (r) {
-          return r.name + " " + r.score + "점(" + lolGradeOf(r.score) + ")";
-        }).join(" · ");
-        var missNote = res.missing.length
-          ? "<br>점수 미등록: " + res.missing.map(function (r) { return esc(r.name); }).join(", ")
+        var badge = res.ties ? "공동 1순위 강력 추천" : "1순위 강력 추천";
+        var reasons = res.best.map(function (n) {
+          var why = lolAugReason(augMap[n]);
+          return why ? '<p class="tc-why214"><strong>핵심 이유</strong> ' +
+            esc(n) + ": " + esc(why) + "</p>" : "";
+        }).join("");
+        var ranked = res.ranked.map(function (r) {
+          var a = augMap[r.name];
+          return "<li>" + esc(r.name) + " " + r.score + "점(" + lolGradeOf(r.score) + ")" +
+            (a ? " — " + esc(augMeta(a)) : "") + "</li>";
+        }).join("");
+        var miss = res.missing.length
+          ? '<ul class="tc-list">' + res.missing.map(function (r) {
+              return missingRow(r.name);
+            }).join("") + "</ul>"
           : "";
-        html = '<p class="tc-answer"><strong>' + esc(champ.name) + ": " + esc(lead) + tieLbl + "</strong></p>" +
-          "<p>" + esc(sub) + missNote + "</p>";
+        html = '<p class="tc-answer"><span class="tc-best214">' + badge + "</span> " +
+          "<strong>" + esc(champ.name) + ": " + esc(lead) + (res.ties ? " 공동 1위" : " 1위") +
+          "</strong></p>" + reasons +
+          '<ul class="tc-list">' + ranked + "</ul>" + miss;
       }
       cmpResult.innerHTML = html + '<p class="tc-note">※ 추천 점수는 실경기 승률이 아닙니다.</p>';
     }
     function renderTable() {
       if (!rowsBody) return;
-      var filtered = lolFilterAugments(data.augments, {
+      var filtered = lolFilterAugments(augments, {
         q: qInput ? qInput.value : "",
         grade: gradeSel ? gradeSel.value : "전체",
         tier: tierSel ? tierSel.value : "전체",
@@ -1182,6 +1291,157 @@
           '<td>' + esc(a.effect) + '</td></tr>';
       }).join("");
     }
+
+    /* 214-B 빠른 검색 주입: 챔피언·증강 select 위에 초성·별칭 입력칸과
+       후보 목록(절대배치 오버레이 — 열릴 때 레이아웃 이동 없음)을 붙인다.
+       datalist는 브라우저가 부분문자열로만 걸러 초성 검색이 안 되므로
+       직접 목록을 그린다. 후보 클릭/Enter 첫 후보로 select 값을 설정. */
+    var quickSeq = 0;
+    function champCandidates() {
+      var list = champs.map(function (c) {
+        return { value: c.name, label: c.name,
+                 meta: c.tier ? c.tier + " 티어" : "",
+                 keys: [c.name, c.id, c.en].concat(c.aliases || []) };
+      });
+      list.push({ value: "__other__", label: "그 외 챔피언",
+                  meta: "상세 24명 밖", keys: ["그 외 챔피언", "그외"] });
+      return list;
+    }
+    function augCandidates() {
+      return augments.map(function (a) {
+        return { value: a.name, label: a.name, meta: augMeta(a),
+                 keys: [a.name].concat(a.aliases || []) };
+      });
+    }
+    function attachQuickSearch(sel, label, candidatesFn) {
+      if (!sel || !sel.parentNode || sel.getAttribute("data-tc-quick214")) return;
+      sel.setAttribute("data-tc-quick214", "1");
+      var field = sel.closest ? sel.closest("label") : null;
+      var wrap = document.createElement("div");
+      wrap.className = "tc-field214";
+      if (field && field.parentNode) {
+        field.parentNode.insertBefore(wrap, field);
+        wrap.appendChild(field);
+      } else {
+        sel.parentNode.insertBefore(wrap, sel);
+        wrap.appendChild(sel);
+      }
+      var box = document.createElement("div");
+      box.className = "tc-quick214";
+      var listId = "tc-quick214-" + (++quickSeq);
+      var input = document.createElement("input");
+      input.type = "search";
+      input.className = "tc-quick-input214";
+      input.placeholder = label + " 빠른 검색 (초성·별칭)";
+      input.setAttribute("aria-label", label + " 빠른 검색 (초성·별칭)");
+      input.setAttribute("aria-expanded", "false");
+      input.setAttribute("aria-controls", listId);
+      input.setAttribute("autocomplete", "off");
+      var list = document.createElement("div");
+      list.className = "tc-quick-list214";
+      list.id = listId;
+      list.hidden = true;
+      box.appendChild(input);
+      box.appendChild(list);
+      wrap.insertBefore(box, wrap.firstChild);
+      var current = [];
+      function close() {
+        list.hidden = true;
+        input.setAttribute("aria-expanded", "false");
+      }
+      function choose(item) {
+        if (!item) return;
+        sel.value = item.value;
+        input.value = "";
+        close();
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      function renderList() {
+        var q = input.value.trim();
+        if (!q) { current = []; close(); return; }
+        current = candidatesFn().filter(function (it) {
+          return lolSearchHit(q, it.keys);
+        }).slice(0, 8);
+        list.innerHTML = current.length
+          ? current.map(function (it, i) {
+              return '<button type="button" class="tc-quick-item214" data-i="' + i + '">' +
+                "<span>" + esc(it.label) + "</span>" +
+                (it.meta ? '<small>' + esc(it.meta) + "</small>" : "") + "</button>";
+            }).join("")
+          : '<p class="tc-quick-empty214">검색 결과 없음 — 초성이나 별칭으로 다시 입력하세요.</p>';
+        list.hidden = false;
+        input.setAttribute("aria-expanded", "true");
+      }
+      input.addEventListener("input", renderList);
+      input.addEventListener("focus", renderList);
+      input.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (current.length) choose(current[0]);
+        } else if (e.key === "Escape") {
+          input.value = "";
+          close();
+        }
+      });
+      list.addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest("[data-i]") : null;
+        if (btn) choose(current[Number(btn.getAttribute("data-i"))]);
+      });
+      document.addEventListener("click", function (e) {
+        if (!box.contains(e.target)) close();
+      });
+    }
+    attachQuickSearch(champSel, "챔피언", champCandidates);
+    pickSels.forEach(function (sel, i) {
+      attachQuickSearch(sel, "증강 " + (i + 1), augCandidates);
+    });
+
+    /* 214-B 확장 로더/폴백: 전역 데이터·URL 또는 root dataset.augmentsSrc가
+       있을 때만 병합한다. 없으면 fetch 자체를 시도하지 않아 콘솔 404가 없다.
+       실패하면 조용히 embedded를 유지한다. */
+    function rebuildOptions() {
+      if (champSel) {
+        var cv = champSel.value;
+        champSel.innerHTML = champs.map(function (c) {
+          return '<option value="' + esc(c.name) + '">' + esc(c.name) +
+            (c.tier ? " (" + esc(c.tier) + ")" : "") + "</option>";
+        }).join("") + '<option value="__other__">그 외 챔피언 (상세 24명 밖)</option>';
+        champSel.value = champMap[cv] || cv === "__other__" ? cv : (champs[0] || {}).name || "";
+      }
+      var sorted = augments.slice().sort(function (a, b) {
+        return (b.pick || 0) - (a.pick || 0) ||
+          String(a.name).localeCompare(String(b.name), "ko");
+      });
+      pickSels.forEach(function (sel) {
+        if (!sel) return;
+        var v = sel.value;
+        sel.innerHTML = sorted.map(function (a) {
+          return '<option value="' + esc(a.name) + '">' + esc(a.name) +
+            " (" + esc(a.grade) + " · " + esc(a.tier) + ")</option>";
+        }).join("");
+        if (augMap[v]) sel.value = v;
+      });
+    }
+    function applyExtension(payload) {
+      var extAugs = Array.isArray(payload) ? payload
+        : (payload && Array.isArray(payload.augments) ? payload.augments : null);
+      var extChamps = payload && Array.isArray(payload.champs) ? payload.champs : null;
+      if (!extAugs && !extChamps) return;
+      if (extAugs) augments = lolMergeByName(augments, extAugs);
+      if (extChamps) champs = lolMergeByName(champs, extChamps);
+      rebuildMaps();
+      rebuildOptions();
+      renderCompare();
+      renderTable();
+    }
+    function fetchExtension(url) {
+      if (!url || typeof fetch !== "function") return;
+      fetch(url).then(function (r) {
+        if (!r.ok) throw new Error("augments " + r.status);
+        return r.json();
+      }).then(applyExtension).catch(function () { /* embedded 유지 */ });
+    }
+
     [champSel].concat(pickSels).forEach(function (el) {
       if (el) el.addEventListener("change", renderCompare);
     });
@@ -1193,6 +1453,26 @@
     });
     renderCompare();
     renderTable();
+    function useExtension(v) {
+      if (typeof v === "string" && v) fetchExtension(v);
+      else if (v) applyExtension(v);
+    }
+    if (typeof window !== "undefined") {
+      /* 확장 스크립트가 이 파일보다 늦게 전역을 채워도 즉시 병합되게 감시.
+         전역이 끝내 없으면 fetch를 시도하지 않는다(콘솔 404 방지). */
+      try {
+        var extVal = window.__TIERQ_LOL_AUGMENTS__;
+        Object.defineProperty(window, "__TIERQ_LOL_AUGMENTS__", {
+          configurable: true, enumerable: true,
+          get: function () { return extVal; },
+          set: function (v) { extVal = v; useExtension(v); }
+        });
+        if (extVal) useExtension(extVal);
+        else if (root.dataset && root.dataset.augmentsSrc) fetchExtension(root.dataset.augmentsSrc);
+      } catch (e) {
+        useExtension(window.__TIERQ_LOL_AUGMENTS__);
+      }
+    }
   }
 
   /* ------------------------------------------- 101-B ARC 화면 */
