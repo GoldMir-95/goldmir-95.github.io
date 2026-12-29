@@ -9,20 +9,59 @@
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  function chips(list) {
-    return list.map(function (n) { return '<span class="nx166-chip">' + esc(n) + "</span>"; }).join("");
+  var TFT_DD = "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/";
+  var TFT_ONLY = { "Smeech": "DA_Smeech19", "Alune": "DA_Alune19", "Kobuko": "DA_Kobuko19" };
+  var TFT_CHAMPS = {"가렌":["Garen",4],"갈리오":["Galio",3],"그라가스":["Gragas",0],"그레이브즈":["Graves",4],"나르":["Gnar",1],"나서스":["Nasus",2],"니코":["Neeko",1],"드레이븐":["Draven",3],"럭스":["Lux",2],"레나타 글라스크":["Renata",0],"레오나":["Leona",4],"루시안":["Lucian",2],"룰루":["Lulu",2],"릴리아":["Lillia",1],"말자하":["Malzahar",3],"멜":["Mel",4],"모데카이저":["Mordekaiser",5],"바드":["Bard",3],"베인":["Vayne",4],"브라움":["Braum",3],"브라이어":["Briar",3],"비에고":["Viego",3],"사미라":["Samira",2],"세라핀":["Seraphine",2],"스웨인":["Swain",3],"신드라":["Syndra",3],"쓰레쉬":["Thresh",4],"아리":["Ahri",4],"아무무":["Amumu",3],"알룬":["Alune",4],"애니":["Annie",2],"애쉬":["Ashe",2],"야스오":["Yasuo",4],"에코":["Ekko",3],"엘리스":["Elise",0],"올라프":["Olaf",1],"요네":["Yone",4],"요릭":["Yorick",4],"이블린":["Evelynn",0],"일라오이":["Illaoi",2],"자크":["Zac",4],"잭스":["Jax",2],"직스":["Ziggs",1],"카밀":["Camille",2],"카서스":["Karthus",2],"카이사":["Kaisa",3],"카타리나":["Katarina",0],"케넨":["Kennen",1],"케인":["Kayn",1],"케일":["Kayle",4],"코부코":["Kobuko",0],"크산테":["KSante",3],"키아나":["Qiyana",2],"타릭":["Taric",1]};
+  var TFT_COMPS = {"B.F. 대검":"DA_Component_BFSword","곡궁":"DA_Component_RecurveBow","쓸데없이 큰 지팡이":"DA_Component_NeedlesslyLargeRod","여신의 눈물":"DA_Component_TearOfTheGoddess","쇠사슬 조끼":"DA_Component_ChainVest","음전자 망토":"DA_Component_NegatronCloak","거인의 허리띠":"DA_Component_GiantsBelt","연습용 장갑":"DA_Component_SparringGloves"};
+  var POKE_KEYS = {"누리레느":"primarina","한카리아스":"garchomp","갑주무사":"golisopod","히드런":"heatran","보만다":"salamence","라티오스":"latios","마스카나":"meowscarada","고릴타":"rillaboom","망나뇽":"dragonite","하마돈":"hippowdon"};
+  var POKE_TYPE_COLOR = {"물":"#2f7ee0","페어리":"#d966a3","드래곤":"#5c59d6","땅":"#c28b3c","벌레":"#7c9c26","불꽃":"#de5c33","강철":"#6d8299","비행":"#5c95d6","에스퍼":"#d94f7a","풀":"#3b9e56","악":"#54485c"};
+  var ARC_KO = {"Kettle":"케틀","Rattler":"래틀러","Arpeggio":"아르페지오","Tempest":"템페스트","Bettina":"베티나","Ferro":"페로","Stiletto":"스틸레토","Renegade":"레니게이드","Aphelion":"아펠리온","Stitcher":"스티처","Canto":"칸토","Bobcat":"밥캣","Il Toro":"일 토로","Vulcano":"불카노","Dolabra":"돌라브라","Hairpin":"헤어핀","Burletta":"부를레타","Venator":"베나토르","Bantam":"밴텀","Anvil":"앤빌","Torrente":"토렌테","Osprey":"오스프레이","Jupiter":"주피터","Rascal":"라스칼","Hullcracker":"헐크래커","Equalizer":"이퀄라이저"};
+  function tftChampUrl(name) {
+    var info = TFT_CHAMPS[name];
+    if (!info || !info[0]) return "";
+    return TFT_ONLY[info[0]] ? (TFT_DD + "tft-champion/" + TFT_ONLY[info[0]] + ".png") : (TFT_DD + "champion/" + info[0] + ".png");
   }
-  /* 166-B TFT: 덱 선택 -> 4~7레벨 보드 + 초밥 재료 상위 4 */
+  function tftUnitTile(name) {
+    var info = TFT_CHAMPS[name] || [null, 0];
+    var costCls = info[1] ? " cost-" + info[1] : "";
+    var src = tftChampUrl(name);
+    var init = esc(String(name).charAt(0));
+    var media = src
+      ? '<img src="' + esc(src) + '" alt="' + esc(name) + '" width="34" height="34" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">'
+      : "";
+    return '<span class="nx166-unit' + costCls + '" title="' + esc(name) + '">'
+      + '<span class="nx166-uico" data-l="' + init + '">' + media + '</span>'
+      + '<span class="nx166-uname">' + esc(name) + '</span></span>';
+  }
+  function tftCompTile(name, rank) {
+    var id = TFT_COMPS[name];
+    var src = id ? (TFT_DD + "tft-item/" + id + ".png") : "";
+    var media = src
+      ? '<img src="' + esc(src) + '" alt="' + esc(name) + '" width="26" height="26" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">'
+      : "";
+    return '<span class="nx166-citem"><b class="nx166-crank">' + rank + '</b>'
+      + '<span class="nx166-cico">' + media + '</span>'
+      + '<span>' + esc(name) + '</span></span>';
+  }
+  function tierCls(t) {
+    if (t === "S") return "is-s";
+    if (t === "A") return "is-a";
+    if (t === "B") return "is-b";
+    if (t === "C") return "is-c";
+    return "is-x";
+  }
+  /* 166-B TFT: 덱 선택 -> 4~7레벨 보드(실제 초상화) + 초밥 재료 상위 4(실제 아이템 아이콘) */
   function tftDeckHtml(d) {
     var rows = ["4", "5", "6", "7"].map(function (lv) {
       var badge = d.ok[lv] ? "" : '<span class="nx166-badge">표본 적음</span>';
-      return '<div class="nx166-row"><b>' + lv + "레벨</b>" + badge +
-        '<span class="nx166-chips">' + chips(d.levels[lv]) + "</span></div>";
+      return '<div class="nx166-row"><div class="nx166-lv"><b>' + lv + "레벨</b>" + badge + '</div>'
+        + '<div class="nx166-chips nx166-units">' + d.levels[lv].map(tftUnitTile).join("") + "</div></div>";
     }).join("");
-    var car = '<div class="nx166-row"><b>초밥 우선</b>' +
-      (d.carouselOk ? "" : '<span class="nx166-badge">추천 순서</span>') +
-      '<span class="nx166-chips">' + chips(d.carousel.map(function (c, i) { return (i + 1) + " " + c; })) +
-      "</span></div>";
+    var car = '<div class="nx166-row"><div class="nx166-lv"><b>초밥 우선</b>'
+      + (d.carouselOk ? "" : '<span class="nx166-badge">추천 순서</span>') + '</div>'
+      + '<div class="nx166-chips nx166-car">' + d.carousel.map(function (c, i) {
+          return (i ? '<span class="nx166-sep" aria-hidden="true">›</span>' : '') + tftCompTile(c, i + 1);
+        }).join("") + "</div></div>";
     return rows + car;
   }
   function tftHtml() {
@@ -36,36 +75,83 @@
       '<p class="nx166-src">19.2b · 2026-12-27 수집 · 레벨별 최다 플레이 보드(표본 200판 미만은 표본 적음) · ' +
       '<a href="' + esc(DATA.tft[0].url) + '" target="_blank" rel="noopener nofollow" id="nx166-src-link">원본</a></p></section>';
   }
-  /* 167-B 포켓몬: 싱글 TOP10 핵심만 (1위 기술·도구·특성 채용률) */
+  /* 167-B 포켓몬: 싱글 TOP10 핵심만 (공식 아트워크 + 타입 컬러 배지 + 1위 기술·도구·특성 채용률) */
   function pokemonHtml() {
+    var icons = (typeof window !== "undefined" && window.POKEMON_ICONS) || {};
     var cards = DATA.pokemon.map(function (m) {
-      return '<article class="nx166-card"><div class="nx166-card-top"><b>' + m.rank + "위 " + esc(m.ko) + "</b>" +
-        "<span>" + esc(m.types.join("·")) + "</span></div>" +
-        "<p>기술 " + esc(m.move[0]) + " " + m.move[1] + "% · 도구 " + esc(m.item[0]) + " " + m.item[1] + "%</p>" +
-        "<p>특성 " + esc(m.ability[0]) + " " + m.ability[1] + "% · 종족값 " + m.bst + " · 스피드 " + m.speed + "</p></article>";
+      var key = POKE_KEYS[m.ko] || "";
+      var uri = key && icons[key];
+      var rankCls = m.rank <= 3 ? " is-r" + m.rank : "";
+      var imgHtml = uri
+        ? '<img src="' + uri + '" alt="' + esc(m.ko) + '" width="48" height="48" loading="lazy" decoding="async">'
+        : "";
+      var types = m.types.map(function (tp) {
+        var bg = POKE_TYPE_COLOR[tp] || "#64748b";
+        return '<span class="nx166-tp" style="background:' + bg + '">' + esc(tp) + '</span>';
+      }).join("");
+      return '<article class="nx166-card">'
+        + '<div class="nx166-phead">'
+        + '<span class="nx166-pthumb" data-poke-key="' + esc(key) + '" data-l="' + esc(m.ko.charAt(0)) + '">' + imgHtml + '</span>'
+        + '<div class="nx166-pmeta"><div class="nx166-card-top"><span class="nx166-prank' + rankCls + '">' + m.rank + '위</span><b>' + esc(m.ko) + '</b></div>'
+        + '<div class="nx166-tps">' + types + '</div></div></div>'
+        + '<div class="nx166-pstats">'
+        + '<span><em>기술</em> ' + esc(m.move[0]) + ' <b>' + m.move[1] + '%</b></span>'
+        + '<span><em>도구</em> ' + esc(m.item[0]) + ' <b>' + m.item[1] + '%</b></span>'
+        + '<span><em>특성</em> ' + esc(m.ability[0]) + ' <b>' + m.ability[1] + '%</b></span>'
+        + '<span class="nx166-pbase">종족값 ' + m.bst + ' · 스피드 ' + m.speed + '</span></div></article>';
     }).join("");
     return '<section class="nx166" data-167b="pokemon-top10" aria-label="싱글 TOP 10 핵심 지표">' +
       '<div class="nx166-head"><h2>싱글 TOP 10 핵심</h2></div>' +
-      '<div class="nx166-grid">' + cards + "</div>" +
+      '<div class="nx166-grid nx166-pgrid">' + cards + "</div>" +
       '<p class="nx166-src">시즌 M-9 · 공식 랭크배틀 싱글 순위 2026-12-15 20:09 KST · 채용률은 같은 시점 스냅샷 · ' +
       '<a href="https://champions-helper.com/battle-data/" target="_blank" rel="noopener nofollow">원본</a></p></section>';
   }
-  /* 167-B ARC: 무기 26종 핵심 지표 (충돌·미확인 지표는 숨김) */
+  /* 167-B ARC: 무기 26종 핵심 지표 (실제 무기 썸네일 + 공식 한글명 + 티어 배지, 충돌·미확인 지표는 숨김) */
   function arcHtml() {
+    var icons = (typeof window !== "undefined" && window.ARC_WEAPON_ICONS) || {};
     var cards = DATA.arc.map(function (w) {
-      var bits = ["피해 " + w.dmg, "탄창 " + w.mag];
-      if (w.rpm != null) bits.push("RPM " + w.rpm);
-      if (w.dps != null) bits.push("DPS " + w.dps);
-      if (w.range) bits.push("사거리 " + w.range);
-      return '<article class="nx166-card"><div class="nx166-card-top"><b>' + esc(w.name) + "</b>" +
-        "<span>" + esc(w.cls) + " · PvP " + esc(w.pvp) + " · PvE " + esc(w.pve) + "</span></div>" +
-        "<p>" + esc(bits.join(" · ")) + "</p></article>";
+      var slug = w.name.toLowerCase().replace(/ /g, "_");
+      var ko = ARC_KO[w.name] || w.name;
+      var uri = icons[slug];
+      var imgHtml = uri
+        ? '<img src="' + uri + '" alt="' + esc(ko) + '" width="76" height="38" loading="lazy" decoding="async">'
+        : "";
+      var pills = ['<span><em>피해</em> <b>' + esc(w.dmg) + '</b></span>', '<span><em>탄창</em> <b>' + esc(w.mag) + '</b></span>'];
+      if (w.rpm != null) pills.push('<span><em>RPM</em> <b>' + esc(w.rpm) + '</b></span>');
+      if (w.dps != null) pills.push('<span><em>DPS</em> <b>' + esc(w.dps) + '</b></span>');
+      if (w.range) pills.push('<span><em>사거리</em> <b>' + esc(w.range) + '</b></span>');
+      return '<article class="nx166-card" data-arc-weapon="' + esc(w.name) + '" role="button" tabindex="0" aria-label="' + esc(ko) + ' 상세 보기">'
+        + '<div class="nx166-whead">'
+        + '<span class="nx166-wthumb" data-arc-slug="' + esc(slug) + '" data-l="' + esc(ko.charAt(0)) + '">' + imgHtml + '</span>'
+        + '<div class="nx166-wmeta"><b>' + esc(ko) + '</b><span class="nx166-en">' + esc(w.name) + ' · ' + esc(w.cls) + '</span>'
+        + '<div class="nx166-wtiers"><span class="nx166-tbadge ' + tierCls(w.pve) + '">PvE ' + esc(w.pve) + '</span>'
+        + '<span class="nx166-tbadge ' + tierCls(w.pvp) + '">PvP ' + esc(w.pvp) + '</span></div></div></div>'
+        + '<div class="nx166-wpills">' + pills.join("") + '</div></article>';
     }).join("");
     return '<section class="nx166" data-167b="arc-weapons" aria-label="무기 핵심 지표">' +
-      '<div class="nx166-head"><h2>무기 핵심 지표</h2></div>' +
-      '<div class="nx166-grid">' + cards + "</div>" +
+      '<div class="nx166-head"><h2>무기 핵심 지표</h2><span class="nx166-subhint">카드 클릭 → 상세 파츠·스펙</span></div>' +
+      '<div class="nx166-grid nx166-wgrid">' + cards + "</div>" +
       '<p class="nx166-src">패치 2.11.0 · 2026-12-27 교차 확인 · 출처가 갈리거나 확인 안 된 지표는 숨김 · ' +
       '<a href="https://arcraiders.wiki/wiki/Weapons" target="_blank" rel="noopener nofollow">원본</a></p></section>';
+  }
+  function hydrateDeferredIcons() {
+    if (typeof document === "undefined" || typeof window === "undefined") return;
+    if (window.POKEMON_ICONS) {
+      document.querySelectorAll(".nx166-pthumb[data-poke-key]").forEach(function (el) {
+        if (el.querySelector("img")) return;
+        var key = el.getAttribute("data-poke-key");
+        var uri = key && window.POKEMON_ICONS[key];
+        if (uri) el.innerHTML = '<img src="' + uri + '" alt="" width="48" height="48" loading="lazy" decoding="async">';
+      });
+    }
+    if (window.ARC_WEAPON_ICONS) {
+      document.querySelectorAll(".nx166-wthumb[data-arc-slug]").forEach(function (el) {
+        if (el.querySelector("img")) return;
+        var slug = el.getAttribute("data-arc-slug");
+        var uri = slug && window.ARC_WEAPON_ICONS[slug];
+        if (uri) el.innerHTML = '<img src="' + uri + '" alt="" width="76" height="38" loading="lazy" decoding="async">';
+      });
+    }
   }
   function mount() {
     var game = document.documentElement.getAttribute("data-nxs-game") || "";
@@ -81,12 +167,31 @@
     var slot = host.querySelector("[data-nx166-slot]");
     if (slot && slot.parentNode) slot.parentNode.replaceChild(wrap.firstChild, slot);
     else host.appendChild(wrap.firstChild);
+    hydrateDeferredIcons();
     var sel = document.getElementById("nx166-deck");
     if (sel) sel.addEventListener("change", function () {
       var d = DATA.tft[Number(sel.value)] || DATA.tft[0];
       document.getElementById("nx166-deck-body").innerHTML = tftDeckHtml(d);
       document.getElementById("nx166-src-link").href = d.url;
     });
+    if (game === "arc-raiders") {
+      var sec = document.querySelector('[data-167b="arc-weapons"]');
+      if (sec) {
+        var openArc = function (card) {
+          var nm = card && card.getAttribute("data-arc-weapon");
+          if (nm && typeof window.openDetail === "function") window.openDetail(nm);
+        };
+        sec.addEventListener("click", function (e) {
+          var card = e.target && e.target.closest && e.target.closest("[data-arc-weapon]");
+          if (card) openArc(card);
+        });
+        sec.addEventListener("keydown", function (e) {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          var card = e.target && e.target.closest && e.target.closest("[data-arc-weapon]");
+          if (card) { e.preventDefault(); openArc(card); }
+        });
+      }
+    }
   }
   if (typeof document !== "undefined") {
     /* 183-B: 슬롯이 이미 파싱됐으면 DCL을 기다리지 않고 즉시 마운트한다
@@ -95,6 +200,8 @@
     if (document.querySelector("[data-nx166-slot]")) mount();
     else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
     else mount();
+    document.addEventListener("DOMContentLoaded", hydrateDeferredIcons);
+    if (typeof window !== "undefined") window.addEventListener("load", hydrateDeferredIcons);
   }
   if (typeof module !== "undefined" && module.exports) {
     module.exports = { DATA: DATA, tftHtml: tftHtml, tftDeckHtml: tftDeckHtml, pokemonHtml: pokemonHtml, arcHtml: arcHtml };

@@ -1,43 +1,69 @@
 /* 164~165-B: 패치 3줄 요약 · LoL 카운터 TOP3 · 실버 육성 빌드 요약.
-   밝고 깔끔하게, 정보 투머치 금지. 토큰은 nexa-chrome.css --nx-* 를 쓴다. */
+   허브 네이티브 테마 토큰 + 실제 초상화·시각 막대. */
 .nx164{display:grid;gap:12px;margin:12px auto;max-width:1080px;padding:0 12px;box-sizing:border-box}
 .nx164 *{box-sizing:border-box}
-.nx164-card{background:var(--nx-surface,#fff);border:1px solid var(--nx-border,#e3e8f2);
-  border-radius:14px;padding:14px 16px;color:var(--nx-text,#1a2233)}
+.nx164-card{background:var(--panel,var(--surface,var(--nx-surface,#fff)));border:1px solid var(--line,var(--nx-border,#e3e8f2));
+  border-radius:14px;padding:15px 16px;color:var(--text,var(--nx-text,#1a2233))}
 .nx164-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.nx164-head h2{font-size:17px;margin:0;line-height:1.3}
-.nx164-badge{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;
-  background:var(--nx-accent-soft,#ffeef4);color:var(--nx-accent,#c9184a);white-space:nowrap}
-.nx164-lines{margin:10px 0 0;padding-left:20px;display:grid;gap:6px}
-.nx164-lines li{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
-.nx164-src{margin:10px 0 0;font-size:11.5px;color:var(--nx-muted,#667085);line-height:1.5;overflow-wrap:anywhere}
+.nx164-head h2{font-size:16.5px;margin:0;line-height:1.3;font-weight:800;letter-spacing:-.02em}
+.nx164-badge{font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;
+  background:var(--gold-soft,var(--nx-accent-soft,#ffeef4));color:var(--gold-2,var(--nx-accent,#c9184a));white-space:nowrap}
+.nx164-lines{margin:10px 0 0;padding-left:0;list-style:none;display:grid;gap:7px;counter-reset:nxpatch}
+.nx164-lines li{counter-increment:nxpatch;display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start;font-size:13px;line-height:1.55;overflow-wrap:anywhere;color:var(--text-2,var(--nx-text,#334155))}
+.nx164-lines li::before{content:counter(nxpatch);display:grid;place-items:center;width:20px;height:20px;margin-top:1px;border-radius:50%;background:var(--panel-3,var(--nx-surface-muted,#eef2f7));color:var(--text,var(--nx-text,#1a2233));font-size:11.5px;font-weight:900}
+.nx164-src{margin:10px 0 0;font-size:11.5px;color:var(--text-3,var(--nx-muted,#667085));line-height:1.5;overflow-wrap:anywhere}
 .nx164-src a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-.nx164-select{min-height:44px;max-width:100%;font-size:14px;font-weight:700;
-  border:1px solid var(--nx-border,#e3e8f2);border-radius:10px;padding:6px 10px;
-  background:var(--nx-surface,#fff);color:var(--nx-text,#1a2233)}
-.nx164-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:10px}
-.nx164-col h3{font-size:13px;margin:0 0 6px}
-.nx164-hard h3{color:var(--nx-down,#d92d20)}
-.nx164-easy h3{color:var(--nx-up,#067647)}
-.nx164-rows{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.nx164-rows li{display:flex;align-items:baseline;gap:8px;font-size:14px;
-  padding:7px 10px;border-radius:10px;background:var(--nx-surface-muted,#f6f8fc);min-width:0}
-.nx164-name{font-weight:700;overflow-wrap:anywhere}
-.nx164-wr{margin-left:auto;font-weight:800;white-space:nowrap}
-.nx164-hard .nx164-wr{color:var(--nx-down,#d92d20)}
-.nx164-easy .nx164-wr{color:var(--nx-up,#067647)}
-.nx164-games{font-size:11.5px;color:var(--nx-muted,#667085);white-space:nowrap}
-.nx164-build{display:grid;gap:4px;margin-top:10px}
-.nx164-brow{display:flex;gap:10px;font-size:14px;padding:7px 10px;border-radius:10px;
-  background:var(--nx-surface-muted,#f6f8fc);min-width:0}
-.nx164-blabel{flex:0 0 92px;font-weight:800;color:var(--nx-muted,#667085)}
-.nx164-bval{overflow-wrap:anywhere;line-height:1.5}
+.nx164-select{min-height:44px;max-width:100%;font-size:13.5px;font-weight:700;
+  border:1px solid var(--line-2,var(--nx-border,#e3e8f2));border-radius:10px;padding:6px 10px;
+  background:var(--panel-2,var(--nx-surface,#fff));color:var(--text,var(--nx-text,#1a2233))}
+/* LoL Counter TOP3 portraits + winrate bars */
+.nx164-ctitle,.nx164-sphead{display:flex;align-items:center;gap:10px;min-width:0}
+.nx164-ctext,.nx164-sptext{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nx164-lane,.nx164-spname{font-size:12px;font-weight:700;color:var(--text-2,var(--nx-muted,#667085))}
+.nx164-pico{position:relative;flex:none;width:32px;height:32px;border-radius:8px;overflow:hidden;border:1px solid var(--line-2,var(--nx-border,#d8dee9));background:var(--panel-3,var(--nx-surface-muted,#e8edf5));display:grid;place-items:center}
+.nx164-pico.is-lg{width:40px;height:40px;border-radius:10px}
+.nx164-pico::before{content:attr(data-l);position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--text-3,#667085)}
+.nx164-pico img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block}
+.nx164-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.nx164-col h3{font-size:13px;font-weight:800;margin:0 0 6px}
+.nx164-hard h3{color:#e05252}
+.nx164-easy h3{color:#17a368}
+.nx164-rows{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.nx164-rows li{display:flex;align-items:center;gap:10px;font-size:13.5px;
+  padding:8px 10px;border-radius:10px;background:var(--panel-2,var(--nx-surface-muted,#f6f8fc));border:1px solid var(--line,transparent);min-width:0}
+.nx164-rinfo{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
+.nx164-rtop{display:flex;align-items:baseline;gap:6px;min-width:0}
+.nx164-name{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx164-wr{margin-left:auto;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nx164-hard .nx164-wr{color:#e05252}
+.nx164-easy .nx164-wr{color:#17a368}
+.nx164-games{font-size:11.5px;color:var(--text-3,var(--nx-muted,#667085));white-space:nowrap}
+.nx164-bar{display:block;height:4px;border-radius:999px;background:var(--panel-3,rgba(127,127,160,.2));overflow:hidden}
+.nx164-bar i{display:block;height:100%;border-radius:999px}
+.nx164-hard .nx164-bar i{background:#e05252}
+.nx164-easy .nx164-bar i{background:#17a368}
+/* Silver Palace portrait + Korean stat priority chips */
+.nx164-spico{position:relative;flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;border:2px solid var(--line-2,#8a94a6);background:var(--panel-3,var(--nx-surface-muted,#e8edf5));display:grid;place-items:center}
+.nx164-spico.r5{border-color:#d8b46c;box-shadow:0 0 12px -4px rgba(216,180,108,.65)}
+.nx164-spico.r4{border-color:#a78bfa;box-shadow:0 0 12px -4px rgba(167,139,250,.55)}
+.nx164-spico::before{content:attr(data-l);position:absolute;inset:0;display:grid;place-items:center;font-size:17px;font-weight:900;color:var(--text-3,#667085)}
+.nx164-spico img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover;object-position:50% 6%;display:block}
+.nx164-build{display:grid;gap:6px;margin-top:12px}
+.nx164-brow{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:8px 10px;border-radius:10px;
+  background:var(--panel-2,var(--nx-surface-muted,#f6f8fc));border:1px solid var(--line,transparent);min-width:0}
+.nx164-blabel{flex:0 0 92px;font-size:12.5px;font-weight:800;color:var(--text-3,var(--nx-muted,#667085))}
+.nx164-bval{font-weight:700;overflow-wrap:anywhere;line-height:1.45}
+.nx164-pills{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}
+.nx164-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 4px;border-radius:999px;background:var(--panel-3,rgba(127,127,160,.14));font-size:12px;font-weight:700;color:var(--text,inherit)}
+.nx164-pill em{font-style:normal;display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--gold-soft,rgba(200,170,110,.22));color:var(--gold-2,var(--nx-accent,#8a6520));font-size:11.5px;font-weight:900}
+.nx164-sep{font-size:12px;font-weight:800;color:var(--text-3,#7a8499)}
 @media (max-width:560px){
   .nx164{padding:0 8px;margin:10px auto}
   .nx164-card{padding:12px}
   .nx164-cols{grid-template-columns:minmax(0,1fr)}
   .nx164-select{flex:1 1 160px}
-  .nx164-blabel{flex-basis:84px}
+  .nx164-brow{flex-direction:column;align-items:flex-start;gap:4px}
+  .nx164-blabel{flex-basis:auto}
 }
 
 /* 188-B: 177-B CLS 예약(앵커 margin-top, 카드 주입 시 해제) 제거.
