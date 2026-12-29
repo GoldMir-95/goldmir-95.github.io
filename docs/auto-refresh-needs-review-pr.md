@@ -85,7 +85,7 @@ AGENTS.md 규칙 10(워크플로 수정은 정확한 diff 승인 후)에 따라,
           BRANCH="auto/review-$FP"
           TITLE="[auto] 데이터 검토 필요"
           if [ "$URGENT" -gt 0 ]; then TITLE="[auto][긴급 $URGENT] 데이터 검토 필요"; fi
-          EXISTING=$(gh pr list --base integration/026-home-tools --head "$BRANCH" \
+          EXISTING=$(gh pr list --base source --head "$BRANCH" \
             --state open --json number,title --jq '.[0] // empty')
           if [ -n "$EXISTING" ]; then
             NUM=$(echo "$EXISTING" | jq -r .number)
@@ -97,7 +97,7 @@ AGENTS.md 규칙 10(워크플로 수정은 정확한 diff 승인 후)에 따라,
             exit 0
           fi
           # fingerprint가 바뀐 경우 옛 검토 PR은 새 PR로 대체한다
-          gh pr list --base integration/026-home-tools --state open \
+          gh pr list --base source --state open \
             --json number,headRefName \
             --jq '.[] | select(.headRefName | startswith("auto/review-")) | .number' \
           | while read -r n; do
@@ -113,7 +113,7 @@ AGENTS.md 규칙 10(워크플로 수정은 정확한 diff 승인 후)에 따라,
           git add reports/auto-refresh.md
           git commit -m "[auto] data review needed ($FP)"
           git push origin "$BRANCH"
-          gh pr create --base integration/026-home-tools --head "$BRANCH" \
+          gh pr create --base source --head "$BRANCH" \
             --title "$TITLE" --body-file reports/auto-refresh.md
       - name: Close superseded review PRs (changed run carries warnings)
         if: steps.refresh.outputs.CHANGED == '1'
@@ -121,7 +121,7 @@ AGENTS.md 규칙 10(워크플로 수정은 정확한 diff 승인 후)에 따라,
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh pr list --base integration/026-home-tools --state open \
+          gh pr list --base source --state open \
             --json number,headRefName \
             --jq '.[] | select(.headRefName | startswith("auto/review-")) | .number' \
           | while read -r n; do
@@ -133,7 +133,7 @@ AGENTS.md 규칙 10(워크플로 수정은 정확한 diff 승인 후)에 따라,
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh pr list --base integration/026-home-tools --state open \
+          gh pr list --base source --state open \
             --json number,headRefName \
             --jq '.[] | select(.headRefName | startswith("auto/review-")) | .number' \
           | while read -r n; do

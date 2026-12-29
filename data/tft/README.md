@@ -11,6 +11,7 @@ data/tft/
   sources/
     ddragon_16.24.1.json           Data Dragon 16.24.1 ko_KR 발췌(tft-champion 93 · champion id 173 · tft-item 170 · tft-trait 50종)  # 211-A: 94→93 정정
     opgg_comps_2026-12-26.json     OP.GG TFT 추천 조합 파싱 스냅샷(조합 45개·4지표·3성·유닛·특성)
+    opgg_comps_2026-12-29.json     (212-A) OP.GG 라이브 재수집 스냅샷(패치 19.2b·조합 44개) — viego `안무가` count=2 재확인 근거(로스터 8/8)
     link_audit_2026-12-26.json     아이콘 URL 전수 실측 HTTP 검사 결과(120개 URL = 유닛 55 + 아이템 44 + 시너지 21 · 200 OK 120 · 깨짐 0)
 ```
 
@@ -57,7 +58,7 @@ data/tft/
 - `cost` 는 Data Dragon `tft-champion.json` 의 `cost` 그대로. 세트 19 는 5코스트 19종 + **7코스트 4종(스미치·라칸·소나·내셔 남작)** 이 공식 값(1~5·7만 허용).
 - `star` 는 OP.GG 3성 표시(`★★★`) → 3(`star_source=opgg-3star`), 그 밖은 최종 보드 관례상 2(`default-2star`). 매칭이 `low` 인 덱은 허브 기존 3성 표시를 유지(`hub-3star`).
 - `icon` 은 일반 챔피언이면 `img/champion/<champion_id>.png`, TFT 전용 유닛이면 `img/tft-champion/<icon>.png`.
-- (133-A) 시너지 `traits_meta[].short_label` 은 `count` 있으면 `f"{count}{name}"`(예: `4전쟁기계`, `3비치 팝`), `count=null` 이면 `name` 그대로. `count` 는 매칭된 OP.GG 조합 특성 표기(`4 전쟁기계`)에서만 가져오고, 표기가 없는 로컬 특성 2건(`qiyana` 일류 비트 · `viego` 안무가)은 `count=null`·`count_source=none` 으로 둔다. `provisional` 은 덱 신뢰도 `low`(`qiyana`)면 전 항목 `true`.
+- (133-A) 시너지 `traits_meta[].short_label` 은 `count` 있으면 `f"{count}{name}"`(예: `4전쟁기계`, `3비치 팝`), `count=null` 이면 `name` 그대로. `count` 는 매칭된 OP.GG 조합 특성 표기(`4 전쟁기계`)에서만 가져오고, 표기가 없는 로컬 특성 1건(`qiyana` 일류 비트)은 `count=null`·`count_source=none` 으로 둔다. `viego` 안무가는 2026-12-29 OP.GG 라이브 재확인(`2 안무가`, 같은 조합 id·로스터 8/8)으로 `count=2` 로 갱신했다. `provisional` 은 덱 신뢰도 `low`(`qiyana`)면 전 항목 `true`.
 - (133-A) 아이콘은 Data Dragon `tft-trait.json` 공식 값만 쓴다. 없는 시너지는 `icon_url: null`+`icon_source: none` — 가짜 URL 금지.
 - `tier` 는 `avg_place < 4.30 → S` 규칙(2026-12-20 스냅샷과 같은 규칙, S 5 · A 6).
 
@@ -82,4 +83,4 @@ python3 scripts/sync_tft_meta.py --check             # 오프라인 검증(허�
 - `pos`/`pos_estimated`: 기존 허브 배치 보존(출처 미확인 칸은 `pos_estimated=true`).
 - `items`: 허브 편집 목록 보존(OP.GG 표시에는 `펜타킬 상징` 같은 상징 엠블럼이 섞여 있어 덮어쓰지 않음).
 - `qiyana`: OP.GG `무법자 키아나 리롤` 과 로스터 4/8 일치(`low`) — 로컬 `True Damage 키아나 리롤` 변형이라 OP.GG 수치를 잠정 적용. `traits_meta[*].provisional=true`.
-- (133-A) 시너지 개수 `traits_meta[].count` 는 매칭된 OP.GG 조합 특성 표기에서 가져온 값 — 조합에 없는 `qiyana` 일류 비트 · `viego` 안무가는 `count=null`(짧은 라벨은 이름 폴백). 시너지 매핑·연동 명세는 `docs/133a-tft-trait-ssot.md`.
+- (133-A) 시너지 개수 `traits_meta[].count` 는 매칭된 OP.GG 조합 특성 표기에서 가져온 값 — 조합에 없는 `qiyana` 일류 비트는 `count=null`(짧은 라벨은 이름 폴백). `viego` 안무가는 2026-12-29 라이브 OP.GG(같은 조합 id, 로스터 8/8·`2 안무가`)로 `count=2` 확인 완료(`meta.audit.traits_count_reverified`). 시너지 매핑·연동 명세는 `docs/133a-tft-trait-ssot.md`.

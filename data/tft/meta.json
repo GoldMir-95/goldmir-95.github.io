@@ -1504,9 +1504,9 @@
           "icon": "DA_Choreographer19.png",
           "icon_url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-trait/DA_Choreographer19.png",
           "icon_source": "ddragon-tft-trait",
-          "count": null,
-          "count_source": "none",
-          "short_label": "안무가",
+          "count": 2,
+          "count_source": "opgg-comp",
+          "short_label": "2안무가",
           "provisional": false
         },
         {
@@ -1534,8 +1534,8 @@
         "comp_id": "b5b937b4790ea707493a42a612d7f09a",
         "comp_name": "학살자 비에고 리롤",
         "match": {
-          "roster_overlap": "7/8",
-          "jaccard": 0.875,
+          "roster_overlap": "8/8",
+          "jaccard": 1.0,
           "carry_first": true,
           "confidence": "high",
           "provisional": false
@@ -3515,8 +3515,7 @@
       "items: 허브 편집 목록(OP.GG 표시에는 상징 엠블럼이 섞여 있어 덮어쓰지 않음)",
       "traits_meta.count: 매칭된 OP.GG 조합의 특성 표기('4 전쟁기계')에서 개수를 가져옴 — 조합에 표기가 없는 로컬 특성은 count=null, short_label 은 이름 폴백",
       "qiyana: OP.GG '무법자 키아나 리롤' 와 로스터 4/8 일치(jaccard 0.364) — 신뢰도 low, OP.GG 수치를 잠정 적용. 로컬 보드는 별도 변형이며 사람 판단 필요",
-      "qiyana: 시너지 '일류 비트' 은 매칭된 OP.GG 조합에 표기가 없어 개수 미확인(count=null) — 짧은 라벨은 이름 그대로 사용",
-      "viego: 시너지 '안무가' 은 매칭된 OP.GG 조합에 표기가 없어 개수 미확인(count=null) — 짧은 라벨은 이름 그대로 사용"
+      "qiyana: 시너지 '일류 비트' 은 매칭된 OP.GG 조합에 표기가 없어 개수 미확인(count=null) — 짧은 라벨은 이름 그대로 사용"
     ],
     "traits": {
       "source": "Data Dragon 16.24.1 tft-trait.json (ko_KR)",
@@ -3633,6 +3632,14 @@
         ],
         "note": "PR #305 병합 시 status=unverified 항목(빌드업 11 · 회전초밥 9)은 확정 수치처럼 표기하지 말 것. 2026-12-28 기준 source 미병합이라 화면 노출 없음."
       }
+    },
+    "traits_count_reverified": {
+      "date": "2026-12-29",
+      "source": "data/tft/sources/opgg_comps_2026-12-29.json",
+      "note": "OP.GG 라이브(패치 19.2b, 플래티넘+, 최근 3일) 재확인 — viego: comp b5b937b4790ea707493a42a612d7f09a '학살자 비에고 리롤' 특성 표기 '2 안무가' · 라이브 로스터 8/8(가렌 포함) 일치 → 안무가 count=2. qiyana: 키아나 포함 OP.GG 조합 1개(무법자 키아나, comp 4852cfb8…)뿐이며 '일류 비트' 표기 없음 → confidence low·provisional 유지, 일류 비트 count=null 유지",
+      "unchanged": [
+        "qiyana: confidence low / provisional true / 일류 비트 count=null"
+      ]
     }
   },
   "diff": {

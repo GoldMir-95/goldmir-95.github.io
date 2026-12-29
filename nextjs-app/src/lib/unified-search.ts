@@ -11,6 +11,7 @@
  *   · LoL 챔피언          data/lol/solo-snapshot.json                    champions[]
  *   · LoL 듀오            data/lol/duo-synergy.json                    duos[]   (기준 source 에 없으면 [])
  *   · TFT 메타 덱         data/tft/meta.json                            decks[]
+ *   · TFT 아이템          data/tft/items.json                            components[](재료 8) · items[](완성템 36) — 212-A
  *   · 쿠폰                data/generated/home-alerts-banner.json         sections.coupons_*
  *   · 도구 15종           data/tool-pages.json                          tools[] (status=published)
  *
@@ -41,6 +42,7 @@ export const UNIFIED_TYPES = [
   "champion",
   "duo",
   "deck",
+  "item",
   "mission",
   "character",
   "coupon",
@@ -76,6 +78,7 @@ export const UNIFIED_TYPE_LABELS: Record<UnifiedType, string> = {
   champion: "LoL 챔피언",
   duo: "LoL 듀오",
   deck: "TFT 메타 덱",
+  item: "TFT 아이템",
   mission: "실버 팰리스 임무",
   character: "실버 팰리스 캐릭터",
   coupon: "쿠폰",
@@ -491,6 +494,11 @@ export interface UnifiedDatasets {
   /** data/tft/meta.json → decks[] */
   tftDecks: Record<string, unknown>[];
   tftDecksPatch: string | null;
+  /** data/tft/items.json → components[](재료 8종) */
+  tftItemComponents: Record<string, unknown>[];
+  /** data/tft/items.json → items[](완성템 36종) */
+  tftItems: Record<string, unknown>[];
+  tftItemsPatch: string | null;
   /** data/generated/home-alerts-banner.json → sections.coupons_* (실제 수록분만) */
   coupons: Record<string, unknown>[];
   couponsActiveTotal: number | null;
@@ -505,6 +513,7 @@ export const UNIFIED_DATA_FILES = {
   lolChampions: "lol/solo-snapshot.json",
   lolDuos: "lol/duo-synergy.json",
   tftDecks: "tft/meta.json",
+  tftItems: "tft/items.json",
   coupons: "generated/home-alerts-banner.json",
   tools: "tool-pages.json",
 } as const;
@@ -516,6 +525,7 @@ export type UnifiedSourceKey =
   | "lol-champions"
   | "lol-duos"
   | "tft-decks"
+  | "tft-items"
   | "coupons"
   | "tools";
 
@@ -787,6 +797,115 @@ export function buildTftDeckItems(
   return items;
 }
 
+/** 별칭 목록 — 제목과 같은 값·빈 값은 뺀다. 초성-only 값(예 "ㅇㄴ" = 여눈)은 별칭 초성으로 직접 적중하도록 남긴다. */
+function tftItemAliases(values: readonly unknown[], title: string): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const titleKey = compact(title);
+  for (const raw of values) {
+    const text = safeText(raw).trim();
+    if (!text) continue;
+    const key = compact(text);
+    if (!key || key === titleKey) continue;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(text);
+  }
+  return out;
+}
+
+/**
+ * items.json `initials`(정식명·별칭 초성 후보) 중 jamo-only 값만 별칭으로 옮긴다.
+ * 211-A 조회 규약(① search 정확 → ② name_initials → ③ initials)을 통합검색의 정확 일치로 그대로 반영한다.
+ * 예: 여신의 눈물 "ㅇㄴ"(여눈 별칭 초성) · B.F. 대검 "ㄷㄱ"(대검) · 죽음의 검 "ㅈㅇㅇㄱ".
+ */
+function tftInitialAliases(node: Record<string, unknown>): string[] {
+  const out: string[] = [];
+  for (const raw of asStringArray(node.initials)) {
+    const key = compact(raw);
+    if (!key || !JAMO_ONLY.test(key)) continue;
+    out.push(raw);
+  }
+  return out;
+}
+
+/**
+ * TFT 아이템(data/tft/items.json components[](8)·items[](36), 211-A SSOT) → 통합 검색 아이템.
+ *   · 재료 8종  — href /tft/#tab-items/matrix (조합표에서 이 재료가 행·열로 보인다)
+ *   · 완성템 36 — href /tft/#item-<hub_key> (허브 기존 딥링크 — 해당 조합을 계산기에 담아 연다)
+ *   · 별칭은 items.json 의 aliases · search(정규화 키) · initials 중 초성 전용 값(ㅇㄴ·ㄷㄱ·ㅈㅇㅇㄱ 등)을 쓴다.
+ *     초성은 엔진이 제목·별칭에서 계산하고, 여기에 초성 전용 별칭을 더해 짧은 약칭 초성이 제목 초성에 묻히지 않게 한다.
+ */
+export function buildTftItemSearchItems(
+  components: readonly Record<string, unknown>[],
+  items: readonly Record<string, unknown>[],
+  patch: string | null = null,
+): UnifiedItem[] {
+  const out: UnifiedItem[] = [];
+  const componentNames = new Map<string, string>();
+  for (const c of components) {
+    const key = asString(c.key);
+    const name = asString(c.name);
+    if (key && name) componentNames.set(key, name);
+  }
+  for (const c of components) {
+    const id = asString(c.id);
+    const name = asString(c.name);
+    if (!id || !name) continue;
+    const key = asString(c.key);
+    const slug = asString(c.slug);
+    const stat = asString(c.stat);
+    const builds = asStringArray(c.builds);
+    const subtitle = clip(joinParts([stat, builds.length ? `완성템 ${builds.length}종` : ""]));
+    out.push({
+      id: `tft:item:${id}`,
+      game: "tft",
+      type: "item",
+      title: name,
+      subtitle,
+      aliases: tftItemAliases(
+        [key, slug, id, ...asStringArray(c.aliases), ...asStringArray(c.search), ...tftInitialAliases(c)],
+        name,
+      ),
+      href: "/tft/#tab-items/matrix",
+      hub: "tft",
+      meta: { tft_item_kind: "component", key: key || null, item_id: id, slug: slug || null, patch: patch || null },
+    });
+  }
+  for (const it of items) {
+    const id = asString(it.id);
+    const name = asString(it.name);
+    if (!id || !name) continue;
+    const hubKey = asString(it.hub_key);
+    const parts = asStringArray(it.components).map((k) => componentNames.get(k) ?? k);
+    const decks = asStringArray(it.decks);
+    const subtitle = clip(joinParts([parts.join(" + "), decks.length ? `메타 덱 ${decks.length}곳` : ""]));
+    out.push({
+      id: `tft:item:${id}`,
+      game: "tft",
+      type: "item",
+      title: name,
+      subtitle,
+      aliases: tftItemAliases(
+        [hubKey, id, ...asStringArray(it.aliases), ...asStringArray(it.search), ...tftInitialAliases(it)],
+        name,
+      ),
+      href: hubKey ? `/tft/#item-${encodeURIComponent(hubKey)}` : "/tft/#tab-items/list",
+      hub: "tft",
+      meta: {
+        tft_item_kind: "completed",
+        item_id: id,
+        hub_key: hubKey || null,
+        components: parts.join(" + ") || null,
+        decks: decks.length,
+        use_count: asNumber(it.use_count),
+        patch: patch || null,
+      },
+    });
+  }
+  return out;
+}
+
 /** 쿠폰(data/generated/home-alerts-banner.json sections.coupons_*) → 통합 검색 아이템. */
 export function buildCouponItems(coupons: readonly Record<string, unknown>[]): UnifiedItem[] {
   const items: UnifiedItem[] = [];
@@ -852,6 +971,7 @@ export function unifiedDatasetsToItems(datasets: UnifiedDatasets): UnifiedItem[]
     ...buildLolChampionItems(datasets.lolChampions, datasets.lolChampionsPatch),
     ...buildLolDuoItems(datasets.lolDuos),
     ...buildTftDeckItems(datasets.tftDecks, datasets.tftDecksPatch),
+    ...buildTftItemSearchItems(datasets.tftItemComponents, datasets.tftItems, datasets.tftItemsPatch),
     ...buildSilverPalaceMissionItems(datasets.silverPalaceMissions),
     ...buildSilverPalaceCharacterItems(
       datasets.silverPalaceCharacters,
@@ -874,6 +994,9 @@ export function emptyUnifiedDatasets(): UnifiedDatasets {
     lolDuos: [],
     tftDecks: [],
     tftDecksPatch: null,
+    tftItemComponents: [],
+    tftItems: [],
+    tftItemsPatch: null,
     coupons: [],
     couponsActiveTotal: null,
     tools: [],
@@ -1118,6 +1241,29 @@ export async function loadUnifiedDatasets(
       datasets.tftDecksPatch = asString(root.patch_version) || null;
     }
     sources.push(sourceStatus("tft-decks", rel, read, decks.length));
+  }
+
+  // 6b) TFT 아이템 — data/tft/items.json (211-A SSOT · 재료 8 + 완성템 36)
+  {
+    const rel = UNIFIED_DATA_FILES.tftItems;
+    const read = await readSource("tft-items", rel);
+    const root = read.status === "ok" ? asRecord(read.value) : null;
+    const components = root ? asRecordArray(root.components) : [];
+    const items = root ? asRecordArray(root.items) : [];
+    if (read.status === "ok" && root && Array.isArray(root.components) && Array.isArray(root.items)) {
+      datasets.tftItemComponents = components;
+      datasets.tftItems = items;
+      datasets.tftItemsPatch = asString(root.patch_version) || null;
+    }
+    sources.push(
+      sourceStatus(
+        "tft-items",
+        rel,
+        read,
+        components.length + items.length,
+        read.status === "missing" ? "data/tft/items.json 미수록 — 빈 배열 폴백" : undefined,
+      ),
+    );
   }
 
   // 7) 쿠폰 — home-alerts-banner.json sections.coupons_* 에 실제로 수록된 항목만
