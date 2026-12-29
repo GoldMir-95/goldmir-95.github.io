@@ -257,6 +257,11 @@
           "type": "string",
           "minLength": 1
         },
+        "ko": {
+          "type": "string",
+          "minLength": 1,
+          "description": "공식/인게임 한글명(허브 arc[].ko · 217-B 추가). #380+#379 통합 시 ARC1 0 유지를 위해 허용."
+        },
         "k": {
           "type": "string",
           "minLength": 1
