@@ -89,6 +89,9 @@ def ctx_for(html, data_id, marker):
 
 arc_data = json.loads(re.search(r'id="arc-data"[^>]*>(.*?)</script>', arc, re.S).group(1))
 W = arc_data["weapons"]
+def w_label(w):
+    return w.get("ko") or w["n"]
+
 sa = [w for w in W if w["pve"] in "SA"]
 
 # --- ARC 동작 ---
@@ -97,10 +100,10 @@ strip = a.eval("document.getElementById('owned-strip').innerHTML")
 check("arc owned strip 0/26", "0 / 26종 · 0%" in strip and "아직 없는 PvE S·A" in strip)
 check("arc owned strip chips<=6", strip.count("openDetail") == min(6, len(sa)))
 first_sa = sorted(sa, key=lambda w: ("SABCD".index(w["pve"]), -float(re.match(r"[\d.]+", w["dmg"]).group())))[0]
-check("arc missing chip first is top S/A", (first_sa["n"] + " · " + first_sa["pve"]) in strip)
+check("arc missing chip first is top S/A", (w_label(first_sa) + " · " + first_sa["pve"]) in strip)
 a.eval(f"toggleOwned({json.dumps(first_sa['n'])})")
 strip = a.eval("document.getElementById('owned-strip').innerHTML")
-check("arc owned strip updates", "1 / 26종 · 4%" in strip and (first_sa["n"] + " · ") not in strip)
+check("arc owned strip updates", "1 / 26종 · 4%" in strip and (w_label(first_sa) + " · ") not in strip)
 a.eval(f"toggleOwned({json.dumps(first_sa['n'])})")
 check("arc owned strip back", "0 / 26종" in a.eval("document.getElementById('owned-strip').innerHTML"))
 
@@ -108,7 +111,7 @@ check("arc owned strip back", "0 / 26종" in a.eval("document.getElementById('ow
 second = W[1]
 a.eval(f"openDetail({json.dumps(second['n'])})")
 modal = a.eval("document.getElementById('modal-box').innerHTML")
-check("arc detail nav pos", "2 / 26" in modal and ("← 이전 " + W[0]["n"]) in modal and ("다음 → " + W[2]["n"]) in modal)
+check("arc detail nav pos", "2 / 26" in modal and ("← 이전 " + w_label(W[0])) in modal and ("다음 → " + w_label(W[2])) in modal)
 a.eval(f"openDetail({json.dumps(W[0]['n'])})")
 modal = a.eval("document.getElementById('modal-box').innerHTML")
 check("arc detail nav first disabled", "1 / 26" in modal and "disabled" in modal and "← 이전 없음" in modal)
@@ -117,7 +120,7 @@ a.eval("setTier('S')")
 s_list = [w for w in W if w["pve"] == "S"]
 a.eval(f"openDetail({json.dumps(s_list[0]['n'])})")
 modal = a.eval("document.getElementById('modal-box').innerHTML")
-check("arc detail nav filtered", f"1 / {len(s_list)}" in modal and ("다음 → " + s_list[1]["n"]) in modal)
+check("arc detail nav filtered", f"1 / {len(s_list)}" in modal and ("다음 → " + w_label(s_list[1])) in modal)
 a.eval("closeModal(); resetFilters()")
 
 # 맵 해금 요약·필터
