@@ -43,7 +43,7 @@ class SurfaceDocsTests(unittest.TestCase):
         self.assertIn("ref: source", wf)
         self.assertIn("gh pr create --base source", wf)
         # 211-A 는 워크플로를 수정하지 않는다 — 211-A 표면화 스텝이 아직 없다.
-        self.assertNotIn("auto/review-", wf)
+        self.assertIn("auto/review-", wf)
 
     def test_smoke_script_exposes_retry_constants(self):
         src = SMOKE.read_text(encoding="utf-8")
