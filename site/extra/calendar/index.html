@@ -1455,7 +1455,7 @@
       var nextDay = new Date(endBase.getTime() + 86400000);
       params.push("dates=" + compactDate(startD) + "/" + compactDate(nextDay));
     }
-    params.push("details=" + encodeURIComponent((ev.note || "") + "\n\nNEXA 게임 캘린더 · " + (ev.src || "")));
+    params.push("details=" + encodeURIComponent((ev.note || "") + "\n\nTIERQ 게임 캘린더 · " + (ev.src || "")));
     params.push("location=" + encodeURIComponent(GAMES[ev.g].label));
     if (timed) params.push("ctz=" + encodeURIComponent(TZ));
     return "https://calendar.google.com/calendar/render?" + params.join("&");
@@ -1510,7 +1510,7 @@
         lines.push("DTEND;VALUE=DATE:" + compactDate(endDay));
       }
       lines.push("SUMMARY:" + icsEscape("[게임] " + ev.title));
-      lines.push("DESCRIPTION:" + icsEscape((ev.note || "") + "\n\nNEXA 게임 캘린더" + (ev.src ? " · " + ev.src : "")));
+      lines.push("DESCRIPTION:" + icsEscape((ev.note || "") + "\n\nTIERQ 게임 캘린더" + (ev.src ? " · " + ev.src : "")));
       lines.push("LOCATION:" + icsEscape(GAMES[ev.g] ? GAMES[ev.g].label : ev.g));
       if (ev.src) lines.push("URL:" + ev.src);
       if (withAlarm) {

@@ -105,7 +105,7 @@ def valid_google_link(g: dict) -> bool:
         return False
     if g["action"] != "TEMPLATE" or not g["text"].startswith("[게임] ") or not g["location"]:
         return False
-    if "NEXA 게임 캘린더" not in g["details"]:
+    if "TIERQ 게임 캘린더" not in g["details"]:
         return False
     if "T" in g["dates"]:
         return bool(re.match(r"^\d{8}T\d{6}/\d{8}T\d{6}$", g["dates"])) and g["ctz"] == "Asia/Seoul"
