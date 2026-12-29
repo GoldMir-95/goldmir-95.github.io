@@ -10,8 +10,10 @@ import { GlobalSearchModal, type SearchHit } from "../components/GlobalSearchMod
 import { AnalyticsOptOutToggle } from "../components/AnalyticsOptOutToggle";
 import { isHubSlug, type HubSlug } from "../lib/hub-theme-tokens";
 import { ReportModal, type ReportPayload } from "../components/ReportModal";
+import { SILVER_PALACE_HUB_URL } from "./_external-links";
 
-const HUB_HREF: Record<HubSlug, string> = { tft: "/tft", "silver-palace": "/silver-palace", lol: "/lol" };
+// 207-A: 이 앱(Vercel)에는 /silver-palace 라우트가 없어 GitHub Pages 허브로 보낸다.
+const HUB_HREF: Record<HubSlug, string> = { tft: "/tft", "silver-palace": SILVER_PALACE_HUB_URL, lol: "/lol" };
 
 export function Shell({ children, search = () => [], onReportSubmit, onOptOutChange }: {
   children: ReactNode;
@@ -39,7 +41,12 @@ export function Shell({ children, search = () => [], onReportSubmit, onOptOutCha
           NEXA
         </a>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <HeaderSwitcher hubs={[{ slug: "tft", label: "TFT" }, { slug: "silver-palace", label: "실버 팰리스" }, { slug: "lol", label: "LoL 증바람" }]} current={current} onSelect={(hub) => { if (isHubSlug(hub)) router.push(HUB_HREF[hub]); }} />
+          <HeaderSwitcher hubs={[{ slug: "tft", label: "TFT" }, { slug: "silver-palace", label: "실버 팰리스" }, { slug: "lol", label: "LoL 증바람" }]} current={current} onSelect={(hub) => {
+            if (!isHubSlug(hub)) return;
+            const href = HUB_HREF[hub];
+            if (/^https?:\/\//.test(href)) { window.location.assign(href); return; }
+            router.push(href);
+          }} />
         </div>
         <button type="button" aria-label="전역 검색 열기" onClick={() => setSearchOpen(true)}
           style={{ minHeight: 44, minWidth: 44, borderRadius: 999 }}>

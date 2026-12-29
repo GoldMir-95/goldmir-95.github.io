@@ -2,6 +2,7 @@
 /** 141-B GlobalSearchModal: 전역 검색 모달. 결과는 호출자 주입, 0건이면
  *  onZeroResult 로 3초 제보에 연결. Esc 닫기·aria-modal·자동 포커스·배경 클릭 닫기. */
 import { useEffect, useRef, useState } from "react";
+import { sendSearchEvent } from "./analytics-events";
 
 export interface SearchHit { id: string; title: string; href: string; game: string }
 
@@ -42,9 +43,14 @@ export function GlobalSearchModal({ open, onClose, search, onZeroResult }: {
         display: "grid", placeItems: "start center", padding: 16, zIndex: 50 }}>
       <div style={{ background: "var(--nx-surface)", color: "var(--nx-text)",
         borderRadius: 16, padding: 16, width: "min(560px,100%)", boxSizing: "border-box" }}>
-        <input ref={inputRef} value={query} onChange={(e) => setQuery(e.target.value)}
-          type="search" className="nx141-input" aria-label="검색어"
-          placeholder="게임·공략·쿠폰 검색" />
+        {/* 205-B: 입력 중에는 기록하지 않고, 제출(Enter·검색 버튼) 시에만 1회 전송한다. */}
+        <form onSubmit={(e) => { e.preventDefault(); if (q) sendSearchEvent(q, hits.length); }}
+          style={{ display: "flex", gap: 8 }}>
+          <input ref={inputRef} value={query} onChange={(e) => setQuery(e.target.value)}
+            type="search" className="nx141-input" aria-label="검색어"
+            placeholder="게임·공략·쿠폰 검색" style={{ flex: 1, minWidth: 0 }} />
+          <button type="submit" className="nx141-btn" disabled={!q}>검색</button>
+        </form>
         {q && hits.length === 0 ? (
           <div>
             <p role="status">검색 결과가 없어요.</p>

@@ -193,6 +193,12 @@ def is_production_hostname(host: str) -> bool:
 GA4_CONSENT_KEY = "nexa:analytics:consent"
 GA4_OPTOUT_KEY = "nexa:analytics:optout"
 
+# 207-A: 정적 사이트(GitHub Pages)의 헤더 통합검색 UI(site/static/js/nexa-175-176b.js)가
+# Vercel 통합검색 API(705건 · 8/8 ok)를 부르도록 프로덕션 빌드의 <head> 에 이 meta 를 심습니다.
+# 로컬·미리보기 빌드(--origin localhost 등 운영 호스트 아님)에서는 심지 않아 상대경로+로컬 색인 폴백을 유지합니다.
+SEARCH_API_META_NAME = "nexa-search-api"
+SEARCH_API_PROD_URL = "https://goldmir-95-github-io.vercel.app/api/search/unified"
+
 # 인라인 로더 본문 (092-A) — __HOST__ · __GID__ 를 치환해 씁니다.
 # 기본 빌드(analytics.enabled=false)에서는 이 스니펫 자체가 출력되지 않으므로 배너·버튼도 0개입니다.
 _GA4_LOADER_TEMPLATE = r"""<script>(function(){try{
@@ -200,7 +206,7 @@ window.__NEXA_ANALYTICS_HOST__='__HOST__';window.__NEXA_ANALYTICS_CONFIGURED__=t
 if(location.protocol==='file:'||location.hostname!=='__HOST__')return;
 var n=navigator||{};if(n.doNotTrack==='1'||window.doNotTrack==='1'||n.globalPrivacyControl===true)return;
 var ls=null;try{ls=window.localStorage||null;}catch(e){ls=null;}if(!ls)return;
-var CK='nexa:analytics:consent',OK='nexa:analytics:optout';
+var CK='nexa:analytics:consent',OK='nexa:analytics:optout',DK='nexa:analytics:dismissed';
 var LANG='';try{LANG=String((document.documentElement&&document.documentElement.getAttribute('lang'))||(document.body&&document.body.getAttribute('data-lang'))||'').toLowerCase();}catch(e){}
 var TX=LANG.indexOf('ko')===0?{title:'\ubc29\ubb38 \ud1b5\uacc4 \uc124\uc815',msg:'\uc774 \uc0ac\uc774\ud2b8\ub294 \ud398\uc774\uc9c0 \uc870\ud68c·\ub3c4\uad6c \uc0ac\uc6a9 \uac19\uc740 \uc775\uba85 \uc9d1\uacc4\ub97c \uc704\ud574 Google Analytics\ub97c \uc0ac\uc6a9\ud560 \uc218 \uc788\uc2b5\ub2c8\ub2e4. \ud5c8\uc6a9\ud558\uba74 \ud398\uc774\uc9c0 \uc870\ud68c 1\uac74\uacfc \ub3c4\uad6c \uc0ac\uc6a9 \uac19\uc740 \uc9d1\uacc4 \uc774\ubca4\ud2b8\ub9cc \uc804\uc1a1\ud558\uba70, \uac80\uc0c9\uc5b4·\uc774\uba54\uc77c·\ud398\uc774\uc9c0 \uc8fc\uc18c\uc758 \ucffc\ub9ac·\ud574\uc2dc·\ucc38\uc870 URL\uc740 \ubcf4\ub0b4\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4.',allow:'\ud5c8\uc6a9',deny:'\uac70\ubd80',open:'\ud1b5\uacc4 \uc124\uc815',on:'\ud604\uc7ac: \ud5c8\uc6a9\ub428',off:'\ud604\uc7ac: \uac70\ubd80\ub428',close:'\ub2eb\uae30'}:(LANG.indexOf('zh')===0?{title:'流量統計設定',msg:'本網站可使用 Google Analytics 進行頁面瀏覽與工具使用等匿名彙總統計。允許後僅傳送頁面瀏覽與工具使用等彙總事件，不會傳送搜尋字詞、電子郵件或網址的查詢字串、片段與參照網址。',allow:'允許',deny:'拒絕',open:'統計設定',on:'目前：已允許',off:'目前：已拒絕',close:'關閉'}:{title:'Analytics settings',msg:'This site may use Google Analytics for anonymous aggregate statistics such as page views and tool use. If allowed, only aggregate events are sent; search text, emails, URL query strings, fragments and referrer URLs are not sent.',allow:'Allow',deny:'Decline',open:'Analytics settings',on:'Current: allowed',off:'Current: declined',close:'Close'});
 var PS='position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;max-width:440px;margin:0 auto;background:#17202e;color:#fff;font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:12px 14px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.32);display:flex;flex-direction:column;gap:8px';
@@ -208,18 +214,24 @@ var BS='padding:7px 12px;border:0;border-radius:8px;color:#fff;cursor:pointer;fo
 function get(k){try{return ls.getItem(k);}catch(e){return null;}}
 function set(k,v){try{ls.setItem(k,v);}catch(e){}}
 function del(k){try{ls.removeItem(k);}catch(e){}}
+function sget(k){try{var ss=window.sessionStorage||null;return ss?ss.getItem(k):null;}catch(e){return null;}}
+function sset(k,v){try{var ss=window.sessionStorage||null;if(ss)ss.setItem(k,v);}catch(e){}}
+function sdel(k){try{var ss=window.sessionStorage||null;if(ss)ss.removeItem(k);}catch(e){}if(k===DK)dismissedMem=false;}
+var dismissedMem=false;
+function dismissed(){return dismissedMem||sget(DK)==='1';}
+function dismiss(){dismissedMem=true;sset(DK,'1');render();}
 function state(){if(get(OK)==='1')return 'denied';var c=get(CK);if(c==='granted')return 'granted';if(c==='denied')return 'denied';return 'undecided';}
 function load(){if(window.__NEXA_GA4_LOADED__)return;window.__NEXA_GA4_LOADED__=true;window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};window.gtag('set',{send_page_view:false,page_location:location.origin+location.pathname,page_referrer:''});window.gtag('js',new Date());var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=__GID__';document.head.appendChild(s);window.gtag('config','__GID__',{send_page_view:false});}
 function sendPv(){if(window.__NEXA_PV_FORWARDED__)return;try{if(window.NEXA_ANALYTICS&&typeof window.NEXA_ANALYTICS.onConsentGranted==='function'){window.NEXA_ANALYTICS.onConsentGranted();return;}}catch(e){}window.__NEXA_PV_FORWARDED__=true;if(typeof window.gtag==='function'){var loc='';try{loc=(location.origin||'')+(location.pathname||'/');}catch(e){}var p={page_location:loc,page_referrer:''};if(LANG)p.lang=LANG;window.gtag('event','page_view',p);}}
 function revoke(){window.__NEXA_ANALYTICS_REVOKED__=true;try{if(typeof window.gtag==='function')window.gtag('consent','update',{analytics_storage:'denied'});}catch(e){}}
-function grant(){set(CK,'granted');del(OK);window.__NEXA_ANALYTICS_REVOKED__=false;try{if(window.NEXA_ANALYTICS&&typeof window.NEXA_ANALYTICS.setEnabled==='function'&&!window.NEXA_ANALYTICS.enabled())window.NEXA_ANALYTICS.setEnabled(true);}catch(e){}load();sendPv();render();}
-function deny(){set(CK,'denied');set(OK,'1');revoke();try{if(window.NEXA_ANALYTICS&&typeof window.NEXA_ANALYTICS.setEnabled==='function')window.NEXA_ANALYTICS.setEnabled(false);}catch(e){}render();}
+function grant(){sdel(DK);set(CK,'granted');del(OK);window.__NEXA_ANALYTICS_REVOKED__=false;try{if(window.NEXA_ANALYTICS&&typeof window.NEXA_ANALYTICS.setEnabled==='function'&&!window.NEXA_ANALYTICS.enabled())window.NEXA_ANALYTICS.setEnabled(true);}catch(e){}load();sendPv();render();}
+function deny(){sdel(DK);set(CK,'denied');set(OK,'1');revoke();try{if(window.NEXA_ANALYTICS&&typeof window.NEXA_ANALYTICS.setEnabled==='function')window.NEXA_ANALYTICS.setEnabled(false);}catch(e){}render();}
 function el(tag,style,text){var e=document.createElement(tag);if(style)e.setAttribute('style',style);if(text)e.textContent=text;return e;}
 function on(e,fn){try{e.addEventListener('click',fn,false);}catch(x){}}
 var root=null;
 function clear(){if(root&&root.parentNode){try{root.parentNode.removeChild(root);}catch(e){}}root=null;}
-function panel(st){var box=el('div',PS,'');box.setAttribute('id','nx-consent');box.setAttribute('data-component','AnalyticsOptOutToggle');box.setAttribute('role','region');box.setAttribute('aria-label',TX.title);var p=el('p','margin:0',TX.msg);var row=el('div','display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap','');var a=el('button',BS+';background:#ff2e63',TX.allow);a.setAttribute('id','nx-consent-allow');a.setAttribute('type','button');a.setAttribute('aria-pressed',st==='granted'?'true':'false');on(a,grant);var d=el('button',BS+';background:#3a4658',TX.deny);d.setAttribute('id','nx-consent-deny');d.setAttribute('type','button');d.setAttribute('aria-pressed',st==='denied'?'true':'false');on(d,deny);var c=el('button',BS+';background:transparent;border:1px solid rgba(255,255,255,.35)',TX.close);c.setAttribute('id','nx-consent-close');c.setAttribute('type','button');on(c,render);row.appendChild(a);row.appendChild(d);row.appendChild(c);box.appendChild(p);if(st!=='undecided'){box.appendChild(el('p','margin:0;opacity:.8',st==='granted'?TX.on:TX.off));}box.appendChild(row);return box;}
-function render(){try{clear();var b=document.body;if(!b||typeof document.createElement!=='function')return;var st=state();if(st==='undecided'){root=panel('undecided');b.appendChild(root);return;}var btn=el('button','position:fixed;left:12px;bottom:12px;z-index:2147483000;background:rgba(23,32,46,.78);color:#fff;border:0;border-radius:999px;padding:6px 10px;font:12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;opacity:.75',TX.open);btn.setAttribute('id','nx-consent-open');btn.setAttribute('data-component','AnalyticsOptOutToggle');btn.setAttribute('type','button');on(btn,function(){clear();root=panel(state());try{document.body.appendChild(root);}catch(e){}});root=btn;b.appendChild(btn);}catch(e){}}
+function panel(st){var box=el('div',PS,'');box.setAttribute('id','nx-consent');box.setAttribute('data-component','AnalyticsOptOutToggle');box.setAttribute('role','region');box.setAttribute('aria-label',TX.title);var p=el('p','margin:0',TX.msg);var row=el('div','display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap','');var a=el('button',BS+';background:#ff2e63',TX.allow);a.setAttribute('id','nx-consent-allow');a.setAttribute('type','button');a.setAttribute('aria-pressed',st==='granted'?'true':'false');on(a,grant);var d=el('button',BS+';background:#3a4658',TX.deny);d.setAttribute('id','nx-consent-deny');d.setAttribute('type','button');d.setAttribute('aria-pressed',st==='denied'?'true':'false');on(d,deny);var c=el('button',BS+';background:transparent;border:1px solid rgba(255,255,255,.35)',TX.close);c.setAttribute('id','nx-consent-close');c.setAttribute('type','button');on(c,dismiss);row.appendChild(a);row.appendChild(d);row.appendChild(c);box.appendChild(p);if(st!=='undecided'){box.appendChild(el('p','margin:0;opacity:.8',st==='granted'?TX.on:TX.off));}box.appendChild(row);return box;}
+function render(){try{clear();var b=document.body;if(!b||typeof document.createElement!=='function')return;var st=state();if(st==='undecided'&&!dismissed()){root=panel('undecided');b.appendChild(root);return;}var btn=el('button','position:fixed;left:12px;bottom:12px;z-index:2147483000;background:rgba(23,32,46,.78);color:#fff;border:0;border-radius:999px;padding:6px 10px;font:12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;opacity:.75',TX.open);btn.setAttribute('id','nx-consent-open');btn.setAttribute('data-component','AnalyticsOptOutToggle');btn.setAttribute('type','button');on(btn,function(){clear();root=panel(state());try{document.body.appendChild(root);}catch(e){}});root=btn;b.appendChild(btn);}catch(e){}}
 window.__NEXA_ANALYTICS_CONSENT__={grant:grant,deny:deny,state:state};
 if(state()==='granted')load();
 render();
@@ -2287,6 +2299,7 @@ class Site:
         leftover = re.findall(r"\{\{[A-Za-z_]+\}\}", out)
         if leftover:
             die(f"base.html에 채우지 못한 자리표시자가 있습니다: {sorted(set(leftover))}")
+        out = self.inject_search_api_meta(out)
         return out
 
     # 091-A: 검색엔진 소유확인 메타 — 값이 있을 때만 출력하고 빈값(공백 포함)은 절대 내보내지 않습니다.
@@ -2309,6 +2322,22 @@ class Site:
     def verify_tags(self) -> str:
         return "\n".join(f'<meta name="{name}" content="{esc(value)}">'
                          for name, value in self.verify_meta_items())
+
+    # ---------------- 207-A 통합검색 API meta ---------------- #
+    def search_api_meta(self) -> str:
+        """207-A: 프로덕션(운영 호스트) 빌드에서만 통합검색 API meta 를 돌려줍니다."""
+        if not is_production_hostname(origin_hostname(self.origin)):
+            return ""
+        return f'<meta name="{SEARCH_API_META_NAME}" content="{esc(SEARCH_API_PROD_URL)}">'
+
+    def inject_search_api_meta(self, text: str) -> str:
+        """207-A: <head> 에 통합검색 API meta 를 1회만 심습니다(이미 있으면 그대로)."""
+        if f'name="{SEARCH_API_META_NAME}"' in text:
+            return text
+        tag = self.search_api_meta()
+        if not tag or "</head>" not in text:
+            return text
+        return text.replace("</head>", tag + "\n</head>", 1)
 
     def inject_verify_tags(self, text: str) -> str:
         """base.html 을 쓰지 않는 루트 index·독립 허브 HTML 의 <head>에도 소유확인 메타를 넣습니다(091-A).
@@ -5473,6 +5502,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:#ff2e63;text-deco
 </html>
 """
         root = self.inject_verify_tags(root)
+        root = self.inject_search_api_meta(root)
         self.write("index.html", root)
 
     def build_game_shortcuts(self) -> int:
@@ -7118,6 +7148,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 text = self.extra_social_meta(text, top)
                 text = self.extra_date_modified(text, top)
                 text = self.extra_seo_inject(text, top, lang)
+                text = self.inject_search_api_meta(text)
             if rel.endswith(".html"):
                 text = self.strip_dead_comments_css(text)
                 # 091-A: 소유확인 메타·GA4 로더도 base.html 페이지와 같은 규칙으로 넣습니다.

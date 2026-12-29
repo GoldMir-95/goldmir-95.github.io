@@ -54,6 +54,26 @@ export const UNIFIED_SECURITY_HEADERS: Readonly<Record<string, string>> = {
   "Content-Security-Policy": "default-src 'none'; frame-ancestors 'self'",
 };
 
+// --------------------------------------------------------------------------- 207-A CORS
+/** 207-A: 정적 검색 UI(GitHub Pages)가 이 통합검색을 부를 수 있는 정확한 Origin 화이트리스트 — 와일드카드 금지. */
+export const UNIFIED_CORS_ALLOWED_ORIGINS: readonly string[] = [
+  "https://goldmir-95.github.io",
+  "https://goldmir-95-github-io.vercel.app",
+  "http://localhost:3000",
+];
+export const UNIFIED_CORS_ALLOW_METHODS = "GET, OPTIONS";
+export const UNIFIED_CORS_ALLOW_HEADERS = "Content-Type";
+export const UNIFIED_CORS_MAX_AGE = "86400";
+
+/** 207-A: 허용 Origin 에만 Access-Control-Allow-Origin 을 돌려주고 모든 응답에 Vary: Origin 을 붙인다(그 밖은 ACAO 없음). */
+function unifiedCorsHeaders(request: Request): Record<string, string> {
+  const origin = request.headers.get("origin");
+  if (origin !== null && (UNIFIED_CORS_ALLOWED_ORIGINS as readonly string[]).includes(origin)) {
+    return { "Access-Control-Allow-Origin": origin, Vary: "Origin" };
+  }
+  return { Vary: "Origin" };
+}
+
 // --------------------------------------------------------------------------- 레이트 리밋(메모리 전용 · IP 원문 미저장)
 const rateBuckets = new Map<string, number[]>();
 const RATE_KEY_PREFIX = "nexa-unified-search-rate:v1:";
@@ -147,11 +167,13 @@ function methodNotAllowed(allow: string): NextResponse {
 
 // --------------------------------------------------------------------------- GET
 export async function GET(request: Request): Promise<NextResponse> {
+  const cors = unifiedCorsHeaders(request);
   try {
     // 1) 레이트 리밋 — q 파싱보다 먼저(과도한 질의·탐색 보호). 모든 통과 요청을 센다.
     const nowSec = Math.floor(Date.now() / 1000);
     const decision = checkAndRecordRate(rateKey(request), nowSec);
     const rateHeaders: Record<string, string> = {
+      ...cors,
       "X-RateLimit-Limit": String(UNIFIED_RATE_LIMIT_PER_MINUTE),
       "X-RateLimit-Remaining": String(decision.remainingMinute),
       "X-RateLimit-Window": String(UNIFIED_RATE_WINDOW_SECONDS),
@@ -236,7 +258,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     );
   } catch {
     // 내부 오류 세부·검색어를 밖으로 내보내지 않는다.
-    return fail(500, "internal_error");
+    return fail(500, "internal_error", cors);
   }
 }
 
@@ -254,4 +276,27 @@ export function PATCH(): NextResponse {
 
 export function DELETE(): NextResponse {
   return methodNotAllowed("GET");
+}
+
+/**
+ * 207-A: CORS preflight — 화이트리스트 Origin 에만 204 No Content + CORS 헤더를 돌려준다.
+ * 그 밖의 Origin(또는 Origin 없음)은 403 + ACAO 없음. GET 본문·레이트 리밋 계약은 그대로다.
+ */
+export function OPTIONS(request: Request): NextResponse {
+  const origin = request.headers.get("origin");
+  if (origin === null || !(UNIFIED_CORS_ALLOWED_ORIGINS as readonly string[]).includes(origin)) {
+    return fail(403, "origin_not_allowed", { Vary: "Origin" });
+  }
+  return new NextResponse(null, {
+    status: 204,
+    headers: {
+      "Cache-Control": UNIFIED_SEARCH_NO_STORE,
+      ...UNIFIED_SECURITY_HEADERS,
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Methods": UNIFIED_CORS_ALLOW_METHODS,
+      "Access-Control-Allow-Headers": UNIFIED_CORS_ALLOW_HEADERS,
+      "Access-Control-Max-Age": UNIFIED_CORS_MAX_AGE,
+      Vary: "Origin",
+    },
+  });
 }
