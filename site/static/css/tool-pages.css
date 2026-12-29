@@ -283,3 +283,77 @@ html[data-theme="dark"] .tc-toast148 { background: #f4f6fa; color: #14181f; }
   .tc-btn, .tc-pick { border-width: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .tc-toast148 { transition: none; } }
+
+/* 214-B LoL 증바람 3택 비교기: 빠른 검색·1순위 배지·미집계 표기·CLS 예약 */
+.tc [data-tc-lol-result] { min-height: 9.5em; } /* 결과 교체 시 높이 예약(CLS 방지) */
+.tc-field214 {
+  display: flex; flex-direction: column; gap: .35em;
+  flex: 1 1 190px; min-width: 0;
+}
+.tc-field214 > label { width: 100%; }
+.tc-field214 select { width: 100%; }
+.tc-quick214 { position: relative; min-width: 0; }
+.tc-quick-input214 {
+  width: 100%; min-height: 44px; box-sizing: border-box;
+  padding: .4em .6em; border: 1px solid var(--border, #9aa7b8); border-radius: 8px;
+  background: var(--surface, #fff); color: var(--text, #14181f); font: inherit;
+}
+.tc-quick-input214:focus-visible {
+  outline: 2px solid var(--accent, #1d4ed8); outline-offset: 2px;
+}
+.tc-quick-list214 {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 30;
+  max-height: 320px; overflow-y: auto; padding: 4px;
+  border: 1px solid var(--border-strong, var(--border, #9aa7b8)); border-radius: 10px;
+  background: var(--surface, #fff); color: var(--text, #14181f);
+  box-shadow: 0 10px 28px rgba(0,0,0,.22);
+}
+.tc-quick-list214[hidden] { display: none; }
+.tc-quick-item214 {
+  display: flex; align-items: center; justify-content: space-between; gap: .6em;
+  width: 100%; min-height: 44px; box-sizing: border-box;
+  padding: .45em .6em; border: 0; border-radius: 8px;
+  background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.tc-quick-item214:hover, .tc-quick-item214:focus-visible {
+  background: var(--surface-2, #eef2f6);
+  outline: 2px solid var(--accent, #1d4ed8); outline-offset: -2px;
+}
+.tc-quick-item214 span { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.tc-quick-item214 small {
+  flex: 0 0 auto; color: var(--text-2, #3f4a5a);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.tc-quick-empty214 { margin: 0; padding: .6em; color: var(--text-2, #3f4a5a); line-height: 1.5; }
+.tc-best214 {
+  display: inline-block; padding: .18em .65em; border-radius: 999px;
+  background: #166534; color: #ffffff; /* 흰 글자 대비 AA 이상 */
+  font-size: .85em; font-weight: 800; line-height: 1.4; white-space: nowrap;
+  vertical-align: .12em;
+}
+.tc-why214 { margin: .35em 0; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+.tc-miss214 {
+  display: inline-block; padding: .1em .5em; border-radius: 999px;
+  background: #fef7e0; color: #7c4a03; border: 1px solid #d9a821;
+  font-size: .88em; font-weight: 700; line-height: 1.4;
+}
+html[data-theme="dark"] .tc-quick-list214 {
+  background: var(--surface, #171c24); color: var(--text, #f4f6fa);
+  border-color: var(--border-strong, #3d4756);
+}
+html[data-theme="dark"] .tc-quick-input214 {
+  background: var(--surface, #171c24); color: var(--text, #f4f6fa);
+}
+html[data-theme="dark"] .tc-quick-item214:hover,
+html[data-theme="dark"] .tc-quick-item214:focus-visible { background: var(--surface-2, #232b36); }
+html[data-theme="dark"] .tc-quick-item214 small,
+html[data-theme="dark"] .tc-quick-empty214 { color: var(--text-2, #b6c0cf); }
+html[data-theme="dark"] .tc-miss214 { background: #3a2e12; color: #fcd34d; border-color: #8a6d1f; }
+@media (max-width: 640px) {
+  /* 390px 압축: 2열 배치·간격 축소, 터치 44px·겹침 0 유지 */
+  .tc [data-tc-lol-result] { min-height: 11em; }
+  .tc-field214 { flex: 1 1 calc(50% - .5em); gap: .3em; }
+  .tc-quick-input214, .tc-field214 select { min-height: 44px; font-size: .95em; }
+  .tc-quick-list214 { max-height: 264px; }
+  .tc-best214 { white-space: normal; }
+}

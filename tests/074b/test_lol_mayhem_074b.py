@@ -89,7 +89,7 @@ else:
     ck("초성 검색으로 상세 없는 챔피언 찾기", r["choseong"] == ["Aatrox"])
     ck("영문 검색으로 상세 없는 챔피언 찾기", r["english"] == ["Zed"])
     ck("역할 표기 서포터로 통일", r["luluRoles"] == "서포터 · 메이지")
-    ck("보정 데이터 없으면 칩 숨김", r["modUnknown"] == "")
+    ck("보정 데이터 없으면 정보 없음 칩(214-B)", "보정 정보 없음" in r["modUnknown"])
     ck("확인된 보정 없음은 표기", "보정 없음" in r["modNone"])
     ck("보정 값 칩 유지", "딜 -10%" in r["modKnown"] and "받피 +5%" in r["modKnown"])
     ck("보정 데이터 없으면 상세 행 숨김", r["rowUnknown"] == "")
