@@ -735,13 +735,14 @@ html:not(.pk-ready) .nx-rail{visibility:hidden;min-height:1932px}
 .pk-recent{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .scope-tag,.badge-mega{white-space:nowrap;word-break:keep-all;flex-shrink:0}
 </style>
+<link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
 </head>
 <body>
 
 <a class="nx-skip" href="#main">본문으로 건너뛰기</a>
 <header class="nx-top">
   <div class="nx-shell nx-top-inner">
-    <a class="nx-brand" href="{{BASE}}/ko/" aria-label="NEXA 홈">
+    <a class="nx-brand" data-nx-home-return href="{{BASE}}/ko/" aria-label="NEXA 홈">
       <span class="nx-brand-mark" aria-hidden="true">N</span>
       <span class="nx-brand-site">NEXA</span>
       <span class="nx-brand-sep" aria-hidden="true">/</span>
@@ -2031,7 +2032,7 @@ function toggleTheme() {
   row.innerHTML='<span class="pk-gift-code">'+esc(c.code)+'</span><span>'+esc(c.reward||'')+'</span>'+
     '<span class="pk-gift-dday">'+(days===0?'오늘 마감':'D-'+days)+' · '+esc(end)+' 마감</span>'+
     '<button type="button" class="pk-gift-copy" data-component="CopyButton" id="pk-gift-copy">코드 복사</button>'+
-    (c.s==='reported'?'<span class="hint">제보 확인 중 · 공식 공지 원문 미확인</span>':'');
+    (c.s==='reported'?'<span class="hint">제보 확인 중 · 공식 공지 확인 전</span>':'');
   card.hidden=false;
   document.getElementById('pk-gift-copy').addEventListener('click',function(){
     var toast=document.getElementById('pk-toast');

@@ -683,3 +683,271 @@
 
   window.__NEXAHUB__ = { syncPopularSection: syncPopularSection, restoreUndo: restoreUndo, freshRelLabel: freshRelLabel, syncCodesBadge: syncCodesBadge };
 })();
+
+/* ===== 203-B 홈 첫 화면 '1초 복귀' 마감 =====
+   기존 동선은 이미 있다: ★ 고정 게임(hub.js renderPinned, 점프바 바로 아래 한 줄) ·
+   루틴 스트립(nexa-132b.js, 44px 한 줄 + CLS 예약) · 헤더 미복사 배지(syncCodesBadge).
+   델타는 그 스트립을 제자리에서 정확화하는 것뿐이다(새 행·새 키 없음):
+   ① 이어하기 슬롯 — nexa:resume:v1(클릭 기록)과 nexa:visited:v1(허브 방문)을 합쳐
+      가장 최근 1개만. ★ 고정 게임·도구 루트·홈 자신은 제외(바로 아래 고정줄과 중복 금지).
+   ② 미복사 배지 — NEXA_CODES.getEligibleCodes(공식 확인·기한 내·미사용·만료제보 제외,
+      /codes/·헤더 배지와 같은 기준) 개수 그대로. 추측 수치 없음.
+   ③ 임박(D-7 이내) 미복사 쿠폰 복사 칩 최대 2개 — 복사 성공 시 /codes/ 194-B와 같은
+      기준으로 nexa:codes:used 에 영속 저장하고 즉시 다시 그린다(복사한 쿠폰은 사라짐).
+      기존 스트립은 사용 완료·미검증 쿠폰도 보여 주고 복사가 기록되지 않았다.
+   ④ ★ 고정 게임 칩에 그 게임의 미복사 쿠폰 수 배지(0개면 없음).
+   다른 탭 변경(storage)·탭 복귀(pageshow/visibilitychange)·즐겨찾기 변경(nexa:favs) 시 갱신. */
+(function () {
+  "use strict";
+  var RESUME_KEY = "nexa:resume:v1";
+  var VISIT_KEY = "nexa:visited:v1";
+  var FAV_KEY = "nexa:favs:v1";
+  var USED_KEY = "nexa:codes:used";
+  var REPORTED_KEY = "nexa:codes:reportedExpired";
+  var SLUG_TO_CODE = { "silver-palace": "silver", genshin: "genshin", wuwa: "wuwa",
+                       starrail: "starrail", pokemon: "pokemon" };
+  var lang = String((document.documentElement && document.documentElement.lang) || "ko").slice(0, 2);
+  var L = lang === "en"
+    ? { cont: "Continue", uncopied: "Uncopied coupons", unit: "", copy: "Copy coupon",
+        copied: "Coupon copied", fail: "Copy failed", today: "Ends today", dday: "D-",
+        pinBadge: "coupons" }
+    : lang === "zh"
+    ? { cont: "继续", uncopied: "未复制优惠券", unit: " 个", copy: "复制优惠券",
+        copied: "优惠券已复制", fail: "复制失败", today: "今日截止", dday: "D-",
+        pinBadge: "优惠券" }
+    : { cont: "이어하기", uncopied: "미복사 쿠폰", unit: "개", copy: "쿠폰 복사",
+        copied: "쿠폰 코드 복사됐어요", fail: "복사에 실패했어요", today: "오늘 마감", dday: "D-",
+        pinBadge: "쿠폰" };
+
+  function readList(key) {
+    try {
+      var v = JSON.parse(window.localStorage.getItem(key) || "null");
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function pathOf(url) {
+    var s = String(url || "").trim();
+    if (!s) return "";
+    s = s.replace(/^https?:\/\/[^/]+/i, "");
+    if (s.charAt(0) !== "/") return "";
+    return s;
+  }
+  function basePath(url) { return pathOf(url).split("#")[0].split("?")[0]; }
+
+  /* 순수 함수: 이어하기 1개 고르기 (테스트에서 그대로 호출) */
+  function pickContinue(resume, visited, favUrls, currentPath) {
+    var favSet = {};
+    (favUrls || []).forEach(function (u) { var p = basePath(u); if (p) favSet[p] = true; });
+    var toolRoot = /^\/(?:ko\/|en\/|zh-hant\/)?(?:codes|calendar|feed|my)\/?$/;
+    var homeRoot = /^\/(?:ko|en|zh-hant)?\/?(?:index\.html)?$/;
+    var cands = [];
+    function push(label, url, t, order) {
+      var href = pathOf(url);
+      var base = basePath(url);
+      var name = String(label || "").replace(/\s+/g, " ").replace(/^[★☆×\s]+/, "").trim();
+      if (!href || !base || !name) return;
+      if (favSet[base] || toolRoot.test(base) || homeRoot.test(base)) return;
+      if (currentPath && base === currentPath) return;
+      cands.push({ label: name.slice(0, 26), url: href, t: typeof t === "number" ? t : 0, order: order });
+    }
+    (Array.isArray(resume) ? resume : []).forEach(function (r, i) {
+      if (r) push(r.label, r.url, r.t, i);
+    });
+    (Array.isArray(visited) ? visited : []).forEach(function (v, i) {
+      if (v) push(v.title, v.url, v.t, 100 + i);
+    });
+    if (!cands.length) return null;
+    cands.sort(function (a, b) { return (b.t - a.t) || (a.order - b.order); });
+    return { label: cands[0].label, url: cands[0].url };
+  }
+
+  /* 순수 함수: 임박(D-7 이내) 미복사 쿠폰 — 즐겨찾기 게임 먼저, 그 안에서는 만료 임박순 유지 */
+  function urgentCoupons(eligible, favSlugs, limit) {
+    var favGames = {};
+    (favSlugs || []).forEach(function (slug) {
+      var g = SLUG_TO_CODE[slug];
+      if (g) favGames[g] = true;
+    });
+    var urgent = (eligible || []).filter(function (it) {
+      return it && it.code && it.info && !it.info.expired &&
+        it.info.dday !== null && it.info.dday !== undefined && it.info.dday <= 7;
+    });
+    var favFirst = urgent.filter(function (it) { return favGames[it.code.g]; });
+    var rest = urgent.filter(function (it) { return !favGames[it.code.g]; });
+    return favFirst.concat(rest).slice(0, limit || 2);
+  }
+
+  function couponCountsByGame(eligible) {
+    var counts = {};
+    (eligible || []).forEach(function (it) {
+      if (it && it.code && it.code.g) counts[it.code.g] = (counts[it.code.g] || 0) + 1;
+    });
+    return counts;
+  }
+
+  function eligibleNow() {
+    var api = window.NEXA_CODES;
+    if (!api || typeof api.getEligibleCodes !== "function") return null;
+    try {
+      var used = typeof api.loadUsed === "function" ? api.loadUsed() : {};
+      var reported = typeof api.loadReportedExpired === "function" ? api.loadReportedExpired() : {};
+      return api.getEligibleCodes(used, new Date(), reported);
+    } catch (e) { return null; }
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function toast(msg) {
+    var t = document.querySelector(".nx138-toast");
+    if (!t) {
+      t = document.createElement("div"); t.className = "nx138-toast";
+      t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite");
+      document.body.appendChild(t);
+    }
+    t.textContent = ""; t.classList.add("on");
+    clearTimeout(t._h203);
+    setTimeout(function () { t.textContent = msg; }, 30);
+    t._h203 = setTimeout(function () { t.classList.remove("on"); }, 2200);
+  }
+  function copyCoupon(id, code) {
+    function done() {
+      var api = window.NEXA_CODES;
+      if (api && typeof api.saveUsed === "function") {
+        var used = typeof api.loadUsed === "function" ? api.loadUsed() : {};
+        used[id] = true;
+        api.saveUsed(used);
+      }
+      toast(L.copied);
+      if (window.__NEXAHUB__ && window.__NEXAHUB__.syncCodesBadge) window.__NEXAHUB__.syncCodesBadge();
+      render();
+    }
+    function fail() { toast(L.fail); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(done, fail);
+    } else {
+      var ta = document.createElement("textarea"); ta.value = code;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? done() : fail(); } catch (e) { fail(); }
+      ta.remove();
+    }
+  }
+
+  function injectStyle() {
+    if (document.querySelector("style[data-nx203]")) return;
+    var st = document.createElement("style");
+    st.setAttribute("data-nx203", "");
+    st.textContent =
+      ".nx203-cont{max-width:min(62vw,340px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+      ".nx203-cont b{color:var(--nx-accent,#c9184a);font-weight:900}" +
+      ".nx203-badge em{font-style:normal;font-weight:900;color:var(--nx-down,#c9184a)}" +
+      ".nx203-pin-badge{flex:none;margin-left:2px;padding:1px 7px;border-radius:999px;" +
+      "background:var(--nx-accent,#c9184a);color:#fff;font-size:11px;font-weight:900;line-height:1.5;white-space:nowrap}";
+    document.head.appendChild(st);
+  }
+
+  function codesHref() {
+    var badge = document.querySelector("[data-home-codes-badge]");
+    var link = badge && badge.closest ? badge.closest("a[href]") : null;
+    return (link && link.getAttribute("href")) || "/codes/";
+  }
+
+  function renderPinnedBadges(counts) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-pinned-list] .nh-pinned-item"), function (li) {
+      var old = li.querySelector(".nx203-pin-badge");
+      if (old) old.remove();
+      var remove = li.querySelector("[data-fav-remove]");
+      var slug = remove && remove.getAttribute("data-fav-remove");
+      var game = slug && SLUG_TO_CODE[slug];
+      var n = game ? (counts[game] || 0) : 0;
+      if (!n) return;
+      var link = li.querySelector(".nh-pinned-link");
+      if (!link) return;
+      var badge = document.createElement("span");
+      badge.className = "nx203-pin-badge";
+      badge.textContent = L.pinBadge + " " + n;
+      badge.setAttribute("aria-label", L.uncopied + " " + n + L.unit);
+      link.appendChild(badge);
+    });
+  }
+
+  function render() {
+    var home = document.querySelector(".nh-home");
+    if (!home) return;
+    injectStyle();
+    var favs = readList(FAV_KEY).filter(function (f) { return f && f.slug; });
+    var eligible = eligibleNow();
+    var counts = couponCountsByGame(eligible || []);
+    renderPinnedBadges(counts);
+
+    var cont = pickContinue(readList(RESUME_KEY), readList(VISIT_KEY),
+      favs.map(function (f) { return f.url; }),
+      (typeof location !== "undefined" && location.pathname) || "");
+    var urgent = urgentCoupons(eligible || [], favs.map(function (f) { return f.slug; }), 2);
+    var uncopied = eligible ? eligible.length : 0;
+
+    var strip = home.querySelector(".nx138-routine");
+    if (!cont && !uncopied) {
+      if (strip) strip.remove();
+      home.classList.add("nx138-nostrip");
+      return;
+    }
+    if (!strip) {
+      strip = document.createElement("div");
+      strip.className = "nx138-routine";
+      strip.setAttribute("data-component", "GamerRoutineStrip");
+      var jump = home.querySelector(".nh-jump");
+      if (jump && jump.nextSibling) home.insertBefore(strip, jump.nextSibling);
+      else home.insertBefore(strip, home.firstChild);
+    }
+    home.classList.remove("nx138-nostrip");
+    strip.setAttribute("data-nx203", "");
+
+    var html = "";
+    if (cont) {
+      html += '<a class="nx138-chip nx203-cont" href="' + esc(cont.url) + '" data-nx203-continue>' +
+        "<b>" + esc(L.cont) + "</b> " + esc(cont.label) + ' <span aria-hidden="true">→</span></a>';
+    }
+    if (uncopied > 0) {
+      html += '<a class="nx138-chip nx203-badge" href="' + esc(codesHref()) + '" data-nx203-uncopied="' + uncopied + '">' +
+        esc(L.uncopied) + " <em>" + uncopied + esc(L.unit) + '</em> <span aria-hidden="true">→</span></a>';
+    }
+    urgent.forEach(function (it) {
+      var c = it.code;
+      var when = it.info.dday === 0 ? L.today : L.dday + it.info.dday;
+      html += '<button type="button" class="nx138-chip nx138-coupon" data-nx203-copy="' +
+        esc(c.g + ":" + c.code) + '" data-code="' + esc(c.code) + '" aria-label="' +
+        esc((c.label || c.g) + " " + c.code + " " + L.copy) + '">' +
+        esc(c.label || c.g) + " <code>" + esc(c.code) + "</code> <em>" + esc(when) + "</em></button>";
+    });
+    strip.innerHTML = html;
+    Array.prototype.forEach.call(strip.querySelectorAll("[data-nx203-copy]"), function (btn) {
+      btn.addEventListener("click", function () {
+        copyCoupon(btn.getAttribute("data-nx203-copy"), btn.getAttribute("data-code"));
+      });
+    });
+  }
+
+  function ready(fn) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
+    else fn();
+  }
+  ready(render);
+  try {
+    window.addEventListener("storage", function (event) {
+      var keys = [RESUME_KEY, VISIT_KEY, FAV_KEY, USED_KEY, REPORTED_KEY];
+      if (event && event.key && keys.indexOf(event.key) === -1) return;
+      render();
+    });
+    window.addEventListener("nexa:favs", render);
+    window.addEventListener("pageshow", render);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) render();
+    });
+  } catch (e) {}
+
+  window.__NEXA203B__ = { pickContinue: pickContinue, urgentCoupons: urgentCoupons,
+                          couponCountsByGame: couponCountsByGame, render: render };
+})();
