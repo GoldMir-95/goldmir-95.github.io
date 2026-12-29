@@ -16,7 +16,7 @@ jobs:
       - name: Checkout integration
         uses: actions/checkout@v4
         with:
-          ref: integration/026-home-tools
+          ref: source
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
@@ -53,4 +53,4 @@ jobs:
           git add site/static/js/nexa-shared-data.js reports/auto-refresh.md
           git commit -m "[auto] coupon expiry auto refresh"
           git push origin "$BRANCH"
-          gh pr create --base integration/026-home-tools --head "$BRANCH" --title "[auto] data auto refresh" --body-file reports/auto-refresh.md
+          gh pr create --base source --head "$BRANCH" --title "[auto] data auto refresh" --body-file reports/auto-refresh.md
