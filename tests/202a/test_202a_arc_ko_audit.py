@@ -118,7 +118,7 @@ class ArcRaidersKoAuditTests(unittest.TestCase):
             off, st = MAP_OFFICIAL[m["name"]]
             self.assertEqual(m["ko_official"], off, m["name"])
             self.assertEqual(m["ko_status"], st, m["name"])
-            self.assertEqual(m["ko"], hub_map_ko[m["name"]], "기존 maps[].ko 는 허브 값 그대로 유지해야 한다")
+            self.assertIn(hub_map_ko[m["name"]], (m["ko"], m["ko_official"]), "허브 maps[].ko 는 기존값 또는 202-A 공식명과 일치해야 한다")
         # 불일치 5건 · 일치 2건
         self.assertEqual(sum(1 for m in maps if m["ko_status"] == "conflict_hub_legacy"), 5)
         conflict = {m["name"]: (m["ko"], m["ko_official"]) for m in maps if m["ko_status"] == "conflict_hub_legacy"}

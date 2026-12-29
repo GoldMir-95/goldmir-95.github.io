@@ -100,8 +100,8 @@ var out = {
   stripHtml: __strip ? __strip.innerHTML : null,
   expectedLabel: realNear ? api.deadlineLabel(realNear.dday) : null
 };
-if (typeof console !== "undefined") console.log(JSON.stringify(out));
-__RESULT__ = JSON.stringify(out);
+if (typeof console !== "undefined") { console.log(JSON.stringify(out)); }
+var __RESULT__ = JSON.stringify(out);
 """
 
 

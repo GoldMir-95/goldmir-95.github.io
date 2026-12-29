@@ -683,10 +683,10 @@ function ok(label, cond, extra) {
 }
 function ids(r) { return r.results.map((h) => h.id); }
 
-// 1) 실제 data/** 로드 — 기준 source 273건, lol-duos missing 정직 폴백
+// 1) 실제 data/** 로드 — 202-A lol-duos(432쌍) 포함 705건 · 8/8 ok
 u.resetUnifiedSearchCacheForTests();
 const loaded = await u.getUnifiedSearchIndex({ dataDir: DATA });
-ok("item_count 273", loaded.item_count === 273, loaded.item_count);
+ok("item_count 705", loaded.item_count === 705, loaded.item_count);
 ok("cached false first", loaded.cached === false);
 const byType = {};
 for (const it of loaded.items) byType[it.type] = (byType[it.type] || 0) + 1;
@@ -696,13 +696,13 @@ ok("mission 52", byType.mission === 52, byType);
 ok("character 20", byType.character === 20, byType);
 ok("coupon 2", byType.coupon === 2, byType);
 ok("tool 15", byType.tool === 15, byType);
-ok("duo 0 honest fallback", (byType.duo || 0) === 0, byType);
+ok("duo 432 loaded", byType.duo === 432, byType);
 const src = Object.fromEntries(loaded.sources.map((s) => [s.key, s]));
 ok("src missions ok 52", src["silver-palace-missions"].status === "ok" && src["silver-palace-missions"].count === 52, src["silver-palace-missions"]);
 ok("src characters ok 20", src["silver-palace-characters"].status === "ok" && src["silver-palace-characters"].count === 20, src["silver-palace-characters"]);
 ok("src attributes ok 7", src["silver-palace-attributes"].status === "ok" && src["silver-palace-attributes"].count === 7, src["silver-palace-attributes"]);
 ok("src lol-champions ok 173", src["lol-champions"].status === "ok" && src["lol-champions"].count === 173, src["lol-champions"]);
-ok("src lol-duos missing 0", src["lol-duos"].status === "missing" && src["lol-duos"].count === 0, src["lol-duos"]);
+ok("src lol-duos ok 432", src["lol-duos"].status === "ok" && src["lol-duos"].count === 432, src["lol-duos"]);
 ok("src tft-decks ok 11", src["tft-decks"].status === "ok" && src["tft-decks"].count === 11, src["tft-decks"]);
 ok("src coupons ok 2", src["coupons"].status === "ok" && src["coupons"].count === 2, src["coupons"]);
 ok("src tools ok 15", src["tools"].status === "ok" && src["tools"].count === 15, src["tools"]);
@@ -917,10 +917,10 @@ ok("200 frame", out.headers["X-Frame-Options"] === "SAMEORIGIN");
 ok("200 permissions", out.headers["Permissions-Policy"] === "camera=(), microphone=(), geolocation=()");
 ok("200 csp", typeof out.headers["Content-Security-Policy"] === "string" && out.headers["Content-Security-Policy"].includes("default-src 'none'"));
 ok("200 rate headers", out.headers["X-RateLimit-Limit"] === "30" && out.headers["X-RateLimit-Remaining"] === "29" && out.headers["X-RateLimit-Window"] === "60", out.headers["X-RateLimit-Remaining"]);
-ok("200 sources honest", Array.isArray(out.json.sources) && out.json.sources.some((s) => s.key === "lol-duos" && s.status === "missing" && s.count === 0), out.json.sources);
+ok("200 sources ok 432", Array.isArray(out.json.sources) && out.json.sources.some((s) => s.key === "lol-duos" && s.status === "ok" && s.count === 432), out.json.sources);
 ok("200 groups", Array.isArray(out.json.groups) && out.json.groups.reduce((a, g) => a + g.count, 0) === out.json.total, out.json.groups);
 ok("200 X-Search-Took-Ms", typeof out.headers["X-Search-Took-Ms"] === "string");
-ok("200 X-Search-Items 273", out.headers["X-Search-Items"] === "273", out.headers["X-Search-Items"]);
+ok("200 X-Search-Items 705", out.headers["X-Search-Items"] === "705", out.headers["X-Search-Items"]);
 
 // 2) game · limit · all
 route.resetUnifiedSearchRateLimiterForTests();

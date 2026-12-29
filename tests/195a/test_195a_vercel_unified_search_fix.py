@@ -230,16 +230,14 @@ class SyncScriptExecutionTests(unittest.TestCase):
         target = self.tmp / "out"
         proc = run_sync(self.node, "--source", str(DATA_DIR), "--target", str(target))
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-        self.assertIn("필수 6/6", proc.stdout)
-        self.assertIn("skip 1(lol/duo-synergy.json)", proc.stdout)
-        for rel in REQUIRED_FILES + ["game-data/silver-palace/attributes.json"]:
+        self.assertIn("필수 6/6 · 선택 2/2", proc.stdout)
+        for rel in REQUIRED_FILES + OPTIONAL_FILES:
             self.assertTrue((target / rel).is_file(), f"복사 누락: {rel}")
             self.assertEqual((target / rel).read_bytes(), (DATA_DIR / rel).read_bytes(), f"바이트 불일치: {rel}")
-        self.assertFalse((target / "lol/duo-synergy.json").exists())
         manifest = json.loads((target / "manifest.json").read_text(encoding="utf-8"))
         self.assertTrue(manifest["ok"])
-        self.assertEqual(sorted(f["file"] for f in manifest["files"]), sorted(REQUIRED_FILES + ["game-data/silver-palace/attributes.json"]))
-        self.assertEqual([s["file"] for s in manifest["skipped"]], ["lol/duo-synergy.json"])
+        self.assertEqual(sorted(f["file"] for f in manifest["files"]), sorted(REQUIRED_FILES + OPTIONAL_FILES))
+        self.assertEqual(manifest["skipped"], [])
         self.assertEqual(manifest["errors"], [])
         for f in manifest["files"]:
             self.assertEqual(len(f["sha256"]), 64)
@@ -353,26 +351,26 @@ let dir = await u.resolveUnifiedDataDir();
 ok("vercel cwd=root → cwd/nextjs-app/.generated-search-data", dir === generated, dir);
 u.resetUnifiedSearchCacheForTests();
 let loaded = await u.getUnifiedSearchIndex();
-ok("vercel loaded item_count 273", loaded.item_count === 273, loaded.item_count);
+ok("vercel loaded item_count 705", loaded.item_count === 705, loaded.item_count);
 const srcMap = Object.fromEntries(loaded.sources.map((s) => [s.key, s]));
 ok("sources 8", loaded.sources.length === 8, loaded.sources.length);
 ok("missions ok 52", srcMap["silver-palace-missions"].status === "ok" && srcMap["silver-palace-missions"].count === 52, srcMap["silver-palace-missions"]);
 ok("characters ok 20", srcMap["silver-palace-characters"].status === "ok" && srcMap["silver-palace-characters"].count === 20, srcMap["silver-palace-characters"]);
 ok("attributes ok 7", srcMap["silver-palace-attributes"].status === "ok" && srcMap["silver-palace-attributes"].count === 7, srcMap["silver-palace-attributes"]);
 ok("lol champions ok 173", srcMap["lol-champions"].status === "ok" && srcMap["lol-champions"].count === 173, srcMap["lol-champions"]);
-ok("lol duos missing honest", srcMap["lol-duos"].status === "missing" && srcMap["lol-duos"].count === 0, srcMap["lol-duos"]);
+ok("lol duos ok 432", srcMap["lol-duos"].status === "ok" && srcMap["lol-duos"].count === 432, srcMap["lol-duos"]);
 ok("tft decks ok 11", srcMap["tft-decks"].status === "ok" && srcMap["tft-decks"].count === 11, srcMap["tft-decks"]);
 ok("coupons ok 2", srcMap["coupons"].status === "ok" && srcMap["coupons"].count === 2, srcMap["coupons"]);
 ok("tools ok 15", srcMap["tools"].status === "ok" && srcMap["tools"].count === 15, srcMap["tools"]);
-ok("7 ok sources", loaded.sources.filter((s) => s.status === "ok").length === 7, loaded.sources.map((s) => s.status));
+ok("8 ok sources", loaded.sources.filter((s) => s.status === "ok").length === 8, loaded.sources.map((s) => s.status));
 
 let r = u.searchUnifiedIndex(loaded.index, "ㅅㄱㅌ");
 ok("ㅅㄱㅌ non-zero", r.total >= 1 && r.count >= 1, { total: r.total, count: r.count });
 ok("ㅅㄱㅌ top Orianna chosung_prefix stage 2", r.results[0].id === "lol:champion:Orianna" && r.results[0].match === "chosung_prefix" && r.results[0].stage === 2, r.results[0]);
 r = u.searchUnifiedIndex(loaded.index, "ㄹㅅㅇ");
-ok("ㄹㅅㅇ total 8", r.total === 8 && r.count === 8, { total: r.total, count: r.count });
+ok("ㄹㅅㅇ total 30 count 20", r.total === 30 && r.count === 20, { total: r.total, count: r.count });
 ok("ㄹㅅㅇ top Lucian exact chosung", r.results[0].id === "lol:champion:Lucian" && r.results[0].match === "chosung_exact", r.results[0]);
-ok("ㄹㅅㅇ groups lol2 tft1 silver5", JSON.stringify(r.groups) === JSON.stringify([{ game: "lol", count: 2 }, { game: "tft", count: 1 }, { game: "silver-palace", count: 5 }]), r.groups);
+ok("ㄹㅅㅇ groups lol24 tft1 silver5", JSON.stringify(r.groups) === JSON.stringify([{ game: "lol", count: 24 }, { game: "tft", count: 1 }, { game: "silver-palace", count: 5 }]), r.groups);
 r = u.searchUnifiedIndex(loaded.index, "실버");
 ok("실버 total 10 all silver-palace", r.total === 10 && r.results.every((h) => h.game === "silver-palace"), { total: r.total, games: r.results.map((h) => h.game) });
 ok("실버 top silvernia-movement prefix", r.results[0].id === "silver-palace:mission:silvernia-movement" && r.results[0].match === "prefix", r.results[0]);
