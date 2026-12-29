@@ -1554,6 +1554,9 @@
   .syn button{position:relative}
   .b214-syn-sc{position:absolute;right:1px;bottom:1px;padding:0 4px;border-radius:999px;background:var(--panel);border:1px solid var(--line-2);color:var(--gold-2);font-size:11.5px;font-weight:900;line-height:1.35;font-variant-numeric:tabular-nums;pointer-events:none}
   @media (max-width:700px){.d68-mod-legend{margin-left:0}}
+  /* 218-B 390 dark CLS 스파이크 차단 */
+  #d068-anchor-pick{min-height:420px;contain:layout style}
+  @media(max-width:640px){#d068-anchor-pick{min-height:520px}}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1759,7 +1762,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       <!-- 087-B: 2차 빠른이동 바(nav.b073-nav) 제거 — 상단 nx-tabbar와 겹치던 2중 탭 해소.
            바로가기는 아래 3단계 흐름(d068-steps)이 맡고, 나머지 섹션은 스크롤·팀 카드와 함께 이어집니다. -->
       <!-- 1) 챔피언 선택(초상화·이름·티어·핵심 아이템) → 2) 증강 3택 비교 -->
-      <div class="card champ-pick" id="d068-anchor-pick" data-099b-sec="pick">
+      <div class="card champ-pick" id="d068-anchor-pick" data-live-tier-src="{{BASE}}/lol/champion-live-tier.json" data-099b-sec="pick">
         <div class="card-head">
           <h2>증바람 챔피언 선택</h2>
           <span class="hint hide-sm">상세 추천 카드=비교기 담기 · 아래 전체 목록=상세 보기</span>

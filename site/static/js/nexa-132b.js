@@ -328,7 +328,7 @@
         if (planner && !planner.querySelector(".nx138-arc-sum")) {
           var sum = document.createElement("div");
           sum.className = "nx138-arc-sum"; sum.setAttribute("data-component", "ArcLoadoutSummary");
-          var fields = [["pl-aug", "증강"], ["pl-shield", "방패"], ["pl-w1", "주무기"],
+          var fields = [["pl-aug", "증강"], ["pl-shield", "실드"], ["pl-w1", "주무기"],
             ["pl-w2", "보조"], ["pl-map", "맵"]];
           var renderSum = function () {
             sum.innerHTML = "<b>로드아웃 정리</b>" + fields.map(function (f) {
@@ -959,7 +959,7 @@
           } catch (e2) {}
           var ibox = document.createElement("div");
           ibox.className = "nx141-arc-interactive"; ibox.setAttribute("data-component", "ArcLoadoutInteractive");
-          var slotFields = [["pl-aug", "증강"], ["pl-shield", "방패"], ["pl-w1", "주무기"],
+          var slotFields = [["pl-aug", "증강"], ["pl-shield", "실드"], ["pl-w1", "주무기"],
             ["pl-w2", "보조무기"], ["pl-map", "맵"]];
           var renderArc = function () {
             var chips = slotFields.map(function (f) {
