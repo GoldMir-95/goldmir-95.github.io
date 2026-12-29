@@ -144,3 +144,58 @@ html[data-nxs-game="pokemon"] .counts .x4.nx141-x4-on{background:var(--nx-down-s
 .nx140-banner-main code{font-weight:900}
 .nx140-banner-close{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--nx-muted,#5b6577);font-size:16px;cursor:pointer;border-radius:999px}
 .nx140-banner-close:hover,.nx140-banner-close:focus-visible{color:var(--nx-text,#1a2233)}
+
+/* ==========================================================================
+   201-B 묶음2 — 메인·5대 허브 체감 UI 2차 대개선(시각 다이어트), 공용 레이어.
+   이 파일은 base.html 페이지와 독립 허브(lol·tft·pokemon·silver-palace·
+   arc-raiders)가 모두 로드하고 허브 인라인 <style>보다 뒤라 공용 델타의
+   단일 지점이다. 홈 전용 델타는 nexa-home-dark.css 끝(201-B)에 있다.
+   방향: 홈 다크(#0B0D12/#131722)는 그대로 고밀도화하고, 라이트 허브는
+   기존 밝고 깔끔한 테마를 유지한 채 밀도만 정돈한다(강제 다크 전환 없음).
+   색은 --nx-*/--gold 토큰만 — 게임별 시그니처 컬러는 활성 상태 1곳에만. */
+
+/* CLS: 스크롤바 등장으로 본문이 밀리지 않게 거터를 미리 예약한다.
+   (sticky 헤더를 깨는 overflow-x:hidden 대신 clip 가드는 chrome 기존 유지) */
+html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+/* 숫자 밀도: 표·KPI·배지·카운트 숫자가 자릿수 변화에도 흔들리지 않게 */
+table th,table td,.nx-kpis,.nx-chip,.badge,.chip,.dday,time,output,
+.nx-tab small,.nx-tab em,.nx-mega-count{font-variant-numeric:tabular-nums}
+
+/* 장식 배지 다이어트: 그림자·글로우·그라데이션을 걷고 1px 보더+단색으로.
+   활성 탭만 시그니처 컬러 하단 2px 인디케이터로 위계를 남긴다. */
+.badge,.nx-eyebrow,.nx-chip{box-shadow:none}
+.nx-tabbar{box-shadow:none}
+.nx-strip{background:none;border-bottom:1px solid var(--line,var(--border))}
+.nx-tab[aria-current="page"],.nx-tab[aria-selected="true"],.nx-tab.is-active{
+  background:var(--gold-soft,var(--accent-soft));
+  border-color:color-mix(in srgb,var(--gold,var(--accent)) 55%,transparent);
+  box-shadow:inset 0 -2px 0 var(--gold,var(--accent))}
+.nx-games a[aria-current="page"]{box-shadow:inset 0 -2px 0 var(--gold,var(--accent))}
+/* hover 이동/글로우는 스캔을 방해하고 리페인트만 늘린다 — 색 변화만 남긴다 */
+.nx-mega-list a:hover{transform:none}
+.nx-brand:hover .nx-brand-mark{transform:none;filter:none}
+
+/* 중복 설명 다이어트: 리드 문단은 한 호흡(72ch)까지만, 모바일에선 2줄로 접어
+   첫 화면 핵심 동선(탭·카드·표)이 바로 보이게 한다. 전문은 데스크톱 유지. */
+.nx-lede,.hero-sub{max-width:72ch}
+@media (max-width:640px){
+  .nx-lede,.hero-sub,html[data-nxs-game] :is(.m-lead,.m-sub,.sp-banner-lead){
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  /* 첫 화면 압축: 히어로·섹션 상하 여백만 줄이고 터치 44px는 유지 */
+  .nx-strip-inner{padding:16px 0 14px}
+  .hero{padding:1.2rem 0 1rem}
+  .section{padding:1.4rem 0}
+}
+
+/* 터치 44px 마감: chrome 공통 하한(min-height)이 못 잡는 아이콘 버튼 폭과
+   메뉴 링크를 coarse 포인터에서만 보정한다(데스크톱 밀도 불변). */
+@media (pointer:coarse){
+  .nx-icon-btn,.nx-nav-toggle{min-width:44px;min-height:44px}
+  .nx-lang-btn{min-height:44px}
+  .nx-lang-menu a,.footer-links a,.footer-games a,.footer-policy-links a{
+    display:inline-flex;align-items:center;min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  .nx-tab,.nx-chip,.nx-games a,.nx-mega-list a{transition:none}
+}

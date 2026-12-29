@@ -1095,3 +1095,36 @@ body[data-page="hub"] { font-size: 15px; line-height: 1.55; }
   body[data-page="hub"] .nh-sec-head { min-height: 26px; margin-bottom: 4px; }
   body[data-page="hub"] .nh-tabs { padding: 0 0 6px; }
 }
+
+/* ==========================================================================
+   201-B 묶음2 — 홈(메인) 시각 다이어트. 다크 토큰(#0B0D12 배경/#131722 표면/
+   1px #22283A 보더)은 유지하고 장식·설명·여백만 덜어 첫 화면 동선을 앞당긴다.
+   공용(허브 포함) 델타는 nexa-132b.css 끝 201-B 레이어에 있다. */
+
+/* 숫자·카운트 흔들림 방지 */
+.nh-count,.nh-tabs [role="tab"] small,.nh-guide-date{font-variant-numeric:tabular-nums}
+
+/* 장식 다이어트: 썸네일 위 배지/즐겨찾기의 블러·그림자 제거(페인트 비용↓,
+   어두운 스크림 단색만으로 대비 유지), 도구 설명은 2줄로 접어 카드 높이 균일화 */
+.nh-card .game-fav::before,.nh-soon{box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.nh-tool-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nh-guide-tag{box-shadow:none}
+/* 커버 확대 hover는 coarse/모션 축소에서 끈다(스크롤 중 리페인트 방지) */
+@media (pointer:coarse),(prefers-reduced-motion:reduce){
+  .nh-card:hover .nh-thumb img{transform:none}
+  .nh-thumb img,.nh-card,.nh-tabs [role="tab"]{transition:none}
+}
+
+/* 터치 44px: 기존 면제(nh-chip·nh-nav-link 34px)를 coarse에서만 해제한다.
+   카드 높이가 늘어나는 만큼 모바일 칩은 2개까지만 보여 한 줄을 지킨다. */
+@media (pointer:coarse){
+  body[data-page="hub"] .nh-nav-link{min-width:44px;min-height:44px!important;height:44px}
+  body[data-page="hub"] .nh-chip,body[data-page="hub"] .nh-cta{
+    display:inline-flex;align-items:center;min-height:44px!important}
+  body[data-page="hub"] .nh-more{display:inline-flex;align-items:center;min-height:44px}
+  .nh-top .nx-lang-btn{min-height:44px;height:44px}
+}
+@media (max-width:640px){
+  .nh-chips .nh-chip:nth-child(n+3){display:none} /* 도구칩 모바일 최대 2 */
+  .nh-sec-head{min-height:26px;margin-bottom:4px}
+}
