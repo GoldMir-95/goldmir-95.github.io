@@ -12,6 +12,8 @@
      한국어 name 이 '티어큐 — …' 로 시작.
   4) 운영 호스트 가드(AdSense/GA4): config site_origin 에서 파생된
      tierq.pages.dev 이며 구 goldmir-95.github.io 가 아님.
+  5) 네이버 서치어드바이저 소유확인: config.verification.naver 에 정확한 토큰이 있고
+     verify_tags() 가 content 오타 없이 해당 메타태그를 출력함.
 """
 from __future__ import annotations
 
@@ -35,6 +37,9 @@ OLD_ORIGIN = "https://goldmir-95.github.io"
 
 def load_json(path: pathlib.Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+NAVER_TOKEN = "bdbe26e183fa913278e1473558faf8a4934ca0f8"
 
 
 class I18nTierqTests(unittest.TestCase):
@@ -127,6 +132,29 @@ class SiteOriginCutoverTests(unittest.TestCase):
         self.assertNotIn("넥사", hub_keys[0])
         self.assertNotRegex(hub_keys[0], STANDALONE_NEXA)
         self.assertIn("티어큐", hub_keys[0])
+
+    def test_naver_verification_meta_token(self):
+        self.assertEqual(self.config["verification"]["naver"], NAVER_TOKEN)
+        site = builder.Site(NEW_ORIGIN)
+        tags = site.verify_tags()
+        expected = f'<meta name="naver-site-verification" content="{NAVER_TOKEN}">'
+        self.assertIn(expected, tags)
+        self.assertEqual(tags.count("naver-site-verification"), 1)
+        self.assertNotIn('<meta name="naver-site-verification" content="">', tags)
+
+    def test_naver_verification_not_cleared_by_empty_env(self):
+        import os
+        old = os.environ.get("NEXA_NAVER_SITE_VERIFICATION")
+        os.environ["NEXA_NAVER_SITE_VERIFICATION"] = ""
+        try:
+            site = builder.Site(NEW_ORIGIN)
+        finally:
+            if old is None:
+                os.environ.pop("NEXA_NAVER_SITE_VERIFICATION", None)
+            else:
+                os.environ["NEXA_NAVER_SITE_VERIFICATION"] = old
+        self.assertIn(NAVER_TOKEN, site.verify_tags())
+
 
 
 if __name__ == "__main__":

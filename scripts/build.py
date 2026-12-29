@@ -1440,8 +1440,10 @@ class Site:
         if "NEXA_ANALYTICS_ENABLED" in os.environ:
             _an["enabled"] = os.environ["NEXA_ANALYTICS_ENABLED"].strip().lower() in {"1","true","yes"}
         _vf = self.config.setdefault("verification", {})
-        if "NEXA_NAVER_SITE_VERIFICATION" in os.environ:
-            _vf["naver"] = os.environ["NEXA_NAVER_SITE_VERIFICATION"].strip()
+        # 빈 env 값은 config.json 의 네이버 소유확인 값을 지우지 않습니다(secret 미설정 빌드 보호).
+        _naver_env = os.environ.get("NEXA_NAVER_SITE_VERIFICATION")
+        if _naver_env is not None and _naver_env.strip():
+            _vf["naver"] = _naver_env.strip()
         if _an.get("enabled") is True and "NEXA_ANALYTICS_ENABLED" in os.environ:
             if not GA4_ID_RE.fullmatch(str(_an.get("ga4_id") or "").strip().upper()):
                 die("NEXA_ANALYTICS_ENABLED=true 인데 GA4 측정 ID가 없거나 형식이 아닙니다.")
