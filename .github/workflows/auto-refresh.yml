@@ -32,7 +32,7 @@ jobs:
         run: |
           set -o pipefail
           python3 scripts/auto_refresh.py | tee /tmp/auto-refresh.log
-          grep -o 'CHANGED=[01]' /tmp/auto-refresh.log >> "$GITHUB_OUTPUT"
+          grep -oE '(CHANGED=[01]|NEEDS_REVIEW=[01]|URGENT=[0-9]+|FINGERPRINT=[0-9a-f]+)' /tmp/auto-refresh.log | tail -n 4 >> "$GITHUB_OUTPUT" || true
           cat reports/auto-refresh.md >> "$GITHUB_STEP_SUMMARY"
       - name: Validate
         if: steps.refresh.outputs.CHANGED == '1'
@@ -54,3 +54,47 @@ jobs:
           git commit -m "[auto] coupon expiry auto refresh"
           git push origin "$BRANCH"
           gh pr create --base source --head "$BRANCH" --title "[auto] data auto refresh" --body-file reports/auto-refresh.md
+      - name: Surface NEEDS_REVIEW Draft PR
+        if: steps.refresh.outputs.CHANGED == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEEDS_REVIEW: ${{ steps.refresh.outputs.NEEDS_REVIEW }}
+          URGENT: ${{ steps.refresh.outputs.URGENT }}
+          FINGERPRINT: ${{ steps.refresh.outputs.FINGERPRINT }}
+        run: |
+          set -u
+          surface() {
+            set -euo pipefail
+            if [ "${NEEDS_REVIEW:-0}" = "0" ]; then
+              OPEN=$(gh pr list --base source --state open --json number,headRefName --jq '.[] | select(.headRefName | startswith("auto/review-")) | .number')
+              for N in $OPEN; do
+                gh pr close "$N" --comment "경고 해소 확인(NEEDS_REVIEW=0) — 자동 종료합니다."
+              done
+              return 0
+            fi
+            [ "${NEEDS_REVIEW:-0}" = "1" ] && [ -n "${FINGERPRINT:-}" ] || return 0
+            BRANCH="auto/review-${FINGERPRINT}"
+            TITLE="[auto] 데이터 검토 필요"
+            if [ "${URGENT:-0}" -gt 0 ] 2>/dev/null; then
+              TITLE="[auto][긴급 ${URGENT}] 데이터 검토 필요"
+            fi
+            EXISTING=$(gh pr list --base source --state open --json number,headRefName --jq ".[] | select(.headRefName==\"$BRANCH\") | .number" | head -n 1)
+            if [ -n "$EXISTING" ]; then
+              gh pr edit "$EXISTING" --title "$TITLE" --body-file reports/auto-refresh.md
+            else
+              git config user.name "nexa-auto-refresh[bot]"
+              git config user.email "noreply@muse.dev"
+              git checkout -B "$BRANCH"
+              git add reports/auto-refresh.md
+              git commit -m "$TITLE (${FINGERPRINT})" || return 0
+              git push --force-with-lease origin "$BRANCH"
+              gh pr create --draft --base source --head "$BRANCH" --title "$TITLE" --body-file reports/auto-refresh.md
+            fi
+            OLD=$(gh pr list --base source --state open --json number,headRefName --jq ".[] | select((.headRefName | startswith(\"auto/review-\")) and .headRefName!=\"$BRANCH\") | .number")
+            for N in $OLD; do
+              gh pr close "$N" --comment "새 검토 지문(${FINGERPRINT})으로 대체되어 자동 종료합니다."
+            done
+          }
+          if ! surface; then
+            echo "::warning title=NEEDS_REVIEW 표면화 실패::Step Summary(reports/auto-refresh.md)를 확인하세요."
+          fi
