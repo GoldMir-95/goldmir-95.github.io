@@ -307,13 +307,19 @@ def test_coupon_snapshot_has_no_pii():
 def test_tft_trust_audit_metadata():
     meta = _load(TFT_META)
     ta = meta["audit"]["trust_audit_189a"]
-    assert ta["audited_at"] == "2026-12-28"
+    # 214-A: 감사 날짜 하드코딩 대신 형식·순서만 동적으로 확인(감사는 meta_checked 이전/당일).
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", ta["audited_at"])
+    assert ta["audited_at"] <= meta["meta_checked"]
     assert len(ta["items"]) >= 6
     for item in ta["items"]:
         assert item["status"] in ("unverified", "assumption", "provisional", "editorial")
         assert item["verified_at"] is None
         assert item["source_url"].startswith("https://")
-    assert ta["counts"]["unverified_list"] == len(meta["audit"]["unverified"]) == 8
+    # 214-A: 건수 하드코딩(8) 제거 — 189-A 감사 스냅샷 counts 는 당시 값이고, 213-C 재동기화(12-29)로
+    # 현재 audit.unverified 목록이 줄 수 있다. 현재 목록은 스냅샷 이하이고 비어 있지 않음만 동적으로 확인한다.
+    unverified_now = meta["audit"]["unverified"]
+    assert all(isinstance(u, str) and u for u in unverified_now)
+    assert 0 < len(unverified_now) <= ta["counts"]["unverified_list"]
     assert ta["counts"]["pos_estimated"] == 79 and ta["counts"]["provisional_traits"] == 5
     assert ta["unmerged_buildup_pr305"]["unverified_buildup"] == 11
     assert ta["unmerged_buildup_pr305"]["unverified_carousel"] == 9

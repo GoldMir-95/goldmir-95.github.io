@@ -62,6 +62,36 @@ export const SEARCH_DATA_FILES = [
 export const REQUIRED_SEARCH_DATA_FILES = SEARCH_DATA_FILES.filter((e) => e.required).map((e) => e.file);
 export const OPTIONAL_SEARCH_DATA_FILES = SEARCH_DATA_FILES.filter((e) => !e.required).map((e) => e.file);
 
+// 214-A: 212-A 통합검색 tft-items 소스(data/tft/items.json, 재료 8 + 완성템 36 = 44종)도 복사한다.
+// Vercel `.generated-search-data` 레이아웃에서도 통합검색 749건 · 9/9 ok 로 일치.
+// 기존 195-A 계약(필수 6 · 선택 2 · manifest.files 8개)은 깨지 않도록 manifest.extra_files 에 따로 기록한다.
+export const EXTRA_SEARCH_DATA_FILES = ["tft/items.json"];
+
+async function copyExtraSearchFile(source, target, rel, extraFiles) {
+  let text;
+  try {
+    text = await fs.readFile(path.join(source, rel), "utf8");
+  } catch {
+    return; // 원본에 없으면 정직하게 건너뛴다(기존 계약 유지)
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return;
+  }
+  if (parsed === null || typeof parsed !== "object") return;
+  const dest = path.join(target, rel);
+  await fs.mkdir(path.dirname(dest), { recursive: true });
+  await fs.writeFile(dest, text, "utf8");
+  extraFiles.push({
+    file: rel,
+    required: false,
+    bytes: Buffer.byteLength(text, "utf8"),
+    sha256: createHash("sha256").update(text, "utf8").digest("hex"),
+  });
+}
+
 async function isDirectory(p) {
   try {
     return (await fs.stat(p)).isDirectory();
@@ -197,6 +227,12 @@ export async function syncSearchData(options = {}) {
     });
   }
 
+  // 214-A: tft/items.json(44종) 추가 복사 — Vercel 레이아웃에서도 749건 · 9/9 ok 완전 일치
+  const extraFiles = [];
+  for (const rel of EXTRA_SEARCH_DATA_FILES) {
+    await copyExtraSearchFile(source, target, rel, extraFiles);
+  }
+
   const ok = errors.length === 0;
   const manifest = {
     schema_version: MANIFEST_SCHEMA_VERSION,
@@ -206,6 +242,7 @@ export async function syncSearchData(options = {}) {
     required_files: REQUIRED_SEARCH_DATA_FILES,
     optional_files: OPTIONAL_SEARCH_DATA_FILES,
     files,
+    extra_files: extraFiles,
     skipped,
     errors,
   };
@@ -217,6 +254,7 @@ export async function syncSearchData(options = {}) {
     source,
     target,
     files,
+    extra_files: extraFiles,
     skipped,
     errors,
     required_total: REQUIRED_SEARCH_DATA_FILES.length,

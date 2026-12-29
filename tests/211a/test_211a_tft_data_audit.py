@@ -32,7 +32,19 @@ ITEMS_PATH = TFT_DIR / "items.json"
 README_PATH = TFT_DIR / "README.md"
 PIPELINE_PATH = ROOT / "data" / "patch-pipeline.json"
 LINK_AUDIT_PATH = TFT_DIR / "sources" / "link_audit_2026-12-26.json"
-OPGG_PATH = TFT_DIR / "sources" / "opgg_comps_2026-12-26.json"
+
+
+def latest_opgg_path() -> pathlib.Path:
+    """214-A: 가장 최근 OP.GG 조합 캐시(opgg_comps_YYYY-MM-DD.json)를 파일명으로 동적 선택.
+
+    meta.json 이 언제 동기화됐든(213-C: 2026-12-29) 그 기준 스냅샷과 대조하도록 날짜 하드코딩을 제거했다.
+    """
+    paths = sorted((TFT_DIR / "sources").glob("opgg_comps_*.json"))
+    assert paths, "data/tft/sources/opgg_comps_*.json 이 없습니다"
+    return paths[-1]
+
+
+OPGG_PATH = latest_opgg_path()
 
 CHO = list("ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ")
 POS_RE = re.compile(r"^[0-3]-[0-6]$")
@@ -72,7 +84,7 @@ class TftMetaAuditTests(unittest.TestCase):
         cls.meta = load_json(META_PATH)
         cls.hub = hub_data()
         cls.dd = load_json(TFT_DIR / "sources" / f"ddragon_{json.loads(META_PATH.read_text(encoding='utf-8'))['ddragon_version']}.json")
-        cls.opgg = load_json(OPGG_PATH)
+        cls.opgg = load_json(latest_opgg_path())
         cls.link_audit = load_json(LINK_AUDIT_PATH)
         cls.pipeline = load_json(PIPELINE_PATH)
 
@@ -88,13 +100,18 @@ class TftMetaAuditTests(unittest.TestCase):
         self.assertEqual(meta["ddragon_version"], self.dd["version"])
         self.assertTrue(str(meta["updated_at"]).endswith("+09:00"))
         self.assertRegex(meta["meta_checked"], r"^\d{4}-\d{2}-\d{2}$")
-        # 패치 파이프라인(다음 패치 일정·신선도 기준)과 일치
+        # 패치 파이프라인(다음 패치 일정·신선도 기준)과 일치 — 214-A: checked_at 날짜 하드코딩 제거, 동적 파생.
+        # meta_checked(마지막 동기화)는 패치 파이프라인 checked_at(패치 일정 마지막 확인일) 이후일 수 있다.
         pipe = self.pipeline["games"]["tft"]
         self.assertEqual(pipe["version"], meta["patch_version"])
-        self.assertEqual(pipe["checked_at"], meta["meta_checked"])
+        pipe_checked = dt.date.fromisoformat(pipe["checked_at"])
         checked = dt.date.fromisoformat(meta["meta_checked"])
-        self.assertEqual(dt.date.fromisoformat(pipe["next_patch_at"]) - checked,
-                         dt.timedelta(days=12), "19.2(12-15) → 19.3(2027-01-07) 간격")
+        next_patch = dt.date.fromisoformat(pipe["next_patch_at"])
+        self.assertGreaterEqual(checked, pipe_checked, "meta 동기화가 패치 일정 확인일보다 먼저일 수 없다")
+        self.assertLessEqual(checked, next_patch, "meta_checked 는 다음 패치일 이전이어야 한다")
+        self.assertLessEqual((checked - pipe_checked).days, pipe["stale_after_days"],
+                             "meta_checked 가 패치 파이프라인 확인일로부터 stale_after_days 를 넘었다")
+        self.assertGreater(next_patch, pipe_checked, "next_patch_at 은 checked_at 이후여야 한다")
         # ddragon URL bases = 버전·경로 고정
         dd = meta["ddragon"]
         v = meta["ddragon_version"]
@@ -148,7 +165,11 @@ class TftMetaAuditTests(unittest.TestCase):
             match = src["match"]
             self.assertIn(match["confidence"], ("high", "medium", "low", "manual"))
             self.assertEqual(match["provisional"], match["confidence"] == "low")
-        self.assertEqual(tiers, collections.Counter({"S": 5, "A": 6}))
+        # 214-A: 티어 분포(12-26 S 5·A 6 → 12-29 S 3·A 8)는 스냅샷마다 바뀐다 — 고정 건수를 하드코딩하지 않고 규칙 파생값과만 대조한다.
+        self.assertEqual(set(tiers), {"S", "A"})
+        self.assertEqual(sum(tiers.values()), len(decks))
+        self.assertEqual(tiers, collections.Counter(
+            "S" if d["stats"]["avg_place"] < 4.30 else "A" for d in decks))
 
     def test_units_cost_icon_items_and_traits_match_ddragon(self):
         meta, dd = self.meta, self.dd

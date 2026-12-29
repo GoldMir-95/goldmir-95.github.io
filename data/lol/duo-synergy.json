@@ -7,7 +7,7 @@
  "patch": "16.24",
  "ddragon_version": "16.24.1",
  "checked_at": "2026-12-27",
- "generated_at": "2026-12-27T16:44:26+09:00",
+ "generated_at": "2026-12-29T21:22:15+09:00",
  "tier_bracket": "emerald_plus",
  "tier_bracket_ko": "에메랄드+ (전 지역)",
  "queue": 420,
@@ -93,7 +93,7 @@
   "total": 432,
   "verified": 432,
   "unverified": 0,
-  "low_sample": 0,
+  "low_sample": 146,
   "with_counters": 65,
   "by_pair_type": {
    "bot_duo": 144,
@@ -101,7 +101,10 @@
    "top_jg": 152
   },
   "champions_indexed": 173,
-  "champions_with_3_partners": 173
+  "champions_with_3_partners": 173,
+  "low_sample_threshold_games": 2000,
+  "min_games": 951,
+  "max_games": 95895
  },
  "duos": [
   {
@@ -464,7 +467,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/nilah/build/?lane=bottom",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Nilah",
    "source_lane": "BOTTOM",
    "selection": "champion_top3"
@@ -505,7 +508,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/poppy/build/?lane=support",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Poppy",
    "source_lane": "UTILITY",
    "selection": "champion_top3"
@@ -544,7 +547,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/ziggs/build/?lane=bottom",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Ziggs",
    "source_lane": "BOTTOM",
    "selection": "champion_top3"
@@ -626,7 +629,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/renata/build/?lane=support",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Renata",
    "source_lane": "UTILITY",
    "selection": "champion_top3"
@@ -744,7 +747,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/velkoz/build/?lane=support",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Velkoz",
    "source_lane": "UTILITY",
    "selection": "champion_top3"
@@ -785,7 +788,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/taric/build/?lane=support",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Taric",
    "source_lane": "UTILITY",
    "selection": "champion_top3"
@@ -867,7 +870,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/sona/build/?lane=support",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Sona",
    "source_lane": "UTILITY",
    "selection": "champion_top3"
@@ -947,7 +950,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/neeko/build/?lane=support",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Neeko",
    "source_lane": "UTILITY",
    "selection": "champion_top3"
@@ -986,7 +989,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/nilah/build/?lane=bottom",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Nilah",
    "source_lane": "BOTTOM",
    "selection": "champion_top3"
@@ -1065,7 +1068,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/maokai/build/?lane=support",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Maokai",
    "source_lane": "UTILITY",
    "selection": "champion_top3"
@@ -1144,7 +1147,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/kalista/build/?lane=bottom",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Kalista",
    "source_lane": "BOTTOM",
    "selection": "champion_top3"
@@ -1183,7 +1186,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/zyra/build/?lane=support",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Zyra",
    "source_lane": "UTILITY",
    "selection": "champion_top3"
@@ -1466,7 +1469,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/nilah/build/?lane=bottom",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Nilah",
    "source_lane": "BOTTOM",
    "selection": "champion_top3"
@@ -1505,7 +1508,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/taric/build/?lane=support",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Taric",
    "source_lane": "UTILITY",
    "selection": "champion_top3"
@@ -1544,7 +1547,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/vayne/build/?lane=bottom",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Vayne",
    "source_lane": "BOTTOM",
    "selection": "champion_top3"
@@ -1662,7 +1665,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/kalista/build/?lane=bottom",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Kalista",
    "source_lane": "BOTTOM",
    "selection": "champion_top3"
@@ -1703,7 +1706,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/renata/build/?lane=support",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Renata",
    "source_lane": "UTILITY",
    "selection": "champion_top3"
@@ -1785,7 +1788,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/taric/build/?lane=support",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Taric",
    "source_lane": "UTILITY",
    "selection": "champion_top3"
@@ -1863,7 +1866,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/neeko/build/?lane=support",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Neeko",
    "source_lane": "UTILITY",
    "selection": "champion_top3"
@@ -1904,7 +1907,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/kogmaw/build/?lane=bottom",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "KogMaw",
    "source_lane": "BOTTOM",
    "selection": "champion_top3"
@@ -1943,7 +1946,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/kogmaw/build/?lane=bottom",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "KogMaw",
    "source_lane": "BOTTOM",
    "selection": "champion_top3"
@@ -2023,7 +2026,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/renata/build/?lane=support",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Renata",
    "source_lane": "UTILITY",
    "selection": "champion_top3"
@@ -2303,7 +2306,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/ziggs/build/?lane=bottom",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Ziggs",
    "source_lane": "BOTTOM",
    "selection": "champion_top3"
@@ -2701,7 +2704,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/zilean/build/?lane=support",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Zilean",
    "source_lane": "UTILITY",
    "selection": "champion_top3"
@@ -3016,7 +3019,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/velkoz/build/?lane=support",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Velkoz",
    "source_lane": "UTILITY",
    "selection": "champion_top3"
@@ -4676,7 +4679,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/morgana/build/?lane=support",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Morgana",
    "source_lane": "UTILITY",
    "selection": "champion_top3"
@@ -5874,7 +5877,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/karthus/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Karthus",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -5912,7 +5915,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/volibear/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Volibear",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -5951,7 +5954,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/qiyana/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Qiyana",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -5989,7 +5992,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/hwei/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Hwei",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -6028,7 +6031,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/akshan/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Akshan",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -6067,7 +6070,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/aurelionsol/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "AurelionSol",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -6105,7 +6108,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/anivia/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Anivia",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -6144,7 +6147,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/akshan/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Akshan",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -6219,7 +6222,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/azir/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Azir",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -6258,7 +6261,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/vladimir/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Vladimir",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -6335,7 +6338,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/volibear/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Volibear",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -6374,7 +6377,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/rammus/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Rammus",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -6490,7 +6493,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/taliyah/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Taliyah",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -6607,7 +6610,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/diana/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Diana",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -6800,7 +6803,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/vex/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Vex",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -6838,7 +6841,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/reksai/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "RekSai",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -6877,7 +6880,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/locke/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Locke",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -6916,7 +6919,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/rammus/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Rammus",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -6955,7 +6958,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/nocturne/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Nocturne",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -7032,7 +7035,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/zoe/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Zoe",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -7071,7 +7074,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/aurelionsol/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "AurelionSol",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -7148,7 +7151,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/zoe/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Zoe",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -7302,7 +7305,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/diana/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Diana",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -7380,7 +7383,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/mel/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Mel",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -7648,7 +7651,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/skarner/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Skarner",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -7687,7 +7690,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/ivern/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Ivern",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -7765,7 +7768,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/hwei/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Hwei",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -7921,7 +7924,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/zac/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Zac",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -7960,7 +7963,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/veigar/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Veigar",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -8114,7 +8117,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/taliyah/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Taliyah",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -8153,7 +8156,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/locke/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Locke",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -8230,7 +8233,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/azir/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Azir",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -8269,7 +8272,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/annie/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Annie",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -8385,7 +8388,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/vex/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Vex",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -8657,7 +8660,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/kassadin/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Kassadin",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -8696,7 +8699,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/cassiopeia/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Cassiopeia",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -9201,7 +9204,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/qiyana/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Qiyana",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -9317,7 +9320,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/mel/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Mel",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -9509,7 +9512,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/ryze/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Ryze",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -10234,7 +10237,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/anivia/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Anivia",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -10696,7 +10699,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/cassiopeia/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Cassiopeia",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -10890,7 +10893,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/naafiri/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Naafiri",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -10967,7 +10970,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/naafiri/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Naafiri",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -11044,7 +11047,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/naafiri/build/?lane=middle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Naafiri",
    "source_lane": "MIDDLE",
    "selection": "champion_top3"
@@ -11159,7 +11162,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/karthus/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Karthus",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -11197,7 +11200,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/karthus/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Karthus",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -11235,7 +11238,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/belveth/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Belveth",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -11274,7 +11277,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/amumu/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Amumu",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -11312,7 +11315,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/heimerdinger/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Heimerdinger",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -11350,7 +11353,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/sejuani/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Sejuani",
    "source_lane": "JUNGLE",
    "selection": "editorial_iconic"
@@ -11427,7 +11430,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/rammus/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Rammus",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -11465,7 +11468,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/skarner/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Skarner",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -11503,7 +11506,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/sejuani/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Sejuani",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -11542,7 +11545,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/amumu/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Amumu",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -11619,7 +11622,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/kayle/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Kayle",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -11697,7 +11700,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/fiddlesticks/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Fiddlesticks",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -11736,7 +11739,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/udyr/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Udyr",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -11775,7 +11778,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/skarner/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Skarner",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -11813,7 +11816,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/belveth/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Belveth",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -11851,7 +11854,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/zaahen/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Zaahen",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -11890,7 +11893,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/nidalee/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Nidalee",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -11929,7 +11932,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/tryndamere/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Tryndamere",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -12007,7 +12010,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/gwen/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Gwen",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -12046,7 +12049,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/heimerdinger/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Heimerdinger",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -12123,7 +12126,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/elise/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Elise",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -12199,7 +12202,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/shaco/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Shaco",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -12238,7 +12241,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/elise/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Elise",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -12276,7 +12279,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/rumble/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Rumble",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -12354,7 +12357,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/riven/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Riven",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -12393,7 +12396,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/heimerdinger/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Heimerdinger",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -12432,7 +12435,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/drmundo/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "DrMundo",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -12471,7 +12474,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/ivern/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Ivern",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -12508,7 +12511,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/ornn/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Ornn",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -12545,7 +12548,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/yorick/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Yorick",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -12583,7 +12586,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/singed/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Singed",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -12699,7 +12702,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/jayce/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Jayce",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -12738,7 +12741,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/nasus/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Nasus",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -12777,7 +12780,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/diana/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Diana",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -12894,7 +12897,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/sejuani/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Sejuani",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -12972,7 +12975,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/zac/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Zac",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -13011,7 +13014,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/evelynn/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Evelynn",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -13050,7 +13053,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/fiora/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Fiora",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -13089,7 +13092,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/kennen/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Kennen",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -13128,7 +13131,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/nunu/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Nunu",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -13206,7 +13209,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/drmundo/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "DrMundo",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -13361,7 +13364,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/olaf/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Olaf",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -13400,7 +13403,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/gragas/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Gragas",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -13556,7 +13559,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/tryndamere/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Tryndamere",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -13595,7 +13598,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/kennen/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Kennen",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -13712,7 +13715,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/trundle/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Trundle",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -13751,7 +13754,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/ivern/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Ivern",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -13826,7 +13829,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/olaf/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Olaf",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -13904,7 +13907,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/zaahen/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Zaahen",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -14059,7 +14062,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/jayce/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Jayce",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -14098,7 +14101,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/rumble/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Rumble",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -14137,7 +14140,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/quinn/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Quinn",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -14176,7 +14179,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/gragas/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Gragas",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -14215,7 +14218,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/ekko/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Ekko",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -14254,7 +14257,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/gwen/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Gwen",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -14409,7 +14412,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/sion/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Sion",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -14448,7 +14451,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/nasus/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Nasus",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -14643,7 +14646,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/reksai/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "RekSai",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -14682,7 +14685,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/hecarim/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Hecarim",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -14798,7 +14801,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/camille/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Camille",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -14836,7 +14839,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/udyr/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Udyr",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -14875,7 +14878,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/reksai/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "RekSai",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -14914,7 +14917,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/ekko/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Ekko",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -14953,7 +14956,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/shen/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Shen",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -15031,7 +15034,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/kled/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Kled",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -15225,7 +15228,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/trundle/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Trundle",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -15301,7 +15304,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/kled/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Kled",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -15339,7 +15342,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/trundle/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Trundle",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -15376,7 +15379,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/volibear/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Volibear",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -15415,7 +15418,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/gwen/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Gwen",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -15648,7 +15651,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/nunu/build/?lane=jungle",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Nunu",
    "source_lane": "JUNGLE",
    "selection": "champion_top3"
@@ -15687,7 +15690,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/chogath/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Chogath",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -15765,7 +15768,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/gnar/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Gnar",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -15921,7 +15924,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/chogath/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Chogath",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -16885,7 +16888,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/quinn/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Quinn",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -16962,7 +16965,7 @@
    "tier_bracket": "emerald_plus",
    "source_url": "https://lolalytics.com/lol/quinn/build/?lane=top",
    "status": "verified",
-   "low_sample": false,
+   "low_sample": true,
    "source_champion": "Quinn",
    "source_lane": "TOP",
    "selection": "champion_top3"
@@ -23371,5 +23374,12 @@
    ]
   }
  },
- "note": "status=verified 항목의 수치는 전부 LoLalytics 실측이다(추측 0). combo_tags·one_line_tip·counter_duos 는 NEXA 편집 내용이며, counter_duos 는 실측 매치업 승률이 아니라 이 문서에 실재하는 쌍 ID 만 가리키는 편집 관계다. data/lol/solo-snapshot.json 챔피언 객체에는 top_duo_partners 를 넣지 않는다 — tests/lol_solo/test_lol_solo.py 의 `assert \"win\" not in json.dumps(snap[\"champions\"][0])` 와 충돌하기 때문. 대신 이 문서의 champion_reverse_index 가 챔피언별 top_duo_partners(최대 3명)를 제공한다."
+ "note": "status=verified 항목의 수치는 전부 LoLalytics 실측이다(추측 0). combo_tags·one_line_tip·counter_duos 는 NEXA 편집 내용이며, counter_duos 는 실측 매치업 승률이 아니라 이 문서에 실재하는 쌍 ID 만 가리키는 편집 관계다. data/lol/solo-snapshot.json 챔피언 객체에는 top_duo_partners 를 넣지 않는다 — tests/lol_solo/test_lol_solo.py 의 `assert \"win\" not in json.dumps(snap[\"champions\"][0])` 와 충돌하기 때문. 대신 이 문서의 champion_reverse_index 가 챔피언별 top_duo_partners(최대 3명)를 제공한다. low_sample 은 214-A(2026-12-29)부터 games < 2000 기준으로 146쌍이 true 다 — 표본이 작은 쌍은 배지로 구분해 읽을 것.",
+ "low_sample_rule": {
+  "threshold_games": 2000,
+  "rule": "games < 2000 → low_sample=true (LoLalytics 표본 경기 수 n 기준). 2026-12-29 214-A 정합.",
+  "changed_from": "이전 기준 games < 500 · 최소 표본 951 이라 432쌍 전부 low_sample=false 였음(213-A 감사 §3.5).",
+  "source": "data/lol/duo-synergy.json duos[].games (LoLalytics mega build-team, patch 16.24, emerald+, queue 420, all regions, 2026-12-27)",
+  "checked_at": "2026-12-29"
+ }
 }

@@ -6,7 +6,7 @@
   "patch": "26.24",
   "ddragon_version": "16.24.1",
   "data_checked": "2026-12-15",
-  "generated_at": "2026-12-26T18:35:00+09:00",
+  "generated_at": "2026-12-29T21:22:15+09:00",
   "status": "normalized-draft",
   "editorial": true,
   "source": {
@@ -268,6 +268,16 @@
         "baseline_required": true,
         "derived_rank": 3,
         "patch": "26.24"
+      },
+      "live_tier": "D",
+      "live_rank_in_tier": 14,
+      "live_conditional_s_augment": "대마법사",
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "S+",
+        "live_tier": "D",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -432,6 +442,16 @@
         "baseline_required": true,
         "derived_rank": 11,
         "patch": "26.24"
+      },
+      "live_tier": "A",
+      "live_rank_in_tier": 23,
+      "live_conditional_s_augment": null,
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "S",
+        "live_tier": "A",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -590,6 +610,16 @@
         "baseline_required": true,
         "derived_rank": 2,
         "patch": "26.24"
+      },
+      "live_tier": "B",
+      "live_rank_in_tier": 6,
+      "live_conditional_s_augment": null,
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "S+",
+        "live_tier": "B",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -753,6 +783,16 @@
         "baseline_required": true,
         "derived_rank": 8,
         "patch": "26.24"
+      },
+      "live_tier": "B",
+      "live_rank_in_tier": 59,
+      "live_conditional_s_augment": null,
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "S",
+        "live_tier": "B",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -923,6 +963,16 @@
         "baseline_required": true,
         "derived_rank": 6,
         "patch": "26.24"
+      },
+      "live_tier": "B",
+      "live_rank_in_tier": 50,
+      "live_conditional_s_augment": "취약",
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "S",
+        "live_tier": "B",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -1072,6 +1122,16 @@
         "baseline_required": true,
         "derived_rank": 18,
         "patch": "26.24"
+      },
+      "live_tier": "C",
+      "live_rank_in_tier": 11,
+      "live_conditional_s_augment": "장갑 충격",
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "S",
+        "live_tier": "C",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -1230,6 +1290,16 @@
         "baseline_required": true,
         "derived_rank": 1,
         "patch": "26.24"
+      },
+      "live_tier": "B",
+      "live_rank_in_tier": 39,
+      "live_conditional_s_augment": null,
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "S+",
+        "live_tier": "B",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -1400,6 +1470,16 @@
         "baseline_required": true,
         "derived_rank": 21,
         "patch": "26.24"
+      },
+      "live_tier": "D",
+      "live_rank_in_tier": 4,
+      "live_conditional_s_augment": "벌이다!!!",
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "A",
+        "live_tier": "D",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -1558,6 +1638,16 @@
         "baseline_required": true,
         "derived_rank": 22,
         "patch": "26.24"
+      },
+      "live_tier": "C",
+      "live_rank_in_tier": 2,
+      "live_conditional_s_augment": null,
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "A",
+        "live_tier": "C",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -1722,6 +1812,16 @@
         "baseline_required": true,
         "derived_rank": 19,
         "patch": "26.24"
+      },
+      "live_tier": "C",
+      "live_rank_in_tier": 4,
+      "live_conditional_s_augment": "검을 뽑아라",
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "A",
+        "live_tier": "C",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -1878,6 +1978,16 @@
         "baseline_required": true,
         "derived_rank": 24,
         "patch": "26.24"
+      },
+      "live_tier": "B",
+      "live_rank_in_tier": 1,
+      "live_conditional_s_augment": "죽음의 순환",
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "A",
+        "live_tier": "B",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -2028,6 +2138,16 @@
         "baseline_required": true,
         "derived_rank": 9,
         "patch": "26.24"
+      },
+      "live_tier": "S",
+      "live_rank_in_tier": 3,
+      "live_conditional_s_augment": null,
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "S",
+        "live_tier": "S",
+        "status": "aligned",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -2185,6 +2305,16 @@
         "baseline_required": true,
         "derived_rank": 4,
         "patch": "26.24"
+      },
+      "live_tier": "B",
+      "live_rank_in_tier": 34,
+      "live_conditional_s_augment": null,
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "S+",
+        "live_tier": "B",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -2343,6 +2473,16 @@
         "baseline_required": true,
         "derived_rank": 12,
         "patch": "26.24"
+      },
+      "live_tier": "A",
+      "live_rank_in_tier": 25,
+      "live_conditional_s_augment": "검을 뽑아라",
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "S",
+        "live_tier": "A",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -2507,6 +2647,16 @@
         "baseline_required": true,
         "derived_rank": 7,
         "patch": "26.24"
+      },
+      "live_tier": "B",
+      "live_rank_in_tier": 41,
+      "live_conditional_s_augment": null,
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "S",
+        "live_tier": "B",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -2665,6 +2815,16 @@
         "baseline_required": true,
         "derived_rank": 10,
         "patch": "26.24"
+      },
+      "live_tier": "C",
+      "live_rank_in_tier": 29,
+      "live_conditional_s_augment": null,
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "S",
+        "live_tier": "C",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -2829,6 +2989,16 @@
         "baseline_required": true,
         "derived_rank": 13,
         "patch": "26.24"
+      },
+      "live_tier": "B",
+      "live_rank_in_tier": 30,
+      "live_conditional_s_augment": null,
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "S",
+        "live_tier": "B",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -2987,6 +3157,16 @@
         "baseline_required": true,
         "derived_rank": 15,
         "patch": "26.24"
+      },
+      "live_tier": "B",
+      "live_rank_in_tier": 47,
+      "live_conditional_s_augment": "검을 뽑아라",
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "S",
+        "live_tier": "B",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -3151,6 +3331,16 @@
         "baseline_required": true,
         "derived_rank": 23,
         "patch": "26.24"
+      },
+      "live_tier": "B",
+      "live_rank_in_tier": 55,
+      "live_conditional_s_augment": null,
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "A",
+        "live_tier": "B",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -3315,6 +3505,16 @@
         "baseline_required": true,
         "derived_rank": 20,
         "patch": "26.24"
+      },
+      "live_tier": "A",
+      "live_rank_in_tier": 10,
+      "live_conditional_s_augment": "붐 앤 베이스",
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "A",
+        "live_tier": "A",
+        "status": "aligned",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -3484,6 +3684,16 @@
         "baseline_required": true,
         "derived_rank": 14,
         "patch": "26.24"
+      },
+      "live_tier": "S",
+      "live_rank_in_tier": 5,
+      "live_conditional_s_augment": null,
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "S",
+        "live_tier": "S",
+        "status": "aligned",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -3642,6 +3852,16 @@
         "baseline_required": true,
         "derived_rank": 5,
         "patch": "26.24"
+      },
+      "live_tier": "A",
+      "live_rank_in_tier": 30,
+      "live_conditional_s_augment": null,
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "S+",
+        "live_tier": "A",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -3791,6 +4011,16 @@
         "baseline_required": true,
         "derived_rank": 17,
         "patch": "26.24"
+      },
+      "live_tier": "C",
+      "live_rank_in_tier": 33,
+      "live_conditional_s_augment": null,
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "S",
+        "live_tier": "C",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     },
     {
@@ -3946,6 +4176,16 @@
         "baseline_required": true,
         "derived_rank": 16,
         "patch": "26.24"
+      },
+      "live_tier": "B",
+      "live_rank_in_tier": 58,
+      "live_conditional_s_augment": null,
+      "live_tier_source": "증바GG 2026-12-29 (패치 26.24 · 한국 서버 약 810만 판) https://jeungba.gg/champions/",
+      "tier_reconciliation": {
+        "editorial_tier": "S",
+        "live_tier": "B",
+        "status": "editorial_higher",
+        "note": "editorial_tier 는 NEXA 추천(실경기 승률 아님) · live_tier 는 증바GG 26.24 실측 티어. 3택 비교기 점수는 실측 승률이 아니다."
       }
     }
   ],
@@ -4189,5 +4429,16 @@
         "note": "일부 챔피언만 근거 있음(partial) — 구성원 전체에 대한 일반화 금지."
       }
     ]
+  },
+  "live_tier_reconciliation": {
+    "checked_at": "2026-12-29",
+    "source": "https://jeungba.gg/champions/",
+    "file": "data/lol/champion-live-tier.json",
+    "counts": {
+      "aligned": 3,
+      "editorial_higher": 21,
+      "editorial_lower": 0
+    },
+    "note": "24명 중 aligned 3명 · editorial_higher 21명 · editorial_lower 0명. 편집 티어와 라이브 티어 차이를 숨기지 않고 챔피언마다 함께 싣는다."
   }
 }

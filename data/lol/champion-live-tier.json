@@ -1,0 +1,1499 @@
+{
+  "schema_version": "1.0",
+  "game": "lol",
+  "mode": "aram-mayhem",
+  "mode_ko": "증바람(아수라장)",
+  "kind": "champion-live-tier-table",
+  "patch": "26.24",
+  "checked_at": "2026-12-29",
+  "generated_at": "2026-12-29T21:22:15+09:00",
+  "source": {
+    "name": "증바GG 증바람 챔피언 티어 리스트 (패치 26.24 · 실제 경기 약 810만 판 · 2026-12-29 업데이트)",
+    "url": "https://jeungba.gg/champions/",
+    "checked_at": "2026-12-29",
+    "note": "증바GG 티어 정의: OP·S = 자주 보이면서 확실히 셈, A = 평균 이상, B = 평균 승률, C = 평균 이하, D = 약함. 조건부 S = 특정 증강이 뜨면 S."
+  },
+  "tier_legend": [
+    "OP",
+    "S",
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "counts": {
+    "total": 173,
+    "by_tier": {
+      "OP": 3,
+      "S": 13,
+      "A": 32,
+      "B": 64,
+      "C": 34,
+      "D": 27
+    },
+    "with_conditional_s": 50
+  },
+  "champions": [
+    {
+      "slug": "kayle",
+      "name": "케일",
+      "live_tier": "OP",
+      "rank_in_tier": 1,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "ryze",
+      "name": "라이즈",
+      "live_tier": "OP",
+      "rank_in_tier": 2,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "xinzhao",
+      "name": "신 짜오",
+      "live_tier": "OP",
+      "rank_in_tier": 3,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "fiora",
+      "name": "피오라",
+      "live_tier": "S",
+      "rank_in_tier": 1,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "twistedfate",
+      "name": "트위스티드 페이트",
+      "live_tier": "S",
+      "rank_in_tier": 2,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "sona",
+      "name": "소나",
+      "live_tier": "S",
+      "rank_in_tier": 3,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "masteryi",
+      "name": "마스터 이",
+      "live_tier": "S",
+      "rank_in_tier": 4,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "teemo",
+      "name": "티모",
+      "live_tier": "S",
+      "rank_in_tier": 5,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "tahmkench",
+      "name": "탐 켄치",
+      "live_tier": "S",
+      "rank_in_tier": 6,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "morgana",
+      "name": "모르가나",
+      "live_tier": "S",
+      "rank_in_tier": 7,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "alistar",
+      "name": "알리스타",
+      "live_tier": "S",
+      "rank_in_tier": 8,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "galio",
+      "name": "갈리오",
+      "live_tier": "S",
+      "rank_in_tier": 9,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "lillia",
+      "name": "릴리아",
+      "live_tier": "S",
+      "rank_in_tier": 10,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "sett",
+      "name": "세트",
+      "live_tier": "S",
+      "rank_in_tier": 11,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "trundle",
+      "name": "트런들",
+      "live_tier": "S",
+      "rank_in_tier": 12,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "aurelionsol",
+      "name": "아우렐리온 솔",
+      "live_tier": "S",
+      "rank_in_tier": 13,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "belveth",
+      "name": "벨베스",
+      "live_tier": "A",
+      "rank_in_tier": 1,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "poppy",
+      "name": "뽀삐",
+      "live_tier": "A",
+      "rank_in_tier": 2,
+      "conditional_s_augment": "장갑 충격"
+    },
+    {
+      "slug": "zaahen",
+      "name": "자헨",
+      "live_tier": "A",
+      "rank_in_tier": 3,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "gwen",
+      "name": "그웬",
+      "live_tier": "A",
+      "rank_in_tier": 4,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "rell",
+      "name": "렐",
+      "live_tier": "A",
+      "rank_in_tier": 5,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "kassadin",
+      "name": "카사딘",
+      "live_tier": "A",
+      "rank_in_tier": 6,
+      "conditional_s_augment": "푸른 방어막"
+    },
+    {
+      "slug": "shyvana",
+      "name": "쉬바나",
+      "live_tier": "A",
+      "rank_in_tier": 7,
+      "conditional_s_augment": "붐 앤 베이스"
+    },
+    {
+      "slug": "janna",
+      "name": "잔나",
+      "live_tier": "A",
+      "rank_in_tier": 8,
+      "conditional_s_augment": "바람전달자의 축복"
+    },
+    {
+      "slug": "ekko",
+      "name": "에코",
+      "live_tier": "A",
+      "rank_in_tier": 9,
+      "conditional_s_augment": "벌이다!!!"
+    },
+    {
+      "slug": "yasuo",
+      "name": "야스오",
+      "live_tier": "A",
+      "rank_in_tier": 10,
+      "conditional_s_augment": "붐 앤 베이스"
+    },
+    {
+      "slug": "viego",
+      "name": "비에고",
+      "live_tier": "A",
+      "rank_in_tier": 11,
+      "conditional_s_augment": "환영 무기"
+    },
+    {
+      "slug": "vayne",
+      "name": "베인",
+      "live_tier": "A",
+      "rank_in_tier": 12,
+      "conditional_s_augment": "양손잡이"
+    },
+    {
+      "slug": "ambessa",
+      "name": "암베사",
+      "live_tier": "A",
+      "rank_in_tier": 13,
+      "conditional_s_augment": "기본으로 돌아가기"
+    },
+    {
+      "slug": "yuumi",
+      "name": "유미",
+      "live_tier": "A",
+      "rank_in_tier": 14,
+      "conditional_s_augment": "바람전달자의 축복"
+    },
+    {
+      "slug": "shen",
+      "name": "쉔",
+      "live_tier": "A",
+      "rank_in_tier": 15,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "leona",
+      "name": "레오나",
+      "live_tier": "A",
+      "rank_in_tier": 16,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "hwei",
+      "name": "흐웨이",
+      "live_tier": "A",
+      "rank_in_tier": 17,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "viktor",
+      "name": "빅토르",
+      "live_tier": "A",
+      "rank_in_tier": 18,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "nasus",
+      "name": "나서스",
+      "live_tier": "A",
+      "rank_in_tier": 19,
+      "conditional_s_augment": "장갑 충격"
+    },
+    {
+      "slug": "rengar",
+      "name": "렝가",
+      "live_tier": "A",
+      "rank_in_tier": 20,
+      "conditional_s_augment": "궁극의 히드라"
+    },
+    {
+      "slug": "ivern",
+      "name": "아이번",
+      "live_tier": "A",
+      "rank_in_tier": 21,
+      "conditional_s_augment": "바람전달자의 축복"
+    },
+    {
+      "slug": "yunara",
+      "name": "유나라",
+      "live_tier": "A",
+      "rank_in_tier": 22,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "ahri",
+      "name": "아리",
+      "live_tier": "A",
+      "rank_in_tier": 23,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "singed",
+      "name": "신지드",
+      "live_tier": "A",
+      "rank_in_tier": 24,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "caitlyn",
+      "name": "케이틀린",
+      "live_tier": "A",
+      "rank_in_tier": 25,
+      "conditional_s_augment": "검을 뽑아라"
+    },
+    {
+      "slug": "milio",
+      "name": "밀리오",
+      "live_tier": "A",
+      "rank_in_tier": 26,
+      "conditional_s_augment": "바람전달자의 축복"
+    },
+    {
+      "slug": "smolder",
+      "name": "스몰더",
+      "live_tier": "A",
+      "rank_in_tier": 27,
+      "conditional_s_augment": "보석 건틀릿"
+    },
+    {
+      "slug": "corki",
+      "name": "코르키",
+      "live_tier": "A",
+      "rank_in_tier": 28,
+      "conditional_s_augment": "검을 뽑아라"
+    },
+    {
+      "slug": "tryndamere",
+      "name": "트린다미어",
+      "live_tier": "A",
+      "rank_in_tier": 29,
+      "conditional_s_augment": "죽지 않아"
+    },
+    {
+      "slug": "seraphine",
+      "name": "세라핀",
+      "live_tier": "A",
+      "rank_in_tier": 30,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "maokai",
+      "name": "마오카이",
+      "live_tier": "A",
+      "rank_in_tier": 31,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "pantheon",
+      "name": "판테온",
+      "live_tier": "A",
+      "rank_in_tier": 32,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "drmundo",
+      "name": "문도 박사",
+      "live_tier": "B",
+      "rank_in_tier": 1,
+      "conditional_s_augment": "죽음의 순환"
+    },
+    {
+      "slug": "graves",
+      "name": "그레이브즈",
+      "live_tier": "B",
+      "rank_in_tier": 2,
+      "conditional_s_augment": "검을 뽑아라"
+    },
+    {
+      "slug": "nilah",
+      "name": "닐라",
+      "live_tier": "B",
+      "rank_in_tier": 3,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "taric",
+      "name": "타릭",
+      "live_tier": "B",
+      "rank_in_tier": 4,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "thresh",
+      "name": "쓰레쉬",
+      "live_tier": "B",
+      "rank_in_tier": 5,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "jinx",
+      "name": "징크스",
+      "live_tier": "B",
+      "rank_in_tier": 6,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "rumble",
+      "name": "럼블",
+      "live_tier": "B",
+      "rank_in_tier": 7,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "kalista",
+      "name": "칼리스타",
+      "live_tier": "B",
+      "rank_in_tier": 8,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "kled",
+      "name": "클레드",
+      "live_tier": "B",
+      "rank_in_tier": 9,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "aurora",
+      "name": "오로라",
+      "live_tier": "B",
+      "rank_in_tier": 10,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "draven",
+      "name": "드레이븐",
+      "live_tier": "B",
+      "rank_in_tier": 11,
+      "conditional_s_augment": "승리를 위한 회전"
+    },
+    {
+      "slug": "sylas",
+      "name": "사일러스",
+      "live_tier": "B",
+      "rank_in_tier": 12,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "zyra",
+      "name": "자이라",
+      "live_tier": "B",
+      "rank_in_tier": 13,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "volibear",
+      "name": "볼리베어",
+      "live_tier": "B",
+      "rank_in_tier": 14,
+      "conditional_s_augment": "신비한 주먹"
+    },
+    {
+      "slug": "heimerdinger",
+      "name": "하이머딩거",
+      "live_tier": "B",
+      "rank_in_tier": 15,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "syndra",
+      "name": "신드라",
+      "live_tier": "B",
+      "rank_in_tier": 16,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "monkeyking",
+      "name": "오공",
+      "live_tier": "B",
+      "rank_in_tier": 17,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "aphelios",
+      "name": "아펠리오스",
+      "live_tier": "B",
+      "rank_in_tier": 18,
+      "conditional_s_augment": "검을 뽑아라"
+    },
+    {
+      "slug": "nautilus",
+      "name": "노틸러스",
+      "live_tier": "B",
+      "rank_in_tier": 19,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "xerath",
+      "name": "제라스",
+      "live_tier": "B",
+      "rank_in_tier": 20,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "sivir",
+      "name": "시비르",
+      "live_tier": "B",
+      "rank_in_tier": 21,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "irelia",
+      "name": "이렐리아",
+      "live_tier": "B",
+      "rank_in_tier": 22,
+      "conditional_s_augment": "궁극의 히드라"
+    },
+    {
+      "slug": "velkoz",
+      "name": "벨코즈",
+      "live_tier": "B",
+      "rank_in_tier": 23,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "malzahar",
+      "name": "말자하",
+      "live_tier": "B",
+      "rank_in_tier": 24,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "zilean",
+      "name": "질리언",
+      "live_tier": "B",
+      "rank_in_tier": 25,
+      "conditional_s_augment": "대마법사"
+    },
+    {
+      "slug": "swain",
+      "name": "스웨인",
+      "live_tier": "B",
+      "rank_in_tier": 26,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "jax",
+      "name": "잭스",
+      "live_tier": "B",
+      "rank_in_tier": 27,
+      "conditional_s_augment": "붐 앤 베이스"
+    },
+    {
+      "slug": "sion",
+      "name": "사이온",
+      "live_tier": "B",
+      "rank_in_tier": 28,
+      "conditional_s_augment": "압력솥"
+    },
+    {
+      "slug": "talon",
+      "name": "탈론",
+      "live_tier": "B",
+      "rank_in_tier": 29,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "ziggs",
+      "name": "직스",
+      "live_tier": "B",
+      "rank_in_tier": 30,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "azir",
+      "name": "아지르",
+      "live_tier": "B",
+      "rank_in_tier": 31,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "yone",
+      "name": "요네",
+      "live_tier": "B",
+      "rank_in_tier": 32,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "annie",
+      "name": "애니",
+      "live_tier": "B",
+      "rank_in_tier": 33,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "missfortune",
+      "name": "미스 포츈",
+      "live_tier": "B",
+      "rank_in_tier": 34,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "zed",
+      "name": "제드",
+      "live_tier": "B",
+      "rank_in_tier": 35,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "gangplank",
+      "name": "갱플랭크",
+      "live_tier": "B",
+      "rank_in_tier": 36,
+      "conditional_s_augment": "기본으로 돌아가기"
+    },
+    {
+      "slug": "soraka",
+      "name": "소라카",
+      "live_tier": "B",
+      "rank_in_tier": 37,
+      "conditional_s_augment": "바람전달자의 축복"
+    },
+    {
+      "slug": "fizz",
+      "name": "피즈",
+      "live_tier": "B",
+      "rank_in_tier": 38,
+      "conditional_s_augment": "전부 다 무너뜨려"
+    },
+    {
+      "slug": "brand",
+      "name": "브랜드",
+      "live_tier": "B",
+      "rank_in_tier": 39,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "taliyah",
+      "name": "탈리야",
+      "live_tier": "B",
+      "rank_in_tier": 40,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "veigar",
+      "name": "베이가",
+      "live_tier": "B",
+      "rank_in_tier": 41,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "jhin",
+      "name": "진",
+      "live_tier": "B",
+      "rank_in_tier": 42,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "orianna",
+      "name": "오리아나",
+      "live_tier": "B",
+      "rank_in_tier": 43,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "zeri",
+      "name": "제리",
+      "live_tier": "B",
+      "rank_in_tier": 44,
+      "conditional_s_augment": "붐 앤 베이스"
+    },
+    {
+      "slug": "nami",
+      "name": "나미",
+      "live_tier": "B",
+      "rank_in_tier": 45,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "nocturne",
+      "name": "녹턴",
+      "live_tier": "B",
+      "rank_in_tier": 46,
+      "conditional_s_augment": "궁극의 히드라"
+    },
+    {
+      "slug": "varus",
+      "name": "바루스",
+      "live_tier": "B",
+      "rank_in_tier": 47,
+      "conditional_s_augment": "검을 뽑아라"
+    },
+    {
+      "slug": "renata",
+      "name": "레나타 글라스크",
+      "live_tier": "B",
+      "rank_in_tier": 48,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "kogmaw",
+      "name": "코그모",
+      "live_tier": "B",
+      "rank_in_tier": 49,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "lucian",
+      "name": "루시안",
+      "live_tier": "B",
+      "rank_in_tier": 50,
+      "conditional_s_augment": "취약"
+    },
+    {
+      "slug": "darius",
+      "name": "다리우스",
+      "live_tier": "B",
+      "rank_in_tier": 51,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "mel",
+      "name": "멜",
+      "live_tier": "B",
+      "rank_in_tier": 52,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "kayn",
+      "name": "케인",
+      "live_tier": "B",
+      "rank_in_tier": 53,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "reksai",
+      "name": "렉사이",
+      "live_tier": "B",
+      "rank_in_tier": 54,
+      "conditional_s_augment": "탱크 엔진"
+    },
+    {
+      "slug": "katarina",
+      "name": "카타리나",
+      "live_tier": "B",
+      "rank_in_tier": 55,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "twitch",
+      "name": "트위치",
+      "live_tier": "B",
+      "rank_in_tier": 56,
+      "conditional_s_augment": "운명의 무기"
+    },
+    {
+      "slug": "senna",
+      "name": "세나",
+      "live_tier": "B",
+      "rank_in_tier": 57,
+      "conditional_s_augment": "다단 중첩"
+    },
+    {
+      "slug": "amumu",
+      "name": "아무무",
+      "live_tier": "B",
+      "rank_in_tier": 58,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "lux",
+      "name": "럭스",
+      "live_tier": "B",
+      "rank_in_tier": 59,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "warwick",
+      "name": "워윅",
+      "live_tier": "B",
+      "rank_in_tier": 60,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "xayah",
+      "name": "자야",
+      "live_tier": "B",
+      "rank_in_tier": 61,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "samira",
+      "name": "사미라",
+      "live_tier": "B",
+      "rank_in_tier": 62,
+      "conditional_s_augment": "검을 뽑아라"
+    },
+    {
+      "slug": "bard",
+      "name": "바드",
+      "live_tier": "B",
+      "rank_in_tier": 63,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "vladimir",
+      "name": "블라디미르",
+      "live_tier": "B",
+      "rank_in_tier": 64,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "gragas",
+      "name": "그라가스",
+      "live_tier": "C",
+      "rank_in_tier": 1,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "jayce",
+      "name": "제이스",
+      "live_tier": "C",
+      "rank_in_tier": 2,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "vi",
+      "name": "바이",
+      "live_tier": "C",
+      "rank_in_tier": 3,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "ezreal",
+      "name": "이즈리얼",
+      "live_tier": "C",
+      "rank_in_tier": 4,
+      "conditional_s_augment": "검을 뽑아라"
+    },
+    {
+      "slug": "vex",
+      "name": "벡스",
+      "live_tier": "C",
+      "rank_in_tier": 5,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "karma",
+      "name": "카르마",
+      "live_tier": "C",
+      "rank_in_tier": 6,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "hecarim",
+      "name": "헤카림",
+      "live_tier": "C",
+      "rank_in_tier": 7,
+      "conditional_s_augment": "붐 앤 베이스"
+    },
+    {
+      "slug": "udyr",
+      "name": "우디르",
+      "live_tier": "C",
+      "rank_in_tier": 8,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "lissandra",
+      "name": "리산드라",
+      "live_tier": "C",
+      "rank_in_tier": 9,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "tristana",
+      "name": "트리스타나",
+      "live_tier": "C",
+      "rank_in_tier": 10,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "malphite",
+      "name": "말파이트",
+      "live_tier": "C",
+      "rank_in_tier": 11,
+      "conditional_s_augment": "장갑 충격"
+    },
+    {
+      "slug": "illaoi",
+      "name": "일라오이",
+      "live_tier": "C",
+      "rank_in_tier": 12,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "nidalee",
+      "name": "니달리",
+      "live_tier": "C",
+      "rank_in_tier": 13,
+      "conditional_s_augment": "주문 분산"
+    },
+    {
+      "slug": "olaf",
+      "name": "올라프",
+      "live_tier": "C",
+      "rank_in_tier": 14,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "ornn",
+      "name": "오른",
+      "live_tier": "C",
+      "rank_in_tier": 15,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "lulu",
+      "name": "룰루",
+      "live_tier": "C",
+      "rank_in_tier": 16,
+      "conditional_s_augment": "바람전달자의 축복"
+    },
+    {
+      "slug": "sejuani",
+      "name": "세주아니",
+      "live_tier": "C",
+      "rank_in_tier": 17,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "khazix",
+      "name": "카직스",
+      "live_tier": "C",
+      "rank_in_tier": 18,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "skarner",
+      "name": "스카너",
+      "live_tier": "C",
+      "rank_in_tier": 19,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "fiddlesticks",
+      "name": "피들스틱",
+      "live_tier": "C",
+      "rank_in_tier": 20,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "camille",
+      "name": "카밀",
+      "live_tier": "C",
+      "rank_in_tier": 21,
+      "conditional_s_augment": "붐 앤 베이스"
+    },
+    {
+      "slug": "rammus",
+      "name": "람머스",
+      "live_tier": "C",
+      "rank_in_tier": 22,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "briar",
+      "name": "브라이어",
+      "live_tier": "C",
+      "rank_in_tier": 23,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "pyke",
+      "name": "파이크",
+      "live_tier": "C",
+      "rank_in_tier": 24,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "mordekaiser",
+      "name": "모데카이저",
+      "live_tier": "C",
+      "rank_in_tier": 25,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "kindred",
+      "name": "킨드레드",
+      "live_tier": "C",
+      "rank_in_tier": 26,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "shaco",
+      "name": "샤코",
+      "live_tier": "C",
+      "rank_in_tier": 27,
+      "conditional_s_augment": "유레카"
+    },
+    {
+      "slug": "evelynn",
+      "name": "이블린",
+      "live_tier": "C",
+      "rank_in_tier": 28,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "karthus",
+      "name": "카서스",
+      "live_tier": "C",
+      "rank_in_tier": 29,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "zoe",
+      "name": "조이",
+      "live_tier": "C",
+      "rank_in_tier": 30,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "riven",
+      "name": "리븐",
+      "live_tier": "C",
+      "rank_in_tier": 31,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "elise",
+      "name": "엘리스",
+      "live_tier": "C",
+      "rank_in_tier": 32,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "blitzcrank",
+      "name": "블리츠크랭크",
+      "live_tier": "C",
+      "rank_in_tier": 33,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "diana",
+      "name": "다이애나",
+      "live_tier": "C",
+      "rank_in_tier": 34,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "chogath",
+      "name": "초가스",
+      "live_tier": "D",
+      "rank_in_tier": 1,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "quinn",
+      "name": "퀸",
+      "live_tier": "D",
+      "rank_in_tier": 2,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "zac",
+      "name": "자크",
+      "live_tier": "D",
+      "rank_in_tier": 3,
+      "conditional_s_augment": "죽음의 순환"
+    },
+    {
+      "slug": "kaisa",
+      "name": "카이사",
+      "live_tier": "D",
+      "rank_in_tier": 4,
+      "conditional_s_augment": "벌이다!!!"
+    },
+    {
+      "slug": "urgot",
+      "name": "우르곳",
+      "live_tier": "D",
+      "rank_in_tier": 5,
+      "conditional_s_augment": "검을 뽑아라"
+    },
+    {
+      "slug": "akshan",
+      "name": "아크샨",
+      "live_tier": "D",
+      "rank_in_tier": 6,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "gnar",
+      "name": "나르",
+      "live_tier": "D",
+      "rank_in_tier": 7,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "aatrox",
+      "name": "아트록스",
+      "live_tier": "D",
+      "rank_in_tier": 8,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "rakan",
+      "name": "라칸",
+      "live_tier": "D",
+      "rank_in_tier": 9,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "braum",
+      "name": "브라움",
+      "live_tier": "D",
+      "rank_in_tier": 10,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "locke",
+      "name": "로크",
+      "live_tier": "D",
+      "rank_in_tier": 11,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "akali",
+      "name": "아칼리",
+      "live_tier": "D",
+      "rank_in_tier": 12,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "leesin",
+      "name": "리 신",
+      "live_tier": "D",
+      "rank_in_tier": 13,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "ashe",
+      "name": "애쉬",
+      "live_tier": "D",
+      "rank_in_tier": 14,
+      "conditional_s_augment": "대마법사"
+    },
+    {
+      "slug": "jarvaniv",
+      "name": "자르반 4세",
+      "live_tier": "D",
+      "rank_in_tier": 15,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "renekton",
+      "name": "레넥톤",
+      "live_tier": "D",
+      "rank_in_tier": 16,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "neeko",
+      "name": "니코",
+      "live_tier": "D",
+      "rank_in_tier": 17,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "cassiopeia",
+      "name": "카시오페아",
+      "live_tier": "D",
+      "rank_in_tier": 18,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "qiyana",
+      "name": "키아나",
+      "live_tier": "D",
+      "rank_in_tier": 19,
+      "conditional_s_augment": "과충전"
+    },
+    {
+      "slug": "anivia",
+      "name": "애니비아",
+      "live_tier": "D",
+      "rank_in_tier": 20,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "garen",
+      "name": "가렌",
+      "live_tier": "D",
+      "rank_in_tier": 21,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "leblanc",
+      "name": "르블랑",
+      "live_tier": "D",
+      "rank_in_tier": 22,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "naafiri",
+      "name": "나피리",
+      "live_tier": "D",
+      "rank_in_tier": 23,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "yorick",
+      "name": "요릭",
+      "live_tier": "D",
+      "rank_in_tier": 24,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "nunu",
+      "name": "누누와 윌럼프",
+      "live_tier": "D",
+      "rank_in_tier": 25,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "ksante",
+      "name": "크산테",
+      "live_tier": "D",
+      "rank_in_tier": 26,
+      "conditional_s_augment": null
+    },
+    {
+      "slug": "kennen",
+      "name": "케넨",
+      "live_tier": "D",
+      "rank_in_tier": 27,
+      "conditional_s_augment": null
+    }
+  ],
+  "editorial_vs_live_24": {
+    "note": "#lol-data 의 24챔피언 편집 티어(S+/S/A · NEXA 추천 · 실경기 승률 아님)와 증바GG 26.24 라이브 티어(8.1M 판)를 나란히 두고 정직하게 표기한다. 24명 중 3명만 같은 급이고 21명은 편집 티어가 라이브보다 높다 — 3택 비교기의 추천 점수는 실측 승률이 아니라 증강 적합도 근거(verified/heuristic)로만 읽어야 한다.",
+    "counts": {
+      "aligned": 3,
+      "editorial_higher": 21,
+      "editorial_lower": 0
+    },
+    "champions": [
+      {
+        "id": "Ashe",
+        "name": "애쉬",
+        "editorial_tier": "S+",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "D",
+        "live_rank_in_tier": 14,
+        "conditional_s_augment": "대마법사",
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Ahri",
+        "name": "아리",
+        "editorial_tier": "S",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "A",
+        "live_rank_in_tier": 23,
+        "conditional_s_augment": null,
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Jinx",
+        "name": "징크스",
+        "editorial_tier": "S+",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "B",
+        "live_rank_in_tier": 6,
+        "conditional_s_augment": null,
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Lux",
+        "name": "럭스",
+        "editorial_tier": "S",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "B",
+        "live_rank_in_tier": 59,
+        "conditional_s_augment": null,
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Lucian",
+        "name": "루시안",
+        "editorial_tier": "S",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "B",
+        "live_rank_in_tier": 50,
+        "conditional_s_augment": "취약",
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Malphite",
+        "name": "말파이트",
+        "editorial_tier": "S",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "C",
+        "live_rank_in_tier": 11,
+        "conditional_s_augment": "장갑 충격",
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Brand",
+        "name": "브랜드",
+        "editorial_tier": "S+",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "B",
+        "live_rank_in_tier": 39,
+        "conditional_s_augment": null,
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Kaisa",
+        "name": "카이사",
+        "editorial_tier": "A",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "D",
+        "live_rank_in_tier": 4,
+        "conditional_s_augment": "벌이다!!!",
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Jayce",
+        "name": "제이스",
+        "editorial_tier": "A",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "C",
+        "live_rank_in_tier": 2,
+        "conditional_s_augment": null,
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Ezreal",
+        "name": "이즈리얼",
+        "editorial_tier": "A",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "C",
+        "live_rank_in_tier": 4,
+        "conditional_s_augment": "검을 뽑아라",
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "DrMundo",
+        "name": "문도 박사",
+        "editorial_tier": "A",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "B",
+        "live_rank_in_tier": 1,
+        "conditional_s_augment": "죽음의 순환",
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Sona",
+        "name": "소나",
+        "editorial_tier": "S",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "S",
+        "live_rank_in_tier": 3,
+        "conditional_s_augment": null,
+        "reconciliation": "aligned"
+      },
+      {
+        "id": "MissFortune",
+        "name": "미스 포츈",
+        "editorial_tier": "S+",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "B",
+        "live_rank_in_tier": 34,
+        "conditional_s_augment": null,
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Caitlyn",
+        "name": "케이틀린",
+        "editorial_tier": "S",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "A",
+        "live_rank_in_tier": 25,
+        "conditional_s_augment": "검을 뽑아라",
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Veigar",
+        "name": "베이가",
+        "editorial_tier": "S",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "B",
+        "live_rank_in_tier": 41,
+        "conditional_s_augment": null,
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Karthus",
+        "name": "카서스",
+        "editorial_tier": "S",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "C",
+        "live_rank_in_tier": 29,
+        "conditional_s_augment": null,
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Ziggs",
+        "name": "직스",
+        "editorial_tier": "S",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "B",
+        "live_rank_in_tier": 30,
+        "conditional_s_augment": null,
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Varus",
+        "name": "바루스",
+        "editorial_tier": "S",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "B",
+        "live_rank_in_tier": 47,
+        "conditional_s_augment": "검을 뽑아라",
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Katarina",
+        "name": "카타리나",
+        "editorial_tier": "A",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "B",
+        "live_rank_in_tier": 55,
+        "conditional_s_augment": null,
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Yasuo",
+        "name": "야스오",
+        "editorial_tier": "A",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "A",
+        "live_rank_in_tier": 10,
+        "conditional_s_augment": "붐 앤 베이스",
+        "reconciliation": "aligned"
+      },
+      {
+        "id": "Teemo",
+        "name": "티모",
+        "editorial_tier": "S",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "S",
+        "live_rank_in_tier": 5,
+        "conditional_s_augment": null,
+        "reconciliation": "aligned"
+      },
+      {
+        "id": "Seraphine",
+        "name": "세라핀",
+        "editorial_tier": "S+",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "A",
+        "live_rank_in_tier": 30,
+        "conditional_s_augment": null,
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Blitzcrank",
+        "name": "블리츠크랭크",
+        "editorial_tier": "S",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "C",
+        "live_rank_in_tier": 33,
+        "conditional_s_augment": null,
+        "reconciliation": "editorial_higher"
+      },
+      {
+        "id": "Amumu",
+        "name": "아무무",
+        "editorial_tier": "S",
+        "editorial_tier_note": "NEXA 편집 추천 티어(#lol-data, 2026-12-26 · 실경기 승률 아님)",
+        "live_tier": "B",
+        "live_rank_in_tier": 58,
+        "conditional_s_augment": null,
+        "reconciliation": "editorial_higher"
+      }
+    ]
+  }
+}
