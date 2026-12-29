@@ -1088,6 +1088,19 @@
     html[data-nxs-game="arc-raiders"] .wname .weapon-icon { width: 52px; height: 28px; }
     html[data-nxs-game="arc-raiders"] .w-en { display: none; }
   }
+  /* 217-B Q3 스킬 플래너 */
+  .sk217-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  .sk217-head b{font-size:15px}
+  .sk217-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  @media(max-width:760px){.sk217-grid{grid-template-columns:1fr}}
+  .sk217-tree{border:1px solid var(--line);border-radius:12px;padding:10px}
+  .sk217-node{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px}
+  .sk217-node:last-child{border-bottom:0}
+  .sk217-step{display:inline-flex;gap:6px;align-items:center}
+  .sk217-step button{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:inherit;font-weight:800}
+  .sk217-badge{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:1px 7px;white-space:nowrap}
+  .ex217 details{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+  .ex217 summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1620,7 +1633,11 @@
   <div class="nx-shell foot-inner">
     <div>
       <p class="foot-brand">NEXA</p>
-      <section class="nx-card" data-arc-skills-slot aria-label="스킬 트리·추출 가이드"><div class="nx-ch"><h3>스킬 트리 · 맵별 추출 가이드</h3><span class="nx-sp">준비 중</span></div><p class="note">3갈래 스킬 트리 플래너와 맵별 추출 가이드는 데이터 연결(data-skills-src) 후 이 슬롯에 표시됩니다.</p></section>
+      <section class="nx-card" data-arc-skills-slot data-skills-src="{{BASE}}/arc-raiders/skill-tree.json" aria-label="스킬 트리·추출 가이드">
+        <div class="nx-ch"><h3>스킬 트리 플래너 · 맵별 추출 가이드</h3><span class="nx-sp">3계열 48노드 · 76pt</span></div>
+        <div data-arc-skills><p class="note">스킬 데이터를 불러오는 중입니다. 공식 한글명이 확인되지 않은 노드는 영문 원문으로 표시합니다.</p></div>
+        <div data-arc-extract></div>
+      </section>
       <p class="foot-note">무기·탄약·증강 수치는 ARC Raiders 위키 표(2.9.0 반영), 실드 수치는 공식 패치 노트(2.0 이속 패널티 · 2.3.0 Heavy Shield 충전 90)와 위키 표를, 버전·컨디션·일정은 공식 패치 노트(2.9.0 · 2.10.0 · 2.11.0)를 근거로 정리했습니다. PvE/PvP 티어는 RATWATCH.GG·gamer-guides·SavyGames 등 커뮤니티 집계를 종합한 NEXA 판단이며, 매체마다 등급이 다릅니다. NEXA는 Embark Studios와 무관한 비공식 팬 사이트입니다. 무기·파츠·실드·맵·ARC 적 등 게임 이미지는 ARC Raiders 커뮤니티 위키(arcraiders.wiki) 파일을 식별·정보 제공 목적으로 표시하며, 모든 권리는 Embark Studios에 있습니다. 권리자 삭제 요청 시 즉시 제거합니다. 삭제 요청·문의: <a href="https://github.com/GoldMir-95/goldmir-95.github.io/issues">GitHub 이슈</a> 또는 <a href="{{BASE}}/ko/contact/">문의 페이지</a>.</p>
     </div>
     <ul class="foot-links">
@@ -3138,6 +3155,94 @@
   window.toggleMapOpenOnly = toggleMapOpenOnly; window.renderOwnedStrip = renderOwnedStrip; /* 072-C */
   window.setTier = setTier; window.setViewMode = setViewMode; window.copyWeaponLink = copyWeaponLink; window.weaponLink = weaponLink; /* 071-C */
   window.saveSlot = saveSlot; window.loadSlot = loadSlot; window.clearSlot = clearSlot; /* 073-C */
+  /* 217-B Q3: 스킬 트리 플래너 (data-skills-src opt-in, 미주입 fetch 0건) */
+  var SK217_KEY = 'tierq:arc-skills:v1';
+  function sk217State() {
+    try { return JSON.parse(localStorage.getItem(SK217_KEY) || '{}'); } catch (e) { return {}; }
+  }
+  function sk217Render(data) {
+    var host = document.querySelector('[data-arc-skills]');
+    if (!host || !data || !Array.isArray(data.trees)) return;
+    var alloc = sk217State();
+    var hash = (location.hash.match(/skills=([A-Za-z0-9_,:.-]+)/) || [])[1];
+    if (hash) {
+      alloc = {};
+      hash.split(',').forEach(function (kv) { var p = kv.split(':'); if (p[0] && +p[1] > 0) alloc[p[0]] = +p[1]; });
+    }
+    var total = Object.keys(alloc).reduce(function (a, k) { return a + (alloc[k] || 0); }, 0);
+    var rules = data.rules || {};
+    var maxPt = (rules.skill_points && rules.skill_points.level_up_total) || 76;
+    var resetCoins = total * ((rules.reset && rules.reset.coins_per_point) || 2000);
+    var h = '<div class="sk217-head"><b>사용 ' + total + ' / ' + maxPt + 'pt</b>'
+      + '<span class="sk217-badge">리셋 비용 ' + resetCoins.toLocaleString() + ' Coin</span>'
+      + '<span class="sk217-badge">Expedition 최대 +5pt</span>'
+      + '<button type="button" class="btn" data-sk217-share>해시 링크 복사</button>'
+      + '<button type="button" class="btn" data-sk217-reset>초기화</button></div>';
+    h += '<div class="sk217-grid">' + data.trees.map(function (tree) {
+      var treePt = tree.nodes.reduce(function (a, n) { return a + (alloc[n.id] || 0); }, 0);
+      return '<div class="sk217-tree"><h4>' + esc(tree.ko || tree.name) + ' · ' + treePt + 'pt</h4>'
+        + tree.nodes.map(function (n) {
+          var cur = alloc[n.id] || 0;
+          var cap = n.max_points == null ? (n.node_type === 'large' ? 1 : null) : n.max_points;
+          var capLabel = cap == null ? '상한 미확인' : cur + '/' + cap;
+          var lock = '';
+          if (n.large_node && treePt < n.large_node.unlock_points && cur === 0) lock = ' <span class="sk217-badge">' + n.large_node.unlock_points + 'pt 해금</span>';
+          return '<div class="sk217-node"><span><b>' + esc(n.ko || n.name) + '</b>' + lock
+            + '<br><small>' + esc(n.description || '') + '</small></span>'
+            + '<span class="sk217-step"><button type="button" data-sk217-dec="' + esc(n.id) + '" aria-label="' + esc(n.name) + ' 감소">−</button>'
+            + '<b>' + capLabel + '</b>'
+            + '<button type="button" data-sk217-inc="' + esc(n.id) + '" data-cap="' + (cap == null ? '' : cap) + '" aria-label="' + esc(n.name) + ' 증가">+</button></span></div>';
+        }).join('') + '</div>';
+    }).join('') + '</div>';
+    host.innerHTML = h;
+    function save() {
+      try { localStorage.setItem(SK217_KEY, JSON.stringify(alloc)); } catch (e) {}
+      sk217Render(data);
+    }
+    host.querySelectorAll('[data-sk217-inc]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-sk217-inc'), cap = b.getAttribute('data-cap');
+        if (cap && (alloc[id] || 0) >= +cap) return;
+        if (total >= maxPt + 5) return;
+        alloc[id] = (alloc[id] || 0) + 1; save();
+      });
+    });
+    host.querySelectorAll('[data-sk217-dec]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-sk217-dec');
+        alloc[id] = Math.max(0, (alloc[id] || 0) - 1); if (!alloc[id]) delete alloc[id]; save();
+      });
+    });
+    var share = host.querySelector('[data-sk217-share]');
+    if (share) share.addEventListener('click', function () {
+      var enc = Object.keys(alloc).map(function (k) { return k + ':' + alloc[k]; }).join(',');
+      var url = location.href.split('#')[0] + '#skills=' + enc;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url);
+      share.textContent = '복사됨';
+    });
+    var reset = host.querySelector('[data-sk217-reset]');
+    if (reset) reset.addEventListener('click', function () { alloc = {}; save(); });
+  }
+  function ex217Render() {
+    var host = document.querySelector('[data-arc-extract]');
+    if (!host || typeof MAPS === 'undefined') return;
+    host.innerHTML = '<div class="ex217"><h4>맵별 추출 가이드 (' + MAPS.length + '/' + MAPS.length + ')</h4>'
+      + MAPS.map(function (m) {
+        return '<details><summary>' + esc(koWithEn(m)) + ' · ' + esc(m.dur || '') + '</summary><p class="note">' + esc(m.tip || '') + '</p></details>';
+      }).join('') + '</div>';
+  }
+  (function initSkills217() {
+    ex217Render();
+    var slot = document.querySelector('[data-arc-skills-slot]');
+    var src = slot && slot.getAttribute('data-skills-src');
+    if (window.__TIERQ_ARC_SKILLS__) { sk217Render(window.__TIERQ_ARC_SKILLS__); return; }
+    if (!src || typeof fetch !== 'function') return;
+    fetch(src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(sk217Render).catch(function () {
+        var host = document.querySelector('[data-arc-skills]');
+        if (host) host.innerHTML = '<p class="note">스킬 데이터를 불러오지 못했습니다.</p>';
+      });
+  })();
   window.planLink = planLink; window.copyPlanLink = copyPlanLink; window.magDmgOf = magDmgOf; window.counterWeapons = counterWeapons; /* 073-C */
 })();
 </script>
