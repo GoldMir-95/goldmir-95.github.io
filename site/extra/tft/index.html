@@ -1430,9 +1430,9 @@
     <!-- ================= 메타 덱 ================= -->
     <section class="nx-panel" id="view-decks" role="tabpanel" aria-labelledby="tab-decks" data-sub="tier">
       <div class="tft-subtabs" role="group" aria-label="메타 덱 보기 전환" data-sub-panel="decks">
-        <button type="button" data-sub-key="tier" aria-pressed="true" onclick="setSubTab('decks','tier')">티어표</button>
-        <button type="button" data-sub-key="tools" aria-pressed="false" onclick="setSubTab('decks','tools')">덱 추천 · 전환</button>
-        <button type="button" data-sub-key="analysis" aria-pressed="false" onclick="setSubTab('decks','analysis')">성향 · 운영</button>
+        <button type="button" data-sub-key="tier" aria-pressed="true" onclick="setSubTab('decks','tier',true)">티어표</button>
+        <button type="button" data-sub-key="tools" aria-pressed="false" onclick="setSubTab('decks','tools',true)">덱 추천 · 전환</button>
+        <button type="button" data-sub-key="analysis" aria-pressed="false" onclick="setSubTab('decks','analysis',true)">성향 · 운영</button>
       </div>
       <!-- 087-B: 2차 빠른이동 바(nav.b073-nav) 제거 — 페이지 맨 아래 '덱 고르는 순서' 카드의 바로가기 줄로 이동.
            상단 nx-tabbar 하나만 남기고, 티어표가 먼저 보이도록 보조 도구 3개는 표 아래로 옮겼습니다. -->
@@ -1505,10 +1505,10 @@
       <!-- M1-A: 아래 섹션들은 독립 조합표 페이지로 그대로 분리할 수 있게 앵커·역할을 고정한다.
            실제 독립 주소 생성은 공통 빌더 담당(피클) — 필요한 URL 목록은 summary 참조. -->
       <nav class="m1a-nav" data-m1a="items-nav" data-sub-panel="items" aria-label="아이템 조합 섹션 빠른 이동">
-        <button type="button" data-sub-key="calc" aria-pressed="true" onclick="m1aJump('m1a-calc')">조합 계산기</button>
-        <button type="button" data-sub-key="matrix" aria-pressed="false" onclick="m1aJump('m1a-matrix-card')">조합표 한눈에</button>
-        <button type="button" data-sub-key="inv" aria-pressed="false" onclick="m1aJump('m1a-inv-card')">보유 재료 역검색</button>
-        <button type="button" data-sub-key="list" aria-pressed="false" onclick="m1aJump('m1a-item-list')">완성 아이템 검색</button>
+        <button type="button" data-sub-key="calc" aria-pressed="true" onclick="m1aJump('m1a-calc',true)">조합 계산기</button>
+        <button type="button" data-sub-key="matrix" aria-pressed="false" onclick="m1aJump('m1a-matrix-card',true)">조합표 한눈에</button>
+        <button type="button" data-sub-key="inv" aria-pressed="false" onclick="m1aJump('m1a-inv-card',true)">보유 재료 역검색</button>
+        <button type="button" data-sub-key="list" aria-pressed="false" onclick="m1aJump('m1a-item-list',true)">완성 아이템 검색</button>
       </nav>
       <p class="m1a-basis" data-m1a="data-basis">기준: 현재 패치 <b>19.2</b> · 덱 집계 19.2 (2026-12-26 확인) · 증강 티어 19.1 판단 유지 · 아이템은 세트 19 크래프트 조합 36종 (재료 8종)</p>
       <div class="nx-card b073-anchor" id="m1a-calc" data-m1a-section="calculator">
@@ -1579,8 +1579,8 @@
     <!-- ================= 증강 · 팁 ================= -->
     <section class="nx-panel" id="view-aug" role="tabpanel" aria-labelledby="tab-aug" data-sub="tier" hidden>
       <div class="tft-subtabs" role="group" aria-label="증강 · 팁 보기 전환" data-sub-panel="aug">
-        <button type="button" data-sub-key="tier" aria-pressed="true" onclick="setSubTab('aug','tier')">증강 티어 · 덱별 추천</button>
-        <button type="button" data-sub-key="tips" aria-pressed="false" onclick="setSubTab('aug','tips')">증강 역찾기 · 실전 팁</button>
+        <button type="button" data-sub-key="tier" aria-pressed="true" onclick="setSubTab('aug','tier',true)">증강 티어 · 덱별 추천</button>
+        <button type="button" data-sub-key="tips" aria-pressed="false" onclick="setSubTab('aug','tips',true)">증강 역찾기 · 실전 팁</button>
       </div>
       <div class="nx-card" data-tft-aug-sec="tier">
         <div class="nx-ch">
@@ -1652,8 +1652,8 @@
     <!-- 초보 가이드 (060-D) -->
     <section class="nx-panel" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" data-sub="start" hidden>
       <div class="tft-subtabs" role="group" aria-label="초보 가이드 보기 전환" data-sub-panel="guide">
-        <button type="button" data-sub-key="start" aria-pressed="true" onclick="setSubTab('guide','start')">입문 · 첫 판 흐름</button>
-        <button type="button" data-sub-key="routine" aria-pressed="false" onclick="setSubTab('guide','routine')">실전 팁 · 실수 · 10분 루틴</button>
+        <button type="button" data-sub-key="start" aria-pressed="true" onclick="setSubTab('guide','start',true)">입문 · 첫 판 흐름</button>
+        <button type="button" data-sub-key="routine" aria-pressed="false" onclick="setSubTab('guide','routine',true)">실전 팁 · 실수 · 10분 루틴</button>
       </div>
       <div class="nx-card" data-tft-guide-sec="start">
         <div class="nx-ch"><h2>초보 가이드 · 시작 순서</h2><small>요약 카드만 · 실수 점검 · 10분 루틴 포함</small></div>
@@ -6552,7 +6552,7 @@
      수치는 기존 tft-data(19.2 메타 집계)만 재사용, 성향 이름은 중앙값 기준 NEXA 해석. */
   function b073Jump(id){
     var subMap={'b073-anchor-decks':'tier','b070-contest':'tools','b071-units':'tools','b072-pivot':'tools','b073-anchor-style':'analysis','b073-anchor-order':'analysis'};
-    if(subMap[id] && typeof setSubTab==='function') setSubTab('decks', subMap[id]);
+    if(subMap[id] && typeof setSubTab==='function') setSubTab('decks', subMap[id], true);
     var el=document.getElementById(id);
     if(el&&el.scrollIntoView) el.scrollIntoView({block:'start'});
   }
@@ -6636,9 +6636,9 @@
   /* M1-A: 조합표 매트릭스 + 공유 가능한 상태(해시).
      공유 해시에는 덱 id·비교 덱 id·재료 키·(명시 버튼을 눌렀을 때만) 보유 개수만 넣는다.
      즐겨찾기·최근 본 덱·테마 같은 개인 저장/사용자 식별 정보는 절대 넣지 않는다. */
-  function m1aJump(id){
+  function m1aJump(id, syncHash){
     var subMap={'m1a-calc':'calc','m1a-matrix-card':'matrix','m1a-inv-card':'inv','m1a-item-list':'list'};
-    if(subMap[id] && typeof setSubTab==='function') setSubTab('items', subMap[id]);
+    if(subMap[id] && typeof setSubTab==='function') setSubTab('items', subMap[id], syncHash);
     var el=document.getElementById(id);
     if(el&&el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'start'}); }
   window.m1aJump=m1aJump;
@@ -6729,6 +6729,9 @@
       b069RenderInv();
     }
   }
+  /* 205-B: 서브탭 딥링크 #tab-<탭>/<서브탭> (예: #tab-decks/tools = 덱 추천·전환 바로 열기) */
+  var M1A_SUBS={decks:['tier','tools','analysis'],items:['calc','matrix','inv','list'],
+    aug:['tier','tips'],guide:['start','routine']};
   function m1aApplyHash(){
     var h=m1aParseHash();
     if(h.route.indexOf('deck-')===0){
@@ -6743,14 +6746,18 @@
       m1aApplyParams(h.params);
     } else {
       if(state.modal) closeModal(true);
-      var tab={ 'tab-items':'items','tab-aug':'aug','tab-guide':'guide','tab-decks':'decks','':'decks' }[h.route];
-      setTab(tab||'decks', true);
+      var seg=h.route.split('/');
+      var tab={ 'tab-items':'items','tab-aug':'aug','tab-guide':'guide','tab-decks':'decks','':'decks' }[seg[0]];
+      var name=tab||'decks';
+      setTab(name, true);
       m1aApplyParams(h.params);
+      /* 유효한 서브탭만 적용(공유 파라미터보다 명시 해시 우선) — 없거나 모르는 값이면 기존 상태 유지 */
+      if(seg[1] && M1A_SUBS[name].indexOf(seg[1])!==-1) setSubTab(name, seg[1]);
     }
   }
 
   /* ---------------- 탭 · 서브탭 · 테마 ---------------- */
-  function setSubTab(panel, key) {
+  function setSubTab(panel, key, syncHash) {
     var view = document.getElementById('view-' + panel);
     if (!view) return;
     view.setAttribute('data-sub', key);
@@ -6760,6 +6767,7 @@
         btns[i].setAttribute('aria-pressed', String(btns[i].getAttribute('data-sub-key') === key));
       }
     }
+    if (syncHash && history.replaceState) history.replaceState(null, '', '#tab-' + panel + '/' + key);
   }
   function setTab(name, skipHash) {
     state.tab = name;

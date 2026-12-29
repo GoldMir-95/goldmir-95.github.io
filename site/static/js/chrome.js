@@ -3,8 +3,8 @@
    1) 좁은 화면에서 게임 메뉴를 여닫고
    2) 상단 '전체 게임' 장르 드롭다운을 클릭·ESC·바깥 클릭으로 엽니다.
    3) 독립 허브에 들어오면 '최근 방문' 기록을 남깁니다(허브의 최근 방문 바가 읽습니다).
-   4) 페이지 조회·검색·카드/도구 클릭·즐겨찾기를 이 브라우저에만 세어 둡니다.
-      (P2 #17 — nexa:analytics:v1, 네트워크로 나가는 값은 없습니다.) */
+   4) 페이지 조회·검색·카드/도구 클릭·즐겨찾기를 이 브라우저에 세어 두고(nexa:analytics:v1),
+      진입 pageview·검색 제출 search 만 자사 이벤트 API(/api/events/*)로도 보냅니다(205-B). */
 (function () {
   "use strict";
 
@@ -523,6 +523,130 @@
       return /^[a-z0-9][a-z0-9-]*$/.test(g) ? g : "hub";
     }
 
+    /* ---- 205-B 자사 이벤트 API (pageview · search) ----
+       · 진입 시 pageview 1회, 검색 제출(Enter/제출 버튼/form submit) 시에만 search 1회.
+         입력 중·idle(SEARCH_IDLE) 기록은 로컬/기존 forward 전용이며 이 API로 새지 않습니다.
+       · GitHub Pages 호스트에서는 Vercel 절대 주소로, 그 외(Vercel·로컬 등)에서는 상대경로로 보냅니다.
+       · opt-out·DNT/GPC 이면 보내지 않고 browser-id 도 만들지 않습니다. 실패는 조용히 무시합니다.
+       · PII 형태(이메일·URL·전화·주민번호·카드·긴 숫자열, scripts/search_pii_guard.py 와 같은 범주)인
+         검색어는 아예 보내지 않습니다. */
+    var BROWSER_ID_KEY = "nexa:browser-id:v1";
+    var EVENTS_API_ORIGIN = "https://goldmir-95-github-io.vercel.app";
+    var SEARCH_DEDUP_MS = 1500; /* Enter+submit+버튼 클릭이 한 제출로 겹칠 때 1건으로 접는 창 */
+    var lastSearchSent = { q: "", t: 0 };
+
+    function eventsAllowed() {
+      return store.enabled !== false && readRaw(OPT_OUT_KEY) !== "1" && !privacyOptOut();
+    }
+    function browserId() {
+      var existing = readRaw(BROWSER_ID_KEY);
+      if (existing && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(existing)) {
+        return existing.toLowerCase();
+      }
+      var id = "";
+      try {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") id = window.crypto.randomUUID();
+      } catch (error) { id = ""; }
+      if (!id) {
+        var bytes = new Array(16);
+        try {
+          var buf = new Uint8Array(16);
+          window.crypto.getRandomValues(buf);
+          for (var i = 0; i < 16; i += 1) bytes[i] = buf[i];
+        } catch (error) {
+          for (var j = 0; j < 16; j += 1) bytes[j] = Math.floor(Math.random() * 256);
+        }
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        var hex = bytes.map(function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+        id = hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" +
+          hex.slice(16, 20) + "-" + hex.slice(20);
+      }
+      writeRaw(BROWSER_ID_KEY, id);
+      return id;
+    }
+    function eventsEndpoint(kind) {
+      var host = "";
+      try { host = String(location.hostname || "").toLowerCase(); } catch (error) { host = ""; }
+      var base = /\.github\.io$/.test(host) ? EVENTS_API_ORIGIN : "";
+      return base + "/api/events/" + kind;
+    }
+    function postEvent(kind, payload) {
+      try {
+        if (!eventsAllowed() || typeof fetch !== "function") return false;
+        var request = fetch(eventsEndpoint(kind), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          keepalive: true,
+          credentials: "omit"
+        });
+        if (request && typeof request.catch === "function") request.catch(function () {});
+        return true;
+      } catch (error) { return false; }
+    }
+    function containsPII(text) {
+      var value = String(text || "");
+      try { if (value.normalize) value = value.normalize("NFKC"); } catch (error) {}
+      if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(value)) return true;
+      if (/(?:https?:\/\/|www\.)/i.test(value)) return true;
+      if (/(?:^|[^\d])\d{6}[- ]?\d{7}(?!\d)/.test(value)) return true;
+      if (/(?:^|[^\d])(?:\d{4}[- ]?){3}\d{1,4}(?!\d)/.test(value)) return true;
+      if (/(?:^|[^\d])\d(?:[- ]?\d){12,18}(?!\d)/.test(value)) return true;
+      /* 날짜(2026-12-25)는 전화로 오인하지 않게 전화 검사에서만 지웁니다. */
+      var noDate = value.replace(/(?:^|[^\d])\d{4}[-./]\d{1,2}[-./]\d{1,2}(?!\d)/g, " ");
+      if (/(?:^|[^\d])\+?\d(?:[-.\s()]{0,2}\d){8,}/.test(noDate)) return true;
+      if (/(?:^|[^\d])0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)/.test(noDate)) return true;
+      if (/(?:^|[^\d])1[5-9]\d{2}[-.\s]?\d{4}(?!\d)/.test(noDate)) return true;
+      return false;
+    }
+    function sendPageViewEvent() {
+      try {
+        if (window.__NEXA_API_PV_SENT__ || !eventsAllowed()) return;
+        var path = scrubPII(currentPath());
+        if (!path || containsPII(path)) return;
+        window.__NEXA_API_PV_SENT__ = true;
+        postEvent("pageview", {
+          browser_id: browserId(),
+          path: path,
+          lang: langOf(),
+          device_class: deviceClass()
+        });
+      } catch (error) {}
+    }
+    function sendSearchEvent(term) {
+      try {
+        if (!eventsAllowed()) return;
+        var full = clean(term, 500);
+        if (!full || containsPII(full)) return;
+        var query = clean(full, 80).toLowerCase();
+        if (!query) return;
+        var now = Date.now();
+        if (query === lastSearchSent.q && now - lastSearchSent.t < SEARCH_DEDUP_MS) return;
+        lastSearchSent = { q: query, t: now };
+        var results = countResults();
+        postEvent("search", {
+          browser_id: browserId(),
+          query: query,
+          results: results >= 0 ? results : -1,
+          lang: langOf(),
+          game_slug: gameSlug()
+        });
+      } catch (error) {}
+    }
+    /* 제출로 볼 검색 입력: 전역 검색([data-search-input]) 또는 form 안의 검색 입력.
+       form 없는 필터형 입력(로스터 필터 등)은 제출 개념이 없어 세지 않습니다. */
+    function searchInputOf(node) {
+      if (!node || !node.hasAttribute) return null;
+      if (node.hasAttribute("data-search-input")) return node;
+      if (node.tagName === "INPUT" && node.type === "search" && node.form) return node;
+      return null;
+    }
+    function formSearchInput(form) {
+      if (!form || typeof form.querySelector !== "function") return null;
+      return form.querySelector("[data-search-input]") || form.querySelector('input[type="search"]');
+    }
+
     /* ---- 한 건 기록 ---- */
     function record(name, params) {
       if (!name) return;
@@ -598,6 +722,8 @@
         game: clean(bodyAttr("data-game") || "", 40),
         ref: referrerHost()
       });
+      /* 205-B: 진입 1회 자사 API pageview (중복은 sendPageViewEvent 가 막습니다). */
+      sendPageViewEvent();
     }
 
     /* ---- 2) 검색 — 결과 0건도 같이 셉니다 ---- */
@@ -772,6 +898,14 @@
       try {
         var node = event.target;
         if (!node) return;
+        /* 205-B: 검색 제출 버튼 클릭 = search 1회 (form submit 과 겹치면 중복 창이 접습니다). */
+        var submitBtn = closest(node, '[data-search-submit], button[type="submit"], input[type="submit"]', document.body);
+        if (submitBtn) {
+          var submitInput = submitBtn.hasAttribute && submitBtn.hasAttribute("data-search-submit")
+            ? document.querySelector("[data-search-input]")
+            : formSearchInput(submitBtn.form);
+          if (submitInput) sendSearchEvent(submitInput.value || "");
+        }
         var copyButton = closest(node, "[data-copy]", document.body);
         if (copyButton) {
           /* 복사 완료 행동만 셉니다 — 복사되는 값 자체는 기록·전송하지 않습니다. */
@@ -828,15 +962,31 @@
       } catch (error) {}
     });
 
-    /* 검색창에서 엔터로 바로 결과를 열 때도 한 건 남깁니다. */
+    /* 검색창에서 엔터로 바로 결과를 열 때도 한 건 남깁니다.
+       205-B: Enter 는 검색 제출이라 자사 API search 도 1회 보냅니다(IME 조합 확정 Enter 제외).
+       입력 중 idle 기록(위 input 핸들러)은 API로 보내지 않습니다. */
     on(document, "keydown", function (event) {
       try {
         if (!event || event.key !== "Enter") return;
-        var node = event.target;
-        if (!node || !node.hasAttribute || !node.hasAttribute("data-search-input")) return;
-        trackSearch(node.value || "");
+        if (event.isComposing || event.keyCode === 229 || event.which === 229) return;
+        var node = searchInputOf(event.target);
+        if (!node) return;
+        if (node.hasAttribute("data-search-input")) trackSearch(node.value || "");
+        sendSearchEvent(node.value || "");
       } catch (error) {}
     });
+
+    /* 205-B: form 제출·제출 버튼 클릭도 검색 제출 1회로 셉니다.
+       Enter 와 겹쳐 연달아 발생하는 경우 sendSearchEvent 의 중복 창이 1건으로 접습니다. */
+    try {
+      document.addEventListener("submit", function (event) {
+        try {
+          var input = formSearchInput(event.target);
+          if (input) sendSearchEvent(input.value || "");
+        } catch (error) {}
+      }, true);
+    } catch (error) {}
+    /* 제출 버튼 클릭은 위 click 핸들러 안에서 함께 봅니다. */
   } catch (error) {
     /* 분석은 조용히 포기합니다 — 페이지 동작에 영향을 주지 않습니다. */
   }
