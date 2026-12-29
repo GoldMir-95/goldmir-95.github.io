@@ -431,10 +431,10 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
   backdrop-filter: blur(10px);
 }
 .nx-tabbar-inner {
-  display: flex; align-items: center; gap: 4px;
+  display: flex; align-items: center; gap: 12px;
   min-height: var(--nx-tabbar-h);
 }
-.nx-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.nx-tabs { display: flex; flex: 1 1 auto; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
 .nx-tabs::-webkit-scrollbar { display: none; }
 .nx-tab {
   display: inline-flex; flex: none; align-items: baseline; gap: 5px;
@@ -467,7 +467,7 @@ body[data-page="hub"] .nx-top:not(.is-scrolled) .nx-search-btn { display: none; 
 .nx-tab.is-planned:hover { color: var(--text-3, var(--muted-2)); background: transparent; }
 .nx-tab--back { margin-left: auto; color: var(--text-3, var(--muted-2)); font-weight: 600; }
 .nx-tabbar-meta {
-  margin-left: auto; display: flex; align-items: center; gap: 8px;
+  flex: 0 0 auto; margin-left: auto; display: flex; align-items: center; gap: 8px; padding-left: 8px;
   font-size: 11.5px; color: var(--text-3, var(--muted-2)); white-space: nowrap;
 }
 @media (max-width: 760px) { .nx-tabbar-meta.is-text { display: none; } }

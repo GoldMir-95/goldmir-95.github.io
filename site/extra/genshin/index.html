@@ -128,7 +128,7 @@
   .gi-hero { border-bottom: 1px solid var(--line);
     background: linear-gradient(180deg, rgba(96, 165, 250, 0.08), transparent 78%); }
   .gi-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end; gap: 22px; padding: 26px 0 20px; }
+    align-items: start; gap: 22px; padding: 16px 0 14px; }
   .gi-eyebrow { font-size: 11.5px; font-weight: 800; letter-spacing: .14em;
     text-transform: uppercase; color: var(--gold); }
   .gi-hero h1 { margin-top: 7px; font-size: clamp(21px, 2.6vw, 27px);
@@ -152,7 +152,11 @@
   @media (max-width: 880px) {
     .gi-hero-inner { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .gi-hero-side { align-items: flex-start; }
-    .gi-version-tag { text-align: left; min-width: 0; }
+    /* 207-B: 버전 태그는 3줄 카드 — 모바일에서 한 줄로 잘리지 않게 줄바꿈 */
+    .gi-version-tag { text-align: left; min-width: 0; max-width: 100%;
+      box-sizing: border-box; white-space: normal; overflow-wrap: break-word; }
+    .gi-version-tag span, .gi-version-tag b,
+    .gi-version-tag small { white-space: normal; overflow-wrap: break-word; }
   }
 
   /* --------------------------------------------------------------- 패널 공통 */
@@ -533,7 +537,7 @@
       radial-gradient(720px 240px at 88% -30%, color-mix(in srgb, var(--gold) 17%, transparent), transparent 65%),
       linear-gradient(180deg, var(--gold-soft), transparent 80%);
   }
-  .gi-hero-inner { padding: 28px 0 22px; }
+  .gi-hero-inner { padding: 16px 0 14px; }
   .gi-eyebrow {
     display: inline-flex; align-items: center; gap: 7px;
     padding: 4px 10px; border-radius: 999px;

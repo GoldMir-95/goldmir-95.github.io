@@ -150,11 +150,13 @@ html[data-nxs-game="sts2"][data-theme="light"] {
 }
 
 /* ---- 4. 배지·칩·KPI ------------------------------------------------------ */
+/* 207-B: .gi-version-tag/.wu-version-tag/.sr-version-tag 는 span·b·small 3줄 카드라 칩 규칙
+   (inline-flex·nowrap·pill)에서 제외한다 — 넣으면 모바일 390px 에서 잘린다. */
 :is(html[data-nxs-game="genshin"], html[data-nxs-game="starrail"],
     html[data-nxs-game="wuwa"], html[data-nxs-game="maplestory"],
     html[data-nxs-game="sts2"]) :is(.nx-tag, .badge, .gi-chip, .sr-chip,
     .wu-chip, .chip, .d73-chip, .gi-code-badge, .sr-code-badge,
-    .wu-code-badge, .gi-version-tag, .sr-version-tag, .wu-version-tag) {
+    .wu-code-badge) {
   display: inline-flex; align-items: center; gap: 4px;
   min-height: 22px; padding: 1px 8px; border-radius: 999px;
   border: 1px solid var(--line-2);

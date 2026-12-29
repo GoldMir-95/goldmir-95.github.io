@@ -538,6 +538,12 @@
     var lastSearchSent = { q: "", t: 0 };
 
     function eventsAllowed() {
+      var host = "", port = "";
+      try {
+        host = String(location.hostname || "").toLowerCase();
+        port = String(location.port || "");
+      } catch (error) { host = ""; port = ""; }
+      if ((host === "127.0.0.1" || host === "localhost") && port !== "3000") return false;
       return store.enabled !== false && readRaw(OPT_OUT_KEY) !== "1" && !privacyOptOut();
     }
     function browserId() {

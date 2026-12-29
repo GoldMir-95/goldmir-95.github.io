@@ -43,7 +43,7 @@ def test_unverified_marked_not_hidden_or_faked():
     assert sum(d["carouselOk"] for d in decks) == 2
     joined = "".join(r["decks"])
     assert joined.count("표본 적음") == 11
-    assert joined.count("편집 순서") == 9
+    assert joined.count("추천 순서") == 9
     assert "미확인" not in joined
 
 
