@@ -107,6 +107,42 @@
     if (editById[c.id]) return { label: '추천 ' + editById[c.id].tier, cls: 'is-edit' };
     return null;
   }
+  /* 215-B Queue2: 듀오/실측 표본이 적으면(games<2000 또는 low_sample) 배지로 명시. */
+  function isLowSample(row) {
+    if (!row) return false;
+    if (row.low_sample === true || row.lowSample === true) return true;
+    var g = row.games != null ? row.games : (row.n != null ? row.n : row.sample);
+    if (g == null) return false;
+    var n = parseFloat(String(g).replace(/[^0-9.]/g, ''));
+    return !isNaN(n) && n > 0 && n < 2000;
+  }
+  function lowSampleBadge(row) {
+    return isLowSample(row)
+      ? ' <span class="lsx-badge is-low-sample" title="표본 2,000판 미만 — 승률 변동이 큽니다">표본 적음</span>' : '';
+  }
+  function duoRowsOf(c) {
+    var src = (window.__NEXA_LOL_DUO__ && window.__NEXA_LOL_DUO__[c.id])
+      || (TOP_META[c.id] && TOP_META[c.id].duo)
+      || (detailById[c.id] && detailById[c.id].duo) || null;
+    return Array.isArray(src) ? src : [];
+  }
+  function duoHtml(c) {
+    var rows = duoRowsOf(c);
+    if (!rows.length) return '';
+    var h = '<h3>듀오 조합 <span class="lsx-badge">실측 표본 기준</span></h3><div class="lsx-duo">';
+    rows.forEach(function (r) {
+      var mate = r.id ? champById(r.id) : null;
+      var name = r.name || (mate && mate.name) || r.id || '—';
+      var games = r.games != null ? r.games : r.n;
+      h += '<div class="lsx-duo-row">'
+        + (mate ? '<img src="' + champIcon(mate.id) + '" alt="" width="30" height="30" loading="lazy">' : '')
+        + '<b>' + esc(name) + '</b>'
+        + (r.win != null ? '<span>승률 ' + esc(r.win) + (String(r.win).indexOf('%') < 0 ? '%' : '') + '</span>' : '')
+        + (games != null ? '<small>' + esc(games) + '판</small>' : '')
+        + lowSampleBadge(r) + '</div>';
+    });
+    return h + '</div>';
+  }
   function winOf(c, posOverride) {
     var m = measuredById[c.id];
     var pos = posOverride || state.pos;
@@ -287,7 +323,7 @@
       + '<div class="lsx-kpi"><span>' + esc(posLabel) + ' 메타 티어</span><b>' + meta.tier + ' · ' + meta.score + '점</b><small>' + pool.length + '명 중 ' + rankMeta + '위</small></div>'
       + '<div class="lsx-kpi"><span>' + esc(posLabel) + ' 플레이 비율</span><b>' + pct(rate) + '</b><small>' + rankRate + '위 · 포지션 평균 ' + pct(avgRate) + '</small></div>'
       + (m && posKey === 'top'
-        ? '<div class="lsx-kpi"><span>승률 (실측)</span><b>' + esc(m.win) + '</b><small>탑 실측 ' + m.rank + '위 · 표본 ' + esc(m.n) + '</small></div>'
+        ? '<div class="lsx-kpi"><span>승률 (실측)</span><b>' + esc(m.win) + '</b><small>탑 실측 ' + m.rank + '위 · 표본 ' + esc(m.n) + lowSampleBadge(m) + '</small></div>'
           + '<div class="lsx-kpi"><span>픽률 · 밴률 (실측)</span><b>' + esc(m.pick) + ' · ' + esc(m.ban) + '</b><small>종합 ' + esc(m.ps) + '</small></div>'
         : '<div class="lsx-kpi"><span>추천 핵심 룬</span><b>' + esc(r.key) + '</b><small>' + esc(r.pri) + ' 주 · ' + esc(r.sec) + ' 보조</small></div>')
       + '</div>'
@@ -348,6 +384,7 @@
       if (easy.length) h += '<h3>상대하기 편한 챔피언 <span class="lsx-badge">추천</span></h3>' + foeButtons(easy, posKey);
     } else if (counter) h += '<p><b>주의할 상대</b> ' + esc(counter) + '</p>';
     if (tip) h += '<p><b>운영 팁</b> ' + esc(tip) + '</p>';
+    h += duoHtml(c);
     if (poss.length > 1) {
       h += '<h3>포지션 플레이 비율' + (state.ratesPatch ? ' <span class="lsx-badge">' + esc(state.ratesPatch) + ' 패치</span>' : '') + '</h3><div class="lsx-bars">'
         + poss.map(function (p) {
@@ -460,7 +497,7 @@
         + '<td class="lsx-champ"><img src="' + champIcon(c.id) + '" alt="" width="34" height="34" loading="lazy"><span><b>' + esc(c.name) + '</b>'
         + '<small>' + esc(sub) + '</small></span></td>'
         + '<td><span class="lsx-tier is-' + meta.tier.toLowerCase() + '">' + meta.tier + '</span> <small class="lsx-score">' + meta.score + '점</small></td>'
-        + (state.sort === 'win' ? '<td class="lsx-win">' + (win == null ? '<span class="lsx-none">—</span>' : win.toFixed(2) + '%') + '</td>' : '')
+        + (state.sort === 'win' ? '<td class="lsx-win">' + (win == null ? '<span class="lsx-none">—</span>' : win.toFixed(2) + '%' + lowSampleBadge(measuredById[c.id])) + '</td>' : '')
         + '<td>' + (mp ? esc(mp.label) : '분류 없음') + '</td>'
         + '<td class="lsx-rate"><span class="lsx-rate-bar"><i style="width:' + Math.min(100, sortRate(c) * 10) + '%"></i></span>' + pct(sortRate(c)) + '</td>'
         + '<td class="lsx-rune-cell">' + (info ? '<img src="https://ddragon.leagueoflegends.com/cdn/img/' + esc(info.rune.icon) + '" alt="" width="24" height="24" loading="lazy">' : '') + esc(r.key) + '</td>'

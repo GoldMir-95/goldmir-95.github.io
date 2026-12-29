@@ -1659,6 +1659,25 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   #d068-flow:empty{min-height:120px;box-sizing:border-box}
   #rail-champ:empty{min-height:180px;box-sizing:border-box}
   #role-filters:empty,#tier-filters:empty,#sort-chips:empty{min-height:44px}
+  /* 215-B P0 세로 압축: 챔피언 목록을 컴팩트 스크롤로 캡해 3택 비교기 매몰 해소.
+     빈 상태 min-height 예약(209-B/212-B)은 그대로 두고 max-height가 빈/채운 상태
+     모두 같은 높이로 캡하므로 초기화 CLS가 생기지 않는다. 펼치기는 사용자 동작. */
+  .b215-more{display:none}
+  @media (max-width:768px){
+    #view-mayhem>[data-068d="flow"]{order:1}
+    #view-mayhem>.champ-pick{order:2}
+    #view-mayhem>.cmp-card{order:3}
+    #view-mayhem>[data-068d="champ-flow"]{order:4}
+    #champ-grid{max-height:min(62vh,560px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch}
+    #b074-all-grid{max-height:min(52vh,440px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch;padding-right:2px}
+    #champ-grid.b215-expanded,#b074-all-grid.b215-expanded{max-height:none;overflow-y:visible}
+    .b215-more{display:flex;align-items:center;justify-content:center;width:calc(100% - 24px);min-height:44px;margin:8px 12px 4px;border:1px solid var(--line-2);border-radius:10px;background:var(--panel-2);color:var(--text);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+    .b074-all .b215-more{width:100%;margin-inline:0}
+  }
+  /* 215-B CLS: 1280 비교기 슬롯·상단 높이 예약(JS 렌더 전 빈 컨테이너 붕괴 방지) */
+  .cmp-card .cmp-top{min-height:82px;box-sizing:border-box}
+  .cmp-card #slots.slots{min-height:196px;box-sizing:border-box;align-content:start}
+  @media (max-width:620px){.cmp-card #slots.slots{min-height:0}.cmp-card .cmp-top{min-height:0}}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/lol-solo.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
@@ -1766,6 +1785,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
           </div>
         </div>
         <ul class="champ-grid" id="champ-grid" aria-label="증바람 챔피언 목록 — 초상화를 누르면 비교기에 담깁니다"></ul>
+        <button type="button" class="b215-more" data-b215-expand="champ-grid" aria-expanded="false" onclick="toggle215Expand(this)">상세 추천 챔피언 전체 펼치기</button>
         <p class="item-live" id="cp-item-live" role="status" aria-live="polite"></p>
         <p class="cp-note">상세 추천 카드=비교기 담기 · 상세=빌드·룬·카운터 · 아이템=이름 확인. 검색·역할·티어 필터는 아래 전체 목록·티어표와 공유합니다.</p>
         <div class="b074-all" id="b074-anchor-all" data-074b="all-champs">
@@ -1774,6 +1794,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
             <p>셀=상세·도감 · 아래 버튼=3택 비교기에 담기 (전 챔피언)</p>
           </div>
           <ul class="b074-grid" id="b074-all-grid" aria-label="전체 챔피언 목록 — 누르면 상세로 이동합니다"></ul>
+          <button type="button" class="b215-more" data-b215-expand="b074-all-grid" aria-expanded="false" onclick="toggle215Expand(this)">전체 챔피언 목록 펼치기</button>
         </div>
       </div>
 
@@ -1991,11 +2012,11 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       </div>
     </section>
 
-    <section class="view" id="view-augments" role="tabpanel" aria-labelledby="tab-mayhem" hidden data-sub="find">
+    <section class="view" id="view-augments" role="tabpanel" aria-labelledby="tab-mayhem" hidden data-sub="dex">
       <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-augments">
         <button type="button" onclick="setTab('mayhem')">← 증바람</button>
-        <button type="button" data-sub-key="find" aria-pressed="true" onclick="setSub099b('view-augments','find')">역찾기 · 시너지</button>
-        <button type="button" data-sub-key="dex" aria-pressed="false" onclick="setSub099b('view-augments','dex')">증강 도감</button>
+        <button type="button" data-sub-key="dex" aria-pressed="true" onclick="setSub099b('view-augments','dex')">증강 도감</button>
+        <button type="button" data-sub-key="find" aria-pressed="false" onclick="setSub099b('view-augments','find')">역찾기 · 시너지</button>
       </div>
       <!-- 072-B 증강 역찾기: 뜬 증강이 누구에게 좋은지 (기존 추천 점수 재사용) -->
       <div class="card" data-072b="aug-reverse" data-099b-sec="find">
@@ -3300,6 +3321,15 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     syncFilterInputs();
     refreshChampViews();
   }
+  /* 215-B: 컴팩트 스크롤 목록 펼치기/접기 (사용자 동작이라 CLS 무관) */
+  function toggle215Expand(btn) {
+    var grid = document.getElementById(btn.getAttribute('data-b215-expand'));
+    if (!grid) return;
+    var open = grid.classList.toggle('b215-expanded');
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? '목록 접기' : (grid.id === 'champ-grid' ? '상세 추천 챔피언 전체 펼치기' : '전체 챔피언 목록 펼치기');
+  }
+  window.toggle215Expand = toggle215Expand;
   function renderChampGrid() {
     var box = document.getElementById('champ-grid');
     if (!box) return;
@@ -3945,6 +3975,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     state.augHighlight = true;
     renderAugments();
     setTab('augments');
+    if (window.setSub099b) setSub099b('view-augments', 'dex');
     var banner = document.getElementById('aug-rec-banner');
     if (banner && banner.scrollIntoView) banner.scrollIntoView({ block: 'nearest' });
   }

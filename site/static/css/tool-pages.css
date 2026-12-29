@@ -357,3 +357,8 @@ html[data-theme="dark"] .tc-miss214 { background: #3a2e12; color: #fcd34d; borde
   .tc-quick-list214 { max-height: 264px; }
   .tc-best214 { white-space: normal; }
 }
+
+/* 215-B CLS: aram-augment-tier 도구 카드 높이 예약(JS 재렌더 시 붕괴 방지) */
+[data-tool-content="lol-aram-augment-tier"] > .nx-cb { min-height: 720px; box-sizing: border-box; }
+[data-tool-content="lol-aram-augment-tier"] .tc-aug-scroll { min-height: 440px; box-sizing: border-box; }
+@media (max-width: 640px) { [data-tool-content="lol-aram-augment-tier"] > .nx-cb { min-height: 640px; } }
