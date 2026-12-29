@@ -495,7 +495,9 @@
             }).join("") : '<p class="nx138-note">맞는 S/A 덱이 없어요. 다른 아이템을 골라 보세요.</p>';
             out.querySelectorAll("[data-deck]").forEach(function (b) {
               b.addEventListener("click", function () {
-                if (typeof window.openDeck === "function") window.openDeck(b.getAttribute("data-deck"));
+                var id = b.getAttribute("data-deck");
+                if (typeof window.gotoDeckRow === "function") window.gotoDeckRow(id);
+                else if (typeof window.openDeck === "function") window.openDeck(id);
               });
             });
           };
@@ -1156,14 +1158,18 @@
 
     /* ---- 144-B 핫픽스/패치 배너: 접이식 + 버전별 닫힘 유지 (허브 실데이터 버전만) ---- */
     try {
-      var version = "";
+      var version = "", bannerVer = "";
       if (game === "lol") {
         var ld = document.getElementById("lol-data");
-        if (ld) version = JSON.parse(ld.textContent).version || "";
+        if (ld) {
+          version = JSON.parse(ld.textContent).version || "";
+          bannerVer = version ? ("26.24 (DDragon " + version + ")") : "";
+        }
       } else if (game === "tft") {
         var td2 = document.getElementById("tft-data");
         if (td2) version = (JSON.parse(td2.textContent).patch || {}).currentVersion || "";
       }
+      if (!bannerVer) bannerVer = version;
       if (version) {
         var dismissKey = "nexa:patch-banner:" + game + ":" + version + ":v1";
         function bindPatchBanner(banner) {
@@ -1182,7 +1188,7 @@
           /* 140-D W-1: lol 허브는 첫 페인트 전에 페이지 인라인 스크립트가 배너를 미리 그려 둔다 —
              여기서는 버전 문구를 채우고 접기·닫기 동작만 연결한다(중복 삽입·레이아웃 밀림 없음). */
           var verEls = existing.querySelectorAll(".nx144-pb-ver");
-          for (var vi = 0; vi < verEls.length; vi++) verEls[vi].textContent = version;
+          for (var vi = 0; vi < verEls.length; vi++) verEls[vi].textContent = bannerVer;
           if (lsGet(dismissKey, false)) existing.remove();
           else bindPatchBanner(existing);
         } else if (!lsGet(dismissKey, false)) {
@@ -1242,22 +1248,57 @@
     }
   }
   /* 스키마 방어: 필드명이 달라도 핵심만 뽑고, 없으면 버린다 (추측 수치 없음) */
+  var GAME_KO = {
+    genshin: "원신", starrail: "스타레일", wuwa: "명조", lol: "LoL",
+    tft: "TFT", pokemon: "포켓몬 챔피언스", "silver-palace": "실버 팰리스",
+    "arc-raiders": "아크 레이더스", maplestory: "메이플스토리", sts2: "슬더스2"
+  };
+  function parseBannerDate(subtitle, id) {
+    var m = /\b(20\d{2}-\d{2}-\d{2})\b/.exec(String(subtitle || ""));
+    if (!m) m = /\b(20\d{2}-\d{2}-\d{2})\b/.exec(String(id || ""));
+    return m ? m[1] : "";
+  }
+  function liveDday(targetDate, fallbackDday, nowMs) {
+    if (!targetDate) return (fallbackDday != null && fallbackDday !== "" ? Number(fallbackDday) : null);
+    var p = targetDate.split("-");
+    if (p.length !== 3) return (fallbackDday != null && fallbackDday !== "" ? Number(fallbackDday) : null);
+    var kstNow = new Date(nowMs + 9 * 3600 * 1000);
+    var todayUtc = Date.UTC(kstNow.getUTCFullYear(), kstNow.getUTCMonth(), kstNow.getUTCDate());
+    var tgtUtc = Date.UTC(+p[0], +p[1] - 1, +p[2]);
+    return Math.round((tgtUtc - todayUtc) / (24 * 3600 * 1000));
+  }
+  function bannerHasGameName(title, gameKey) {
+    var t = String(title || "");
+    if (!gameKey) return true;
+    var g = String(gameKey);
+    if (t.toLowerCase().indexOf(g.toLowerCase()) !== -1) return true;
+    var ko = GAME_KO[g];
+    if (ko && t.indexOf(ko) !== -1) return true;
+    return false;
+  }
   function normalizeBanner(b, i) {
     if (!b || typeof b !== "object") return null;
     var code = b.code || b.coupon || b.coupon_code || b.couponCode || "";
     var title = b.title || b.label || b.text || b.message || b.name || "";
     var game = b.game || b.game_label || b.gameLabel || "";
+    var subtitle = String(b.subtitle || "");
+    var type = String(b.type || "");
     if (!title && !code) return null;
     var url = b.url || b.href || b.link || "";
     if (url && !/^(\/|https:\/\/)/.test(String(url))) url = "";
+    var id = String(b.id || b.key || code || title || i);
+    var targetDate = (type === "update_recent") ? "" : parseBannerDate(subtitle, id);
     return {
-      id: String(b.id || b.key || code || title || i),
+      id: id,
       title: String(title || code),
       game: String(game || ""),
       code: String(code || ""),
       url: String(url || ""),
       serviceDate: String(b.service_date || b.serviceDate || b.date || ""),
-      dday: (b.dday != null ? b.dday : (b.d_day != null ? b.d_day : null))
+      dday: (b.dday != null ? b.dday : (b.d_day != null ? b.d_day : null)),
+      subtitle: subtitle,
+      type: type,
+      targetDate: targetDate
     };
   }
   function bannerVisible(banner, dismissed, nowMs) {
@@ -1267,7 +1308,7 @@
     return !(d.t && nowMs - d.t < 24 * 60 * 60 * 1000);
   }
   window.__NX140B__ = { normalizeBanner: normalizeBanner, bannerVisible: bannerVisible,
-    bannerPath: "../data/generated/home-alerts-banner.json" };
+    liveDday: liveDday, bannerPath: "../data/generated/home-alerts-banner.json" };
 
   function ready(fn) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
@@ -1289,15 +1330,25 @@
         var list = data && Array.isArray(data.banners) ? data.banners
           : (Array.isArray(data) ? data : []);
         var dismissed = lsGet("nexa:home-banner-dismiss:v1", {});
+        var nowMs = Date.now();
         var banners = list.map(normalizeBanner).filter(function (b) {
-          return b && bannerVisible(b, dismissed, Date.now());
+          if (!b || !bannerVisible(b, dismissed, nowMs)) return false;
+          var dd = liveDday(b.targetDate, b.dday, nowMs);
+          if (dd !== null && dd < 0) return false;
+          b._liveDday = dd;
+          return true;
+        });
+        var strip = document.querySelector(".nx138-routine");
+        var existingText = strip ? (strip.textContent || "") : "";
+        var fresh = banners.filter(function (b) {
+          if (b.code && existingText.indexOf(b.code) !== -1) return false;
+          return true;
         }).slice(0, 3);
-        if (!banners.length) {
+        if (!fresh.length) {
           /* 179-B: 스트립이 없으면 CLS 예약(점프바 아래 60px)을 해제한다 */
-          if (!document.querySelector(".nx138-routine")) home.classList.add("nx138-nostrip");
+          if (!strip) home.classList.add("nx138-nostrip");
           return;
         }
-        var strip = document.querySelector(".nx138-routine");
         if (!strip) {
           strip = document.createElement("div");
           strip.className = "nx138-routine"; strip.setAttribute("data-component", "GamerRoutineStrip");
@@ -1306,17 +1357,22 @@
           if (jump && jump.nextSibling) home.insertBefore(strip, jump.nextSibling);
           else home.insertBefore(strip, home.firstChild);
         }
-        banners.forEach(function (b) {
+        fresh.forEach(function (b) {
+          if (b.code && (strip.textContent || "").indexOf(b.code) !== -1) return;
           var wrap = document.createElement("span");
           wrap.className = "nx140-banner"; wrap.setAttribute("data-component", "HomeAlertBanner");
-          var label = (b.game ? b.game + " · " : "") + b.title
-            + (b.dday != null && b.dday !== "" ? " D-" + b.dday : "");
+          var prefix = (!bannerHasGameName(b.title, b.game))
+            ? ((GAME_KO[b.game] || b.game) + " · ") : "";
+          var dd = b._liveDday;
+          var dSuffix = (dd === null || isNaN(dd)) ? "" : (dd === 0 ? " 오늘 마감" : " D-" + dd);
+          var label = prefix + b.title + dSuffix;
+          var showCode = !!(b.code && b.title.indexOf(b.code) === -1);
           var main;
           if (b.code) {
             main = document.createElement("button");
             main.type = "button"; main.className = "nx138-chip nx140-banner-main";
             main.setAttribute("aria-label", label + " 쿠폰 " + b.code + " 복사");
-            main.innerHTML = esc(label) + " <code>" + esc(b.code) + "</code>";
+            main.innerHTML = esc(label) + (showCode ? " <code>" + esc(b.code) + "</code>" : "");
             main.addEventListener("click", function () {
               copyText(b.code, "쿠폰 코드 복사됐어요");
             });

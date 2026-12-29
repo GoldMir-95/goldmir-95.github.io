@@ -724,7 +724,7 @@
   .lineup-inner { display: flex; align-items: center; gap: 14px; padding: 13px 0; }
   .lineup-label { flex: none; font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
   .lineup-label b { display: block; margin-top: 2px; font-size: 11.5px; letter-spacing: 0; text-transform: none; color: var(--text-2); font-weight: 650; }
-  .lineup-track { display: flex; gap: 7px; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; flex: 1; }
+  .lineup-track { display: flex; gap: 7px; overflow-x: auto; padding: 4px 18px 4px 2px; scrollbar-width: none; flex: 1; min-width: 0; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
   .lineup-track::-webkit-scrollbar { display: none; }
   .lineup-item { position: relative; flex: none; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; transition: transform .14s ease; }
   .lineup-item img { width: 44px; height: 44px; border-radius: 50%; display: block; box-shadow: 0 0 0 1.5px var(--line-2); }

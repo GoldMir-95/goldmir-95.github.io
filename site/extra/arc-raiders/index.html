@@ -391,14 +391,14 @@
 
   /* ------------------------------------------------ 050: 빠른 진입 · 장갑 배지 · 가이드 */
   .nx-card[id], .guide-sec[id] { scroll-margin-top: 118px; }
-  .quick-entry { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+  .quick-entry { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 2px 0 8px; }
   .qe-card {
-    display: block; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--line);
+    display: block; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line);
     background: var(--panel); min-height: 44px;
   }
   .qe-card:hover { border-color: var(--line-2); background: var(--panel-2); color: inherit; }
-  .qe-card strong { display: block; font-size: 13.5px; font-weight: 800; color: var(--gold-2); }
-  .qe-card span { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.45; color: var(--text-3); }
+  .qe-card strong { display: block; font-size: 13px; font-weight: 800; color: var(--gold-2); line-height: 1.3; }
+  .qe-card span { display: block; margin-top: 1px; font-size: 11.5px; line-height: 1.35; color: var(--text-3); }
   @media (max-width: 760px) { .quick-entry { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .armor { padding: 1px 6px; border-radius: 5px; font-size: 11.5px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
   .armor.hi { background: var(--teal-soft); color: var(--teal); }
@@ -769,6 +769,11 @@
   html[data-nxs-game="arc-raiders"] .arc-quickbar .tier-strip {
     display: inline-flex; flex-wrap: nowrap; flex: none; gap: 5px;
     margin: 0; padding: 0; border: 0; background: transparent;
+  }
+  @media (min-width: 769px) {
+    html[data-nxs-game="arc-raiders"] .arc-quickbar { flex-wrap: wrap; overflow-x: visible; row-gap: 6px; }
+    html[data-nxs-game="arc-raiders"] .arc-quickbar .preset-bar,
+    html[data-nxs-game="arc-raiders"] .arc-quickbar .tier-strip { flex-wrap: wrap; }
   }
   html[data-nxs-game="arc-raiders"] .arc-quickbar .chip,
   html[data-nxs-game="arc-raiders"] .arc-quickbar .tier-strip button {
@@ -1239,20 +1244,20 @@
           <span>방패</span><span>충전</span><span class="hide-m">경감</span><span class="hide-m">이속</span><span>호환 증강</span>
         </div>
         <div class="eq-row">
-          <b data-shield-icon="light_shield">Light Shield</b><span class="val">40</span><span class="val hide-m">40%</span><span class="val hide-m">없음</span>
+          <b data-shield-icon="light_shield">경량 방패 <small>Light Shield</small></b><span class="val">40</span><span class="val hide-m">40%</span><span class="val hide-m">없음</span>
           <span class="hintx">모든 증강 · 무게 5.0 · 프리 로드아웃 기본 지급</span>
         </div>
         <div class="eq-row">
-          <b data-shield-icon="medium_shield">Medium Shield</b><span class="val">70</span><span class="val hide-m">42.5%</span><span class="val hide-m">-5%</span>
+          <b data-shield-icon="medium_shield">중형 방패 <small>Medium Shield</small></b><span class="val">70</span><span class="val hide-m">42.5%</span><span class="val hide-m">-5%</span>
           <span class="hintx">Combat Mk.1·Mk.2, Tactical Mk.2, Looting Mk.3(Survivor) 등 · 무게 7.0</span>
         </div>
         <div class="eq-row">
-          <b data-shield-icon="heavy_shield">Heavy Shield</b><span class="val">90</span><span class="val hide-m">52.5%</span><span class="val hide-m">-10%</span>
+          <b data-shield-icon="heavy_shield">중량 방패 <small>Heavy Shield</small></b><span class="val">90</span><span class="val hide-m">52.5%</span><span class="val hide-m">-10%</span>
           <span class="hintx">Combat Mk.2·Mk.3(Aggressive), Tactical Mk.3(Defensive), Looting Mk.3(Safekeeper) · 무게 9.0</span>
         </div>
         <div class="eq-row" style="border-top:1px solid var(--line)">
           <b>증강 핵심</b><span class="val hide-m"></span><span class="val hide-m"></span><span class="val hide-m"></span>
-          <span class="hintx">증강이 <b>무게 한도·인벤 칸수·방패 호환</b>을 정합니다. Looting Mk.1(한도 50·경량 전용)은 루팅형, Combat Mk.1(45·경량·중형)은 교전형. 탑사이드에서는 증강 교체 불가.</span>
+          <span class="hintx">증강이 <b>무게 한도·인벤 칸수·방패 호환</b>을 정합니다. 루팅 Mk.1(Looting Mk.1 · 한도 50·경량 전용)은 루팅형, 전투 Mk.1(Combat Mk.1 · 45·경량·중형)은 교전형. 탑사이드에서는 증강 교체 불가.</span>
         </div>
         <div class="eq-row">
           <b>퀵유즈</b><span class="val hide-m"></span><span class="val hide-m"></span><span class="val hide-m"></span>
@@ -1387,7 +1392,7 @@
           <ol class="g-steps">
             <li><b class="n">1</b><span><strong>첫 판은 댐 전장 (Dam Battlegrounds).</strong> 해금 조건이 없는 시작 맵입니다. 휴전(Ceasefire) 컨디션이 걸린 맵이 있으면 레이더끼리 피해를 줄 수 없어 ARC만 상대하며 연습하기 좋습니다.</span></li>
             <li><b class="n">2</b><span><strong>잃어도 되는 무기부터.</strong> 페로(Ferro)·스티처(Stitcher)·케틀(Kettle)은 설계도 없이 Gunsmith I에서 제작됩니다. 페로(중량탄·피해 40)는 장갑 관통이 되고, 스티처(경량탄 연사)는 실내 교전·보조용입니다.</span></li>
-            <li><b class="n">3</b><span><strong>방패는 체력이 아니라 경감입니다.</strong> Light Shield는 충전 40·경감 40%에 이속 패널티가 없습니다. 충전이 1이라도 남아 있으면 한 방은 똑같이 경감되니, 실드 리차저를 밴디지보다 먼저 챙기세요.</span></li>
+            <li><b class="n">3</b><span><strong>방패는 체력이 아니라 경감입니다.</strong> 경량 방패(Light Shield)는 충전 40·경감 40%에 이속 패널티가 없습니다. 충전이 1이라도 남아 있으면 한 방은 똑같이 경감되니, 실드 리차저를 밴디지보다 먼저 챙기세요.</span></li>
             <li><b class="n">4</b><span><strong>스캐너 불빛 색으로 상태를 읽으세요.</strong> 파랑=순찰, 노랑=수색, 빨강=교전. 노랑에서 엄폐하면 대개 순찰로 돌아갑니다.</span></li>
             <li><b class="n">5</b><span><strong>약점부터 쏘세요.</strong> 무광 노란 약점 &gt; 비장갑 흰색 &gt; 장갑 회색 순서입니다. 장갑판은 중형탄 이상만 박히니, 경량탄 무기로 장갑을 긁지 마세요 — 무기 목록의 장갑 효과성 배지가 이 기준입니다.</span></li>
             <li><b class="n">6</b><span><strong>Snitch·Spotter는 발견 즉시.</strong> Snitch는 증원을 방송하고 Spotter는 Bombardier 포격을 유도합니다. 둘 다 스러스터가 약점입니다.</span></li>
@@ -1407,8 +1412,8 @@
             <article class="load-card">
               <h3>첫 판 · 초보</h3>
               <ul class="rail-load">
-                <li><b>증강</b><span>Looting Mk.1 (한도 50 · 18칸)</span></li>
-                <li><b>방패</b><span>Light Shield (충전 40 · 경감 40% · 이속 패널티 없음)</span></li>
+                <li><b>증강</b><span>루팅 Mk.1 · Looting Mk.1 (한도 50 · 18칸)</span></li>
+                <li><b>방패</b><span>경량 방패 · Light Shield (충전 40 · 경감 40% · 이속 패널티 없음)</span></li>
                 <li><b>주무기</b><span>페로 · Ferro (중량탄 · 피해 40 · PvE A / PvP A · 120발)</span></li>
                 <li><b>보조</b><span>스티처 · Stitcher (경량탄 · PvP A)</span></li>
                 <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 연막 · 라이더 툴</span></li>
@@ -1421,7 +1426,7 @@
               <h3>무자본 · 프리 로드아웃</h3>
               <ul class="rail-load">
                 <li><b>증강</b><span>Free Loadout Augment (한도 35 · 14칸)</span></li>
-                <li><b>방패</b><span>Light Shield (충전 40 · 경감 40% · 기본 지급)</span></li>
+                <li><b>방패</b><span>경량 방패 · Light Shield (충전 40 · 경감 40% · 기본 지급)</span></li>
                 <li><b>주무기</b><span>케틀 · Kettle (경량탄 · PvE C / PvP B · 100발)</span></li>
                 <li><b>보조</b><span>스티처 · Stitcher (경량탄 · PvP A)</span></li>
                 <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 연막 · 라이더 툴</span></li>
@@ -1433,8 +1438,8 @@
             <article class="load-card">
               <h3>솔로</h3>
               <ul class="rail-load">
-                <li><b>증강</b><span>Combat Mk.1 (한도 45 · 16칸)</span></li>
-                <li><b>방패</b><span>Medium Shield (충전 70 · 경감 42.5%)</span></li>
+                <li><b>증강</b><span>전투 Mk.1 · Combat Mk.1 (한도 45 · 16칸)</span></li>
+                <li><b>방패</b><span>중형 방패 · Medium Shield (충전 70 · 경감 42.5%)</span></li>
                 <li><b>주무기</b><span>앤빌 · Anvil (중량탄 · PvE S / PvP S · 60발)</span></li>
                 <li><b>보조</b><span>스티처 · Stitcher (경량탄 · PvP A)</span></li>
                 <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 연막 · 레이더 해치 키</span></li>
@@ -1446,7 +1451,7 @@
               <h3>파밍</h3>
               <ul class="rail-load">
                 <li><b>증강</b><span>Looting Mk.2 (한도 60 · 22칸)</span></li>
-                <li><b>방패</b><span>Light Shield (충전 40 · 경감 40%)</span></li>
+                <li><b>방패</b><span>경량 방패 · Light Shield (충전 40 · 경감 40%)</span></li>
                 <li><b>주무기</b><span>페로 · Ferro (중량탄 · PvE A / PvP A · 60발)</span></li>
                 <li><b>보조</b><span>스티처 · Stitcher (경량탄 · PvP A)</span></li>
                 <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 라이더 툴 · 레이더 해치 키</span></li>
@@ -1458,7 +1463,7 @@
               <h3>PvP</h3>
               <ul class="rail-load">
                 <li><b>증강</b><span>Combat Mk.2 (한도 55 · 18칸)</span></li>
-                <li><b>방패</b><span>Heavy Shield (충전 90 · 경감 52.5% · 이속 -10%)</span></li>
+                <li><b>방패</b><span>중량 방패 · Heavy Shield (충전 90 · 경감 52.5% · 이속 -10%)</span></li>
                 <li><b>주무기</b><span>템페스트 · Tempest (중형탄 · PvP S · 160발)</span></li>
                 <li><b>보조</b><span>불카노 · Vulcano (산탄 · PvP S)</span></li>
                 <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 연막 · 아드레날린 샷</span></li>
@@ -1470,7 +1475,7 @@
               <h3>ARC 사냥</h3>
               <ul class="rail-load">
                 <li><b>증강</b><span>Combat Mk.2 (한도 55 · 18칸)</span></li>
-                <li><b>방패</b><span>Medium Shield (충전 70 · 경감 42.5%)</span></li>
+                <li><b>방패</b><span>중형 방패 · Medium Shield (충전 70 · 경감 42.5%)</span></li>
                 <li><b>주무기</b><span>헐크래커 · Hullcracker (런처탄 · PvE S · 24발)</span></li>
                 <li><b>보조</b><span>베티나 · Bettina (중량탄 · PvE S / PvP A)</span></li>
                 <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 울프팩 수류탄 · 라이더 툴</span></li>
@@ -1550,8 +1555,8 @@
         <ul class="rail-load">
           <li><b>주무기</b><span class="rail-load-w"><span class="rail-wthumb" data-rail-weapon-icon="ferro" aria-hidden="true"></span><span><strong>페로</strong> <span class="w-en">Ferro</span> · 중량 관통</span></span></li>
           <li><b>보조</b><span class="rail-load-w"><span class="rail-wthumb" data-rail-weapon-icon="stitcher" aria-hidden="true"></span><span><strong>스티처</strong> <span class="w-en">Stitcher</span> · 근접 연사</span></span></li>
-          <li><b>증강</b><span>Looting Mk.1 (한도 50 · 18칸)</span></li>
-          <li><b>방패</b><span>Light Shield (충전 40 · 경감 40%)</span></li>
+          <li><b>증강</b><span>루팅 Mk.1 · Looting Mk.1 (한도 50 · 18칸)</span></li>
+          <li><b>방패</b><span>경량 방패 · Light Shield (충전 40 · 경감 40%)</span></li>
           <li><b>퀵유즈</b><span>밴디지 · 실드 리차저 · 연막</span></li>
         </ul>
         <p class="note" style="margin-bottom:9px">페로·스티처·케틀은 설계도 없이 제작됩니다. 첫 판은 <strong>댐 전장</strong> 추천.</p>

@@ -25,7 +25,7 @@ check('<aside class="nx-rail"' not in page, "우측 중복 사이드바 제거")
 check('id="strip-decks"' not in page and 'class="nx-lede"' not in page, "거대 히어로 제거")
 check('class="nx-strip tft-slimhead"' in page, "슬림 헤드")
 check('class="tft-controlbar"' in page and 'id="trait-select"' in page, "초슬림 컨트롤 바 + 특성 셀렉트")
-check("패치 19.2" in page and "표본 4,272,632 보드" in page, "패치 배지·표본 표기")
+check("패치 19.2" in page and "분석 보드 4,272,632개" in page, "패치 배지·표본 표기")
 for tab in ("tab-decks", "tab-items", "tab-aug", "tab-guide"):
     check(f'id="{tab}"' in page, f"탭 보존 {tab}")
 for key in ("nexa:tft:theme", "nexa:tft:inv:v1", "nexa:tft:deck-fav:v1", "nexa:tft:deck-recent:v1"):

@@ -542,7 +542,7 @@
     display: inline-grid; place-items: center; flex: none;
     border-radius: 7px; border: 1px solid var(--line-2);
     background: linear-gradient(135deg, var(--gold-soft), var(--panel-3));
-    color: var(--gold-2); font-weight: 800; line-height: 1;
+    color: var(--gold-2); font-size: 11.5px; font-weight: 800; line-height: 1;
     letter-spacing: -.03em; user-select: none; overflow: hidden;
   }
   .row .lol-img-fb { width: 40px; height: 40px; border-radius: 8px; font-size: 12px; }
@@ -1480,7 +1480,7 @@
     html[data-nxs-game="lol"] #hero-title { margin-top: 6px; }
     html[data-nxs-game="lol"] #hero-lede { margin-top: 6px; }
     html[data-nxs-game="lol"] #hero-note { margin-top: 4px; }
-    html[data-nxs-game="lol"] .nx-layout { padding-top: 10px; }
+    html[data-nxs-game="lol"] .nx-layout { padding-top: 10px; align-items: start; }
 
     /* 068-D 흐름 스텝: 세로 카드 3장 → 한 줄 가로 스크롤 (기능·id 그대로) */
     html[data-nxs-game="lol"] .d068-steps {
@@ -1710,7 +1710,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
           <span class="hint hide-sm">상세 추천 카드=비교기 담기 · 아래 전체 목록=상세 보기</span>
         </div>
         <div class="cp-bar">
-          <p class="cp-sum">상세 추천 <b id="kpi-champs">24</b>명 · 전체 <b id="kpi-all">—</b>명 · 증강 <b id="kpi-augs">83</b>종</p>
+          <p class="cp-sum">상세 추천 <b id="kpi-champs">24</b>명 · 전체 <b id="kpi-all">173</b>명 · 증강 <b id="kpi-augs">83</b>종</p>
           <div class="combo cp-search">
             <input id="champ-q" type="text" role="combobox" aria-expanded="false" aria-controls="champ-list"
                    aria-autocomplete="list" aria-label="챔피언 검색" autocomplete="off"
@@ -1763,7 +1763,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
         </div>
         <div class="cmp-top">
           <div class="picker">
-            <img id="pick-img" alt="" width="42" height="42" loading="lazy" decoding="async" src="{{BASE}}/assets/img/brand/favicon-64.png">
+            <img id="pick-img" alt="" width="42" height="42" loading="eager" decoding="async" src="{{BASE}}/assets/img/brand/favicon-64.png">
             <div class="pm">
               <strong id="pick-name">챔피언을 먼저 고르세요</strong>
               <span class="pick-sub" id="pick-sub">위 목록에서 초상화를 누르면 담깁니다</span>
@@ -6319,7 +6319,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       fb.className = 'lol-img-fb' + (img.className ? ' ' + img.className : '');
       fb.style.width = w + 'px';
       fb.style.height = h + 'px';
-      fb.style.fontSize = Math.max(9.5, Math.round(w * 0.28)) + 'px';
+      fb.style.fontSize = Math.max(11.5, Math.round(w * 0.28)) + 'px';
       fb.textContent = badgeText;
       fb.setAttribute('aria-hidden', 'true');
       if (raw) fb.setAttribute('title', raw);
