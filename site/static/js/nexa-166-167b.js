@@ -116,20 +116,18 @@
       var imgHtml = uri
         ? '<img src="' + uri + '" alt="' + esc(ko) + '" width="76" height="38" loading="lazy" decoding="async">'
         : "";
-      var pills = ['<span><em>피해</em> <b>' + esc(w.dmg) + '</b></span>', '<span><em>탄창</em> <b>' + esc(w.mag) + '</b></span>'];
+      /* 202-B 역할 분리: 티어·피해·사거리는 위 비교표 몫 — 하단 카드는 표에 없는 연사·탄창만 */
+      var pills = ['<span><em>탄창</em> <b>' + esc(w.mag) + '</b></span>'];
       if (w.rpm != null) pills.push('<span><em>RPM</em> <b>' + esc(w.rpm) + '</b></span>');
       if (w.dps != null) pills.push('<span><em>DPS</em> <b>' + esc(w.dps) + '</b></span>');
-      if (w.range) pills.push('<span><em>사거리</em> <b>' + esc(w.range) + '</b></span>');
       return '<article class="nx166-card" data-arc-weapon="' + esc(w.name) + '" role="button" tabindex="0" aria-label="' + esc(ko) + ' 상세 보기">'
         + '<div class="nx166-whead">'
         + '<span class="nx166-wthumb" data-arc-slug="' + esc(slug) + '" data-l="' + esc(ko.charAt(0)) + '">' + imgHtml + '</span>'
-        + '<div class="nx166-wmeta"><b>' + esc(ko) + '</b><span class="nx166-en">' + esc(w.name) + ' · ' + esc(w.cls) + '</span>'
-        + '<div class="nx166-wtiers"><span class="nx166-tbadge ' + tierCls(w.pve) + '">PvE ' + esc(w.pve) + '</span>'
-        + '<span class="nx166-tbadge ' + tierCls(w.pvp) + '">PvP ' + esc(w.pvp) + '</span></div></div></div>'
+        + '<div class="nx166-wmeta"><b>' + esc(ko) + '</b><span class="nx166-en">' + esc(w.name) + ' · ' + esc(w.cls) + '</span></div></div>'
         + '<div class="nx166-wpills">' + pills.join("") + '</div></article>';
     }).join("");
-    return '<section class="nx166" data-167b="arc-weapons" aria-label="무기 핵심 지표">' +
-      '<div class="nx166-head"><h2>무기 핵심 지표</h2><span class="nx166-subhint">카드 클릭 → 상세 파츠·스펙</span></div>' +
+    return '<section class="nx166" data-167b="arc-weapons" aria-label="무기 연사·탄창 스펙">' +
+      '<div class="nx166-head"><h2>무기 연사 · 탄창</h2><span class="nx166-subhint">티어·피해·사거리는 위 비교표 · 카드 클릭 → 상세</span></div>' +
       '<div class="nx166-grid nx166-wgrid">' + cards + "</div>" +
       '<p class="nx166-src">패치 2.11.0 · 2026-12-27 교차 확인 · 출처가 갈리거나 확인 안 된 지표는 숨김 · ' +
       '<a href="https://arcraiders.wiki/wiki/Weapons" target="_blank" rel="noopener nofollow">원본</a></p></section>';

@@ -859,6 +859,8 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 .filters .hint,.filters .sortsel,.filter-bar .filter-meta,.filter-count{flex:none;white-space:nowrap}
 .sr-filters:has(.nx099b-adv:not([open])) ~ .sr-filter-note,.wu-filters:has(.nx099b-adv:not([open])) ~ .d69-filter-note,.gi-filters:has(.nx099b-adv:not([open])) ~ .d69-filter-note{display:none}
 </style>
+<link rel="stylesheet" href="{{BASE}}/assets/css/nexa-202b-parity.css?v={{BUILD_ID}}">
+<link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
 </head>
 <body>
 
@@ -900,7 +902,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 <a class="nx-skip" href="#main">본문으로 건너뛰기</a>
 <header class="nx-top">
   <div class="nx-shell nx-top-inner">
-    <a class="nx-brand" href="{{BASE}}/ko/" aria-label="NEXA 홈">
+    <a class="nx-brand" data-nx-home-return href="{{BASE}}/ko/" aria-label="NEXA 홈">
       <span class="nx-brand-mark" aria-hidden="true">N</span>
       <span class="nx-brand-site">NEXA</span>
       <span class="nx-brand-sep" aria-hidden="true">/</span>
@@ -1334,7 +1336,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
             </div>
             <h3 class="gi-code-h">만료 확인 중 (전부 복사에서 제외)</h3>
             <div id="code-checking"></div>
-            <h3 class="gi-code-h">제보만 된 코드 (동작 미확인)</h3>
+            <h3 class="gi-code-h">제보만 된 코드 (검증 전)</h3>
             <div id="code-soft"></div>
             <h3 class="gi-code-h">만료된 코드 (참고)</h3>
             <div id="code-expired"></div>
@@ -3354,7 +3356,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
         '<button type="button" class="gi-code is-soft" onclick="copyCode(\'' + c.code + '\')"' +
         ' aria-label="' + esc(c.code) + ' 복사">' +
         '<span class="gi-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.note) + "</span></span>" +
-        '<span class="gi-code-badge">미확인 · 만료 불명확</span>' +
+        '<span class="gi-code-badge">검증 전 · 만료일 없음</span>' +
         '<span class="gi-code-copy">복사</span></button>' + hubRedeemLink(c.code) + "</div>";
     }).join("");
     document.getElementById("code-expired").innerHTML = g.dead.map(function (c) {

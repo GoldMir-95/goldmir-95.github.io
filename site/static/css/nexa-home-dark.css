@@ -1095,3 +1095,13 @@ body[data-page="hub"] { font-size: 15px; line-height: 1.55; }
   body[data-page="hub"] .nh-sec-head { min-height: 26px; margin-bottom: 4px; }
   body[data-page="hub"] .nh-tabs { padding: 0 0 6px; }
 }
+
+/* 202-B 홈 상단 탐색 다이어트: 점프줄은 장식 알약 → plain 텍스트 링크,
+   장르 탭 개수 배지(장식·중복) 숨김. 터치 44px·루틴 예약 높이는 유지(CLS 0). */
+body[data-page="hub"] .nh-jump { padding-top: 2px; gap: .1rem; }
+body[data-page="hub"] .nh-jump a {
+  border: 0; background: transparent; padding: .3rem .55rem;
+  font-size: .88rem; font-weight: 700; color: var(--nx-text-2, #94A3B8);
+}
+body[data-page="hub"] .nh-jump a:hover { color: var(--nx-text, #F1F5F9); text-decoration: underline; text-underline-offset: 3px; }
+body[data-page="hub"] .nh-tabs [role="tab"] small { display: none; }

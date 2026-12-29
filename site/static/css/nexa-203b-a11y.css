@@ -1,0 +1,218 @@
+/* ==========================================================================
+   203-B 묶음 B — 전 허브(주력 5 + 확장 5) 접근성 레이어
+   대상: lol · tft · arc-raiders · pokemon · silver-palace ·
+         genshin · starrail · wuwa · maplestory · sts2
+
+   방식: 202-B 패리티와 동일하게 허브 인라인 <style> 을 건드리지 않고
+   </head> 직전 마지막 스타일시트로 로드되는 공용 레이어 하나로 정합한다.
+   모든 셀렉터는 data-nxs-game 10개 허브로 스코프를 한정한다.
+
+   1) 대비 AA 4.5:1 — 색상값 계산(WCAG 상대휘도)으로 전수 검증한 값만 쓴다.
+      검증 범위: 허브별 전경 토큰(text/text-2/text-3/액센트·의미색 전부) ×
+      배경 토큰(bg/bg-2/panel/panel-2/panel-3/surface 계열) 전 조합의 최솟값.
+      기존에 4.5 미만이던 토큰만 같은 색상 계열에서 한 단계 진하게(라이트)/
+      밝게(다크) 조정했고, 나머지는 원래 값을 그대로 둔다.
+      액센트를 배경으로 쓰는 버튼은 글자색을 테마별로 뒤집어 맞춘다
+      (예: ARC 다크 주황 배경 위 흰 글자 2.80 → 어두운 글자 6.58).
+      공용 --nx-accent(#ff2e63)는 다크에서 가장 밝은 바탕(pokemon
+      panel-3) 위 글자로는 3.99 라 토큰을 #ff6b8a 로 올리고(최악 5.29),
+      배경으로 쓰는 칩은 글자를 #11131a 로 바꿔 6.82 로 맞춘다.
+   2) 터치 44px — 버튼/역할 버튼/요약/셀렉트/입력/탭/칩·버튼형 링크/
+      내비 링크 최소 높이 44px, 버튼류는 최소 너비도 44px.
+      허브 인라인 규칙(.sr-hero-codes .sr-btn{min-height:36px} 등)이
+      특이도로 이기는 경우가 있어 터치 하한만 !important 로 보장한다
+      (nexa-chrome 046-B coarse 포인터 하한과 같은 방식).
+      본문 문장 안 인라인 텍스트 링크는 WCAG 인라인 예외로 제외한다.
+      체크박스·라디오는 감싸는 label 행 전체(44px)가 터치 영역이다.
+   3) 모션 — prefers-reduced-motion 에서 전 허브 공통으로 애니메이션·
+      전환·부드러운 스크롤을 사실상 끈다(허브마다 제각각이던 부분 대응 통일).
+      JS(requestAnimationFrame·scrollIntoView smooth)로 도는 모션은
+      CSS 로 끌 수 없어 이 레이어 범위 밖이다.
+   ========================================================================== */
+
+/* ---- 1. 대비 토큰 보정 --------------------------------------------------- */
+/* 다크: 경계값(4.50~4.53)이던 text-3 와 4.5 미만이던 의미색만 상향 */
+html[data-nxs-game="lol"]:not([data-theme="light"]) {
+  --text-3: #8c99ad; --red: #e87a76;
+}
+html[data-nxs-game="tft"]:not([data-theme="light"]) { --text-3: #918cae; }
+html[data-nxs-game="arc-raiders"]:not([data-theme="light"]) { --text-3: #8d96a4; }
+html[data-nxs-game="pokemon"]:not([data-theme="light"]) { --text-3: #939db8; }
+html[data-nxs-game="silver-palace"]:not([data-theme="light"]) { --text-3: #8b93a3; }
+html[data-nxs-game="sts2"]:not([data-theme="light"]) { --rose: #e8735f; }
+
+/* 라이트: panel-3/bg-2 같은 가장 어두운 바탕 위에서도 4.5 를 넘도록 하향.
+   genshin 은 emerald/rose/amber 라이트 값이 없어 다크 값이 새어 나오던
+   것(1.51~2.26)을 라이트 값으로 명시한다. */
+html[data-nxs-game="lol"][data-theme="light"] { --gold: #7d5c1c; --teal: #0a6e5e; }
+html[data-nxs-game="tft"][data-theme="light"] { --gold: #7d5c1c; --cyan: #0a6e5e; --text-3: #6a617c; }
+html[data-nxs-game="arc-raiders"][data-theme="light"] { --gold: #a34a0a; --teal: #0c7440; }
+html[data-nxs-game="pokemon"][data-theme="light"] { --coral: #c2254b; --cyan: #076b7a; --text-3: #5b637c; }
+html[data-nxs-game="silver-palace"][data-theme="light"] {
+  --amber: #8a5a0e; --text-3: #5d6572; --emerald: #0a6e50; --gold: #85601d; --rose: #b92f47;
+}
+html[data-nxs-game="genshin"][data-theme="light"] {
+  --emerald: #0a6e54; --rose: #b92f47; --amber: #8a5f0e;
+  --el-pyro: #b83e22; --el-hydro: #1468a8; --el-dendro: #3a6d12;
+  --el-geo: #7d5a10; --el-cryo: #126a7d; --el-anemo: #0b6b58;
+}
+html[data-nxs-game="starrail"][data-theme="light"] {
+  --gold: #7d5f16; --amber: #8a5c0e; --rose: #b92f47;
+}
+html[data-nxs-game="wuwa"][data-theme="light"] {
+  --emerald: #0a6e54; --amber: #8a5c0e; --rose: #b92f47;
+}
+html[data-nxs-game="maplestory"][data-theme="light"] { --gold: #8a550a; --cyan: #0a6e58; }
+html[data-nxs-game="sts2"][data-theme="light"] { --emerald: #0d6e52; }
+/* 공용 크롬 토큰: 허브 바탕과 교차 조합에서도 4.5 를 넘도록 */
+:is(html[data-nxs-game="lol"], html[data-nxs-game="tft"],
+    html[data-nxs-game="arc-raiders"], html[data-nxs-game="pokemon"],
+    html[data-nxs-game="silver-palace"], html[data-nxs-game="genshin"],
+    html[data-nxs-game="starrail"], html[data-nxs-game="wuwa"],
+    html[data-nxs-game="maplestory"], html[data-nxs-game="sts2"]):not([data-theme="light"]) {
+  --nx-accent: #ff6b8a;
+}
+:is(html[data-nxs-game="lol"], html[data-nxs-game="tft"],
+    html[data-nxs-game="arc-raiders"], html[data-nxs-game="pokemon"],
+    html[data-nxs-game="silver-palace"], html[data-nxs-game="genshin"],
+    html[data-nxs-game="starrail"], html[data-nxs-game="wuwa"],
+    html[data-nxs-game="maplestory"], html[data-nxs-game="sts2"])[data-theme="light"] {
+  --nx-muted-2: #57626f;
+}
+
+/* 액센트 배경 위 글자: 테마별로 뒤집어야 4.5 를 넘는 조합만 손본다 */
+html[data-nxs-game="arc-raiders"]:not([data-theme="light"])
+  :is(.chip.preset[aria-pressed="true"], .view-toggle button[aria-pressed="true"]) {
+  color: #201005; /* #f97316 위 6.58 (기존 흰 글자 2.80) */
+}
+html[data-nxs-game="lol"][data-theme="light"]
+  :is(.rd-btn.is-main, .rd-key, .spell b, .c074-seg button[aria-pressed="true"]) {
+  color: #ffffff; /* 보정된 --gold #7d5c1c 위 6.14 (기존 #17203a 2.8) */
+}
+html[data-nxs-game="maplestory"][data-theme="light"]
+  :is(.boss-row.is-on .bx, .chk[aria-pressed="true"] .mk) {
+  color: #ffffff; /* 보정된 --gold #8a550a 위 6.20 (기존 #1a1208 3.1) */
+}
+html[data-nxs-game="silver-palace"][data-theme="light"] .btn--gold:hover {
+  /* 기존 호버 그라데이션 밝은 끝(#f7e3ba) 위 흰 글자는 1.2 수준이라
+     라이트에서는 기본 그라데이션(gold-2→gold, 흰 글자 5.19+)을 유지한다 */
+  background: linear-gradient(160deg, var(--gold-2), var(--gold));
+  color: #fffdf7;
+}
+/* 공용 액센트: 글자 용도만 밝게, 배경 칩은 글자를 어둡게 (다크 한정) */
+:is(html[data-nxs-game="lol"], html[data-nxs-game="tft"],
+    html[data-nxs-game="arc-raiders"], html[data-nxs-game="pokemon"],
+    html[data-nxs-game="silver-palace"], html[data-nxs-game="genshin"],
+    html[data-nxs-game="starrail"], html[data-nxs-game="wuwa"],
+    html[data-nxs-game="maplestory"], html[data-nxs-game="sts2"]):not([data-theme="light"])
+  :is(.nx173-fresh.is-old, .nx175-badge.is-fail, .guide-toc a.nx143-toc-on) {
+  color: #ff6b8a; /* surface-3 #1d2334 위 5.75 (기존 #ff2e63 4.34) */
+}
+:is(html[data-nxs-game="lol"], html[data-nxs-game="tft"],
+    html[data-nxs-game="arc-raiders"], html[data-nxs-game="pokemon"],
+    html[data-nxs-game="silver-palace"], html[data-nxs-game="genshin"],
+    html[data-nxs-game="starrail"], html[data-nxs-game="wuwa"],
+    html[data-nxs-game="maplestory"], html[data-nxs-game="sts2"]):not([data-theme="light"])
+  .nx138-chip[aria-pressed="true"] {
+  color: #11131a; /* 보정된 --nx-accent #ff6b8a 위 6.82 (기존 흰 글자 3.61) */
+}
+/* 플레이스홀더는 브라우저 기본 회색 대신 검증된 text-3 로 */
+:is(html[data-nxs-game="lol"], html[data-nxs-game="tft"],
+    html[data-nxs-game="arc-raiders"], html[data-nxs-game="pokemon"],
+    html[data-nxs-game="silver-palace"], html[data-nxs-game="genshin"],
+    html[data-nxs-game="starrail"], html[data-nxs-game="wuwa"],
+    html[data-nxs-game="maplestory"], html[data-nxs-game="sts2"])
+  :is(input, textarea)::placeholder {
+  color: var(--text-3); opacity: 1;
+}
+
+/* ---- 2. 터치 44px · 포커스 ------------------------------------------------ */
+:is(html[data-nxs-game="lol"], html[data-nxs-game="tft"],
+    html[data-nxs-game="arc-raiders"], html[data-nxs-game="pokemon"],
+    html[data-nxs-game="silver-palace"], html[data-nxs-game="genshin"],
+    html[data-nxs-game="starrail"], html[data-nxs-game="wuwa"],
+    html[data-nxs-game="maplestory"], html[data-nxs-game="sts2"])
+  :is(button, [role="button"], [role="tab"], summary, select, textarea,
+      input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+      .nx-tab, .nx-chip, .nx-reset, [data-nx-home-return]) {
+  min-height: 44px !important;
+}
+:is(html[data-nxs-game="lol"], html[data-nxs-game="tft"],
+    html[data-nxs-game="arc-raiders"], html[data-nxs-game="pokemon"],
+    html[data-nxs-game="silver-palace"], html[data-nxs-game="genshin"],
+    html[data-nxs-game="starrail"], html[data-nxs-game="wuwa"],
+    html[data-nxs-game="maplestory"], html[data-nxs-game="sts2"])
+  :is(button, [role="button"]) {
+  min-width: 44px !important;
+}
+/* 링크형 컨트롤·내비게이션 링크 (본문 인라인 링크는 예외) */
+:is(html[data-nxs-game="lol"], html[data-nxs-game="tft"],
+    html[data-nxs-game="arc-raiders"], html[data-nxs-game="pokemon"],
+    html[data-nxs-game="silver-palace"], html[data-nxs-game="genshin"],
+    html[data-nxs-game="starrail"], html[data-nxs-game="wuwa"],
+    html[data-nxs-game="maplestory"], html[data-nxs-game="sts2"])
+  :is(a[class*="btn"], a[class*="chip"], nav a, .nx-linklist a, .nx-crumb a,
+      .nx-games a, .nx-mega-list a, .nx-mega-foot a, .nx-lang-menu a,
+      a.nx-brand, a.nx-reset) {
+  min-height: 44px !important;
+}
+:is(html[data-nxs-game="lol"], html[data-nxs-game="tft"],
+    html[data-nxs-game="arc-raiders"], html[data-nxs-game="pokemon"],
+    html[data-nxs-game="silver-palace"], html[data-nxs-game="genshin"],
+    html[data-nxs-game="starrail"], html[data-nxs-game="wuwa"],
+    html[data-nxs-game="maplestory"], html[data-nxs-game="sts2"])
+  :is(a[class*="btn"], a[class*="chip"], .nx-crumb a, .nx-mega-foot a,
+      a.nx-brand, a.nx-reset) {
+  display: inline-flex; align-items: center;
+}
+/* 클릭 가능한 행·카드(div/li onclick)도 최소 높이 보장 */
+:is(html[data-nxs-game="lol"], html[data-nxs-game="tft"],
+    html[data-nxs-game="arc-raiders"], html[data-nxs-game="pokemon"],
+    html[data-nxs-game="silver-palace"], html[data-nxs-game="genshin"],
+    html[data-nxs-game="starrail"], html[data-nxs-game="wuwa"],
+    html[data-nxs-game="maplestory"], html[data-nxs-game="sts2"])
+  :is(div[onclick], li[onclick]) {
+  min-height: 44px !important;
+}
+/* 체크 행은 행 전체가 터치 영역 */
+:is(html[data-nxs-game="lol"], html[data-nxs-game="tft"],
+    html[data-nxs-game="arc-raiders"], html[data-nxs-game="pokemon"],
+    html[data-nxs-game="silver-palace"], html[data-nxs-game="genshin"],
+    html[data-nxs-game="starrail"], html[data-nxs-game="wuwa"],
+    html[data-nxs-game="maplestory"], html[data-nxs-game="sts2"])
+  :is(label:has(> input[type="checkbox"]), label:has(> input[type="radio"]),
+      .nx-check) {
+  min-height: 44px !important; align-items: center;
+}
+/* 포커스 링: 테마별 프리즘 링(다크 #38bdf8 · 라이트 #0369a1, 비텍스트 3:1 이상) */
+:is(html[data-nxs-game="lol"], html[data-nxs-game="tft"],
+    html[data-nxs-game="arc-raiders"], html[data-nxs-game="pokemon"],
+    html[data-nxs-game="silver-palace"], html[data-nxs-game="genshin"],
+    html[data-nxs-game="starrail"], html[data-nxs-game="wuwa"],
+    html[data-nxs-game="maplestory"], html[data-nxs-game="sts2"])
+  :is(a, button, summary, select, input, textarea, [tabindex],
+      [role="button"], [role="tab"]):focus-visible {
+  outline: 2px solid var(--nx-prism-ring, #38bdf8);
+  outline-offset: 2px;
+}
+
+/* ---- 3. 모션 통일 ---------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  :is(html[data-nxs-game="lol"], html[data-nxs-game="tft"],
+      html[data-nxs-game="arc-raiders"], html[data-nxs-game="pokemon"],
+      html[data-nxs-game="silver-palace"], html[data-nxs-game="genshin"],
+      html[data-nxs-game="starrail"], html[data-nxs-game="wuwa"],
+      html[data-nxs-game="maplestory"], html[data-nxs-game="sts2"]) {
+    scroll-behavior: auto !important;
+  }
+  :is(html[data-nxs-game="lol"], html[data-nxs-game="tft"],
+      html[data-nxs-game="arc-raiders"], html[data-nxs-game="pokemon"],
+      html[data-nxs-game="silver-palace"], html[data-nxs-game="genshin"],
+      html[data-nxs-game="starrail"], html[data-nxs-game="wuwa"],
+      html[data-nxs-game="maplestory"], html[data-nxs-game="sts2"])
+    :is(*, *::before, *::after) {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
