@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "updated_at": "2026-12-26T11:40:00Z",
+  "updated_at": "2026-12-29T08:30:00Z",
   "languages": [
     "ko",
     "en",
@@ -9,9 +9,9 @@
   "default_language": "en",
   "strings": {
     "site.name": {
-      "ko": "넥사",
-      "en": "NEXA",
-      "zh-Hant": "NEXA"
+      "ko": "티어큐",
+      "en": "TIERQ",
+      "zh-Hant": "TIERQ"
     },
     "site.tagline": {
       "ko": "게임 정보 허브 — 캐릭터·계산기·지도·티어표",
@@ -19,9 +19,9 @@
       "zh-Hant": "遊戲資訊站 — 角色、計算器、地圖、梯度"
     },
     "site.title_suffix": {
-      "ko": "넥사",
-      "en": "NEXA",
-      "zh-Hant": "NEXA"
+      "ko": "티어큐",
+      "en": "TIERQ",
+      "zh-Hant": "TIERQ"
     },
     "lang.ko": {
       "ko": "한국어",
@@ -374,9 +374,9 @@
       "zh-Hant": "上市前 · 資料籌備中"
     },
     "meta.hub.title": {
-      "ko": "넥사 — 게임별 캐릭터·계산기·지도를 한 곳에서",
-      "en": "NEXA — characters, calculators and maps for every game",
-      "zh-Hant": "NEXA — 各遊戲角色、計算器與地圖一站整合"
+      "ko": "티어큐 — 게임별 캐릭터·계산기·지도를 한 곳에서",
+      "en": "TIERQ — characters, calculators and maps for every game",
+      "zh-Hant": "TIERQ — 各遊戲角色、計算器與地圖一站整合"
     },
     "meta.hub.desc": {
       "ko": "리그 오브 레전드·포켓몬 챔피언스·롤토체스·실버 팰리스·원신·명조·붕괴: 스타레일·메이플스토리 등 14개 타이틀을 한 주소에서. 게임을 고르면 티어표·상성 계산기·도감·지도가 열립니다. 모든 수치에 출처와 확인일을 붙입니다.",
@@ -479,9 +479,9 @@
       "zh-Hant": "依類型瀏覽"
     },
     "hub.today.title": {
-      "ko": "오늘의 NEXA",
-      "en": "Today on NEXA",
-      "zh-Hant": "今日 NEXA"
+      "ko": "오늘의 TIERQ",
+      "en": "Today on TIERQ",
+      "zh-Hant": "今日 TIERQ"
     },
     "hub.today.sub": {
       "ko": "내 게임 기준",
@@ -574,9 +574,9 @@
       "zh-Hant": "你在玩哪些遊戲？"
     },
     "hub.onboard.sub": {
-      "ko": "관심 게임을 고르면 홈과 오늘의 NEXA가 내 게임 기준으로 맞춰집니다. (이 브라우저에만 저장)",
-      "en": "Pick your games to tailor Home and Today on NEXA. Saved in this browser only.",
-      "zh-Hant": "選擇關注遊戲即可自訂首頁與今日 NEXA（僅儲存在本瀏覽器）。"
+      "ko": "관심 게임을 고르면 홈과 오늘의 TIERQ가 내 게임 기준으로 맞춰집니다. (이 브라우저에만 저장)",
+      "en": "Pick your games to tailor Home and Today on TIERQ. Saved in this browser only.",
+      "zh-Hant": "選擇關注遊戲即可自訂首頁與今日 TIERQ（僅儲存在本瀏覽器）。"
     },
     "hub.onboard.done": {
       "ko": "선택 완료",
@@ -1714,9 +1714,9 @@
       "zh-Hant": "全部遊戲攻略指南"
     },
     "hub.faq.1.q": {
-      "ko": "NEXA는 어떤 사이트인가요?",
-      "en": "What is NEXA?",
-      "zh-Hant": "NEXA 是什麼網站？"
+      "ko": "TIERQ는 어떤 사이트인가요?",
+      "en": "What is TIERQ?",
+      "zh-Hant": "TIERQ 是什麼網站？"
     },
     "hub.faq.1.a": {
       "ko": "게임별 티어표·계산기·도감·지도와 리딤 코드, 패치 캘린더를 한 주소에 모은 비공식 정보 사이트입니다. 위에서 게임을 고르면 해당 허브로 이동합니다.",
@@ -1734,14 +1734,14 @@
       "zh-Hant": "兌換碼中心列有《白銀之城》、《原神》、《鳴潮》、《崩壞：星穹鐵道》與《寶可夢冠軍》兌換碼及到期日，過期兌換碼會自動下架。"
     },
     "hub.faq.3.q": {
-      "ko": "NEXA 데이터는 믿을 수 있나요?",
-      "en": "Can I trust NEXA's data?",
-      "zh-Hant": "NEXA 的資料可信嗎？"
+      "ko": "TIERQ 데이터는 믿을 수 있나요?",
+      "en": "Can I trust TIERQ's data?",
+      "zh-Hant": "TIERQ 的資料可信嗎？"
     },
     "hub.faq.3.a": {
       "ko": "모든 수치와 일정에 출처와 확인일을 붙이고, 확인되지 않은 내용은 미확인으로 구분합니다. 공식 사이트가 아니므로 중요한 내용은 게임 안 표시와 공식 공지도 함께 확인하세요.",
-      "en": "Every figure and date carries a source and verification date, and unconfirmed details are marked as such. NEXA is unofficial, so check in-game notices for anything critical.",
-      "zh-Hant": "所有數值與日期皆附來源與查核日期，未確認內容會明確標示。NEXA 為非官方站，重要資訊請同時確認遊戲內公告。"
+      "en": "Every figure and date carries a source and verification date, and unconfirmed details are marked as such. TIERQ is unofficial, so check in-game notices for anything critical.",
+      "zh-Hant": "所有數值與日期皆附來源與查核日期，未確認內容會明確標示。TIERQ 為非官方站，重要資訊請同時確認遊戲內公告。"
     },
     "game.faq.release.q": {
       "ko": "{game} 출시일은 언제인가요?",
@@ -1764,9 +1764,9 @@
       "zh-Hant": "這是 {game} 官方網站嗎？"
     },
     "game.faq.official.a": {
-      "ko": "아니요. NEXA가 운영하는 비공식 정보 페이지입니다. 확인된 사실만 출처와 확인일과 함께 정리하고, 날짜가 확정되면 이 페이지를 갱신합니다.",
-      "en": "No. This is an unofficial NEXA info page. It lists only confirmed facts with sources and verification dates, and updates when a date is set.",
-      "zh-Hant": "不是。這是 NEXA 的非官方資訊頁，僅整理已確認事實並附來源與查核日期，日期確定後會更新。"
+      "ko": "아니요. TIERQ가 운영하는 비공식 정보 페이지입니다. 확인된 사실만 출처와 확인일과 함께 정리하고, 날짜가 확정되면 이 페이지를 갱신합니다.",
+      "en": "No. This is an unofficial TIERQ info page. It lists only confirmed facts with sources and verification dates, and updates when a date is set.",
+      "zh-Hant": "不是。這是 TIERQ 的非官方資訊頁，僅整理已確認事實並附來源與查核日期，日期確定後會更新。"
     },
     "search.kind.guide": {
       "ko": "가이드",
@@ -1799,9 +1799,9 @@
       "zh-Hant": "聯絡信箱"
     },
     "contact.email_note": {
-      "ko": "게임 계정 문의·환불은 각 게임사 고객센터로 보내 주세요. 이 주소는 NEXA 사이트 내용에 대한 문의만 받습니다.",
-      "en": "For game account or refund issues, contact the game's own support desk. This address handles questions about NEXA's own content only.",
-      "zh-Hant": "遊戲帳號與退款問題請洽各遊戲客服；此信箱僅處理 NEXA 網站內容相關問題。"
+      "ko": "게임 계정 문의·환불은 각 게임사 고객센터로 보내 주세요. 이 주소는 TIERQ 사이트 내용에 대한 문의만 받습니다.",
+      "en": "For game account or refund issues, contact the game's own support desk. This address handles questions about TIERQ's own content only.",
+      "zh-Hant": "遊戲帳號與退款問題請洽各遊戲客服；此信箱僅處理 TIERQ 網站內容相關問題。"
     },
     "guide.tag.beginner": {
       "ko": "입문",
@@ -2454,9 +2454,9 @@
       "zh-Hant": "我的面板"
     },
     "nav.quick.my": {
-      "ko": "MY NEXA",
-      "en": "MY NEXA",
-      "zh-Hant": "MY NEXA"
+      "ko": "MY TIERQ",
+      "en": "MY TIERQ",
+      "zh-Hant": "MY TIERQ"
     },
     "nav.quick.codes": {
       "ko": "쿠폰",
@@ -3339,9 +3339,9 @@
       "zh-Hant": "最新動態"
     },
     "hub.hero.shortcut.my": {
-      "ko": "MY NEXA",
-      "en": "MY NEXA",
-      "zh-Hant": "MY NEXA"
+      "ko": "MY TIERQ",
+      "en": "MY TIERQ",
+      "zh-Hant": "MY TIERQ"
     },
     "hub.hero.shortcut.my_new": {
       "ko": "관심 게임 설정",
@@ -3524,9 +3524,9 @@
       "zh-Hant": "行事曆"
     },
     "hub.nav.my": {
-      "ko": "MY NEXA",
-      "en": "MY NEXA",
-      "zh-Hant": "MY NEXA"
+      "ko": "MY TIERQ",
+      "en": "MY TIERQ",
+      "zh-Hant": "MY TIERQ"
     },
     "hub.tab.rpg": {
       "ko": "오픈월드 RPG",
