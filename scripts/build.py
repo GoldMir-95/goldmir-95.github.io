@@ -6212,6 +6212,8 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         공통 정적 빌드 구조: 게임별 세부 콘텐츠는 각 허브 담당이지만, 독립 주소·메타·sitemap·
         JSON-LD·허브 내부링크는 이 선언 하나로 builder 가 같은 규칙으로 만듭니다.
         """
+        # 208-A: 도구 페이지 표시 문구(title·description·lede)의 독립 단어 NEXA 를 site_name 으로 맞춥니다.
+        payload = brandify(payload, self.site_name)
         if not payload:
             return []
         if not isinstance(payload, dict) or payload.get("schema_version") != 1:
@@ -6435,7 +6437,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         content = tool.get("content") or {}
         if content.get("renderer") in tool_content.DOC_FAQ_RENDERERS:
             # 097-B/098-B: 화면 FAQ 와 같은 문장을 FAQPage 로도 싣습니다(단일 원본).
-            return self._doc_source(tool)[1]
+            return brandify(self._doc_source(tool)[1], self.site_name)
         return []
 
     def tool_content_html(self, tool: dict) -> str:
@@ -6444,7 +6446,11 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         원본은 content.source 의 허브 JSON 블록 하나뿐입니다. 렌더러가 없거나
         원본이 깨지면 빈 본문으로 내보내지 않고 빌드를 멈춥니다.
         쿠폰 모듈이 등록한 렌더러(site.tool_content_renderers)도 같은 통로를 씁니다.
+        208-A: 표시 문구의 독립 단어 NEXA 를 config.json site_name 으로 치환합니다.
         """
+        return brandify(self._tool_content_html(tool), self.site_name)
+
+    def _tool_content_html(self, tool: dict) -> str:
         content = tool.get("content")
         if not content:
             return ""
@@ -6513,17 +6519,17 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                 # 증강·챔피언 점수는 허브 #lol-data, 예시·출처·FAQ 는 docs/099a 원본입니다.
                 doc_data, faq = self._doc_source(tool)
                 return tool_content.render_lol_aug(
-                    data, doc_data, faq, hub_href=hub_href, label=label)
+                    data, doc_data, faq, hub_href=hub_href, label=label, site_name=self.site_name)
             if renderer == tool_content.ARC_RENDERER:
                 # 무기 수치는 허브 #arc-data, 플래너 옵션·예시·FAQ 는 docs/100a 원본입니다.
                 doc_data, faq = self._doc_source(tool)
                 return tool_content.render_arc(
-                    data, doc_data, faq, hub_href=hub_href, label=label)
+                    data, doc_data, faq, hub_href=hub_href, label=label, site_name=self.site_name)
             if renderer == tool_content.STS2_RENDERER:
                 # 캐릭터·카드는 허브 #st-data, 버전·출처·FAQ 는 docs/100a 원본입니다.
                 doc_data, faq = self._doc_source(tool)
                 return tool_content.render_sts2(
-                    data, doc_data, faq, hub_href=hub_href, label=label)
+                    data, doc_data, faq, hub_href=hub_href, label=label, site_name=self.site_name)
             return tool_content.render_pokemon(data, hub_href=hub_href, label=label)
         except tool_content.ToolContentError as exc:
             die(str(exc))

@@ -1686,6 +1686,8 @@ def check_doc_tool_content(site: "builder.Site", tool: dict, rel: str, raw: str)
         doc = (ROOT / "docs" / doc_name).read_text(encoding="utf-8")
         data, faq = tool_content.extract_doc_blocks(
             doc, tool["id"], label, prefix=prefix, doc_name=f"docs/{doc_name}")
+        # 208-A: 화면 FAQ·FAQPage JSON-LD 는 site_name 으로 brandify 되므로 기대값도 같은 규칙으로 맞춥니다.
+        faq = tool_content.brandify(faq, getattr(site, "site_name", "NEXA"))
         if renderer in tool_content.STAMINA_RENDERERS:
             v = tool_content.validate_stamina(data, faq, tool_id=tool["id"], label=label)
         elif renderer == tool_content.WAVEPLATE_RENDERER:

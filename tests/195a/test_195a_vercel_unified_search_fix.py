@@ -500,7 +500,7 @@ class BuildTraceTests(unittest.TestCase):
         )
         expected = sorted(
             f".generated-search-data/{rel}"
-            for rel in REQUIRED_FILES + ["game-data/silver-palace/attributes.json", "manifest.json"]
+            for rel in REQUIRED_FILES + ["game-data/silver-palace/attributes.json", "lol/duo-synergy.json", "manifest.json"]
         )
         self.assertEqual(resolved, expected)
         for rel in resolved:
