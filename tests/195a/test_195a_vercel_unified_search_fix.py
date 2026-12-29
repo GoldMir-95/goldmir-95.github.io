@@ -380,7 +380,8 @@ ok("ㄹㅅㅇ total 30 count 20", r.total === 30 && r.count === 20, { total: r.t
 ok("ㄹㅅㅇ top Lucian exact chosung", r.results[0].id === "lol:champion:Lucian" && r.results[0].match === "chosung_exact", r.results[0]);
 ok("ㄹㅅㅇ groups lol24 tft1 silver5", JSON.stringify(r.groups) === JSON.stringify([{ game: "lol", count: 24 }, { game: "tft", count: 1 }, { game: "silver-palace", count: 5 }]), r.groups);
 r = u.searchUnifiedIndex(loaded.index, "실버");
-ok("실버 total 10 all silver-palace", r.total === 10 && r.results.every((h) => h.game === "silver-palace"), { total: r.total, games: r.results.map((h) => h.game) });
+const EXPECTED_SILVER = hasGenItems ? 11 : 10;
+ok("실버 total " + EXPECTED_SILVER + " (silver-palace 10" + (hasGenItems ? " + tft 수은/퀵실버 1" : "") + ")", r.total === EXPECTED_SILVER && r.results.filter((h) => h.game === "silver-palace").length === 10 && r.results.filter((h) => h.game === "tft").length === (hasGenItems ? 1 : 0), { total: r.total, games: r.results.map((h) => h.game) });
 ok("실버 top silvernia-movement prefix", r.results[0].id === "silver-palace:mission:silvernia-movement" && r.results[0].match === "prefix", r.results[0]);
 const r2 = u.searchUnifiedIndex(loaded.index, "실버");
 ok("deterministic order", JSON.stringify(r.results.map((h) => h.id)) === JSON.stringify(r2.results.map((h) => h.id)));

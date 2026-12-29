@@ -106,7 +106,12 @@ class DuoSynergyDataContractTests(unittest.TestCase):
         self.assertEqual(self.duo["counts"]["total"], 432)
         self.assertEqual(self.duo["counts"]["verified"], 432)
         self.assertEqual(self.duo["counts"]["unverified"], 0)
-        self.assertEqual(self.duo["counts"]["low_sample"], 0)
+        rule = self.duo["low_sample_rule"]
+        threshold = rule["threshold_games"]
+        self.assertEqual(threshold, self.duo["counts"]["low_sample_threshold_games"])
+        expected_low = sum(1 for x in duos if x["games"] is not None and x["games"] < threshold)
+        self.assertEqual(self.duo["counts"]["low_sample"], expected_low)
+        self.assertGreater(expected_low, 0)
         for x in duos:
             self.assertIn(x["status"], ("verified", "unverified"))
             self.assertTrue(x["id"].startswith(x["pair_type"] + ":"), x["id"])
@@ -123,7 +128,7 @@ class DuoSynergyDataContractTests(unittest.TestCase):
                     self.assertIsInstance(x.get(f), (int, float), f"{x['id']} {f}")
                 self.assertIsNone(x.get("gold_diff_15"), "gold_diff_15 는 출처 미제공이라 전부 null")
             if x["games"] is not None:
-                self.assertEqual(x["low_sample"], x["games"] < 500)
+                self.assertEqual(x["low_sample"], x["games"] < threshold)
 
     def test_champion_ids_korean_names_and_no_duplicate_pairs(self):
         duos = self.duo["duos"]
@@ -213,6 +218,9 @@ import path from "node:path";
 const u = await import("./unified-search.ts");
 const TMP = process.argv[2];
 const DATA = process.argv[3];
+const HAS_TFT_ITEMS = __HAS_TFT_ITEMS__;
+const EXPECTED_SOURCES = HAS_TFT_ITEMS ? 9 : 8;
+const EXPECTED_OK_COUNT = 8; // 202a 픽스처에는 tft/items.json 이 없다 — tft-items 는 정직한 missing
 let checks = 0;
 let failures = 0;
 function ok(label, cond, extra) {
@@ -243,8 +251,9 @@ u.resetUnifiedSearchCacheForTests();
 const loaded = await u.getUnifiedSearchIndex();
 const m = smap(loaded);
 ok("A item_count 273 + 432 = 705", loaded.item_count === 705, loaded.item_count);
-ok("A sources 8", loaded.sources.length === 8, loaded.sources.length);
-ok("A 8/8 ok", loaded.sources.filter((s) => s.status === "ok").length === 8, loaded.sources.map((s) => `${s.key}:${s.status}`));
+ok("A sources " + EXPECTED_SOURCES, loaded.sources.length === EXPECTED_SOURCES, loaded.sources.length);
+ok("A " + EXPECTED_OK_COUNT + "/" + EXPECTED_SOURCES + " ok", loaded.sources.filter((s) => s.status === "ok").length === EXPECTED_OK_COUNT, loaded.sources.map((s) => `${s.key}:${s.status}`));
+if (HAS_TFT_ITEMS) ok("A tft-items honest missing", m["tft-items"] && m["tft-items"].status === "missing" && m["tft-items"].count === 0, m["tft-items"]);
 const EXPECTED_OK = {
   "silver-palace-missions": 52, "silver-palace-characters": 20, "silver-palace-attributes": 7,
   "lol-champions": 173, "lol-duos": 432, "tft-decks": 11, "coupons": 2, "tools": 15,
@@ -303,7 +312,7 @@ ok("B partial lol-duos honest missing", pm["lol-duos"].status === "missing" && p
 // ------------------------------------------------ C) explicit dataDir(깨진 JSON 아님 · 전체) 8/8 ok
 u.resetUnifiedSearchCacheForTests();
 const ex = await u.getUnifiedSearchIndex({ dataDir: path.join(full, "data") });
-ok("C explicit full 705 · 8/8 ok", ex.item_count === 705 && ex.sources.every((s) => s.status === "ok"), ex.sources.map((s) => `${s.key}:${s.status}`));
+ok("C explicit full 705 · " + EXPECTED_OK_COUNT + "/" + EXPECTED_SOURCES + " ok", ex.item_count === 705 && ex.sources.filter((s) => s.status === "ok").length === EXPECTED_OK_COUNT && (!HAS_TFT_ITEMS || smap(ex)["tft-items"].status === "missing"), ex.sources.map((s) => `${s.key}:${s.status}`));
 
 // ------------------------------------------------ D) buildLolDuoItems — null 수치는 표시하지 않는다(날조 0)
 const synth = u.buildLolDuoItems([
@@ -346,10 +355,12 @@ class NodeRuntimeTests(unittest.TestCase):
 
     def test_unified_search_8_of_8_ok_with_duos(self):
         harness = self.src_dir / "harness.mjs"
+        has_tft_items_js = "true" if '"tft-items"' in read(UNIFIED_TS) and '"tft/items.json"' in read(UNIFIED_TS) else "false"
         body = (
             'import { promises as fs } from "node:fs";\n'
             'import path from "node:path";\n'
             + ENGINE_HARNESS.replace('import { promises as fs } from "node:fs";\nimport path from "node:path";\n', "")
+            .replace("__HAS_TFT_ITEMS__", has_tft_items_js)
         )
         harness.write_text(body, encoding="utf-8")
         proc = subprocess.run(
