@@ -367,6 +367,27 @@
     return scored.slice(0, 3).map(function (x) { return x.entry; });
   }
 
+  /* 209-B 검색 0건 폴백 칩 — 한국어 큐레이션 추천어를 인기 검색어 앞에 두되,
+     색인에 실제로 걸리는(재검색 시 1건 이상) 것만 보여 줍니다. 추천 칩을 눌렀는데
+     또 0건이 되는 폴백은 폴백이 아니기 때문입니다. 현재 검색어와 중복은 제외하고
+     최대 5개. entries 가 없으면(색인 미로드) 검증 없이 후보를 그대로 돌려줍니다. */
+  var EMPTY_FALLBACK_KO = ["비번", "루시안", "ㅅㄱㅌ", "실버", "아크"];
+  function emptyFallbackTerms(popular, query, lang, entries) {
+    var base = popular ? popular.slice(0, 5) : [];
+    var candidates = (lang === "ko" ? EMPTY_FALLBACK_KO : []).concat(base);
+    var q = normalize(query);
+    var seen = {};
+    var out = [];
+    candidates.forEach(function (term) {
+      var t = String(term || "").trim();
+      if (!t || seen[t] || normalize(t) === q) return;
+      seen[t] = true;
+      if (entries && !filter(entries, t, lang).length) return;
+      out.push(t);
+    });
+    return out.slice(0, 5);
+  }
+
   function defaults(entries, lang) {
     return entries.filter(function (entry) {
       return !lang || !entry.lang || entry.lang === lang;
@@ -555,6 +576,7 @@
     highlight: highlight, completionFor: completionFor, resultHtml: resultHtml,
     togglePinnedList: togglePinnedList, mergeRecent: mergeRecent, capRecent: capRecent,
     correctionFor: correctionFor, toggleFavList: toggleFavList, favHtml: favHtml,
+    emptyFallbackTerms: emptyFallbackTerms, EMPTY_FALLBACK_KO: EMPTY_FALLBACK_KO,
     viewState: viewState, panelVisibility: panelVisibility,
     indexCandidates: indexCandidates, load: load,
     MAX_RESULTS: MAX_RESULTS, MAX_EXPANDED: MAX_EXPANDED
@@ -1070,12 +1092,15 @@
                   escapeHtml(e.title) + '">' + escapeHtml(e.title) + "</button>";
               }).join(" ") + "</span>";
           }
-          /* 197-B: 0건일 때 인기 검색어 TOP5 칩(data-popular 5개, 순위 표시).
-             클릭은 기존 data-search-chip 핸들러가 받아 재검색합니다. */
-          if (popular.length) {
+          /* 197-B: 0건일 때 인기 검색어 TOP5 칩(순위 표시).
+             209-B: 한국어 큐레이션 추천어를 앞에 합치되 색인에 걸리는 것만 남깁니다
+             (emptyFallbackTerms). 클릭은 기존 data-search-chip 핸들러가 받아
+             1클릭 재검색하고, chrome.js 가 search 이벤트를 1회 발사합니다. */
+          var fallbackTerms = emptyFallbackTerms(popular, query, lang, cache);
+          if (fallbackTerms.length) {
             html += '<div class="quick-empty-tools quick-empty-top5" data-component="SearchEmptyTop5">' +
               '<span class="quick-empty-tools-label">' + escapeHtml(labelPopular) + " TOP5</span>" +
-              popular.slice(0, 5).map(function (term, i) {
+              fallbackTerms.map(function (term, i) {
                 return chipHtml(term, ' data-search-chip="' + escapeHtml(term) +
                   '" data-empty-top5="' + (i + 1) + '"', i + 1);
               }).join(" ") + "</div>";
@@ -1385,6 +1410,7 @@
           if (!fixed) return;
           input.value = fixed;
           if (clear) clear.hidden = false;
+          saveRecent(fixed); /* 209-B: 교정 칩도 제출로 보고 최근 검색어에 남깁니다 */
           input.focus();
           runQuery(fixed);
           return;
@@ -1409,10 +1435,13 @@
       if (!node || node.tagName !== "BUTTON") return;
       if (node.hasAttribute("data-search-retry")) { runQuery(input.value.trim()); return; }
       if (node.hasAttribute("data-search-chip") && !(chips && chips.contains(node))) {
+        /* 209-B: 0건 추천/인기 칩 1클릭 재검색 — 칩 영역 칩과 같은 제출 취급
+           (최근 검색어 저장 + chrome.js search 이벤트). */
         var term = node.getAttribute("data-search-chip") || "";
         if (!term) return;
         input.value = term;
         if (clear) clear.hidden = false;
+        saveRecent(term);
         input.focus();
         runQuery(term);
       }

@@ -23,7 +23,7 @@ check("codes list skeleton", "#co-list:empty:not(.co147b-filled){min-height:150v
 check("codes reserve released once", 'box.classList.add("co147b-filled")' in codes)
 check("codes next/chips reserve", "#co-next:empty{min-height:57px" in codes and "#chips-active:empty{min-height:44px}" in codes)
 check("codes prerender placeholder kept", codes.count("<!--PRERENDER:SUMMARY-->")==1)
-check("lol grid reserve", "#champ-grid:empty,#b074-all-grid:empty{min-height:150vh" in lol)
+check("lol grid reserve", "#champ-grid:empty{min-height:1035px" in lol and "#b074-all-grid:not(.b209b-filled){min-height:150vh" in lol)
 check("lol flow/rail/filter reserve", all(t in lol for t in ["#d068-flow:empty{min-height:120px","#rail-champ:empty{min-height:180px","#role-filters:empty"]))
 
 # B-2 normalizeBanner 실행 검증 (node로 순수 함수만 추출)

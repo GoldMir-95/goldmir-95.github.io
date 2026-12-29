@@ -932,6 +932,24 @@
             : formSearchInput(submitBtn.form);
           if (submitInput) sendSearchEvent(submitInput.value || "");
         }
+        /* 209-B: 추천/인기/0건 폴백 칩·홈 인기 칩·오타 교정 칩 클릭 = 검색 제출 1회
+           (Enter 제출과 동일 취급). search.js 가 같은 클릭으로 재검색·렌더한 뒤
+           결과 건수를 세도록 한 틱 미루고, 중복 창이 연타를 1건으로 접습니다.
+           입력 중(input) 기록은 기존대로 자사 API로 보내지 않습니다. */
+        var chipBtn = closest(node, "[data-search-chip], [data-hot-term], [data-search-correct]", document.body);
+        if (chipBtn) {
+          var chipTerm = chipBtn.getAttribute("data-search-chip") ||
+            chipBtn.getAttribute("data-hot-term") ||
+            chipBtn.getAttribute("data-search-correct") || "";
+          if (chipTerm) {
+            var sendChipSearch = function () {
+              trackSearch(chipTerm);
+              sendSearchEvent(chipTerm);
+            };
+            if (typeof setTimeout === "function") setTimeout(sendChipSearch, 0);
+            else sendChipSearch();
+          }
+        }
         var copyButton = closest(node, "[data-copy]", document.body);
         if (copyButton) {
           /* 복사 완료 행동만 셉니다 — 복사되는 값 자체는 기록·전송하지 않습니다. */
@@ -1092,7 +1110,20 @@
   /* 1) 복사/교환 시각 피드백 */
   try {
     {
-      var COPY_SELECTOR = ".gi-code, .sr-code, .wu-code, .sr-rail-code, button.coupon-code, [data-coupon-copy], .gi-redeem, .sr-redeem, .wu-redeem, .coupon-redeem, .sp-redeem, [data-coupon-redeem]";
+      /* 209-B(C): 5대 주력 허브(실버·LoL·TFT·ARC·포켓몬) 복사 피드백 통일.
+         기존 쿠폰/리딤 flash(‘✓ 복사됨’ 1.5초 + aria-live)를 3줄 답변·요약·
+         링크·코드 복사 버튼까지 같은 공용 레이어로 확장합니다. 허브 인라인
+         토스트/상태 문구는 그대로 두고, 버튼 완료 표시와 1.5초 복원만 맞춥니다.
+         (기존에 라벨이 영구히 ‘복사됨’으로 남던 TFT 메모·포켓몬 파티/세팅·
+         ARC 상세 링크도 이 복원 타이머로 원래 라벨로 돌아옵니다.) */
+      var COPY_SELECTOR = ".gi-code, .sr-code, .wu-code, .sr-rail-code, button.coupon-code, [data-coupon-copy], .gi-redeem, .sr-redeem, .wu-redeem, .coupon-redeem, .sp-redeem, [data-coupon-redeem]"
+        + ", [data-component=\"CopyButton\"], [aria-label=\"커뮤니티 3줄 답변 복사\"]"
+        + ", [data-copy-link], [data-copy-build], [data-copy-rune], [data-lsx-share]"
+        + ", button[onclick^=\"copyReport(\"]"
+        + ", #dg-copy, #b070-memo, button[onclick^=\"m1aShare\"]"
+        + ", #cmp-copy, #plan-share, #m-link, button[onclick^=\"copyPlan(\"]"
+        + ", #party-copy, #party-share, #party-share-text, #detail-link, .build-copy"
+        + ", .nx138-coupon, .nx140-share-copy, .nx138-sheet-copy, .nx144-copy";
       var copyTimers = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
       var copyLabelOf = function (el) {
         if (!el || !el.querySelector) return null;
@@ -1147,8 +1178,11 @@
         if (node.classList && node.classList.contains("is-dead")) return;
         if (node.getAttribute && node.getAttribute("aria-disabled") === "true") return;
         var label = copyLabelOf(node);
-        /* 배지가 없는 복사 버튼(실버 팰리스 데스크톱 ‘복사’)·바로 교환 링크는 버튼 글자 자체를 바꿉니다. */
-        if (!label) label = node;
+        /* 배지가 없는 복사 버튼(실버 팰리스 데스크톱 ‘복사’)·바로 교환 링크는 버튼 글자 자체를 바꿉니다.
+           209-B(C): 아이콘 등 자식 요소가 있으면 textContent 교체가 그 마크업을
+           지워 버리므로, 글자만 있는 버튼에서만 라벨을 바꾸고 나머지는
+           is-copied 표시 + aria-live 안내만 합니다. */
+        if (!label && !(node.children && node.children.length)) label = node;
         flashCopied(node, label);
       };
       if (copyRoot && typeof copyRoot.addEventListener === "function") {

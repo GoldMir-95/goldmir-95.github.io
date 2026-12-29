@@ -1600,6 +1600,17 @@ html[data-nxs-game] :is(.gi-redeem, .sr-redeem, .wu-redeem, .coupon-redeem, .sp-
   border-color: var(--nx-prism-cyan, #38BDF8);
   color: var(--nx-prism-ink, #7DD3FC);
 }
+/* 209-B(C): 5대 주력 허브 3줄 답변·요약·링크·코드 복사 버튼도 쿠폰과 같은
+   ‘✓ 복사됨’ 1.5초 완료 표시(chrome.js 공용 flash)를 같은 색으로 보여줍니다. */
+html[data-nxs-game] :is([data-component="CopyButton"], [aria-label="커뮤니티 3줄 답변 복사"],
+  [data-copy-link], [data-copy-build], [data-copy-rune], [data-lsx-share],
+  #dg-copy, #b070-memo, #cmp-copy, #plan-share, #m-link,
+  button[onclick^="m1aShare"], button[onclick^="copyPlan("], button[onclick^="copyReport("],
+  #party-copy, #party-share, #party-share-text, #detail-link, .build-copy).is-copied,
+:is(.nx138-coupon, .nx140-share-copy, .nx138-sheet-copy, .nx144-copy).is-copied {
+  border-color: var(--nx-prism-cyan, #38BDF8);
+  color: var(--nx-prism-ink, #7DD3FC);
+}
 
 /* 390px 모바일 — 허브 탭이 잘리지 않고 한 줄에 들어오도록 압축 (라벨 유지, 작은 보조숫자만 접음) */
 @media (max-width: 640px) {
