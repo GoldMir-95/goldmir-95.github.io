@@ -137,6 +137,7 @@
   function entryInGame(entry, game) {
     if (!game) return true;
     if (!entry) return false;
+    if (entry.game === game) return true; /* 219-B: 통합검색 arc 등 game 필드 직접 매칭 */
     if (entrySlug(entry) === game) return true;
     var title = String(entry.title || "");
     if (title === game || title.indexOf(game + " · ") === 0) return true;
@@ -194,7 +195,12 @@
       var sub = [r.sub, r.subtitle, r.description].filter(function (x) {
         return typeof x === "string" && x.trim();
       })[0] || "";
-      out.push({ title: title.trim().slice(0, 200), url: url, sub: sub.trim().slice(0, 300) });
+      /* 219-B: arc 타입 등 game/type/badge를 버리지 않는다(빈 배지 방지) */
+      var badge = typeof r.badge === "string" && r.badge.trim() ? r.badge.trim()
+        : (r.type === "arc" || r.game === "arc-raiders" ? "ARC 레이더스" : "");
+      out.push({ title: title.trim().slice(0, 200), url: url, sub: sub.trim().slice(0, 300),
+                 game: typeof r.game === "string" ? r.game : "",
+                 type: typeof r.type === "string" ? r.type : "", badge: badge });
     });
     return out;
   }
@@ -400,6 +406,7 @@
         ? '<ul class="nx175-list">' + rows.map(function (r) {
             return '<li><a href="' + escapeHtml(safeUrl(r.url) || "#") + '"><strong>' +
               escapeHtml(r.title) + "</strong>" +
+              (r.badge ? '<span class="nx175-badge" data-cat="' + escapeHtml(r.type || r.game || "") + '">' + escapeHtml(r.badge) + "</span>" : "") +
               (r.sub ? "<small>" + escapeHtml(r.sub) + "</small>" : "") + "</a></li>";
           }).join("") + "</ul>"
         : '<p class="nx175-empty">' + escapeHtml(t.noResults) +

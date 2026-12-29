@@ -1206,6 +1206,21 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
           </div>
         </div>
 
+        <div class="nx-card" data-219b-sec="pity">
+          <div class="nx-ch"><h2>천장 · 별의 소리 계산기</h2><span class="nx-sp">기준값 수정 가능</span></div>
+          <div class="nx-cb">
+            <p class="wu-note">1회 튜닝 별의 소리·천장 횟수는 게임 내 튜닝 안내 표기가 우선합니다. 아래 기본값(160개·80회)이 다르면 직접 고쳐 계산하세요.</p>
+            <div class="wu-pity-grid">
+              <label>보유 별의 소리<input id="pity-astrite" type="number" min="0" inputmode="numeric" value="0" oninput="calcPity219()"></label>
+              <label>보유 튜닝 아이템<input id="pity-items" type="number" min="0" inputmode="numeric" value="0" oninput="calcPity219()"></label>
+              <label>현재 천장 카운트<input id="pity-count" type="number" min="0" inputmode="numeric" value="0" oninput="calcPity219()"></label>
+              <label>1회 비용(별의 소리)<input id="pity-cost" type="number" min="1" inputmode="numeric" value="160" oninput="calcPity219()"></label>
+              <label>천장 횟수<input id="pity-cap" type="number" min="1" inputmode="numeric" value="80" oninput="calcPity219()"></label>
+            </div>
+            <p class="wu-note" id="pity-out" role="status" aria-live="polite"></p>
+            <style>.wu-pity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.wu-pity-grid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700}.wu-pity-grid input{min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#ddd);font-size:16px}@media(max-width:430px){.wu-pity-grid{grid-template-columns:1fr 1fr}}</style>
+          </div>
+        </div>
         <div class="nx-card" data-099b-sec="guide">
           <div class="nx-ch"><h2>역경의 탑 구조와 초기화</h2><span class="nx-sp" id="tower-cycle">심경 구역 · 4주 주기</span></div>
           <div class="nx-cb">
@@ -2969,6 +2984,19 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     if (esum) esum.textContent = "만료된 코드 " + CODES_EXPIRED.length + "개 (참고 · 눌러서 펼치기)";
   }
 
+  /* 219-B: 천장·별의 소리 계산기 — 기준값은 입력으로 수정 가능, 확정 수치로 단정하지 않음 */
+  window.calcPity219 = function () {
+    function num(id, dflt) { var el = document.getElementById(id); var v = el ? parseFloat(el.value) : NaN;
+      return isFinite(v) && v >= 0 ? v : dflt; }
+    var cost = Math.max(1, num("pity-cost", 160)), cap = Math.max(1, Math.floor(num("pity-cap", 80)));
+    var pulls = Math.floor(num("pity-astrite", 0) / cost) + Math.floor(num("pity-items", 0));
+    var count = Math.min(Math.floor(num("pity-count", 0)), cap);
+    var need = Math.max(0, cap - count), short = Math.max(0, need - pulls);
+    var out = document.getElementById("pity-out");
+    if (out) out.textContent = "지금 뽑을 수 있는 횟수 " + pulls + "회 · 천장까지 " + need + "회" +
+      (short ? " · 부족 " + short + "회 (별의 소리 " + (short * cost).toLocaleString("ko-KR") + "개 더 필요)"
+             : " · 천장 도달 가능");
+  };
   window.copyCode = function (code) {
     copyText(code, code + " 를 복사했습니다. 게임 → 터미널 → 설정 → 기타 설정 → 교환 코드에 붙여 넣으세요.");
   };

@@ -777,6 +777,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
             <div class="bc-box is-dim"><b id="sum-month">0</b><span>월간 보스 합계</span></div>
             <div class="bc-box is-dim"><b id="sum-pick">0종</b><span id="sum-pick-sub">체크한 주간 보스</span></div>
             <div class="bc-box is-alert"><b id="sum-cut">0종</b><span>12종 넘어 제외</span></div>
+            <div class="bc-box is-dim"><b id="sum-id90">0 / 90개</b><span>메이플ID 판매 한도 (이 캐릭터 몫)</span></div>
           </div>
           <p class="bc-note" id="boss-msg">잡을 보스를 체크하면 결정석 단가가 높은 순서로 상위 12종만 합산합니다.</p>
           <button type="button" class="e70-copy" data-070e="boss-copy" onclick="copyBossSummary()">이번 주 수익 한 줄 복사</button>
@@ -884,6 +885,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
           <button type="button" class="e66-preset" data-from="18" data-to="22" aria-pressed="false" onclick="setSfPreset(18,22)">18 → 22성</button>
           <button type="button" class="e66-preset" data-from="22" data-to="25" aria-pressed="false" onclick="setSfPreset(22,25)">22 → 25성</button>
         </div>
+        <p class="bc-note" id="sf-014-badge"><span class="chip" aria-label="0에서 14성 구간 공식 문서 미확인">0~14성 공식 문서 미확인 · 커뮤니티 기준</span> 파괴 방지 토글은 아래 상세 옵션에서 켭니다 (15~17성).</p>
         <details class="nx100b-adv" id="nx100b-sf-adv"><summary>상세 옵션 · 이벤트·파괴 방지 ▾</summary><div class="sf-opts" id="sf-opts" role="group" aria-label="이벤트·보호 옵션"></div></details>
         <div class="sf-track" id="sf-track"></div>
         <div class="sf-track-legend"><span>10성</span><span class="mono" id="sf-track-mid">—</span><span>25성</span></div>
@@ -967,7 +969,8 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
     <div class="nx-card">
       <div class="nx-ch"><h3>오늘의 루틴</h3><span class="nx-sp mono" id="rt-count">0 / 9</span></div>
       <div class="nx-cb">
-        <div class="bar"><i id="rt-bar"></i></div>
+        <div class="bar" role="progressbar" aria-label="주간 숙제 진행률" aria-valuemin="0" aria-valuemax="100" id="rt-progress"><i id="rt-bar"></i></div>
+        <p class="bc-note" id="rt-dday" aria-live="polite"></p>
         <div id="rt-list"></div>
       </div>
     </div>
@@ -1700,6 +1703,8 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
     $('sum-pick').textContent = week.length + '종';
     $('sum-pick-sub').textContent = month.length ? '주간 ' + week.length + '종 · 월간 ' + month.length + '종' : '체크한 주간 보스';
     $('sum-cut').textContent = cut.length + '종';
+    /* 219-B: 캐릭터당 주간 12개 · 메이플ID당 90개 한도 실시간 카운터 */
+    var id90 = $('sum-id90'); if (id90) id90.textContent = top.length + ' / 90개';
 
     each('#boss-rows .bcut', function (el) {
       var i = parseInt(el.getAttribute('data-cut'), 10);
@@ -2067,8 +2072,14 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
     });
     var n = 0;
     D.routine.forEach(function (r) { if (done[r.k]) n++; });
-    $('rt-count').textContent = n + ' / ' + D.routine.length;
-    $('rt-bar').style.width = Math.round(n / D.routine.length * 100) + '%';
+    var pct = D.routine.length ? Math.round(n / D.routine.length * 100) : 0;
+    $('rt-count').textContent = n + ' / ' + D.routine.length + ' · ' + pct + '%';
+    $('rt-bar').style.width = pct + '%';
+    var prog = $('rt-progress'); if (prog) prog.setAttribute('aria-valuenow', String(pct));
+    /* 219-B: 목요일 00:00 KST 주간 리셋 D-day (기존 localStorage 키 유지) */
+    var dd = $('rt-dday');
+    if (dd) { var left = nextWeekly().getTime() - Date.now();
+      dd.textContent = '주간 숙제 리셋(목요일 00:00 KST)까지 D-' + Math.max(0, Math.ceil(left / 86400000)) + ' · ' + fmtLeft(left) + ' 남음'; }
   }
 
   /* ================= 일정 ================= */
