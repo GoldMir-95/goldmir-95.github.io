@@ -1,5 +1,6 @@
 /** 142-B 404: 막다른 길 없이 홈·주력 허브 CTA 로 이어 준다. */
 import { buildOgMetadata } from "../lib/og-meta";
+import { SILVER_PALACE_HUB_URL } from "./_external-links";
 
 export const metadata = buildOgMetadata({
   title: "페이지를 찾을 수 없어요 | NEXA",
@@ -9,7 +10,8 @@ export const metadata = buildOgMetadata({
 const CTA = [
   { href: "/", label: "홈으로 가기", primary: true },
   { href: "/tft", label: "TFT 덱 티어", primary: false },
-  { href: "/silver-palace", label: "실버 팰리스 임무", primary: false },
+  // 207-A: 예전 "/silver-palace" 상대경로는 이 앱(Vercel)에 라우트가 없어 404 → GitHub Pages 허브로 보낸다.
+  { href: SILVER_PALACE_HUB_URL, label: "실버 팰리스 임무", primary: false },
   { href: "/lol", label: "LoL 챔피언", primary: false },
 ];
 

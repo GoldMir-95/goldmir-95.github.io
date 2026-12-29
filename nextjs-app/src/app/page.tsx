@@ -2,6 +2,7 @@
  *  목록 데이터는 props 주입 계약(데이터 레이어는 피클 영역), 비면 준비중+공식 출처. */
 import { buildOgMetadata } from "../lib/og-meta";
 import { EmptyState } from "./_empty";
+import { SILVER_PALACE_HUB_URL } from "./_external-links";
 
 export const metadata = buildOgMetadata({
   title: "NEXA — 오늘 할 게임, 한눈에",
@@ -12,7 +13,7 @@ export interface HomeLink { id: string; title: string; href: string; note?: stri
 
 const HUBS: HomeLink[] = [
   { id: "tft", title: "TFT 덱 티어", href: "/tft", note: "고밀도 덱 테이블·피벗" },
-  { id: "silver-palace", title: "실버 팰리스 임무", href: "/silver-palace", note: "임무 단계별 공략" },
+  { id: "silver-palace", title: "실버 팰리스 임무", href: SILVER_PALACE_HUB_URL, note: "임무 단계별 공략" },
   { id: "lol", title: "LoL 증바람·협곡", href: "/lol", note: "모드별 챔피언" },
 ];
 

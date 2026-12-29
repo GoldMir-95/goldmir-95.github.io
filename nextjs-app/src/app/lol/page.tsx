@@ -5,10 +5,14 @@ import { buildOgMetadata } from "../../lib/og-meta";
 import { EmptyState } from "../_empty";
 import { LocalMinimalTips } from "../../components/MinimalTipsSection"; // 151-B 한줄 팁(게이트 기본 OFF)
 
-export const metadata = buildOgMetadata({
-  title: "LoL 챔피언 — 협곡·증바람·아레나",
-  description: "모드를 먼저 고르고 챔피언 티어와 핵심 팁을 확인하세요. 모드마다 화면이 분리돼요.",
-});
+export const metadata = {
+  ...buildOgMetadata({
+    title: "LoL 챔피언 — 협곡·증바람·아레나",
+    description: "모드를 먼저 고르고 챔피언 티어와 핵심 팁을 확인하세요. 모드마다 화면이 분리돼요.",
+  }),
+  // 207-A: 챔피언 데이터가 비어 있는 미완성 placeholder 페이지(Vercel)는 검색 색인에서 제외한다.
+  robots: { index: false, follow: false },
+};
 
 const MODES = [
   { key: "rift", label: "협곡", note: "소환사의 협곡" },

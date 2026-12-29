@@ -3,6 +3,7 @@
  *  (Sheets ISR·api 는 피클 영역). 데이터가 없으면 준비중+공식 출처, 수치 날조 없음. */
 import { buildOgMetadata } from "../../../../lib/og-meta";
 import { EmptyState } from "../../../_empty";
+import { SILVER_PALACE_HUB_URL } from "../../../_external-links";
 
 export interface MissionDetail {
   slug: string;
@@ -20,11 +21,13 @@ export async function generateMetadata({ params, mission }: {
   mission?: MissionDetail;
 }) {
   const { slug } = await params;
-  return buildOgMetadata({
+  const base = buildOgMetadata({
     title: mission ? `${mission.title} 공략 — 실버 팰리스 임무` : `실버 팰리스 임무 ${slug}`,
     description: mission?.summary ?? "실버 팰리스 임무 단계별 공략. 준비물부터 보상까지 순서대로 확인하세요.",
     type: "article",
   });
+  // 207-A: 미션 데이터가 없는 미완성 placeholder 페이지(Vercel)는 검색 색인에서 제외한다.
+  return mission ? base : { ...base, robots: { index: false, follow: false } };
 }
 
 function Stage({ step, title, children }: { step: number; title: string; children: React.ReactNode }) {
@@ -69,7 +72,7 @@ export default async function MissionPage({ params, mission }: {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(howTo).replace(/</g, "\\u003c") }} />
       ) : null}
       <nav aria-label="현재 위치" style={{ fontSize: 13, color: "var(--nx-muted)" }}>
-        <a href="/silver-palace" style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>실버 팰리스</a>
+        <a href={SILVER_PALACE_HUB_URL} style={{ display: "inline-flex", alignItems: "center", minHeight: 44 }}>실버 팰리스</a>
         {" › "}<span aria-current="page">{mission.title}</span>
       </nav>
       <Stage step={1} title="임무 개요">
