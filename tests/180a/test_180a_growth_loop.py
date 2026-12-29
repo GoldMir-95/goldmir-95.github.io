@@ -357,7 +357,9 @@ def test_export_real_sitemap_smoke():
 
     urls = report["urls"]
     assert len(urls) > 0
-    assert all(u["url"].startswith("https://goldmir-95.github.io/") for u in urls)
+    # 배포 도메인 하드코딩 금지 — config.json site_origin 에서 동적으로 파생한다(217-A).
+    site_origin = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))["site_origin"].rstrip("/")
+    assert all(u["url"].startswith(site_origin + "/") for u in urls), site_origin
     # 우선순위 정렬이 실제로 내림차순
     assert [u["score"] for u in urls] == sorted((u["score"] for u in urls), reverse=True)
     # 모든 출력 URL 의 canonical 자기참조·도메인 일치

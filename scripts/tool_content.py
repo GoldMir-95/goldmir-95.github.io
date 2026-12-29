@@ -1577,7 +1577,7 @@ def render_lol_aug(lol_data: dict, doc_data: dict, faq: list, *,
     }
     patch_lbl = f'{v["mode_patch"]} ({v["version"]})' if v.get("mode_patch") else v["version"]
     return brandify(f"""
-<section class="nx-card tc" data-tool-content="lol-aram-augment-tier" data-augments-src="/lol/aram-augments.json">
+<section class="nx-card tc" data-tool-content="lol-aram-augment-tier" data-augments-src="/lol/aram-augments.json" data-scores-src="/lol/aram-augment-scores.json" data-live-tier-src="/lol/champion-live-tier.json">
   <div class="nx-cb">
     <p class="tc-meta">허브 증강 {len(augs)}종 · 상세 챔피언 {len(champs)}명 · 패치 {esc(patch_lbl)} · 데이터 기준일 {esc(v["checked"])} (허브 확인 {esc(v["data_checked"])}) · 공식 패치 노트 변경점과 커뮤니티 참고 티어·NEXA 추천 점수를 구분 표기</p>
     <h2>증바람 증강 3택 비교기</h2>

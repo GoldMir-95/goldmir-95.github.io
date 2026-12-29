@@ -2,13 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://goldmir-95.github.io/data/schemas/arc-raiders-v2.schema.json",
   "title": "NEXA 아크 레이더스(ARC Raiders) 메타데이터 v2 스키마 (128-A 초안)",
-  "description": "아크 레이더스 허브의 메타데이터(무기·ARC·맵, 확장 예정인 스킬 트리·맵 좌표/POI)를 정의하는 v2 제안 스키마. 현재 실데이터는 site/extra/arc-raiders/index.html 의 <script id=\"arc-data\" type=\"application/json\"> 블록에 있으며(weapons·arc·maps 3개 배열, data/games/arc-raiders/ 디렉터리는 없음), 이 스키마는 그 3개 배열을 그대로 검증하면서 123-A 가 지적한 3개 공백(① Dolabra 이중 모드 사거리 null ② 스킬 트리 데이터 미보유 ③ 맵 좌표/POI 구조 없음)을 명시적으로 수용한다. 확인되지 않은 스킬 수치·스탯·좌표는 절대 채우지 않으며, 값이 없으면 키를 두지 않거나 null 로 둔다.",
+  "description": "아크 레이더스 허브의 메타데이터(무기·ARC·맵, 확장 예정인 스킬 트리·맵 좌표/POI)를 정의하는 v2 제안 스키마. 허브 실데이터는 site/extra/arc-raiders/index.html 의 <script id=\"arc-data\" type=\"application/json\"> 블록(weapons·arc·maps 3개 배열)이며, ARC 실데이터 SSOT 는 data/games/arc-raiders/loadout-compare-v2.json · skill-tree.json 에 있다(217-A). 이 스키마는 그 3개 배열을 그대로 검증하면서 123-A 가 지적한 3개 공백(① Dolabra 이중 모드 사거리 null ② 스킬 트리 데이터 미보유 ③ 맵 좌표/POI 구조 없음)을 명시적으로 수용한다. 확인되지 않은 스킬 수치·스탯·좌표는 절대 채우지 않으며, 값이 없으면 키를 두지 않거나 null 로 둔다.",
   "type": "object",
   "x-nexa": {
     "version": "128-A",
     "status": "draft-proposal",
     "wired_into_build": false,
-    "current_source": "site/extra/arc-raiders/index.html#arc-data (인라인 JSON · data/games/arc-raiders/ 없음)",
+    "current_source": "site/extra/arc-raiders/index.html#arc-data (허브 인라인 JSON) · data/games/arc-raiders/loadout-compare-v2.json (비교 메타 v2 SSOT) · data/games/arc-raiders/skill-tree.json (스킬 트리 SSOT · 217-A)",
     "current_counts": {
       "weapons": 26,
       "arc": 26,
@@ -39,8 +39,8 @@
       {
         "id": "GAP-ARC-2",
         "field": "skills",
-        "status": "open",
-        "summary": "스킬 트리 데이터 미보유 — #arc-data 에 skills 키가 없다. v2 $defs.skill 은 ARC Raiders 위키 Skills 표(3계열 Conditioning·Mobility·Survival)에서 확인한 노드만 id·tree·name·max_points·prereq·effect·source_url·verified_at 로 수록하도록 요구한다. 스킬 이름·수치를 추정해 채우지 않는다."
+        "status": "partially_resolved_217a",
+        "summary": "스킬 트리 데이터 — 217-A에서 data/games/arc-raiders/skill-tree.json(위키 Skills 3계열 48노드)으로 별도 수록. 허브 #arc-data 에는 아직 skills 키가 없어 ARC5 info 가 유지된다. 공식 한글명은 확인 전이라 전부 ko: null · ko_status: unverified."
       },
       {
         "id": "GAP-ARC-3",
@@ -53,7 +53,16 @@
       "weapons": "https://arcraiders.wiki/wiki/Weapons",
       "skills": "https://arcraiders.wiki/wiki/Skills",
       "patch_news": "https://arcraiders.com/news",
-      "latest_patch": "https://arcraiders.com/news/store-update-2-11-0"
+      "latest_patch": "https://arcraiders.com/news/store-update-2-12-0"
+    },
+    "updated_by": "217-A (2026-12-29) — $defs.weapon.ko 허용(ARC1 26건 해소) · latest_patch 2.12.0 갱신",
+    "skill_tree_ssot": {
+      "path": "data/games/arc-raiders/skill-tree.json",
+      "dist_path": "dist/arc-raiders/skill-tree.json",
+      "trees": 3,
+      "nodes": 48,
+      "ko_confirmed": 0,
+      "note": "스킬 트리는 별도 SSOT 로 수록(217-A). 허브 #arc-data 에는 아직 skills 키 미반영(ARC5 info 유지)."
     }
   },
   "required": ["weapons", "arc", "maps"],
@@ -93,7 +102,7 @@
   "$defs": {
     "meta": {
       "type": "object",
-      "description": "패치 파이프라인 메타(선택). 현재 허브는 버전·기준일을 HTML 문구('2.11.0 · 2026-12-22 기준')로만 표기하며, 같은 값이 data/patch-pipeline.json 레지스트리에 있다.",
+      "description": "패치 파이프라인 메타(선택). 현재 허브는 버전·기준일을 HTML 문구('2.12.0 · 2026-12-29 기준')로만 표기하며, 같은 값이 data/patch-pipeline.json 레지스트리에 있다.",
       "required": ["version", "checked_at", "next_patch_at", "source_url", "stale_after_days"],
       "additionalProperties": false,
       "properties": {
@@ -162,6 +171,11 @@
         "n": {
           "type": "string",
           "minLength": 1
+        },
+        "ko": {
+          "type": "string",
+          "minLength": 1,
+          "description": "공식/인게임 한글명(허브 weapons[].ko · 202-A 검수). 217-A에서 $defs.weapon 에 허용해 ARC1 26건을 해소했다."
         },
         "cls": {
           "enum": ["돌격소총", "전투소총", "SMG", "산탄총", "권총", "핸드캐논", "LMG", "저격소총", "특수"]

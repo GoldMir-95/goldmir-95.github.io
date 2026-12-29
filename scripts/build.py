@@ -1163,6 +1163,46 @@ def copy_lol_data_json(root: Path = ROOT, dist: Path = DIST,
 
 
 # --------------------------------------------------------------------------- #
+# 217-A: ARC Raiders 스킬 트리 SSOT(data/games/arc-raiders/skill-tree.json) → dist/arc-raiders/ 정적 복사
+# --------------------------------------------------------------------------- #
+ARC_SKILL_DATA_FILES: tuple[str, ...] = (
+    "skill-tree.json",
+)
+
+
+def copy_arc_skill_tree_json(root: Path = ROOT, dist: Path = DIST,
+                             files: tuple[str, ...] = ARC_SKILL_DATA_FILES) -> dict:
+    """217-A: ARC Raiders 스킬 트리 SSOT 를 JSON 검증 후 dist/arc-raiders/<파일> 로 복사한다.
+
+    - `dist/arc-raiders/` 가 없으면 만든다.
+    - 최상위 객체(JSON) 검증에 성공한 파일만 복사하고, 손상된 JSON 이면 die() 로 빌드를 멈춘다.
+    - 파일이 아직 없으면 missing 에 정직하게 남기고 계속한다.
+    """
+    copied: list[str] = []
+    missing: list[str] = []
+    arc_dir = dist / "arc-raiders"
+    for name in files:
+        src = root / "data" / "games" / "arc-raiders" / name
+        if not src.is_file():
+            missing.append(name)
+            continue
+        try:
+            parsed = json.loads(src.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            die(f"ARC 데이터 JSON 검증 실패 — data/games/arc-raiders/{name}: {exc}")
+            continue
+        if not isinstance(parsed, dict):
+            die(f"ARC 데이터 JSON 검증 실패 — data/games/arc-raiders/{name}: 최상위가 객체가 아닙니다")
+            continue
+        arc_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, arc_dir / name)
+        copied.append(name)
+    if copied:
+        print(f"[build] 안내: ARC 스킬 트리 데이터 복사 — {len(copied)}/{len(files)}종 → dist/arc-raiders/")
+    return {"copied": copied, "missing": missing}
+
+
+# --------------------------------------------------------------------------- #
 # 다국어 문자열
 # --------------------------------------------------------------------------- #
 class Strings:
@@ -7662,6 +7702,8 @@ def main() -> int:
     copy_tft_items_json(ROOT, DIST)
     # 214-A: LoL 증바람 SSOT JSON(data/lol/*.json) → dist/lol/ 정적 복사.
     copy_lol_data_json(ROOT, DIST)
+    # 217-A: ARC Raiders 스킬 트리 SSOT(data/games/arc-raiders/skill-tree.json) → dist/arc-raiders/ 정적 복사.
+    copy_arc_skill_tree_json(ROOT, DIST)
     generated = site.build_generated_data()
     # 168-B: 데이터 매니페스트(dist/data/manifest.json) — 168-A 스크립트 병합 전에는 건너뛴다.
     if importlib.util.find_spec("build_data_manifest") is not None:
