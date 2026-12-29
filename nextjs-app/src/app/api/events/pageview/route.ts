@@ -52,6 +52,9 @@ const CORS_ALLOWED_ORIGINS: readonly string[] = [
   "https://goldmir-95.github.io",
   "https://goldmir-95-github-io.vercel.app",
   "http://localhost:3000",
+  // TIERQ 전환 준비(병행 유지) — Cloudflare Pages(tierq.pages.dev) → Vercel(tierq-api.vercel.app).
+  "https://tierq.pages.dev",
+  "https://tierq-api.vercel.app",
 ];
 const CORS_ALLOW_METHODS = "POST, OPTIONS";
 const CORS_ALLOW_HEADERS = "Content-Type";

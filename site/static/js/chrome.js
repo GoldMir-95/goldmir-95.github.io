@@ -532,6 +532,8 @@
          검색어는 아예 보내지 않습니다. */
     var BROWSER_ID_KEY = "nexa:browser-id:v1";
     var EVENTS_API_ORIGIN = "https://goldmir-95-github-io.vercel.app";
+    /* TIERQ 전환 준비 — 우선순위: ① build 가 심는 <meta name="nexa-events-api"> ② 호스트 감지 ③ 구 기본값 폴백 */
+    var EVENTS_API_ORIGIN_TIERQ = "https://tierq-api.vercel.app";
     var SEARCH_DEDUP_MS = 1500; /* Enter+submit+버튼 클릭이 한 제출로 겹칠 때 1건으로 접는 창 */
     var lastSearchSent = { q: "", t: 0 };
 
@@ -565,10 +567,28 @@
       writeRaw(BROWSER_ID_KEY, id);
       return id;
     }
-    function eventsEndpoint(kind) {
+    function eventsApiOriginMeta() {
+      try {
+        var nodes = document.querySelectorAll ? document.querySelectorAll('meta[name="nexa-events-api"]') : [];
+        for (var i = 0; i < nodes.length; i += 1) {
+          var content = String((nodes[i] && nodes[i].getAttribute && nodes[i].getAttribute("content")) || "").replace(/\/+$/, "");
+          if (/^https?:\/\/[^\s"'<>]+$/i.test(content)) return content;
+        }
+      } catch (error) {}
+      return "";
+    }
+    function eventsApiOrigin() {
+      var metaOrigin = eventsApiOriginMeta();
+      if (metaOrigin) return metaOrigin;
       var host = "";
       try { host = String(location.hostname || "").toLowerCase(); } catch (error) { host = ""; }
-      var base = /\.github\.io$/.test(host) ? EVENTS_API_ORIGIN : "";
+      if (/\.github\.io$/.test(host)) return EVENTS_API_ORIGIN;
+      /* Cloudflare Pages(tierq.pages.dev)에서는 정적 사이트와 다른 Vercel API 호스트로 보냅니다. */
+      if (host === "tierq.pages.dev" || host === "www.tierq.pages.dev") return EVENTS_API_ORIGIN_TIERQ;
+      return "";
+    }
+    function eventsEndpoint(kind) {
+      var base = eventsApiOrigin();
       return base + "/api/events/" + kind;
     }
     function postEvent(kind, payload) {

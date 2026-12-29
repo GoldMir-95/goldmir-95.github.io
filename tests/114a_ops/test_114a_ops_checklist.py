@@ -194,7 +194,7 @@ def test_doc_measurement_findings_and_split():
 
 def test_config_required_keys_and_default_state():
     cfg = _cfg()
-    assert cfg["site_name"] == "NEXA"
+    assert cfg["site_name"] == "TIERQ"
     assert cfg["site_origin"] == ORIGIN
     assert not cfg["site_origin"].endswith("/")
     assert cfg["base_path"] == ""

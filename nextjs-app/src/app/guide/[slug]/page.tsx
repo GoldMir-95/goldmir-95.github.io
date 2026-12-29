@@ -20,7 +20,7 @@ export async function generateMetadata({ params, guide }: {
 }) {
   const { slug } = await params;
   const base = buildOgMetadata({
-    title: guide ? `${guide.title} — NEXA 가이드` : `NEXA 가이드 ${slug}`,
+    title: guide ? `${guide.title} — TIERQ 가이드` : `TIERQ 가이드 ${slug}`,
     description: guide?.summary ?? "단계별로 따라 하는 게임 가이드. 목차로 원하는 부분부터 읽어 보세요.",
     type: "article",
   });

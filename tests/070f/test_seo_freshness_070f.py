@@ -41,7 +41,7 @@ check("guide article meta == JSON-LD", not bad)
 if bad: print("  bad:", bad[:5])
 
 man = json.loads((DIST / "manifest.webmanifest").read_text(encoding="utf-8"))
-check("manifest name/short", bool(man.get("name")) and man.get("short_name") == "NEXA")
+check("manifest name/short", bool(man.get("name")) and man.get("short_name") == "TIERQ")
 check("manifest bright theme", man.get("theme_color") == "#f7f8fa" == man.get("background_color"))
 check("manifest start_url file", (DIST / man["start_url"].lstrip("/") / "index.html").exists())
 check("manifest icons exist", bool(man.get("icons")) and all(

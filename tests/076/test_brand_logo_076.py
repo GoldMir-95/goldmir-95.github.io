@@ -90,7 +90,7 @@ for rel in ("ko/index.html", "en/index.html", "zh-hant/index.html", "ko/about/in
     check(f"{rel} no svg favicon link in head", 'favicon.svg' not in head)
     check(f"{rel} apple-touch-icon link", 'rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png"' in raw)
     check(f"{rel} brand logo imgs have alt+size",
-          re.search(r'class="nx-brand-logo nx-brand-logo--light"[^>]*alt="NEXA"[^>]*height="28"', raw) is not None)
+          re.search(r'class="nx-brand-logo nx-brand-logo--light"[^>]*alt="TIERQ"[^>]*height="28"', raw) is not None)
 
 # 모든 HTML 페이지: class="nx-brand" 가 있으면 로고 두 장이 있어야 한다
 missing = []

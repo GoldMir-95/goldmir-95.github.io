@@ -5,7 +5,7 @@ import { EmptyState } from "./_empty";
 import { SILVER_PALACE_HUB_URL } from "./_external-links";
 
 export const metadata = buildOgMetadata({
-  title: "NEXA — 오늘 할 게임, 한눈에",
+  title: "TIERQ — 오늘 할 게임, 한눈에",
   description: "고정한 게임 루틴과 TFT·실버 팰리스·LoL 허브, 최신 가이드·쿠폰·도구를 한 화면에서 확인하세요.",
 });
 
