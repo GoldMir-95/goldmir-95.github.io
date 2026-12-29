@@ -171,14 +171,20 @@ const EXPECTED_OK = {
   "tools": 15,
 };
 function smap(loaded) { return Object.fromEntries(loaded.sources.map((s) => [s.key, s])); }
+// 212-A(PR #373): tft-items 소스가 추가된 9소스 코드에서는 lol-duos · tft-items 둘 다 정직한 missing(7 ok)
+const HAS_TFT_ITEMS = __HAS_TFT_ITEMS__;
+const EXPECTED_SOURCES = HAS_TFT_ITEMS ? 9 : 8;
+const EXPECTED_MISSING = HAS_TFT_ITEMS ? ["lol-duos", "tft-items"] : ["lol-duos"];
 function assertSevenOk(label, loaded) {
   const m = smap(loaded);
-  ok(label + " sources 8", loaded.sources.length === 8, loaded.sources.length);
+  ok(label + " sources " + EXPECTED_SOURCES, loaded.sources.length === EXPECTED_SOURCES, loaded.sources.length);
   ok(label + " 7 ok", loaded.sources.filter((s) => s.status === "ok").length === 7, loaded.sources.map((s) => `${s.key}:${s.status}`));
   for (const [key, count] of Object.entries(EXPECTED_OK)) {
     ok(label + " " + key + " ok " + count, m[key].status === "ok" && m[key].count === count, m[key]);
   }
-  ok(label + " lol-duos honest missing", m["lol-duos"].status === "missing" && m["lol-duos"].count === 0, m["lol-duos"]);
+  for (const key of EXPECTED_MISSING) {
+    ok(label + " " + key + " honest missing", m[key].status === "missing" && m[key].count === 0, m[key]);
+  }
 }
 function assertQueries(label, loaded) {
   let r = u.searchUnifiedIndex(loaded.index, "ㅅㄱㅌ");
@@ -239,24 +245,24 @@ ok("D explicit empty dir returned as-is", dir === exEmpty, dir);
 u.resetUnifiedSearchCacheForTests();
 let ex = await u.getUnifiedSearchIndex({ dataDir: exEmpty });
 ok("D explicit empty → 0 items", ex.item_count === 0, ex.item_count);
-ok("D explicit empty → 8/8 missing", ex.sources.length === 8 && ex.sources.every((s) => s.status === "missing" && s.count === 0), ex.sources.map((s) => `${s.key}:${s.status}`));
+ok("D explicit empty → " + EXPECTED_SOURCES + "/" + EXPECTED_SOURCES + " missing", ex.sources.length === EXPECTED_SOURCES && ex.sources.every((s) => s.status === "missing" && s.count === 0), ex.sources.map((s) => `${s.key}:${s.status}`));
 let exLoaded = await u.loadUnifiedDatasets(exEmpty);
-ok("D explicit empty loadUnifiedDatasets 8/8 missing", exLoaded.sources.length === 8 && exLoaded.sources.every((s) => s.status === "missing" && s.count === 0), exLoaded.sources.map((s) => s.status));
+ok("D explicit empty loadUnifiedDatasets " + EXPECTED_SOURCES + "/" + EXPECTED_SOURCES + " missing", exLoaded.sources.length === EXPECTED_SOURCES && exLoaded.sources.every((s) => s.status === "missing" && s.count === 0), exLoaded.sources.map((s) => s.status));
 ok("D explicit empty data_dir", exLoaded.data_dir === exEmpty, exLoaded.data_dir);
 
 const missingPath = path.join(TMP, "does-not-exist");
 u.resetUnifiedSearchCacheForTests();
 let exMissing = await u.getUnifiedSearchIndex({ dataDir: missingPath });
-ok("D explicit nonexistent → 0 items · 8/8 missing", exMissing.item_count === 0 && exMissing.sources.every((s) => s.status === "missing" && s.count === 0), exMissing.sources.map((s) => s.status));
+ok("D explicit nonexistent → 0 items · " + EXPECTED_SOURCES + "/" + EXPECTED_SOURCES + " missing", exMissing.item_count === 0 && exMissing.sources.length === EXPECTED_SOURCES && exMissing.sources.every((s) => s.status === "missing" && s.count === 0), exMissing.sources.map((s) => s.status));
 let exMissingLoad = await u.loadUnifiedDatasets(missingPath);
-ok("D explicit nonexistent data_dir null · 8/8 missing", exMissingLoad.data_dir === null && exMissingLoad.sources.every((s) => s.status === "missing" && s.count === 0), exMissingLoad.data_dir);
+ok("D explicit nonexistent data_dir null · " + EXPECTED_SOURCES + " sources missing", exMissingLoad.data_dir === null && exMissingLoad.sources.length === EXPECTED_SOURCES && exMissingLoad.sources.every((s) => s.status === "missing" && s.count === 0), exMissingLoad.data_dir);
 
 // explicit 부분 디렉터리 — 디스크에 있는 tool-pages.json 1개만 읽고 나머지는 폴백하지 않는다
 u.resetUnifiedSearchCacheForTests();
 let exPartial = await u.getUnifiedSearchIndex({ dataDir: path.join(partial, "data") });
 const exPartialMap = smap(exPartial);
 ok("D explicit partial → tools만 ok 15", exPartialMap["tools"].status === "ok" && exPartialMap["tools"].count === 15, exPartialMap["tools"]);
-ok("D explicit partial → 나머지 7 missing", exPartial.sources.filter((s) => s.status === "missing").length === 7, exPartial.sources.map((s) => `${s.key}:${s.status}`));
+ok("D explicit partial → 나머지 " + (EXPECTED_SOURCES - 1) + " missing", exPartial.sources.filter((s) => s.status === "missing").length === EXPECTED_SOURCES - 1, exPartial.sources.map((s) => `${s.key}:${s.status}`));
 ok("D explicit partial → items < 273 (번들 폴백 0)", exPartial.item_count > 0 && exPartial.item_count < 273, exPartial.item_count);
 
 // -------------------------------------------------------------------------- E) 깨진 JSON(invalid)은 폴백 안 함
@@ -268,7 +274,7 @@ u.resetUnifiedSearchCacheForTests();
 loaded = await u.getUnifiedSearchIndex();
 const bm = smap(loaded);
 ok("E broken tools status invalid", bm["tools"].status === "invalid" && bm["tools"].count === 0, bm["tools"]);
-ok("E broken 나머지 6 ok + duos missing", loaded.sources.filter((s) => s.status === "ok").length === 6 && bm["lol-duos"].status === "missing", loaded.sources.map((s) => `${s.key}:${s.status}`));
+ok("E broken 나머지 6 ok + duos" + (HAS_TFT_ITEMS ? "/tft-items" : "") + " missing", loaded.sources.filter((s) => s.status === "ok").length === 6 && bm["lol-duos"].status === "missing" && (!HAS_TFT_ITEMS || bm["tft-items"].status === "missing"), loaded.sources.map((s) => `${s.key}:${s.status}`));
 ok("E broken item_count = 273 - tools(15) = 258", loaded.item_count === 258, loaded.item_count);
 
 // -------------------------------------------------------------------------- F) 온전한 data 디렉터리(회귀 없음)
@@ -335,6 +341,7 @@ class NodeRuntimeTests(unittest.TestCase):
             'import path from "node:path";\n'
             "async function chdir(dir) { process.chdir(dir); }\n"
             + ENGINE_HARNESS.replace('import { promises as fs } from "node:fs";\nimport path from "node:path";\n', "")
+            .replace("__HAS_TFT_ITEMS__", "true" if '"tft-items"' in read(UNIFIED_TS) and '"tft/items.json"' in read(UNIFIED_TS) else "false")
         )
         harness.write_text(body, encoding="utf-8")
         proc = subprocess.run(

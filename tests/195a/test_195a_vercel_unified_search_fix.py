@@ -345,15 +345,23 @@ const generated = path.join(vercelApp, ".generated-search-data");
 ok("constant dirname", u.UNIFIED_BUNDLED_DATA_DIRNAME === ".generated-search-data", u.UNIFIED_BUNDLED_DATA_DIRNAME);
 
 // A) Vercel 함수 레이아웃 — cwd=저장소 루트 미러, 데이터는 nextjs-app/.generated-search-data
+// 212-A(PR #373) 이후 기대값: source 8→9개 · item_count 705→749 — 단, sync-search-data.mjs 가 아직
+// tft/items.json 을 복사하지 않으면(현재) 생성 디렉터리에서는 tft-items 가 정직한 missing → 705건 · 8 ok.
+const HAS_TFT_ITEMS = __HAS_TFT_ITEMS__;
+const hasGenItems = HAS_TFT_ITEMS && (await fs.stat(path.join(generated, "tft", "items.json")).then((s) => s.isFile()).catch(() => false));
+const EXPECTED_SOURCES = HAS_TFT_ITEMS ? 9 : 8;
+const EXPECTED_ITEMS = hasGenItems ? 749 : 705;
+const EXPECTED_OK = hasGenItems ? 9 : 8;
 await chdir(vercelRoot);
 delete process.env.NEXA_DATA_DIR;
 let dir = await u.resolveUnifiedDataDir();
 ok("vercel cwd=root → cwd/nextjs-app/.generated-search-data", dir === generated, dir);
 u.resetUnifiedSearchCacheForTests();
 let loaded = await u.getUnifiedSearchIndex();
-ok("vercel loaded item_count 705", loaded.item_count === 705, loaded.item_count);
+ok("vercel loaded item_count " + EXPECTED_ITEMS, loaded.item_count === EXPECTED_ITEMS, loaded.item_count);
 const srcMap = Object.fromEntries(loaded.sources.map((s) => [s.key, s]));
-ok("sources 8", loaded.sources.length === 8, loaded.sources.length);
+ok("sources " + EXPECTED_SOURCES, loaded.sources.length === EXPECTED_SOURCES, loaded.sources.length);
+if (HAS_TFT_ITEMS) ok("tft-items honest status", hasGenItems ? (srcMap["tft-items"].status === "ok" && srcMap["tft-items"].count === 44) : (srcMap["tft-items"].status === "missing" && srcMap["tft-items"].count === 0), srcMap["tft-items"]);
 ok("missions ok 52", srcMap["silver-palace-missions"].status === "ok" && srcMap["silver-palace-missions"].count === 52, srcMap["silver-palace-missions"]);
 ok("characters ok 20", srcMap["silver-palace-characters"].status === "ok" && srcMap["silver-palace-characters"].count === 20, srcMap["silver-palace-characters"]);
 ok("attributes ok 7", srcMap["silver-palace-attributes"].status === "ok" && srcMap["silver-palace-attributes"].count === 7, srcMap["silver-palace-attributes"]);
@@ -362,7 +370,7 @@ ok("lol duos ok 432", srcMap["lol-duos"].status === "ok" && srcMap["lol-duos"].c
 ok("tft decks ok 11", srcMap["tft-decks"].status === "ok" && srcMap["tft-decks"].count === 11, srcMap["tft-decks"]);
 ok("coupons ok 2", srcMap["coupons"].status === "ok" && srcMap["coupons"].count === 2, srcMap["coupons"]);
 ok("tools ok 15", srcMap["tools"].status === "ok" && srcMap["tools"].count === 15, srcMap["tools"]);
-ok("8 ok sources", loaded.sources.filter((s) => s.status === "ok").length === 8, loaded.sources.map((s) => s.status));
+ok(EXPECTED_OK + " ok sources", loaded.sources.filter((s) => s.status === "ok").length === EXPECTED_OK, loaded.sources.map((s) => s.status));
 
 let r = u.searchUnifiedIndex(loaded.index, "ㅅㄱㅌ");
 ok("ㅅㄱㅌ non-zero", r.total >= 1 && r.count >= 1, { total: r.total, count: r.count });
@@ -474,7 +482,9 @@ class NodeRuntimeTests(unittest.TestCase):
 
     def test_resolve_order_and_real_data_search(self):
         harness = self.src_dir / "harness.mjs"
-        harness.write_text(ENGINE_HARNESS, encoding="utf-8")
+        has_tft_items_js = "true" if '"tft-items"' in read(UNIFIED_TS) and '"tft/items.json"' in read(UNIFIED_TS) else "false"
+        script = ENGINE_HARNESS.replace("__HAS_TFT_ITEMS__", has_tft_items_js)
+        harness.write_text(script, encoding="utf-8")
         proc = subprocess.run(
             [self.node, "--experimental-strip-types", "--no-warnings", str(harness), str(self.tmp)],
             capture_output=True, text=True, timeout=240, cwd=str(self.src_dir),
