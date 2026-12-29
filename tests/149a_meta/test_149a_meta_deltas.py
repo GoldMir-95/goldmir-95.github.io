@@ -784,7 +784,8 @@ class TestArcLoadoutCompareV2:
         a = arc_compare
         assert a["schema_version"] == "2.0"
         assert a["game"] == "arc-raiders"
-        assert a["patch_version"] == "2.11.0"
+        assert a["patch_version"] == "2.12.0"
+        assert a["patch_checked_at"] == "2026-12-29"
         assert a["status"] == "normalized-draft"
         assert a["summary"]["weapons"] == 26
         assert a["summary"]["loadouts"] == 6

@@ -12,6 +12,7 @@
  *   · LoL 듀오            data/lol/duo-synergy.json                    duos[]   (기준 source 에 없으면 [])
  *   · TFT 메타 덱         data/tft/meta.json                            decks[]
  *   · TFT 아이템          data/tft/items.json                            components[](재료 8) · items[](완성템 36) — 212-A
+ *   · ARC Raiders 82항목  data/games/arc-raiders/loadout-compare-v2.json  weapons 26 · catalogs.shields 3 · augments 10 · parts 10 · arc_enemies 26 · maps 7 — 218-A
  *   · 쿠폰                data/generated/home-alerts-banner.json         sections.coupons_*
  *   · 도구 15종           data/tool-pages.json                          tools[] (status=published)
  *
@@ -34,8 +35,8 @@ export const UNIFIED_DEFAULT_LIMIT = 20;
 export const UNIFIED_MAX_LIMIT = 50;
 
 // ============================================================================ 게임 · 타입
-/** 아이템의 주 게임 버킷 5종. */
-export const UNIFIED_GAMES = ["lol", "tft", "silver-palace", "codes", "tools"] as const;
+/** 아이템의 주 게임 버킷 6종. */
+export const UNIFIED_GAMES = ["lol", "tft", "silver-palace", "arc-raiders", "codes", "tools"] as const;
 export type UnifiedGame = (typeof UNIFIED_GAMES)[number];
 
 export const UNIFIED_TYPES = [
@@ -47,6 +48,7 @@ export const UNIFIED_TYPES = [
   "character",
   "coupon",
   "tool",
+  "arc",
 ] as const;
 export type UnifiedType = (typeof UNIFIED_TYPES)[number];
 
@@ -70,6 +72,7 @@ export const UNIFIED_GAME_LABELS: Record<UnifiedGame, string> = {
   lol: "리그 오브 레전드",
   tft: "전략적 팀 전투",
   "silver-palace": "실버 팰리스",
+  "arc-raiders": "ARC 레이더스",
   codes: "쿠폰",
   tools: "도구",
 };
@@ -83,6 +86,7 @@ export const UNIFIED_TYPE_LABELS: Record<UnifiedType, string> = {
   character: "실버 팰리스 캐릭터",
   coupon: "쿠폰",
   tool: "도구",
+  arc: "ARC 레이더스",
 };
 
 export function isUnifiedGameFilter(value: unknown): value is string {
@@ -504,6 +508,21 @@ export interface UnifiedDatasets {
   couponsActiveTotal: number | null;
   /** data/tool-pages.json → tools[] */
   tools: Record<string, unknown>[];
+  /** data/games/arc-raiders/loadout-compare-v2.json → weapons[] (26) */
+  arcRaidersWeapons: Record<string, unknown>[];
+  /** 같은 파일 catalogs.shields[] (3) */
+  arcRaidersShields: Record<string, unknown>[];
+  /** 같은 파일 catalogs.augments[] (10) */
+  arcRaidersAugments: Record<string, unknown>[];
+  /** 같은 파일 catalogs.parts[] (10) */
+  arcRaidersParts: Record<string, unknown>[];
+  /** 같은 파일 arc_enemies[] (26) */
+  arcRaidersEnemies: Record<string, unknown>[];
+  /** 같은 파일 maps[] (7) */
+  arcRaidersMaps: Record<string, unknown>[];
+  /** 같은 파일 ko_audit.resolved[] — maps[].ko 구 한글명(from) 별칭 */
+  arcRaidersResolvedMaps: Record<string, unknown>[];
+  arcRaidersPatch: string | null;
 }
 
 export const UNIFIED_DATA_FILES = {
@@ -516,6 +535,7 @@ export const UNIFIED_DATA_FILES = {
   tftItems: "tft/items.json",
   coupons: "generated/home-alerts-banner.json",
   tools: "tool-pages.json",
+  arcRaiders: "games/arc-raiders/loadout-compare-v2.json",
 } as const;
 
 export type UnifiedSourceKey =
@@ -527,7 +547,8 @@ export type UnifiedSourceKey =
   | "tft-decks"
   | "tft-items"
   | "coupons"
-  | "tools";
+  | "tools"
+  | "arc-raiders";
 
 export interface UnifiedSourceStatus {
   key: UnifiedSourceKey;
@@ -965,6 +986,156 @@ export function buildToolItems(tools: readonly Record<string, unknown>[]): Unifi
   return items;
 }
 
+/** ARC Raiders slug — 영문 원문 이름을 소문자·하이픈 슬러그로(예 Kettle→kettle · ARC Reclaimer→arc-reclaimer). */
+function arcSlug(value: string): string {
+  return normalize(value)
+    .replace(/[^a-z0-9가-힣]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+const ARC_GAME_LABEL = "ARC 레이더스";
+
+/**
+ * ARC Raiders 82항목(data/games/arc-raiders/loadout-compare-v2.json) → 통합 검색 아이템. 218-A.
+ *   · 무기 26   title=ko · aliases=[name, class, ammo]           subtitle "ARC 레이더스 · 무기 · <class>"  href /arc-raiders/#tab-weapons
+ *   · 방패 3    title=ko · aliases=[name, id]                     subtitle "ARC 레이더스 · 방패"            href /arc-raiders/#tab-weapons
+ *   · 증강 10   title=ko · aliases=[name, id]                     subtitle "ARC 레이더스 · 증강"            href /arc-raiders/#tab-weapons
+ *   · 파츠 10   title=ko · aliases=[name, id]                     subtitle "ARC 레이더스 · 파츠"            href /arc-raiders/#tab-weapons
+ *   · ARC 적 26 title=ko · aliases=[name, category]              subtitle "ARC 레이더스 · ARC 적 · <category>" href /arc-raiders/#tab-maps
+ *   · 맵 7      title=ko · aliases=[name, alt, 구 한글명(ko_audit.resolved.from)] subtitle "ARC 레이더스 · 맵" href /arc-raiders/#tab-maps
+ *   · id = arc-raiders:<cat>:<slug> (cat = weapon|shield|augment|part|enemy|map) · game="arc-raiders" · type="arc" · hub="arc-raiders" · meta.cat=cat
+ *   · 이중 계산 금지: 맵 7은 82항목 안에 이미 포함된다(무기 26+방패 3+증강 10+파츠 10+ARC 적 26+맵 7 = 82).
+ */
+export function buildArcRaidersItems(
+  weapons: readonly Record<string, unknown>[],
+  shields: readonly Record<string, unknown>[],
+  augments: readonly Record<string, unknown>[],
+  parts: readonly Record<string, unknown>[],
+  enemies: readonly Record<string, unknown>[],
+  maps: readonly Record<string, unknown>[],
+  resolvedMaps: readonly Record<string, unknown>[] = [],
+  patch: string | null = null,
+): UnifiedItem[] {
+  const out: UnifiedItem[] = [];
+  const legacyByMap = new Map<string, string[]>();
+  for (const r of resolvedMaps) {
+    if (asString(r.field) !== "maps[].ko") continue;
+    const name = asString(r.name);
+    const from = asString(r.from);
+    if (!name || !from) continue;
+    const list = legacyByMap.get(name) ?? [];
+    if (!list.includes(from)) list.push(from);
+    legacyByMap.set(name, list);
+  }
+
+  for (const w of weapons) {
+    const name = asString(w.name);
+    const title = asString(w.ko) || name;
+    if (!title) continue;
+    const cls = asString(w.class);
+    const ammo = asString(w.ammo);
+    out.push({
+      id: `arc-raiders:weapon:${arcSlug(name || title)}`,
+      game: "arc-raiders",
+      type: "arc",
+      title,
+      subtitle: clip(joinParts([ARC_GAME_LABEL, "무기", cls])),
+      aliases: [name, cls, ammo].filter(Boolean),
+      href: "/arc-raiders/#tab-weapons",
+      hub: "arc-raiders",
+      meta: { cat: "weapon", patch: patch || null },
+    });
+  }
+  for (const s of shields) {
+    const id = asString(s.id);
+    const name = asString(s.name);
+    const title = asString(s.ko) || name;
+    if (!id || !title) continue;
+    out.push({
+      id: `arc-raiders:shield:${id}`,
+      game: "arc-raiders",
+      type: "arc",
+      title,
+      subtitle: ARC_GAME_LABEL + " · 방패",
+      aliases: [name, id].filter(Boolean),
+      href: "/arc-raiders/#tab-weapons",
+      hub: "arc-raiders",
+      meta: { cat: "shield", patch: patch || null },
+    });
+  }
+  for (const a of augments) {
+    const id = asString(a.id);
+    const name = asString(a.name);
+    const title = asString(a.ko) || name;
+    if (!id || !title) continue;
+    out.push({
+      id: `arc-raiders:augment:${id}`,
+      game: "arc-raiders",
+      type: "arc",
+      title,
+      subtitle: ARC_GAME_LABEL + " · 증강",
+      aliases: [name, id].filter(Boolean),
+      href: "/arc-raiders/#tab-weapons",
+      hub: "arc-raiders",
+      meta: { cat: "augment", patch: patch || null },
+    });
+  }
+  for (const p of parts) {
+    const id = asString(p.id);
+    const name = asString(p.name);
+    const title = asString(p.ko) || name;
+    if (!id || !title) continue;
+    out.push({
+      id: `arc-raiders:part:${id}`,
+      game: "arc-raiders",
+      type: "arc",
+      title,
+      subtitle: ARC_GAME_LABEL + " · 파츠",
+      aliases: [name, id].filter(Boolean),
+      href: "/arc-raiders/#tab-weapons",
+      hub: "arc-raiders",
+      meta: { cat: "part", patch: patch || null },
+    });
+  }
+  for (const e of enemies) {
+    const name = asString(e.name);
+    const title = asString(e.ko) || name;
+    if (!title) continue;
+    const category = asString(e.category);
+    out.push({
+      id: `arc-raiders:enemy:${arcSlug(name || title)}`,
+      game: "arc-raiders",
+      type: "arc",
+      title,
+      subtitle: clip(joinParts([ARC_GAME_LABEL, "ARC 적", category])),
+      aliases: [name, category].filter(Boolean),
+      href: "/arc-raiders/#tab-maps",
+      hub: "arc-raiders",
+      meta: { cat: "enemy", patch: patch || null },
+    });
+  }
+  for (const m of maps) {
+    const name = asString(m.name);
+    const title = asString(m.ko) || asString(m.ko_official) || name;
+    if (!title) continue;
+    const slug = asString(m.id) || arcSlug(name || title);
+    const alt = asString(m.alt);
+    const legacy = legacyByMap.get(name) ?? [];
+    out.push({
+      id: `arc-raiders:map:${slug}`,
+      game: "arc-raiders",
+      type: "arc",
+      title,
+      subtitle: ARC_GAME_LABEL + " · 맵",
+      aliases: [name, alt, ...legacy].filter(Boolean),
+      href: "/arc-raiders/#tab-maps",
+      hub: "arc-raiders",
+      meta: { cat: "map", patch: patch || null },
+    });
+  }
+  return out;
+}
+
 /** 데이터셋 전체 → 통합 검색 아이템(결정론 순서). */
 export function unifiedDatasetsToItems(datasets: UnifiedDatasets): UnifiedItem[] {
   return [
@@ -977,6 +1148,16 @@ export function unifiedDatasetsToItems(datasets: UnifiedDatasets): UnifiedItem[]
       datasets.silverPalaceCharacters,
       datasets.silverPalaceAttributes,
       datasets.silverPalaceCharacterAka,
+    ),
+    ...buildArcRaidersItems(
+      datasets.arcRaidersWeapons,
+      datasets.arcRaidersShields,
+      datasets.arcRaidersAugments,
+      datasets.arcRaidersParts,
+      datasets.arcRaidersEnemies,
+      datasets.arcRaidersMaps,
+      datasets.arcRaidersResolvedMaps,
+      datasets.arcRaidersPatch,
     ),
     ...buildCouponItems(datasets.coupons),
     ...buildToolItems(datasets.tools),
@@ -1000,6 +1181,14 @@ export function emptyUnifiedDatasets(): UnifiedDatasets {
     coupons: [],
     couponsActiveTotal: null,
     tools: [],
+    arcRaidersWeapons: [],
+    arcRaidersShields: [],
+    arcRaidersAugments: [],
+    arcRaidersParts: [],
+    arcRaidersEnemies: [],
+    arcRaidersMaps: [],
+    arcRaidersResolvedMaps: [],
+    arcRaidersPatch: null,
   };
 }
 
@@ -1309,6 +1498,42 @@ export async function loadUnifiedDatasets(
       datasets.tools = tools;
     }
     sources.push(sourceStatus("tools", rel, read, tools.length));
+  }
+
+  // 9) ARC Raiders 82항목 — 무기 26 · 방패 3 · 증강 10 · 파츠 10 · ARC 적 26 · 맵 7 (218-A)
+  {
+    const rel = UNIFIED_DATA_FILES.arcRaiders;
+    const read = await readSource("arc-raiders", rel);
+    const root = read.status === "ok" ? asRecord(read.value) : null;
+    const weapons = root ? asRecordArray(root.weapons) : [];
+    const catalogs = root ? asRecord(root.catalogs) : null;
+    const shields = catalogs ? asRecordArray(catalogs.shields) : [];
+    const augments = catalogs ? asRecordArray(catalogs.augments) : [];
+    const parts = catalogs ? asRecordArray(catalogs.parts) : [];
+    const enemies = root ? asRecordArray(root.arc_enemies) : [];
+    const maps = root ? asRecordArray(root.maps) : [];
+    const audit = root ? asRecord(root.ko_audit) : null;
+    const resolved = audit ? asRecordArray(audit.resolved) : [];
+    if (read.status === "ok" && root) {
+      datasets.arcRaidersWeapons = weapons;
+      datasets.arcRaidersShields = shields;
+      datasets.arcRaidersAugments = augments;
+      datasets.arcRaidersParts = parts;
+      datasets.arcRaidersEnemies = enemies;
+      datasets.arcRaidersMaps = maps;
+      datasets.arcRaidersResolvedMaps = resolved;
+      datasets.arcRaidersPatch = asString(root.patch_version) || null;
+    }
+    const count = weapons.length + shields.length + augments.length + parts.length + enemies.length + maps.length;
+    sources.push(
+      sourceStatus(
+        "arc-raiders",
+        rel,
+        read,
+        count,
+        read.status === "missing" ? "data/games/arc-raiders/loadout-compare-v2.json 미수록 — 빈 배열 폴백" : undefined,
+      ),
+    );
   }
 
   return { datasets, sources, data_dir: dir ?? (useBundled ? "<bundled>" : null) };

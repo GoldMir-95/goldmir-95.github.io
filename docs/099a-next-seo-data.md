@@ -11,7 +11,7 @@
   1. **메이플스토리 주간 보스 결정석 계산기** — `/maplestory/boss-crystal-calculator/` (허브 `maplestory` · 앵커 `#tab-boss`). 허브 `#maple-data`의 `bosses` 56종(주간 54·월간 검은 마법사 2)과 `computeBoss()`·`bossDivisor()` 규칙(상위 12종 합산·파티 분배·`max` 인원)을 그대로 씁니다. 가격 48종(46종 2026-09-17 공지 + 2종 2026-10-22 공지)은 KMS 공식 공지와 대조 일치, 8종은 `official: false`입니다.
   2. **리그 오브 레전드 증바람 증강 티어·3택 비교** — `/lol/aram-augment-tier/` (허브 `lol` · 앵커 `#tab-augments`). 허브 `#lol-data`의 `augments` 83종(등급·참고 티어·픽률·효과)과 `champs` 24명의 `augScores`(증강 7종)·`compareResult()` 3택 비교를 SSOT로 씁니다. Riot 공식 26.24 패치 노트(2026-12-08, 2026년 마지막 패치)로 확인한 것은 증강 9개 변경이고, 이름·등급·픽률·티어는 커뮤니티 자료 기준(`official: false`)입니다.
 - **② `2026-12-24 KST` 최신성·쿠폰 점검** — 14개 게임을 모두 확인했습니다. **신규 공식 코드 1건**: 스타레일 `STARRAILZZERO`(12-23, HoYoLAB 공식 게시물, 스타레일×젠레스 존 제로 콜라보). **임박 만료**: 원신 `PJ2KEBRAYSRM`(2026-12-29, D-5)·포켓몬 `10M1NTRNR`(2026-12-31, D-7, 제보). 나머지 공개 코드 보유 게임(실버 팰리스·명조·스타레일 기존분)은 신규·임박 없음, PC 메이플스토리·LoL·TFT·ARC Raiders·슬레이 더 스파이어 2·GTA 6는 공개 리딤코드가 없습니다(메이플 공식 쿠폰 7건은 방치형 '메이플 키우기' 전용).
-- **③ 핫픽스 공지** — 12-24 조회 기준으로 메이플 `1.2.422(4)`(12-22 21:51), 명조 `4.0`(12-22), 스타레일 `4.8`(12-23 07:00) 이후 **추가 핫픽스 공지는 확인되지 않았습니다**(명조는 공식 KR 뉴스 본문 열람 제한 — 2.2·2.3에 한계 표기).
+- **③ 핫픽스 공지** — 12-24 조회 기준으로 메이플 `1.2.422(4)`(12-22 21:51), 명조 `4.0`(12-22), 스타레일 `4.8`(12-23 07:00) 이후 **추가 핫픽스 공지는 확인되지 않았습니다**(명조는 공식 KR 뉴스 본문 열람 제한 — 2.2·2.3에 한계 표기). → **218-A(2026-12-29) 갱신**: 12-26 21:41 `1.2.422(5)`(마이너버전(5), 시즌 보스 힐데 프리아 데미지 오류 수정 · 결정석·스타포스 수치 무변) 적용 확인(공지 150715). 허브 `#maple-data.patch`는 `site/**` 금지 영역이라 아직 `1.2.422(4)` 표기 그대로다(§1.1 데이터 블록 `data_meta.hub_patch_note`).
 - **④ 검증** — 빌드·검사·JS 테스트·`tests/099a` 결과는 3장에 적었습니다.
 
 ---
@@ -116,12 +116,15 @@
   "anchor": "#tab-boss",
   "checked_at": "2026-12-24",
   "hub_source": "site/extra/maplestory/index.html — <script id=\"maple-data\"> bosses 56종(주간 54·월간 2), computeBoss()·bossDivisor()·meso(), localStorage 'nexa:maple:boss'({picked, party})",
-  "game_version_context": "KMS 1.2.422(4) (2026-12-22 21:51 마이너버전(4) 적용) · 코강·결정석 수치 1.2.421 기준 · 가격은 2026-09-17 개편(검은 마법사 2026-10-01 적용) + 2026-10-22(1.2.420) 카링 익스트림↔유피테르 하드 교체",
+  "game_version_context": "KMS 1.2.422(5) (2026-12-26 21:41 마이너버전(5) 적용 · 시즌 보스 힐데 프리아 데미지 오류 수정 · 결정석·스타포스 수치 변경 없음) · 직전 1.2.422(4) 2026-12-22 21:51 · 1.2.422 클라이언트 업데이트 2026-12-17 · 코강·결정석 수치 1.2.421 기준 · 가격은 2026-09-17 개편(검은 마법사 2026-10-01 적용) + 2026-10-22(1.2.420) 카링 익스트림↔유피테르 하드 교체",
   "data_meta": {
-    "patch_current": "1.2.422(4)",
-    "patch_current_since": "2026-12-22",
+    "patch_current": "1.2.422(5)",
+    "patch_current_since": "2026-12-26",
+    "patch_source_url": "https://maplestory.nexon.com/News/Notice/All/150715",
+    "doc_checked_at": "2026-12-29",
     "hub_data_basis": "1.2.421",
     "hub_checked": "2026-12-23",
+    "hub_patch_note": "허브 site/extra/maplestory/index.html #maple-data.patch 는 아직 1.2.422(4)·since 2026-12-22·checked 2026-12-23 이다(site/** 수정 금지 영역 — 218-A 미수정). 허브 동기화 시점에 1.2.422(5)·2026-12-26 으로 맞춘다.",
     "boss_total": 56,
     "weekly_count": 54,
     "monthly_count": 2,
@@ -205,49 +208,48 @@
     },
     "weekly_clear_limit_per_character_12": {
       "value": 12,
-      "official": false,
-      "basis": "허브 문구 '처치는 캐릭터당 주 12종' · 나무위키·겜스닥·메이플스캐너 표 일치. 9-17·11-19 공지는 판매 제한만 다루고 처치 12종 문장은 확인하지 못함",
+      "official": true,
       "sources": [
-        "https://namu.wiki/w/%EA%B0%95%EB%A0%AC%ED%95%9C%20%ED%9E%98%EC%9D%98%20%EA%B2%B0%EC%A0%95",
-        "https://gamesdaq.com/info/g/%EB%A9%94%EC%9D%B4%ED%94%8C%EC%8A%A4%ED%86%A0%EB%A6%AC/guides/maple-weekly-boss-crystals"
-      ]
+        "https://maplestory.nexon.com/Guide/N23GameInformation/Articles/458"
+      ],
+      "note": "218-A(2026-12-29) 공식 가이드 '보스 컨텐츠 진행 방법'(Articles/458): '캐릭터당 일주일에 최대 12개의 주간 보스를 처치할 수 있으며' — 커뮤니티 기준에서 official:true 승격"
     },
     "same_boss_once_per_7_days": {
       "value": true,
-      "official": false,
-      "basis": "허브 '같은 보스는 난이도를 바꿔도 7일에 한 번' · 메이플스캐너 '같은 보스 한 주 1번' · 겜스닥 '보스 하나는 7일에 한 번'",
+      "official": true,
       "sources": [
-        "https://maplescanner.com/boss/crystal"
-      ]
+        "https://maplestory.nexon.com/Guide/N23GameInformation/Articles/459"
+      ],
+      "note": "218-A 공식 가이드 '보스별 주요 보상'(Articles/459): 주간 보스 처치 가능 횟수 '7일 1회 (난이도 무관)' · 일간 보스 '1일 1회' (이지 발록만 '1일 7회') — official:true 승격"
     },
     "weekly_reset_thursday_00": {
       "value": "목요일 0시",
-      "official": false,
-      "basis": "허브 '초기화는 목요일 0시' · 겜스닥·메이플스캐너 표기",
+      "official": true,
       "sources": [
-        "https://maplescanner.com/boss/crystal"
-      ]
+        "https://maplestory.nexon.com/Guide/N23GameInformation/Articles/458"
+      ],
+      "note": "218-A 공식 가이드 Articles/458: '판매 개수는 매주 목요일 오전 0시 초기화' · 주간 보스 주기는 Articles/459 '7일 1회' — official:true 승격"
     },
     "black_mage_monthly_cycle": {
       "value": true,
-      "official": false,
-      "basis": "허브가 검은 마법사를 월간으로 분리 합산 · 나무위키 월간 보스 표 · 겜스닥. 9-17 공지에는 주기 표기가 없음",
+      "official": true,
       "sources": [
-        "https://namu.wiki/w/%EA%B0%95%EB%A0%AC%ED%95%9C%20%ED%9E%98%EC%9D%98%20%EA%B2%B0%EC%A0%95"
-      ]
+        "https://maplestory.nexon.com/Guide/N23GameInformation/Articles/459"
+      ],
+      "note": "218-A 공식 가이드 Articles/459: 검은 마법사 하드·익스트림 '한달 1회 (난이도 무관)' — official:true 승격"
     },
     "party_share_by_members": {
       "value": true,
-      "official": false,
-      "basis": "허브 '파티는 인원수로 나눠 받습니다' · 메이플스캐너 '파티 내 몫 인원수로 나눔'",
+      "official": true,
       "sources": [
-        "https://maplescanner.com/boss/crystal"
-      ]
+        "https://maplestory.nexon.com/Guide/N23GameInformation/Articles/458"
+      ],
+      "note": "218-A 공식 가이드 Articles/458: '강렬한 힘의 결정의 가격은 처치한 보스의 종류, 입장한 파티원의 수에 따라 각각 다르게 설정됨' — official:true 승격"
     },
     "boss_max_party": {
       "value": "보스별 최대 인원 — 칼로스·카링·세렌·검은 마법사 6인, 세렌·최초의 대적자·벨로나·림보·발드릭스·유피테르·찬란한 흉성 3인, 그 외 max 없음(한도 미확인)",
       "official": false,
-      "basis": "허브 bosses[].max 값(28종에 max 있음). 게임 UI·공식 1차 대조는 미시행 — 허브 규칙 문구도 '보스별 최대 인원을 넘는 인원은 실제로 입장할 수 없으니 게임 UI를 함께 확인하세요'라고 안내",
+      "basis": "허브 bosses[].max 값(30종에 max 있음 · 56종 중 30종 · 218-A 실측 정정, 종전 28종 표기 스테일). 게임 UI·공식 1차 대조는 미시행 — 허브 규칙 문구도 '보스별 최대 인원을 넘는 인원은 실제로 입장할 수 없으니 게임 UI를 함께 확인하세요'라고 안내",
       "sources": [
         "https://maplescanner.com/boss/crystal"
       ]
@@ -595,7 +597,7 @@
     "q": "메이플스토리 주간 보스 결정석 수익은 어떻게 계산하나요?",
     "a": "잡을 주간 보스를 모두 체크하면 결정석 단가가 높은 순서로 상위 12종만 합산합니다. 13종 이상이면 단가가 낮은 보스가 제외됩니다. 예를 들어 카오스 자쿰(4,040,000)부터 13종을 체크하면 카오스 자쿰이 빠지고 상위 12종 합계는 1억 629만 메소입니다.",
     "official": false,
-    "basis": "상위 12종 합산은 허브 computeBoss() 규칙 · 처치 12종 제한은 커뮤니티 표 기준(1.2.419 공지는 판매 12개 제한 삭제만 다룸). 13종 예시 수치는 1.2.419 공지 가격으로 재계산",
+    "basis": "상위 12종 합산은 허브 computeBoss() 규칙 · 처치 12종 제한은 공식 가이드 Articles/458로 확인(218-A·official:true 승격). 13종 예시 수치는 1.2.419 공지 가격으로 재계산",
     "sources": [
       "https://namu.wiki/w/%EA%B0%95%EB%A0%AC%ED%95%9C%20%ED%9E%98%EC%9D%98%20%EA%B2%B0%EC%A0%95",
       "https://gamesdaq.com/info/g/%EB%A9%94%EC%9D%B4%ED%94%8C%EC%8A%A4%ED%86%A0%EB%A6%AC/guides/maple-weekly-boss-crystals",
@@ -626,8 +628,9 @@
     "q": "파티로 잡으면 결정석은 어떻게 나뉘나요?",
     "a": "파티 인원수로 결정석 값을 나눠 받습니다. 하드 진 힐라(100,000,000)를 2인으로 잡으면 1인 5,000만 메소입니다. 보스별 최대 인원이 있어 림보 익스트림(최대 3인)을 6인으로 골라도 3인 몫인 25억 메소로 계산합니다.",
     "official": false,
-    "basis": "파티 분할·보스별 최대 인원은 허브·커뮤니티 표 기준(가격 100,000,000은 1.2.419 공지 값). 게임 UI 실측 아님",
+    "basis": "파티 분할은 공식 가이드 Articles/458('입장한 파티원의 수에 따라 각각 다르게 설정됨')로 확인(218-A) · 보스별 최대 인원은 허브·커뮤니티 표 기준(official:false · 가격 100,000,000은 1.2.419 공지 값). 게임 UI 실측 아님",
     "sources": [
+      "https://maplestory.nexon.com/Guide/N23GameInformation/Articles/458",
       "https://maplescanner.com/boss/crystal"
     ],
     "checked": "2026-12-24"
@@ -636,10 +639,10 @@
     "q": "검은 마법사는 왜 주간 합계에 안 들어가나요?",
     "a": "검은 마법사는 월간 보스라 주간 12종 합산과 따로 셉니다. 하드 4억 6,500만, 익스트림 56억 8,000만 메소이고 2026-10-01부터 이 가격이 적용됐습니다.",
     "official": false,
-    "basis": "가격은 1.2.419 공지(2026-10-01 적용) · 월간 주기는 허브·나무위키 표 기준(공지에 주기 표기 없음)",
+    "basis": "가격은 1.2.419 공지(2026-10-01 적용) · 월간 주기는 공식 가이드 Articles/459('검은 마법사 한달 1회 (난이도 무관)')로 확인(218-A)",
     "sources": [
       "https://maplestory.nexon.com/news/update/813",
-      "https://namu.wiki/w/%EA%B0%95%EB%A0%AC%ED%95%9C%20%ED%9E%98%EC%9D%98%20%EA%B2%B0%EC%A0%95"
+      "https://maplestory.nexon.com/Guide/N23GameInformation/Articles/459"
     ],
     "checked": "2026-12-24"
   }
@@ -649,8 +652,8 @@
 **미검증·보류(후보 1)**
 
 - 공지 가격표에 없는 8종(림보 하드·찬란한 흉성 하드·벨로나 하드·발드릭스 하드·감시자 칼로스 익스트림·최초의 대적자 익스트림·림보 익스트림·발드릭스 익스트림)은 `official: false`입니다. 1.2.420 공지는 익스트림 림보·발드릭스를 추가했지만 가격을 적지 않았습니다.
-- 처치 12종 제한·7일 1회·목요일 0시 초기화·월간 주기·파티 분할·보스 최대 인원은 커뮤니티 표 기준입니다. 게임 내 보스 UI 실측은 미시행.
-- 허브의 `max` 값은 28종에만 있습니다. `max`가 없는 26종은 “최대 인원 확인”으로 표시되고 `divisor = party`로 계산합니다(허브도 “게임 UI를 함께 확인하세요”라고 안내).
+- 처치 12종 제한·7일 1회·목요일 0시 초기화·월간 주기·파티 분할은 공식 가이드(Articles/458·459)로 확인해 `official: true`로 승격했습니다(218-A). 보스 최대 인원(`max`)은 여전히 커뮤니티 표 기준(`official: false`)이며 게임 내 보스 UI 실측은 미시행.
+- 허브의 `max` 값은 30종에만 있습니다(218-A 실측 정정 · 56종 중 30종). `max`가 없는 26종은 “최대 인원 확인”으로 표시되고 `divisor = party`로 계산합니다(허브도 “게임 UI를 함께 확인하세요”라고 안내).
 
 ### 1.4 후보 2 — 리그 오브 레전드 증바람 증강 티어·3택 비교 (`/lol/aram-augment-tier/`)
 

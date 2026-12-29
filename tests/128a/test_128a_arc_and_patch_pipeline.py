@@ -31,8 +31,21 @@ SCHEMA_PATH = ROOT / "data" / "schemas" / "arc-raiders-v2.schema.json"
 REGISTRY_PATH = ROOT / "data" / "patch-pipeline.json"
 DOC = ROOT / "docs" / "128a-arc-metadata-and-riot-patch-pipeline.md"
 
-AS_OF = "2026-12-28 04:40"  # 191-B: 실버 기준일 2026-12-28 동기화
-AS_OF_FMT = "2026-12-28 04:40 KST"
+AS_OF = "2026-12-29 22:40"  # 218-A: ARC 2.12.0(12-29) · 실버 12-28 · 허브 TFT 12-29 기준
+AS_OF_FMT = "2026-12-29 22:40 KST"
+
+# 218-A 기준선(baseline) — 허용 영역 밖 파일 때문에 남아 있는 알려진 불일치 (3 error + 1 warn).
+#   ① PM1 arc-raiders version      레지스트리 2.12.0(PR #379) ↔ 허브 2.11.0   (site/extra/** 금지 영역)
+#   ② PM2 arc-raiders checked_at   레지스트리 2026-12-29 ↔ 허브 2026-12-22   (같은 원인)
+#   ③ PM2 tft checked_at           허브 2026-12-29(213-C TFT 허브 동기화) ↔ 레지스트리 2026-12-26
+#   ④ APP1 tft updated             data/apps.json 2026-12-26 ↔ 허브 기준일 2026-12-29
+# 허브(ARC) 문구가 2.12.0 · 2026-12-29 로, TFT 레지스트리·data/apps.json 이 12-29 로 정리되면 이 기준선은 비워진다.
+BASELINE = {
+    ("PM1", "arc-raiders", "version"),
+    ("PM2", "arc-raiders", "checked_at"),
+    ("PM2", "tft", "checked_at"),
+    ("APP1", "tft", "updated"),
+}
 
 FIXTURE_FILES = [
     "site/extra/lol/index.html",
@@ -102,6 +115,15 @@ def hits(rep: dict, rule: str, game: str | None = None, level: str | None = None
     if level is not None:
         out = [f for f in out if f["level"] == level]
     return out
+
+
+def baseline_findings(rep: dict) -> list[dict]:
+    """218-A 기준선 — 218-A 허용 영역 밖 파일(ARC 허브 site/** · TFT 허브/레지스트리 · apps.json) 탓에 남아 있는 알려진 불일치만 골라낸다."""
+    return [f for f in rep["findings"] if (f["rule"], f.get("game"), f.get("item")) in BASELINE]
+
+
+def baseline_hits(rep: dict, rule: str, level: str | None = None) -> list[dict]:
+    return [f for f in baseline_findings(rep) if f["rule"] == rule and (level is None or f["level"] == level)]
 
 
 def dolabra(data: dict) -> dict:
@@ -264,7 +286,8 @@ def test_duplicate_ids_blocked(tmp_path):
     id1 = hits(rep, "ID1", "arc-raiders", "error")
     items = {f["item"] for f in id1}
     assert items == {"Kettle", "Wasp", "Dam Battlegrounds"}
-    assert rep["summary"]["errors"] == 3
+    # 218-A: 기준선(허브 ARC 2.11.0 · TFT 허브 12-29) 3 error + 중복 ID 3 error = 6 error
+    assert len(baseline_findings(rep)) == 4 and rep["summary"]["errors"] == 6
     assert pp.exit_code(rep, strict=True) == 2
 
     strict = _run_cli("--as-of", AS_OF, "--root", str(root), "--strict")
@@ -336,7 +359,7 @@ def test_registry_values_and_actual_report():
     assert g["lol"]["next_patch"] == "27.1"
     assert g["tft"]["version"] == "19.2" and g["tft"]["checked_at"] == "2026-12-26"
     assert g["tft"]["next_patch_at"] == "2027-01-07" and g["tft"]["next_patch"] == "19.3"
-    assert g["arc-raiders"]["version"] == "2.11.0" and g["arc-raiders"]["checked_at"] == "2026-12-22"
+    assert g["arc-raiders"]["version"] == "2.12.0" and g["arc-raiders"]["checked_at"] == "2026-12-29"
     assert g["arc-raiders"]["next_patch_at"] is None and g["arc-raiders"]["next_patch_note"]
     assert g["silver-palace"]["version"] == "1.0" and g["silver-palace"]["checked_at"] == "2026-12-28"
     assert g["silver-palace"]["next_patch_at"] is None and g["silver-palace"]["next_patch_note"]
@@ -347,31 +370,40 @@ def test_registry_values_and_actual_report():
         assert set(pp.REGISTRY_REQUIRED) <= set(meta), slug
 
     rep = run_audit()
-    assert rep["as_of"] == AS_OF_FMT and rep["as_of_date"] == "2026-12-28"
-    # 140-A: 실버 팰리스 PM6 info +1 → info 5 (아크 공백 3 + PM6 아크·실버 2)
-    assert rep["summary"] == {"errors": 0, "warnings": 0, "info": 5}
-    assert hits(rep, "PM1") == [] and hits(rep, "PM2") == [] and hits(rep, "PM3") == []
-    assert hits(rep, "PM4") == [] and hits(rep, "PM5") == []
+    assert rep["as_of"] == AS_OF_FMT and rep["as_of_date"] == "2026-12-29"
+    # 218-A 기준선: 3 error(ARC 허브 2.11.0 2건 + TFT 허브 12-29 1건) + 1 warn(APP1 TFT) · info 5 유지
+    assert rep["summary"] == {"errors": 3, "warnings": 1, "info": 5}
+    assert len(baseline_findings(rep)) == 4
+    assert sorted((f["rule"], f["game"], f["item"]) for f in baseline_findings(rep)) == sorted(BASELINE)
+    assert hits(rep, "PM1", "lol") == [] and hits(rep, "PM1", "tft") == [] and hits(rep, "PM1", "silver-palace") == []
+    assert hits(rep, "PM3") == [] and hits(rep, "PM4") == [] and hits(rep, "PM5") == []
     assert [f["game"] for f in hits(rep, "PM6", level="info")] == ["arc-raiders", "silver-palace"]
     assert hits(rep, "PM7") == [] and hits(rep, "PM8") == [] and hits(rep, "PM9") == []
+    assert hits(rep, "ID1") == []
 
     lol = rep["games"]["lol"]
     assert lol["hub_version"] == "26.24" and lol["ddragon_version"] == "16.24.1"
-    assert lol["checked_age_days"] == 2 and lol["stale"] is False
-    assert lol["days_to_next_patch"] == 10 and lol["overdue"] is False
+    assert lol["checked_age_days"] == 3 and lol["stale"] is False
+    assert lol["days_to_next_patch"] == 9 and lol["overdue"] is False
     assert lol["apps_updated"] == "2026-12-26" and lol["apps_matches_hub_date"] is True
     silver = rep["games"]["silver-palace"]
     assert silver["version"] == "1.0" and silver["hub_version"] == "1.0"
-    assert silver["checked_age_days"] == 0 and silver["stale"] is False
+    assert silver["checked_age_days"] == 1 and silver["stale"] is False
     assert silver["next_patch_unpublished"] is True
     # 191-B: 실버 팰리스도 APPS_GAME_SLUGS 에 포함 — apps.updated·meta·허브 문구 모두 2026-12-28
     assert rep["apps_dates"]["silver-palace"] == {"apps_updated": "2026-12-28", "hub_basis_date": "2026-12-28", "match": True}
     assert silver["apps_updated"] == "2026-12-28" and silver["apps_matches_hub_date"] is True
     tft = rep["games"]["tft"]
-    assert tft["checked_age_days"] == 2 and tft["days_to_next_patch"] == 10 and tft["apps_matches_hub_date"] is True
+    assert tft["checked_age_days"] == 3 and tft["days_to_next_patch"] == 9
+    # 218-A 기준선: 허브 TFT 기준일만 2026-12-29(213-C) · 레지스트리·apps.json 은 2026-12-26 → 일치 false (PM2·APP1)
+    assert tft["hub_checked_at"] == "2026-12-29" and tft["checked_at"] == "2026-12-26"
+    assert tft["apps_matches_hub_date"] is False
     arc = rep["games"]["arc-raiders"]
-    assert arc["checked_age_days"] == 6 and arc["next_patch_at"] is None
+    assert arc["checked_age_days"] == 0 and arc["next_patch_at"] is None
     assert arc["next_patch_unpublished"] is True and arc["apps_matches_hub_date"] is True
+    # 218-A 기준선: 레지스트리 2.12.0/12-29 ↔ 허브 2.11.0/12-22 (site/** 금지 영역 · PM1·PM2)
+    assert arc["version"] == "2.12.0" and arc["hub_version"] == "2.11.0"
+    assert arc["checked_at"] == "2026-12-29" and arc["hub_checked_at"] == "2026-12-22"
 
     # 130-B: TFT augFit을 현재 덱·증강 목록만 참조하도록 정리(4항목) → XR1 0건
     xr1 = hits(rep, "XR1", "tft", "warn")
@@ -383,10 +415,12 @@ def test_registry_values_and_actual_report():
     deck_names = {d["name"] for d in tft_hub["decks"]}
     assert tft_hub["augFit"] and all(f["deck"] in deck_names for f in tft_hub["augFit"])
     assert all(set(f["augs"]) <= aug_names for f in tft_hub["augFit"])
-    # data/apps.json ↔ 허브 기준일 불일치 0건 (130-B에서 lol 2026-12-15 · arc-raiders 2026-12-22 로 동기화)
+    # 218-A 기준선: data/apps.json tft.updated 2026-12-26 ↔ 허브 기준일 2026-12-29(213-C) — APP1 warn 1건은 기준선
     app1 = hits(rep, "APP1", level="warn")
-    assert app1 == [], app1
-    assert rep["apps_dates"]["tft"]["match"] is True and rep["apps_dates"]["pokemon"]["match"] is True
+    assert [(f["game"], f["item"]) for f in app1] == [("tft", "updated")], app1
+    assert baseline_hits(rep, "APP1", "warn") == app1
+    assert rep["apps_dates"]["tft"] == {"apps_updated": "2026-12-26", "hub_basis_date": "2026-12-29", "match": False}
+    assert rep["apps_dates"]["pokemon"]["match"] is True
     assert rep["apps_dates"]["lol"]["apps_updated"] == "2026-12-26"
     assert rep["apps_dates"]["arc-raiders"]["apps_updated"] == "2026-12-22"
     assert rep["apps_dates"]["pokemon"] == {"apps_updated": "2026-12-15", "hub_basis_date": "2026-12-15", "match": True}
@@ -396,25 +430,37 @@ def test_registry_values_and_actual_report():
 
 
 def test_stale_and_patch_overdue_detection():
-    # 2027-01-08: 아크(기준일 12-22, 17일 경과)만 stale. LoL·TFT 는 다음 패치(01-07)가
-    # 지나 overdue, 실버(191-B 기준일 12-28, 11일 경과)는 임계(14) 안
+    # 218-A: ARC 기준일이 2026-12-29 로 당겨져(PR #379) LoL·TFT(12-26)보다 최신이다.
+    # 2027-01-08: LoL·TFT 13일 · ARC 10일 · 실버 11일 — 모두 임계(14) 안이라 stale 0건.
+    #              LoL·TFT 는 다음 패치(01-07)가 지나 overdue(PM5 warn)
     r1 = run_audit(as_of="2027-01-08")
-    stale1 = hits(r1, "PM4", level="warn")
-    assert [f["game"] for f in stale1] == ["arc-raiders"]
+    assert hits(r1, "PM4", level="warn") == []
+    assert r1["games"]["lol"]["checked_age_days"] == 13 and r1["games"]["tft"]["checked_age_days"] == 13
+    assert r1["games"]["arc-raiders"]["checked_age_days"] == 10
     assert r1["games"]["silver-palace"]["checked_age_days"] == 11 and r1["games"]["silver-palace"]["stale"] is False
     assert r1["games"]["lol"]["stale"] is False and r1["games"]["tft"]["stale"] is False
-    assert r1["games"]["arc-raiders"]["stale"] is True
+    assert r1["games"]["arc-raiders"]["stale"] is False
     assert sorted(f["game"] for f in hits(r1, "PM5", level="warn")) == ["lol", "tft"]
 
-    # 2027-01-10: 실버(12-28, 13일) 제외 세 게임 stale + LoL·TFT 는 예정일(01-07)이 지나 overdue
+    # 2027-01-10: LoL·TFT(12-26, 15일) stale · ARC(12-29, 12일)·실버(12-28, 13일)는 임계 안
     r2 = run_audit(as_of="2027-01-10")
-    assert {f["game"] for f in hits(r2, "PM4", level="warn")} == {"lol", "tft", "arc-raiders"}
+    assert {f["game"] for f in hits(r2, "PM4", level="warn")} == {"lol", "tft"}
     overdue = hits(r2, "PM5", level="warn")
     assert sorted(f["game"] for f in overdue) == ["lol", "tft"]
     assert r2["games"]["lol"]["overdue"] is True and r2["games"]["tft"]["days_to_next_patch"] == -3
     assert r2["games"]["arc-raiders"]["overdue"] is False and r2["games"]["silver-palace"]["overdue"] is False
-    assert r2["summary"]["errors"] == 0
-    assert pp.exit_code(r2, strict=True) == 0
+    # 기준선(허브 ARC 2.11.0 · TFT 허브 12-29) 3 error + APP1 1 warn 은 그대로 — 새 error 0건
+    assert r2["summary"]["errors"] == 3 and len(baseline_findings(r2)) == 4
+    assert pp.exit_code(r2, strict=True) == 2  # 기준선 error 포함
+    assert pp.exit_code({"summary": {"errors": 0, "warnings": r2["summary"]["warnings"]}}, strict=True) == 0
+
+    # ARC만 stale 인 경우(레지스트리 기준일을 2026-12-22 로 되돌린 사본) — PM4 단독 감지 · LoL·TFT·실버는 임계 안
+    reg = copy.deepcopy(registry())
+    reg["games"]["arc-raiders"]["checked_at"] = "2026-12-22"
+    r_arc = run_audit(reg=reg, as_of="2027-01-08")
+    assert [f["game"] for f in hits(r_arc, "PM4", level="warn")] == ["arc-raiders"]
+    assert r_arc["games"]["arc-raiders"]["checked_age_days"] == 17 and r_arc["games"]["arc-raiders"]["stale"] is True
+    assert r_arc["games"]["lol"]["stale"] is False and r_arc["games"]["tft"]["stale"] is False
 
 
 def test_registry_mismatch_detection(tmp_path):
@@ -430,13 +476,15 @@ def test_registry_mismatch_detection(tmp_path):
     save_json_at(root / "data" / "patch-pipeline.json", reg)
 
     rep = pp.check(root, pp.parse_as_of(AS_OF))
-    assert [f["game"] for f in hits(rep, "PM1", level="error")] == ["lol", "lol"]
-    assert [f["game"] for f in hits(rep, "PM2", level="error")] == ["tft"]
+    # 218-A 기준선(허브 ARC 2.11.0 PM1/PM2 · TFT 허브 12-29 PM2 · APP1 TFT) 포함 8 error · 2 warn
+    assert sorted((f["game"], f["item"]) for f in hits(rep, "PM1", level="error")) == [
+        ("arc-raiders", "version"), ("lol", "ddragon_version"), ("lol", "version")]
+    assert sorted((f["game"], f["item"]) for f in hits(rep, "PM2", level="error")) == [
+        ("arc-raiders", "checked_at"), ("tft", "checked_at")]
     assert hits(rep, "PM6", "tft", "error") and hits(rep, "PM6", "arc-raiders", "warn")
     assert hits(rep, "PM7", "arc-raiders", "error")
     assert hits(rep, "PM8", "arc-raiders", "error")
-    assert rep["summary"]["errors"] >= 6
-    assert pp.exit_code(rep, strict=True) == 2
+    assert rep["summary"]["errors"] == 8 and rep["summary"]["warnings"] == 2
     strict = _run_cli("--as-of", AS_OF, "--root", str(root), "--strict")
     assert strict.returncode == 2
 
@@ -473,11 +521,11 @@ def test_tft_augfit_cross_reference_detection(tmp_path):
     assert len(xr1) == 2
     assert {f["item"] for f in xr1} == {"없는 증강", "없는 덱"}
 
-    # 실제 augFit 을 비우면 XR1 0 · 경고도 0 (130-B에서 APP1 lol·arc-raiders 정리됨)
+    # 실제 augFit 을 비우면 XR1 0 · 경고는 218-A 기준선 APP1 TFT 1건만
     mutate_hub_data(root, "tft", lambda d: d.__setitem__("augFit", []))
     rep2 = pp.check(root, pp.parse_as_of(AS_OF))
     assert hits(rep2, "XR1") == []
-    assert rep2["summary"]["warnings"] == 0
+    assert rep2["summary"]["warnings"] == 1 and baseline_hits(rep2, "APP1", "warn") == hits(rep2, "APP1", level="warn")
 
 
 def test_apps_date_mismatch_detection(tmp_path):
@@ -543,7 +591,7 @@ def test_cli_json_md_text_and_strict():
     assert out.returncode == 0, out.stderr
     parsed = json.loads(out.stdout)
     assert parsed == run_audit()
-    assert parsed["summary"] == {"errors": 0, "warnings": 0, "info": 5}
+    assert parsed["summary"] == {"errors": 3, "warnings": 1, "info": 5}
 
     md = _run_cli("--as-of", AS_OF, "--md")
     assert md.returncode == 0 and "128-A 패치 파이프라인 · 아크 메타데이터 점검 리포트" in md.stdout
@@ -552,11 +600,11 @@ def test_cli_json_md_text_and_strict():
         assert needle in md.stdout, needle
 
     txt = _run_cli("--as-of", AS_OF)
-    assert txt.returncode == 0 and "error 0 · warn 0 · info 5" in txt.stdout
-    assert "PM6" in txt.stdout and "ARC2" in txt.stdout and "APP1" not in txt.stdout
+    assert txt.returncode == 0 and "error 3 · warn 1 · info 5" in txt.stdout
+    assert "PM6" in txt.stdout and "ARC2" in txt.stdout and "APP1" in txt.stdout
 
     strict = _run_cli("--as-of", AS_OF, "--strict")
-    assert strict.returncode == 0
+    assert strict.returncode == 2  # 218-A 기준선 error 3건(허브 ARC 2.11.0 · TFT 허브 12-29) 포함
 
     # exit 정책: --strict 는 구조 오류(error)가 있을 때만 2
     assert pp.exit_code({"summary": {"errors": 1, "warnings": 0}}, strict=True) == 2

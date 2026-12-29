@@ -5,9 +5,9 @@
 
 검증 층
   1) `data/games/arc-raiders/loadout-compare-v2.json` — 무기 26 · 방패 3 · 증강 10 · 파츠 10 · 맵 7 ·
-     ARC 적 26 한글명 기록(확정 77 · 허브 불일치 맵 5), 기존 수치·기존 `maps[].ko` 무수정.
+     ARC 적 26 한글명 기록(218-A 기준: 82/82 확정, maps `ko` 7/7 공식명 · `hub_mismatch: []` · 구 한글맵명 5건은 `ko_audit.resolved[].from`).
   2) `docs/202a-arc-ko-audit.md` — 검수 근거 출처·표·미확인 0건·`site/**` 미수정 안내.
-  3) 허브 인라인(`site/extra/arc-raiders/index.html`) 대조 — 무기 26종 `ko` 일치, 맵 불일치 5건 확인.
+  3) 허브 인라인(`site/extra/arc-raiders/index.html`) 대조 — 무기 26종·맵 7종 `ko` 일치.
 """
 from __future__ import annotations
 
@@ -43,12 +43,20 @@ PART_KO = {
 }
 MAP_OFFICIAL = {
     "Dam Battlegrounds": ("댐 전장", "verified"),
-    "Buried City": ("파묻힌 도시", "conflict_hub_legacy"),
-    "Spaceport": ("우주기지", "conflict_hub_legacy"),
-    "The Blue Gate": ("블루 게이트", "conflict_hub_legacy"),
-    "Riven Tides": ("갈라진 물결", "conflict_hub_legacy"),
+    "Buried City": ("파묻힌 도시", "verified"),
+    "Spaceport": ("우주기지", "verified"),
+    "The Blue Gate": ("블루 게이트", "verified"),
+    "Riven Tides": ("갈라진 물결", "verified"),
     "Stella Montis": ("스텔라 몬티스", "verified"),
-    "Pendola Pass": ("펜돌라 고개", "conflict_hub_legacy"),
+    "Pendola Pass": ("펜돌라 고개", "verified"),
+}
+# 218-A: 217-A(PR #379)가 maps[].ko 5건을 공식명으로 동기화한 뒤의 구 한글맵명(ko_audit.resolved[].from)
+MAP_LEGACY_KO = {
+    "Buried City": ("묻힌 도시", "파묻힌 도시"),
+    "Spaceport": ("스페이스포트", "우주기지"),
+    "The Blue Gate": ("푸른 관문", "블루 게이트"),
+    "Riven Tides": ("리븐 타이즈", "갈라진 물결"),
+    "Pendola Pass": ("펜돌라 패스", "펜돌라 고개"),
 }
 ARC_KO = {
     "Wasp": "와스프", "Hornet": "호넷", "Firefly": "파이어플라이", "Snitch": "스니치", "Spotter": "스포터",
@@ -118,12 +126,12 @@ class ArcRaidersKoAuditTests(unittest.TestCase):
             off, st = MAP_OFFICIAL[m["name"]]
             self.assertEqual(m["ko_official"], off, m["name"])
             self.assertEqual(m["ko_status"], st, m["name"])
-            self.assertIn(hub_map_ko[m["name"]], (m["ko"], m["ko_official"]), "허브 maps[].ko 는 기존값 또는 202-A 공식명과 일치해야 한다")
-        # 불일치 5건 · 일치 2건
-        self.assertEqual(sum(1 for m in maps if m["ko_status"] == "conflict_hub_legacy"), 5)
-        conflict = {m["name"]: (m["ko"], m["ko_official"]) for m in maps if m["ko_status"] == "conflict_hub_legacy"}
-        self.assertEqual(conflict["Buried City"], ("묻힌 도시", "파묻힌 도시"))
-        self.assertEqual(conflict["Pendola Pass"], ("펜돌라 패스", "펜돌라 고개"))
+            self.assertEqual(m["ko"], off, f"217-A 이후 maps[].ko 는 공식명이어야 한다: {m['name']}")
+            self.assertEqual(hub_map_ko[m["name"]], off, "허브 maps[].ko 도 202-A 공식명과 일치해야 한다")
+        # 218-A: 공식명 동기화 완료 — 불일치 0건, 구 한글맵명은 ko_audit.resolved[].from 에 보존
+        self.assertEqual(sum(1 for m in maps if m["ko_status"] == "conflict_hub_legacy"), 0)
+        resolved = {r["name"]: (r["from"], r["to"]) for r in self.v2["ko_audit"]["resolved"] if r.get("field") == "maps[].ko"}
+        self.assertEqual(resolved, MAP_LEGACY_KO)
 
     def test_arc_enemies_26_ko(self):
         arc = self.v2["arc_enemies"]
@@ -146,13 +154,17 @@ class ArcRaidersKoAuditTests(unittest.TestCase):
         self.assertEqual(c["shields"]["confirmed"], 3)
         self.assertEqual(c["augments"]["confirmed"], 10)
         self.assertEqual(c["parts"]["confirmed"], 10)
-        self.assertEqual(c["maps"], {"total": 7, "confirmed": 2, "corrected": 5, "unverified": 0})
+        # 218-A: 217-A(PR #379)의 maps[].ko 공식명 7/7 동기화 반영 — confirmed 7 / corrected 0 / hub_mismatch []
+        self.assertEqual(c["maps"], {"total": 7, "confirmed": 7, "corrected": 0, "unverified": 0})
         self.assertEqual(c["arc_enemies"]["confirmed"], 26)
-        self.assertEqual(len(audit["hub_mismatch"]), 5)
+        self.assertEqual(audit["hub_mismatch"], [])
         # 기존 unverified 4건(좌표·POI·스킬·Dolabra range)은 그대로
         self.assertEqual(len(self.v2["unverified"]), 4)
-        # 허브가 아직 안 고쳐졌다는 사실을 숨기지 않는다
-        self.assertEqual(sum(1 for m in self.v2["maps"] if m["ko"] != m["ko_official"]), 5)
+        # 데이터 maps[].ko 는 공식명 7/7 — 구값 불일치 0건
+        self.assertEqual(sum(1 for m in self.v2["maps"] if m["ko"] != m["ko_official"]), 0)
+        # 구 한글맵명 5건은 resolved(from→to)로 보존 — 218-A 통합검색 alias 근거
+        self.assertEqual(len(audit["resolved"]), 5)
+        self.assertEqual({r["from"] for r in audit["resolved"]}, {"묻힌 도시", "스페이스포트", "푸른 관문", "리븐 타이즈", "펜돌라 패스"})
 
     def test_audit_doc_has_evidence_and_scope(self):
         self.assertTrue(DOC.is_file())

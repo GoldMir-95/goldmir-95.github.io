@@ -172,9 +172,11 @@ const EXPECTED_OK = {
 };
 function smap(loaded) { return Object.fromEntries(loaded.sources.map((s) => [s.key, s])); }
 // 212-A(PR #373): tft-items 소스가 추가된 9소스 코드에서는 lol-duos · tft-items 둘 다 정직한 missing(7 ok)
+// 218-A: ARC Raiders 82항목(arc-raiders) 소스 추가 → 10소스 · lol-duos · tft-items · arc-raiders 정직한 missing(7 ok)
 const HAS_TFT_ITEMS = __HAS_TFT_ITEMS__;
-const EXPECTED_SOURCES = HAS_TFT_ITEMS ? 9 : 8;
-const EXPECTED_MISSING = HAS_TFT_ITEMS ? ["lol-duos", "tft-items"] : ["lol-duos"];
+const HAS_ARC_RAIDERS = __HAS_ARC_RAIDERS__;
+const EXPECTED_SOURCES = (HAS_TFT_ITEMS ? 9 : 8) + (HAS_ARC_RAIDERS ? 1 : 0);
+const EXPECTED_MISSING = ["lol-duos"].concat(HAS_TFT_ITEMS ? ["tft-items"] : [], HAS_ARC_RAIDERS ? ["arc-raiders"] : []);
 function assertSevenOk(label, loaded) {
   const m = smap(loaded);
   ok(label + " sources " + EXPECTED_SOURCES, loaded.sources.length === EXPECTED_SOURCES, loaded.sources.length);
@@ -274,7 +276,7 @@ u.resetUnifiedSearchCacheForTests();
 loaded = await u.getUnifiedSearchIndex();
 const bm = smap(loaded);
 ok("E broken tools status invalid", bm["tools"].status === "invalid" && bm["tools"].count === 0, bm["tools"]);
-ok("E broken 나머지 6 ok + duos" + (HAS_TFT_ITEMS ? "/tft-items" : "") + " missing", loaded.sources.filter((s) => s.status === "ok").length === 6 && bm["lol-duos"].status === "missing" && (!HAS_TFT_ITEMS || bm["tft-items"].status === "missing"), loaded.sources.map((s) => `${s.key}:${s.status}`));
+ok("E broken 나머지 6 ok + duos" + (HAS_TFT_ITEMS ? "/tft-items" : "") + (HAS_ARC_RAIDERS ? "/arc-raiders" : "") + " missing", loaded.sources.filter((s) => s.status === "ok").length === 6 && bm["lol-duos"].status === "missing" && (!HAS_TFT_ITEMS || bm["tft-items"].status === "missing") && (!HAS_ARC_RAIDERS || bm["arc-raiders"].status === "missing"), loaded.sources.map((s) => `${s.key}:${s.status}`));
 ok("E broken item_count = 273 - tools(15) = 258", loaded.item_count === 258, loaded.item_count);
 
 // -------------------------------------------------------------------------- F) 온전한 data 디렉터리(회귀 없음)
@@ -342,6 +344,7 @@ class NodeRuntimeTests(unittest.TestCase):
             "async function chdir(dir) { process.chdir(dir); }\n"
             + ENGINE_HARNESS.replace('import { promises as fs } from "node:fs";\nimport path from "node:path";\n', "")
             .replace("__HAS_TFT_ITEMS__", "true" if '"tft-items"' in read(UNIFIED_TS) and '"tft/items.json"' in read(UNIFIED_TS) else "false")
+            .replace("__HAS_ARC_RAIDERS__", "true" if '"arc-raiders"' in read(UNIFIED_TS) and '"games/arc-raiders/loadout-compare-v2.json"' in read(UNIFIED_TS) else "false")
         )
         harness.write_text(body, encoding="utf-8")
         proc = subprocess.run(

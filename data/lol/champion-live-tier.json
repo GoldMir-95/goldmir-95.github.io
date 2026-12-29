@@ -13,6 +13,13 @@
     "checked_at": "2026-12-29",
     "note": "증바GG 티어 정의: OP·S = 자주 보이면서 확실히 셈, A = 평균 이상, B = 평균 승률, C = 평균 이하, D = 약함. 조건부 S = 특정 증강이 뜨면 S."
   },
+  "meta": {
+    "solo_games_source": "unavailable",
+    "solo_games_checked_at": "2026-12-29",
+    "solo_games_verified_fields": [],
+    "solo_games_note": "협곡 솔로 랭크(#tab-solo) 챔피언별 실측 판수(games)는 공개 원본에서 확인하지 못해 unavailable 로 기록한다(218-A). 이 파일의 원본은 증바GG(https://jeungba.gg/champions/) 증바람(아수라장) 라이브 티어표로, 티어표 페이지에는 챔피언별 판수가 없고(전체 약 810만 판만 표기) 개별 챔피언 페이지에만 '한국 서버 누적 N판'(패치 구분 없이 누적)이 있어 173개 페이지 일괄 수집이 불가하고, 정적 요청은 Cloudflare 챌린지로 막힌다. OP.GG·LOL.PS 등에서도 챔피언별 실측 games 원본을 확인하지 못했다. 추측 0건 — champions[] 에 games·low_sample 필드를 넣지 않으며, 표본 적음 배지는 듀오(duo-synergy.json 146쌍 low_sample)와 탑 실측 10명(표본 n)에만 쓴다.",
+    "solo_games_mode_note": "원본 증바GG 티어는 증바람(아수라장) 모드이며 협곡 솔로 랭크 통계가 아니다 — #tab-solo 의 실시간 티어 배지에만 opt-in 으로 쓰인다."
+  },
   "tier_legend": [
     "OP",
     "S",
