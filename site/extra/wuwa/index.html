@@ -371,6 +371,18 @@
     border-radius: var(--radius-sm); border: 1px solid rgba(79, 211, 224, .45); background: var(--gold-soft);
     color: var(--gold-2); font-size: 11.5px; font-weight: 800; white-space: nowrap; text-decoration: none; }
   .wu-redeem:hover { border-style: solid; color: var(--text); }
+  /* 220-B: 코드 가독성·높이 예약·390px 줄바꿈 (기존 토큰만) */
+  .wu-code-main span { font-size: 12px; color: var(--text-2); }
+  #code-active { min-height: 96px; }
+  .m1f-code-summary { min-height: 26px; }
+  .wu-code:focus-visible, .wu-redeem:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  @media (max-width: 430px) {
+    #code-active { min-height: 118px; }
+    .wu-code-row { flex-wrap: wrap; }
+    .wu-code-row .wu-code { flex: 1 1 100%; }
+    .wu-redeem { flex: 1 1 100%; min-height: 44px; }
+    #panel-codes .wu-btn.sm { min-height: 44px; }
+  }
 
   /* ------------------------------------------------------------------- 표 */
   .wu-table-wrap { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--line); }
@@ -1217,8 +1229,8 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
               <label>1회 비용(별의 소리)<input id="pity-cost" type="number" min="1" inputmode="numeric" value="160" oninput="calcPity219()"></label>
               <label>천장 횟수<input id="pity-cap" type="number" min="1" inputmode="numeric" value="80" oninput="calcPity219()"></label>
             </div>
-            <p class="wu-note" id="pity-out" role="status" aria-live="polite"></p>
-            <style>.wu-pity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.wu-pity-grid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700}.wu-pity-grid input{min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line,#ddd);font-size:16px}@media(max-width:430px){.wu-pity-grid{grid-template-columns:1fr 1fr}}</style>
+            <p class="wu-note" id="pity-out" role="status" aria-live="polite">지금 뽑을 수 있는 횟수 0회 · 천장까지 80회 · 부족 80회 (별의 소리 12,800개 더 필요)</p>
+            <style>.wu-pity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.wu-pity-grid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700}.wu-pity-grid label{min-width:0}.wu-pity-grid input{width:100%;min-width:0;box-sizing:border-box;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-2,#ddd);background:var(--panel-2,#fff);color:var(--text,inherit);font-size:16px}#pity-out{min-height:2.6em}@media(max-width:430px){.wu-pity-grid{grid-template-columns:1fr 1fr}}</style>
           </div>
         </div>
         <div class="nx-card" data-099b-sec="guide">
@@ -2959,12 +2971,22 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       ' data-hub-redeem="1" data-redeem-game="wuwa" data-redeem-code="' + esc(code) + '" data-redeem-auto="' + (auto ? "1" : "0") + '"' +
       ' title="' + esc(title) + '" onclick="copyCode(\'' + code + '\')">' + esc(label) + '</a>';
   }
+  /* 220-B: 마감 D-day — until 데이터가 있을 때만 계산(없으면 미공지 표기, 날짜 날조 금지) */
+  function codeDeadline220(c) {
+    if (!c.until) return "";
+    var m = String(c.until).match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return "";
+    var kst = new Date(Date.now() + 9 * 3600000);
+    var days = (Date.UTC(+m[1], +m[2] - 1, +m[3]) -
+      Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate())) / 86400000; /* KST 날짜 차이 */
+    return "<span>마감 " + esc(c.until) + " · " + (days > 0 ? "D-" + days : days === 0 ? "오늘 마감" : "만료") + "</span>";
+  }
   function renderCodes() {
     var act = CODES_ACTIVE.map(function (c) {
       return '<div class="wu-code-row">' +
         '<button type="button" class="wu-code" id="code-' + esc(c.code) + '" onclick="copyCode(\'' + c.code + '\')" aria-label="' + esc(c.code) + ' 복사">' +
         '<span class="wu-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.reward) + "</span>" +
-        (c.note ? "<span>" + esc(c.note) + "</span>" : "") + "</span>" +
+        (c.note ? "<span>" + esc(c.note) + "</span>" : "") + codeDeadline220(c) + "</span>" +
         '<span class="wu-code-badge">활성 · 복사</span></button>' + hubRedeemLink(c.code) + '</div>';
     }).join("");
     document.getElementById("code-active").innerHTML = act ||
@@ -2979,7 +3001,9 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     document.getElementById("tabcount-codes").textContent = String(CODES_ACTIVE.length);
     var sum = document.getElementById("code-summary");
     if (sum) sum.innerHTML = "<span>활성 <b>" + CODES_ACTIVE.length + "개</b></span>" +
-      "<span>확인일 <b>2026-12-21</b></span><span>만료 <b>" + CODES_EXPIRED.length + "개</b> (아래 접힘)</span>";
+      "<span>확인일 <b>2026-12-21</b></span><span>마감 <b>" +
+      (CODES_ACTIVE.some(function (c) { return c.until; }) ? "코드별 표기" : "미공지 · 상시") +
+      "</b></span><span>만료 <b>" + CODES_EXPIRED.length + "개</b> (아래 접힘)</span>";
     var esum = document.getElementById("code-expired-summary");
     if (esum) esum.textContent = "만료된 코드 " + CODES_EXPIRED.length + "개 (참고 · 눌러서 펼치기)";
   }

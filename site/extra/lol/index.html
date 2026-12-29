@@ -148,7 +148,6 @@
   .best { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line-2); background: linear-gradient(100deg, var(--gold-soft), transparent 70%); }
   .best .rank { font-size: 11.5px; font-weight: 800; letter-spacing: .1em; color: var(--gold); }
   .best strong { font-size: 17px; font-weight: 800; color: var(--gold-2); }
-  .best .score { margin-left: auto; text-align: right; }
   .best .score b { display: block; font-size: 22px; font-weight: 800; color: var(--gold-2); font-variant-numeric: tabular-nums; line-height: 1; }
   .best .score span { font-size: 11.5px; color: var(--text-3); }
   .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 14px; }
@@ -865,7 +864,7 @@
   .rd-stats div{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12.5px}
   .rd-stats b{display:block;font-size:15px}
   @media(max-width:1000px){.roster-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-  @media(max-width:560px){.roster-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px}.roster-card img{width:48px;height:48px}}
+  @media(max-width:560px){.roster-card img{width:48px;height:48px}}
 
   /* ===== 065-B 챔피언 탐색: 칩 카운트·정렬 칩·카드 점수/1순위 증강·도감 정렬 (통계 사이트식) ===== */
   .chip small { margin-left: 4px; font-size: 11.5px; font-weight: 800; color: var(--text-3); font-variant-numeric: tabular-nums; }
@@ -1635,7 +1634,6 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
        챔피언 선택을 비교기 앞으로 스왑. flex order만 바꿔 DOM·CLS 무변화.
        데스크톱 140-B 비교기 우선(order:1)은 그대로. */
     #view-mayhem>.champ-pick{order:1}
-    #view-mayhem>.cmp-card{order:3}
     #view-mayhem>.nx099b-subtabs{margin-bottom:8px}
   }
   /* 147-B(B-3) /lol/ @390 CLS: JS 렌더 전 빈 그리드가 아래 카드를 밀어내는
