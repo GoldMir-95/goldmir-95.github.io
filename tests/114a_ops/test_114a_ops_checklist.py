@@ -37,7 +37,8 @@ DEPLOY_PATH = ROOT / ".github/workflows/deploy-pages.yml"
 DIST = ROOT / "dist"
 
 BASELINE = "4a7389f62a09511ebd1393aa850c6cc98f063689"
-ORIGIN = "https://goldmir-95.github.io"
+# 211-A: 도메인 하드코딩 폐기 — config.json site_origin 에서 파생(구 도메인·tierq.pages.dev 모두 대응).
+ORIGIN = str(json.loads(CFG_PATH.read_text(encoding="utf-8")).get("site_origin") or "https://goldmir-95.github.io").rstrip("/")
 LANGS = ["ko", "en", "zh-hant"]
 
 PR_HEADS = {
@@ -196,6 +197,7 @@ def test_config_required_keys_and_default_state():
     cfg = _cfg()
     assert cfg["site_name"] == "TIERQ"
     assert cfg["site_origin"] == ORIGIN
+    assert re.fullmatch(r"https://[a-z0-9.-]+", cfg["site_origin"]), cfg["site_origin"]
     assert not cfg["site_origin"].endswith("/")
     assert cfg["base_path"] == ""
     assert cfg["default_language"] == "en"
@@ -219,8 +221,10 @@ def test_config_required_keys_and_default_state():
 
     vf = cfg["verification"]
     assert {"google", "naver", "bing", "google_html_file"} <= set(vf)
-    # 소유확인 값은 저장소에 쓰지 않는다(빈 값이면 메타 미출력)
-    assert vf["google"] == "" and vf["naver"] == "" and vf["bing"] == ""
+    # 211-A: 소유확인 값은 config 동적 파생 — google·bing 은 빈값 유지, naver 는 빈값 또는 hex 토큰 허용.
+    #        (빈 값이면 메타 미출력, 값이 있으면 그 값 그대로만 출력)
+    assert vf["google"] == "" and vf["bing"] == ""
+    assert vf["naver"] == "" or re.fullmatch(r"[0-9a-f]{16,64}", str(vf["naver"]).strip())
     assert re.fullmatch(r"[a-z0-9]+", vf["google_html_file"])
     assert vf["google_html_file"] == "googlee88fcb860325bbc7"
 
@@ -335,8 +339,8 @@ def test_robots_txt():
     assert "Allow: /" in lines
     disallow = [line.strip() for line in lines if line.strip().lower().startswith("disallow")]
     assert disallow in ([], ["Disallow: /api/"])  # 120-C 병합 전/후 모두 허용
-    assert "Sitemap: https://goldmir-95.github.io/sitemap.xml" in lines
     cfg = _cfg()
+    assert f"Sitemap: {ORIGIN}/sitemap.xml" in lines
     disallow_block = "Disallow: /api/\n" if disallow else ""
     expected = f"User-agent: *\nAllow: /\n{disallow_block}\nSitemap: {cfg['site_origin']}{cfg['base_path']}/sitemap.xml\n"
     assert text == expected
@@ -406,6 +410,10 @@ def test_html_canonical_robots_ga4_verification():
     _need_dist()
     htmls = _html_files()
     assert len(htmls) == 162
+    # 211-A: 소유확인 메타는 config.verification 값에서 파생 — 빈 값 이름은 0건, 설정 토큰은 그 값 그대로만 허용.
+    vf = _cfg().get("verification") or {}
+    meta_names = {"google": "google-site-verification", "naver": "naver-site-verification", "bing": "msvalidate.01"}
+    expected_meta = {k: str(vf.get(k) or "").strip() for k in meta_names}
     noindex = set()
     for h in htmls:
         rel = h.relative_to(DIST).as_posix()
@@ -426,10 +434,17 @@ def test_html_canonical_robots_ga4_verification():
             assert m.group(1).startswith("index,follow"), rel
         # 로컬 기본 빌드(analytics.enabled=false): GA4 스니펫 0
         assert "googletagmanager" not in t and "gtag(" not in t, rel
-        # 저장소 기본값: 소유확인 메타 0 (빈 값 → 태그 미출력)
-        assert not re.search(
-            r'<meta name="(?:google-site-verification|naver-site-verification|msvalidate\.01)"', t
-        ), rel
+        # config.verification 파생: 빈 값이면 태그 0건, 값이 있으면 그 값 그대로의 메타만.
+        for key, name in meta_names.items():
+            found = re.findall(rf'<meta name="{re.escape(name)}" content="([^"]*)"', t)
+            if not expected_meta[key]:
+                assert not found, f"{rel}: {name} 이 빈 설정인데 출력됨"
+            else:
+                assert all(v == expected_meta[key] for v in found), f"{rel}: {name} 값 불일치"
+    for key, name in meta_names.items():
+        if expected_meta[key]:
+            assert any(f'name="{name}" content="{expected_meta[key]}"' in h.read_text(encoding="utf-8") for h in htmls), \
+                f"{name} 설정 토큰이 dist 어디에도 없음"
     assert noindex == NOINDEX_EXPECTED
     # Google 소유확인 HTML 파일
     gf = DIST / "googlee88fcb860325bbc7.html"

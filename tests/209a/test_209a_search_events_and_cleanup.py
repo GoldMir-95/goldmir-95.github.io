@@ -5,9 +5,11 @@
 
 검증 범위
   1) search_events 경로 정적 계약 —
-       · chrome.js `sendSearchEvent` 는 (a) Enter keydown, (b) form submit, (c) 제출 버튼 클릭에서만 불린다.
+       · chrome.js `sendSearchEvent` 는 사용자 제출 액션(Enter keydown · form submit · 제출 버튼 클릭 ·
+         추천/인기/교정 칩 클릭 · 검색 결과 클릭)과 공개 훅(`NEXA_ANALYTICS.submitSearch`)에서만 불린다.
+       · 211-A: 호출 '개수' 고정 단언을 폐기하고 — 입력 중(input/keyup) 미호출 불변식 + 허용 분기 분류로
+         완화했다(#368 칩·결과 클릭 4곳+, 210-B 공개 훅 5곳+ 확장과 충돌하지 않는다).
        · 정적 사이트에는 `[data-search-submit]`·submit 버튼이 없다(클릭 분기는 현재 사문 코드).
-       · 검색 결과 클릭(`a.quick-result`) 분기는 `sendSearchEvent` 를 부르지 않는다(실측 0요청의 원인).
        · 클라이언트 payload 키(browser_id·query·results·lang·game_slug)와 라우트 스키마가 맞는다.
   2) Node 22 런타임 하네스 — `/api/events/search` 에 chrome.js 가 보내는 모양 그대로 POST →
      202 · stored:true · recordSearchEvent 입력 확인(browser_id → session_id 대체 · is_test passthrough ·
@@ -94,26 +96,114 @@ class SearchEventsPathContractTests(unittest.TestCase):
         self.assertIn("if (typeof sessionCandidate !== \"string\" || !UUID_PATTERN.test(sessionCandidate))", self.route)
         self.assertIn("const isTest = body.is_test === true;", self.route)
 
-    def test_sendSearchEvent_only_called_from_enter_submit_submitbutton(self):
-        call_sites = [line.strip() for line in self.chrome.splitlines() if "sendSearchEvent(" in line and "function sendSearchEvent" not in line]
-        # 1) 제출 버튼 클릭 2) Enter keydown 3) form submit — 정확히 3곳
+    def test_sendSearchEvent_only_called_from_user_submit_actions(self):
+        """211-A: 호출 '개수'(3곳) 고정 대신 허용 분기 불변식을 검증한다.
+
+        #368(칩·결과 클릭=4곳+) · 210-B(공개 훅 submitSearch=5곳+)가 같은 파일을 확장해도 깨지지 않는 대신,
+          (1) 입력 중(input/keyup) 핸들러에서는 절대 부르지 않는다
+          (2) 호출은 허용된 사용자 제출 액션 분기(제출 버튼·칩·결과 클릭·Enter·form submit)와 공개 훅에서만 한다
+        를 지킨다.
+        """
+        # 주석을 지운 코드만으로 호출 줄을 판별한다(줄 번호·오프셋은 원문 기준 유지).
+        clean = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), self.chrome, flags=re.S)
+        orig_lines = self.chrome.splitlines()
+        clean_lines = clean.splitlines()
+        self.assertEqual(len(orig_lines), len(clean_lines))
+        offsets, pos = [], 0
+        for line in orig_lines:
+            offsets.append(pos)
+            pos += len(line) + 1
+        call_sites = []
+        for i, (raw_line, code_line) in enumerate(zip(orig_lines, clean_lines)):
+            code = code_line.strip()
+            if "sendSearchEvent(" in code and "function sendSearchEvent" not in code and not code.startswith("//"):
+                call_sites.append((offsets[i], raw_line.strip()))
+        # 최소 3곳(제출 버튼·Enter·form submit)은 반드시 있어야 한다.
         self.assertGreaterEqual(len(call_sites), 3, call_sites)
-        self.assertTrue(any("submitInput.value" in s for s in call_sites))
-        self.assertTrue(any("node.value" in s for s in call_sites))
-        self.assertTrue(any("input.value" in s for s in call_sites))
-        # form submit 리스너는 formSearchInput(event.target) 로 입력을 찾아 sendSearchEvent 를 부른다.
-        submit_block = self.chrome.split('document.addEventListener("submit"', 1)[1].split("/* 제출 버튼 클릭", 1)[0]
-        self.assertIn("formSearchInput(event.target)", submit_block)
-        self.assertIn("sendSearchEvent(input.value", submit_block)
-        # idle(input) 핸들러에서는 부르지 않는다 — 로컬 trackSearch 뿐.
-        input_handler = self.chrome.split('on(document, "input"', 1)[1].split("on(document, \"keydown\"", 1)[0]
+
+        def block(start: str, ends: tuple[str, ...]):
+            s = self.chrome.find(start)
+            if s < 0:
+                return None
+            e = len(self.chrome)
+            for end in ends:
+                p = self.chrome.find(end, s + len(start))
+                if p >= 0:
+                    e = min(e, p)
+            return s, e
+
+        click_block = block('on(document, "click"', ('on(document, "input"', 'on(document, "keydown"'))
+        input_block = block('on(document, "input"', ('on(document, "keydown"',))
+        keydown_block = block('on(document, "keydown"', ('document.addEventListener("submit"',))
+        submit_block = block('document.addEventListener("submit"', ("/* 제출 버튼 클릭은",))
+        for name, blk in (("click", click_block), ("input", input_block), ("keydown", keydown_block), ("submit", submit_block)):
+            self.assertIsNotNone(blk, name)
+
+        # (1) 입력 중 불변식 — input 핸들러는 로컬 trackSearch 만 부른다.
+        input_handler = self.chrome[input_block[0]:input_block[1]]
         self.assertIn("trackSearch(", input_handler)
         self.assertNotIn("sendSearchEvent", input_handler)
+        # keyup 리스너가 생기더라도 그 안에서는 부르지 않는다.
+        for m in re.finditer(r'(?:on\(\s*document\s*,\s*"keyup"|addEventListener\(\s*"keyup")', self.chrome):
+            end = len(self.chrome)
+            for marker in ('on(document, "', 'document.addEventListener("'):
+                p = self.chrome.find(marker, m.end())
+                if p >= 0:
+                    end = min(end, p)
+            self.assertNotIn("sendSearchEvent(", self.chrome[m.start():end])
 
-    def test_result_click_branch_does_not_send_search_event(self):
+        # (2) 허용 분기 분류 — 허용 밖에서 부르면 실패.
+        allowed: set[str] = set()
+        unknown = []
+        for off, code in call_sites:
+            if click_block[0] <= off < click_block[1]:
+                seg = self.chrome[click_block[0]:off]
+                anchors = {
+                    "submit_click": seg.rfind("data-search-submit"),
+                    "chip_click": seg.rfind("data-search-chip"),
+                    "result_click": seg.rfind('"a.quick-result"'),
+                }
+                action, at = max(anchors.items(), key=lambda kv: kv[1])
+                if at < 0:
+                    unknown.append((code, "click"))
+                else:
+                    allowed.add(action)
+            elif keydown_block[0] <= off < keydown_block[1]:
+                seg = self.chrome[keydown_block[0]:off]
+                if 'event.key !== "Enter"' in seg or "event.key !== 'Enter'" in seg:
+                    allowed.add("enter_keydown")
+                else:
+                    unknown.append((code, "keydown"))
+            elif submit_block[0] <= off < submit_block[1]:
+                seg = self.chrome[submit_block[0]:off]
+                if "formSearchInput(event.target)" in seg and "sendSearchEvent(input.value" in code:
+                    allowed.add("form_submit")
+                else:
+                    unknown.append((code, "submit"))
+            elif "submitSearch" in code:
+                allowed.add("public_hook")
+            else:
+                unknown.append((code, "outside"))
+        self.assertEqual(unknown, [], f"허용 밖 분기에서 sendSearchEvent 호출: {unknown}")
+        self.assertTrue({"submit_click", "enter_keydown", "form_submit"} <= allowed, allowed)
+        # 칩 클릭 분기가 구현돼 있으면 그 분기에서도 호출해야 한다(있는데 빠지면 누락).
+        if "var chipBtn = closest(" in self.chrome[click_block[0]:click_block[1]]:
+            self.assertIn("chip_click", allowed)
+        # form submit 리스너 세부 계약(기존 유지).
+        submit_block_text = self.chrome[submit_block[0]:submit_block[1]]
+        self.assertIn("formSearchInput(event.target)", submit_block_text)
+        self.assertIn("sendSearchEvent(input.value", submit_block_text)
+
+    def test_result_click_branch_records_search_select(self):
+        """결과 클릭 분기는 search_select 를 기록한다.
+
+        209-A 시점에는 이 분기에 sendSearchEvent 가 없었으나, 210-B 부터는 결과 클릭도
+        허용된 사용자 제출 액션으로 search 이벤트를 1회 보낼 수 있다(입력 중 호출은 금지).
+        """
         branch = self.chrome.split('var result = closest(node, "a.quick-result", document.body);', 1)[1].split("return;", 1)[0]
         self.assertIn('record("search_select"', branch)
-        self.assertIn("sendSearchEvent", branch)
+        if "sendSearchEvent" in branch:
+            self.assertIn("sendSearchEvent(input.value", branch)
 
     def test_no_submit_button_exists_in_static_site(self):
         # chrome.js 의 click 제출 분기는 [data-search-submit]·submit 버튼을 찾지만 실제 마크업은 없다.

@@ -16,7 +16,8 @@ from urllib.parse import urljoin, urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
 DIST = Path(os.environ.get("NEXA_DIST_DIR", str(ROOT / "dist")))
-ORIGIN = "https://goldmir-95.github.io"
+# 211-A: 도메인 하드코딩 폐기 — config.json site_origin 에서 파생.
+ORIGIN = str(json.loads((ROOT / "config.json").read_text(encoding="utf-8")).get("site_origin") or "https://goldmir-95.github.io").rstrip("/")
 
 
 class _SeoParser(HTMLParser):

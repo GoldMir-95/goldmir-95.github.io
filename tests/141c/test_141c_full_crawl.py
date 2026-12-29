@@ -15,7 +15,8 @@ from urllib.parse import urljoin, urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
 DIST = Path(os.environ.get("NEXA_DIST_DIR", str(ROOT / "dist")))
-ORIGIN = "https://goldmir-95.github.io"
+# 211-A: 도메인 하드코딩 폐기 — config.json site_origin 에서 파생.
+ORIGIN = str(json.loads((ROOT / "config.json").read_text(encoding="utf-8")).get("site_origin") or "https://goldmir-95.github.io").rstrip("/")
 
 
 class _CrawlParser(HTMLParser):
@@ -183,7 +184,9 @@ class Test141cFullCrawl(unittest.TestCase):
                         return [...document.querySelectorAll('img')].filter(img => {
                             const r = img.getBoundingClientRect();
                             const isLocal = img.src.startsWith(location.origin) || img.src.startsWith('data:');
-                            return isLocal && r.width > 0 && r.height > 0 && (!img.complete || img.naturalWidth === 0);
+                            /* 211-A: naturalWidth===0 만이 실제 깨진 이미지. loading=lazy 로 아직 load 이벤트가
+                               안 끝난 이미지는 complete=false 여도 naturalWidth>0 인 경우가 있어 오탐이 난다. */
+                            return isLocal && r.width > 0 && r.height > 0 && img.naturalWidth === 0;
                         }).map(i => i.getAttribute('src'));
                     }""")
                     self.assertEqual(broken_local, [], f"Broken local visible imgs on {u}: {broken_local[:10]}")

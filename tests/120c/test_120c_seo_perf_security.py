@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests"))
 from dist_guard import dist_state  # noqa: E402
 DIST = ROOT / "dist"
-ORIGIN = "https://goldmir-95.github.io"
+# 211-A: 도메인 하드코딩 폐기 — config.json site_origin 에서 파생.
+ORIGIN = str(json.loads((ROOT / "config.json").read_text(encoding="utf-8")).get("site_origin") or "https://goldmir-95.github.io").rstrip("/")
 
 
 class Test120cSeoPerfSecurity(unittest.TestCase):
@@ -22,7 +23,7 @@ class Test120cSeoPerfSecurity(unittest.TestCase):
     def test_robots_disallows_api_and_declares_sitemap(self) -> None:
         txt = (DIST / "robots.txt").read_text(encoding="utf-8")
         self.assertRegex(txt, r"(?im)^Disallow:\s*/api/\s*$")
-        self.assertRegex(txt, r"(?im)^Sitemap:\s*https://goldmir-95\.github\.io/sitemap\.xml\s*$")
+        self.assertRegex(txt, rf"(?im)^Sitemap:\s*{re.escape(ORIGIN)}/sitemap\.xml\s*$")
 
     def test_sitemap_published_only_unique_origin(self) -> None:
         root = ET.fromstring((DIST / "sitemap.xml").read_text(encoding="utf-8"))
