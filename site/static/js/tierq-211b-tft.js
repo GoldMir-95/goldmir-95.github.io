@@ -342,11 +342,12 @@
   }
   function decodeOwnedHash(hash, components) {
     var h = String(hash || "");
-    if (h.indexOf(HASH_PREFIX) !== 0) return null;
+    var legacy = /[&#]inv=([a-z0-9.]+)/.exec(h);
+    if (h.indexOf(HASH_PREFIX) !== 0 && !legacy) return null;
     var known = {};
     (components || []).forEach(function (c) { known[c.k] = 1; });
     var owned = {};
-    h.slice(HASH_PREFIX.length).split(".").forEach(function (part) {
+    (legacy && h.indexOf(HASH_PREFIX) !== 0 ? legacy[1] : h.slice(HASH_PREFIX.length)).split(".").forEach(function (part) {
       var m = /^([a-z]+)(\d*)$/.exec(part);
       if (m && known[m[1]]) owned[m[1]] = m[2] ? parseInt(m[2], 10) : 1;
     });
@@ -466,7 +467,7 @@
 
     var patch = data.patch && data.patch.currentVersion ? String(data.patch.currentVersion) : "";
     var basis = (patch ? "패치 " + patch + " · " : "") +
-      "메타 덱 " + data.decks.length + "종 · 완성템 " + data.items.length + "종 기준";
+      "메타 덱 " + data.decks.length + "종 · 완성템 " + data.items.length + "종 기준 · 증강 티어 19.1 판단 · 잠정 표시는 확정 집계 전 값";
 
     root.innerHTML =
       '<div class="tq211-head">' +
