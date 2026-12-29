@@ -42,3 +42,11 @@ def test_arc_skills_slot_no_fetch():
     assert 'data-arc-skills-slot' in hub
     assert 'data-skills-src' in hub  # 설명 문구에만, 실제 fetch 없음
     assert "fetch(" not in hub.split('data-arc-skills-slot')[1].split('</section>')[0]
+
+def test_arc_skill_planner_q3():
+    hub = read('site/extra/arc-raiders/index.html')
+    assert 'data-skills-src="{{BASE}}/arc-raiders/skill-tree.json"' in hub
+    assert 'tierq:arc-skills:v1' in hub
+    assert '리셋 비용' in hub and 'coins_per_point' in hub
+    assert '#skills=' in hub
+    assert '맵별 추출 가이드' in hub
