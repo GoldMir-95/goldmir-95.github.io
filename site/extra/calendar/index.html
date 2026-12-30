@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="light" data-nxs-game="calendar">
+<html lang="ko" data-theme="light" data-nxs-game="calendar" class="cal-boot">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -658,7 +658,16 @@
 .ev .ev-copy:focus-visible{outline:2px solid var(--gold,#c9a227);outline-offset:2px}
 .cal-copy-note{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:700px){.ev-act{flex-wrap:wrap;gap:6px}}
+/* 229-D CLS: 첫 페인트의 스켈레톤(빈 #panel-list·'불러오는 중…' .of-today·빈 .of-dock·.nx-rail)이
+   JS 렌더로 자라며 #panel-list·.of-today·.cal-tools·.of-dock 이 밀리던 대형 시프트
+   (1280 0.611 · 390 0.812)를 없앤다. 첫 렌더가 끝나면 cal-boot 를 떼는 순간 최종 레이아웃을 그대로 그린다. */
+html.cal-boot .nx-layout, html.cal-boot .of-dock { visibility: hidden; }
+/* 헤더 D-day 칩('D—' → 'D-1' 등 더 긴 문구)이 넓어지며 .nx-utils 가 가로로 밀던 0.003~0.0002 시프트 제거 */
+html.cal-boot .nx-utils { visibility: hidden; }
 </style>
+<noscript><style>html.cal-boot .nx-layout,html.cal-boot .of-dock,html.cal-boot .nx-utils{visibility:visible!important}</style></noscript>
+<script>/* 229-D 안전망: 초기화 스크립트가 어떤 이유로 cal-boot 를 떼지 못해도 load 에서는 본문을 보여 준다. */
+window.addEventListener('load',function(){document.documentElement.classList.remove('cal-boot');});</script>
 </head>
 <body>
 
@@ -2589,6 +2598,8 @@
   if (hash === "tab-month") window.setTab("month", true);
   else if (hash === "tab-info") window.setTab("info", true);
   else window.setTab("list", true);
+  /* 229-D: 첫 렌더 완료 — 초기 숨김(cal-boot)을 풀어 최종 레이아웃을 바로 그린다. */
+  document.documentElement.classList.remove("cal-boot");
 
   /* 탭 간 실시간 동기화 — 다른 탭에서 보기 필터(nexa:cal:view:v1)를 바꾸면 새로고침 없이
      필터·일정 목록·수치를 바로 다시 그립니다. */

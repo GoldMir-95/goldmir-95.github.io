@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="light" data-nxs-game="maplestory">
+<html lang="ko" data-theme="light" data-nxs-game="maplestory" class="mp-boot">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -592,7 +592,19 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
   .bc-box{padding:7px 9px}
   .e70-copy{width:100%;margin-top:2px}
 }
+/* 229-D CLS: 첫 페인트의 빈 #job-filters·#job-count·#job-rows 가 JS 렌더로 채워지며
+   DIV.job-head 와 SECTION.prerender-summary 가 67px 밀리던 간헐 시프트(390 0.150103)를 없앤다.
+   첫 렌더 전에는 본문·레일을 그리지 않고, 렌더가 끝나면 mp-boot 를 떼어 최종 레이아웃을 그대로 그린다. */
+html.mp-boot #main, html.mp-boot .nx-rail { visibility: hidden; }
+/* 229-D: 스트립 KPI '–' → '15' 로 폭이 커지며 계열 KPI 들을 8~12px 밀던 시프트 제거(숫자 폭 2ch 예약) */
+#job-count-kpi { display: inline-block; min-width: 2ch; }
+/* 225-A(ARC)와 같은 잔여 스크롤 시프트 차단: nexa-chrome.css 의 .prerender-summary{content-visibility:auto;
+   contain-intrinsic-size:auto 320px} 가 화면 근처에서 실높이로 커지며 아래를 민다 → 처음부터 실높이로 렌더 */
+html[data-nxs-game="maplestory"] .prerender-summary { content-visibility: visible; contain-intrinsic-size: none; }
 </style>
+<noscript><style>html.mp-boot #main,html.mp-boot .nx-rail{visibility:visible!important}</style></noscript>
+<script>/* 229-D 안전망: 초기화 스크립트가 어떤 이유로 mp-boot 를 떼지 못해도 load 에서는 본문을 보여 준다. */
+window.addEventListener('load',function(){document.documentElement.classList.remove('mp-boot');});</script>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-202b-parity.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
 </head>
@@ -2338,6 +2350,8 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
   else if (hash.indexOf('tab-boss') === 0) setTab('boss', true);
   else if (hash.indexOf('tab-starforce') === 0) setTab('starforce', true);
   else setTab('jobs', true);
+  /* 229-D: 첫 렌더 완료 — 초기 숨김(mp-boot)을 풀어 최종 레이아웃을 바로 그린다. */
+  document.documentElement.classList.remove("mp-boot");
   /* 073-E: #job=<id> 딥링크로 들어오면 그 직업 상세를 바로 엽니다(없는 id는 무시) */
   var deepJob = jobIdFromHash(location.hash);
   if (deepJob) openJob(deepJob);
