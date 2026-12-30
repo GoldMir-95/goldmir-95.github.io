@@ -3633,6 +3633,16 @@
       "en": "Browse all guides",
       "zh-Hant": "瀏覽全部指南"
     },
+    "guides.anchor_copy": {
+      "ko": "'{title}' 섹션 링크 복사",
+      "en": "Copy link to section '{title}'",
+      "zh-Hant": "複製「{title}」章節連結"
+    },
+    "guides.anchor_copied": {
+      "ko": "링크 복사됨",
+      "en": "Link copied",
+      "zh-Hant": "連結已複製"
+    },
     "guides.tools": {
       "ko": "계산기로 바로 확인하기",
       "en": "Check it with a calculator",

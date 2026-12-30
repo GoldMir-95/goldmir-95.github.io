@@ -121,6 +121,14 @@
   }
   .co-search input::placeholder { color: var(--text-3); }
   .co-search input:focus { outline: none; border-color: var(--gold); }
+  /* night-0330: 보기 방식 세그먼트(추천·마감 임박·게임별) — 고정 정렬만 있던 공백 해소 */
+  .co-sort { display: flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); min-width: 0; }
+  .co-sort button { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 5px 6px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--text-2); font: inherit; font-size: 12.5px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+  .co-sort button[aria-pressed="true"] { background: var(--panel); color: var(--gold-2); border-color: var(--line-2); box-shadow: 0 2px 8px -4px rgba(0,0,0,.35); }
+  .co-sort button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .co-group-head { display: flex; align-items: baseline; gap: 7px; padding: 8px 2px 0; font-size: 13px; font-weight: 800; color: var(--text); }
+  .co-group-head small { font-size: 12px; font-weight: 700; color: var(--text-3); }
+  .co-group-head .co-group-unused { margin-left: auto; font-size: 12px; font-weight: 800; color: var(--gold-2); white-space: nowrap; }
 
   .co-meter { margin: 0; padding: 10px 14px 0; }
   .co-meter .nx-meter-bar { background: rgba(255, 255, 255, .07); }
@@ -960,6 +968,11 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
               <input id="co-q" type="search" placeholder="코드·보상 검색" aria-label="코드 검색" autocomplete="off">
             </div>
           </div>
+          <div class="co-sort" id="co-sort" role="group" aria-label="코드 정렬 방식">
+            <button type="button" data-sort="reco" aria-pressed="true" title="공식 확인·마감 임박 순으로 먼저 보여 줍니다">추천순</button>
+            <button type="button" data-sort="expiry" aria-pressed="false" title="상태와 무관하게 마감 시각이 가까운 코드부터 보여 줍니다(사용 완료는 아래)">마감 임박순</button>
+            <button type="button" data-sort="game" aria-pressed="false" title="게임별로 묶어 게임마다 마감 임박 순으로 보여 줍니다">게임별</button>
+          </div>
         </div>
         <div class="nx-cb">
           <ul class="co-list" id="co-list"></ul>
@@ -1322,12 +1335,13 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   }
 
   /* ------------------------------------------------------------ 상태 */
-  var state = { tab: "active", game: "all", q: "", used: {}, favsOnly: false, usedRev: 0, unusedOnly: false, lastOpenedId: "", pendingRedeem: null, reportedExpired: {}, reportedRev: 0 };
+  var state = { tab: "active", game: "all", q: "", used: {}, favsOnly: false, usedRev: 0, unusedOnly: false, sort: "reco", lastOpenedId: "", pendingRedeem: null, reportedExpired: {}, reportedRev: 0 };
   var LS_USED = CODE_DATA ? CODE_DATA.usedKey : "nexa:codes:used";
   var LS_THEME = "nexa:codes:theme";
   var LS_GAME = "nexa:codes:game";
   var LS_FAV_ON = "nexa:codes:fav";
   var LS_UNUSED_ONLY = "nexa:codes:unusedonly";
+  var LS_SORT = "nexa:codes:sort"; /* night-0330: 보기 방식만 저장(기존 키 형식 불변) */
   var LS_PENDING = "nexa:codes:pending";
   var LS_REPORTED_EXPIRED = "nexa:codes:reportedExpired";
   /* MY NEXA 즐겨찾기 저장 키 — 홈의 ‘내 게임’ 필터와 같은 값을 읽습니다. */
@@ -1603,6 +1617,59 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     return ORDER.indexOf(a.g) - ORDER.indexOf(b.g);
   }
 
+  /* night-0330: 보기 방식 — reco(기존 추천순 그대로)·expiry(순수 마감순)·game(게임별 묶음).
+     어느 방식에서도 사용 완료는 아래로 정리하고, 미검증 접힘 규칙은 그대로 둡니다. */
+  var SORT_MODES = ["reco", "expiry", "game"];
+  function normalizeSort(v) { return SORT_MODES.indexOf(v) > -1 ? v : "reco"; }
+  function sortByMode(a, b, now) {
+    var t = now || new Date();
+    if (state.sort === "reco") return sortActive(a, b, t);
+    var ua = isUsedId(a) ? 1 : 0, ub = isUsedId(b) ? 1 : 0;
+    if (state.sort === "game") {
+      var ga = ORDER.indexOf(a.g), gb = ORDER.indexOf(b.g);
+      if (ga !== gb) return ga - gb;
+      if (ua !== ub) return ua - ub;
+      return sortActive(a, b, t);
+    }
+    /* expiry: 상태 등급을 건너뛰고 마감 시각만으로 — 기한 미정은 sortTime이 뒤로 보냅니다. */
+    if (ua !== ub) return ua - ub;
+    var ta = CODE_DATA ? CODE_DATA.sortTime(a, t) : Infinity;
+    var tb = CODE_DATA ? CODE_DATA.sortTime(b, t) : Infinity;
+    if (ta !== tb) return ta < tb ? -1 : 1;
+    return sortActive(a, b, t);
+  }
+  function syncSortButtons() {
+    var box = document.getElementById("co-sort");
+    if (!box || !box.querySelectorAll) return;
+    Array.prototype.forEach.call(box.querySelectorAll("[data-sort]"), function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-sort") === state.sort ? "true" : "false");
+    });
+  }
+  function setSortMode(mode, persist) {
+    state.sort = normalizeSort(mode);
+    if (persist !== false) writeLS(LS_SORT, state.sort);
+    syncSortButtons();
+    renderActive(new Date());
+    return state.sort;
+  }
+  /* 게임별 모드에서만 게임 그룹 헤더(개수·미사용)를 카드 사이에 끼웁니다. */
+  function mainRowsHtml(rows, t) {
+    if (state.sort !== "game") return rows.map(function (c) { return codeRow(c, false, t); }).join("");
+    var out = "", cur = "";
+    rows.forEach(function (c) {
+      if (c.g !== cur) {
+        cur = c.g;
+        var group = rows.filter(function (x) { return x.g === cur; });
+        var unused = group.filter(function (x) { return !isUsedId(x); }).length;
+        out += '<li class="co-group-head" data-group="' + esc(cur) + '">' + esc(GAMES[cur].label) +
+          ' <small>' + group.length + '개</small>' +
+          (unused ? '<span class="co-group-unused">미사용 ' + unused + '</span>' : '') + '</li>';
+      }
+      out += codeRow(c, false, t);
+    });
+    return out;
+  }
+
   /* 077: 공식 교환 URL — ?code= 자동 입력을 지원하는 게임만 코드를 쿼리로 붙입니다.
      미지원 게임(명조·포켓몬)에는 가짜 쿼리를 절대 붙이지 않습니다. */
   function redeemHrefFor(g, code) {
@@ -1823,11 +1890,14 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     state.q = "";
     state.unusedOnly = false;
     state.favsOnly = false;
+    state.sort = "reco";
     var q = document.getElementById("co-q");
     if (q) q.value = "";
     writeLS(LS_GAME, "all");
     writeLS(LS_FAV_ON, "0");
     writeLS(LS_UNUSED_ONLY, "0");
+    writeLS(LS_SORT, state.sort);
+    syncSortButtons();
     var toggle = document.getElementById("co-unused-toggle");
     if (toggle) toggle.setAttribute("aria-pressed", "false");
     syncCodeUrl();
@@ -1848,12 +1918,12 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     var live = liveLists(t).active;
     var searched = live.filter(matchesQuery);
     var scoped = searched.filter(matchesGame);
-    var list = scoped.filter(matchesUnused).slice().sort(function (a, b) { return sortActive(a, b, t); });
+    var list = scoped.filter(matchesUnused).slice().sort(function (a, b) { return sortByMode(a, b, t); });
     var box = document.getElementById("co-list");
     /* 135-B: 미검증·만료 확인 중은 기본 접힘(검색 중에는 펼쳐 결과 노출), 만료는 만료 탭 details 기존 */
     var mainRows = list.filter(function (c) { var st = codeState(c, t); return st !== "unverified" && st !== "verifying_expiry"; });
     var foldRows = list.filter(function (c) { var st = codeState(c, t); return st === "unverified" || st === "verifying_expiry"; });
-    box.innerHTML = mainRows.map(function (c) { return codeRow(c, false, t); }).join("")
+    box.innerHTML = mainRowsHtml(mainRows, t)
       + (foldRows.length
         ? '<li class="co-fold"><details class="dead-group co-unverified-fold" data-component="UnverifiedCodesFold"' + (state.q ? ' open' : '') + '>'
           + '<summary>미검증 · 만료 확인 중 <small>' + foldRows.length + '개 · 공식 확인 전이라 접어 두었습니다</small></summary>'
@@ -2599,7 +2669,11 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     isReportedExpired: isReportedExpired,
     setReportedExpired: setReportedExpired,
     expiryIssueUrl: expiryIssueUrl,
-    resetFilters: resetCodeFilters
+    resetFilters: resetCodeFilters,
+    sortKey: LS_SORT,
+    getSort: function () { return state.sort; },
+    setSort: setSortMode,
+    sortByMode: sortByMode
   };
 
   /* ---------------------------------------------------------- 시작 */
@@ -2628,6 +2702,19 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
         renderActive(new Date());
       });
     }
+  }
+
+  state.sort = normalizeSort(readLS(LS_SORT));
+  syncSortButtons();
+  var sortBox = document.getElementById("co-sort");
+  if (sortBox && sortBox.addEventListener) {
+    sortBox.addEventListener("click", function (e) {
+      var node = e.target;
+      while (node && node !== sortBox && !(node.getAttribute && node.getAttribute("data-sort"))) node = node.parentNode;
+      if (!node || node === sortBox || !node.getAttribute) return;
+      var mode = node.getAttribute("data-sort");
+      if (mode && mode !== state.sort) setSortMode(mode);
+    });
   }
 
   /* Home scope applies to this visit only. Preserve saved filters on direct entry. */

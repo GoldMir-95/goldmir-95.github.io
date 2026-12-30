@@ -147,6 +147,20 @@
     backdrop-filter: blur(4px);
   }
   .my-star:hover { color: #fff; background: rgba(255, 143, 156, .28); }
+  /* 즐겨찾기 순서 바꾸기 — 앞쪽일수록 바로가기·게임 비서에서 먼저 나옵니다 */
+  .my-fav-order {
+    display: flex; align-items: center; gap: 4px;
+    padding: 0 7px 8px; margin-top: auto;
+  }
+  .my-fav-rank { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 800; color: var(--text-3); white-space: nowrap; }
+  .my-fav-move {
+    flex: none; min-width: 44px; min-height: 34px; padding: 4px 8px;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2);
+    color: var(--text-2); font-family: inherit; font-size: 12px; font-weight: 800; line-height: 1;
+  }
+  .my-fav-move:hover:not(:disabled) { color: var(--text); border-color: var(--line-2); }
+  .my-fav-move:disabled { opacity: .38; }
+  .my-fav-move:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
 
   .my-addrow { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
   .my-add {
@@ -1056,6 +1070,7 @@
         </div>
         <div class="nx-cb">
           <div class="my-favgrid" id="fav-grid"></div>
+          <p class="my-hint" id="fav-order-note" hidden>앞/뒤 버튼으로 순서를 바꾸면 내 게임 바로가기와 게임 비서 우선순위에 바로 반영돼요.</p>
           <p class="my-empty" id="fav-empty">즐겨찾기 없음 — 아래에서 ☆를 눌러 추가</p>
           <p class="nx-check-head" id="fav-add-head">게임 추가 · 제거 (14개 · 최대 12개)</p>
           <div class="my-addrow" id="fav-add"></div>
@@ -3510,12 +3525,25 @@
             '<span aria-hidden="true"></span>' +
           '</a>' +
           '<a class="my-game-name" href="' + esc(f.url || g.href) + '">' + esc(f.name) + '</a>' +
+          (state.favs.length > 1
+            ? '<div class="my-fav-order">' +
+              '<span class="my-fav-rank">' + (i + 1) + '순위</span>' +
+              '<button type="button" class="my-fav-move" data-fav-move="-1" data-fav-move-slug="' + esc(f.slug) + '"' +
+                (i === 0 ? ' disabled' : '') +
+                ' aria-label="' + esc(f.name) + ' 한 칸 앞으로" title="한 칸 앞으로">← 앞</button>' +
+              '<button type="button" class="my-fav-move" data-fav-move="1" data-fav-move-slug="' + esc(f.slug) + '"' +
+                (i === state.favs.length - 1 ? ' disabled' : '') +
+                ' aria-label="' + esc(f.name) + ' 한 칸 뒤로" title="한 칸 뒤로">뒤 →</button>' +
+              '</div>'
+            : '') +
         '</article>';
       }
       grid.innerHTML = html;
       grid.hidden = state.favs.length === 0;
     }
     if (empty) empty.hidden = state.favs.length > 0;
+    var orderNote = $("fav-order-note");
+    if (orderNote) orderNote.hidden = state.favs.length < 2;
     if (add) {
       var set = {};
       for (var s = 0; s < state.favs.length; s++) set[state.favs[s].slug] = true;
@@ -5743,6 +5771,49 @@
     if (focusFav === slug) restoreFocus('#fav-add [data-fav-toggle="' + cssAttrVal(slug) + '"]');
   }
 
+  /* 즐겨찾기 순서 바꾸기 — 저장 직전 최신 목록을 다시 읽어 유효 항목 둘의 자리만 맞바꿉니다.
+     옛 slug·중복 등 다른 저장 항목은 원형 그대로 두고, 키 형식(nexa:favs:v1)도 바꾸지 않습니다. */
+  function moveFav(slug, dir) {
+    if (!slug || !isKnownFavSlug(String(slug)) || (dir !== -1 && dir !== 1)) return false;
+    var st = readStored(LS.favs);
+    if (st.status === "read_error") { showToast(READ_FAIL_MSG); return false; }
+    if (st.status === "corrupt") { showToast("저장된 즐겨찾기 값을 읽을 수 없어 순서를 바꾸지 못했습니다."); return false; }
+    var next = [];
+    if (st.status === "ok" && Array.isArray(st.value)) next = st.value.slice(0);
+    else if (st.status === "ok") { backupCorrupt(LS.favs, st.raw); showToast("저장된 즐겨찾기 값을 읽을 수 없어 순서를 바꾸지 못했습니다."); return false; }
+    var validRawIdx = [], seen = {};
+    for (var i = 0; i < next.length; i++) {
+      var it = next[i];
+      if (!it || !it.slug) continue;
+      var s2 = String(it.slug);
+      if (!isKnownFavSlug(s2) || seen[s2]) continue;
+      seen[s2] = true;
+      validRawIdx.push(i);
+    }
+    var pos = -1;
+    for (var v = 0; v < validRawIdx.length; v++) {
+      if (String(next[validRawIdx[v]].slug) === slug) { pos = v; break; }
+    }
+    var target = pos + dir;
+    if (pos < 0 || target < 0 || target >= validRawIdx.length) return false;
+    var a = validRawIdx[pos], b = validRawIdx[target];
+    var tmp = next[a]; next[a] = next[b]; next[b] = tmp;
+    if (!writeJSON(LS.favs, next)) { renderFavs(); showToast(SAVE_FAIL_MSG); return false; }
+    state.favs = normalizeFavItems(next);
+    refreshFavViews(false);
+    renderOneFlowMy();
+    showToast(gameOf(slug).name + " — " + (target + 1) + "순위로 옮겼습니다.");
+    /* 다시 그려진 카드의 같은 버튼으로 포커스를 돌려 연속 이동·키보드 조작을 잇습니다.
+       끝에 닿아 버튼이 비활성화됐으면 반대쪽 버튼으로 옮깁니다. */
+    var sel = '#fav-grid [data-fav-move-slug="' + cssAttrVal(slug) + '"][data-fav-move="' + dir + '"]:not(:disabled)';
+    var btn = document.querySelector ? document.querySelector(sel) : null;
+    if (!btn && document.querySelector) {
+      btn = document.querySelector('#fav-grid [data-fav-move-slug="' + cssAttrVal(slug) + '"]:not(:disabled)');
+    }
+    if (btn && btn.focus) { try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); } }
+    return true;
+  }
+
   /* 실행 취소 — 전체 스냅샷으로 덮어쓰지 않고, 최신 저장값을 다시 읽어 그 항목 하나만 정확히 되돌립니다.
      그 사이 다른 탭·이후 조작으로 생긴 변경은 그대로 보존됩니다. */
   function undoFavChange(index) {
@@ -6340,6 +6411,8 @@
     if (node.hasAttribute("data-fav-undo-last")) { event.preventDefault(); undoLastFavChange(); return; }
     attr = node.getAttribute("data-fav-undo-index");
     if (attr !== null && attr !== undefined && attr !== "") { event.preventDefault(); undoFavChange(parseInt(attr, 10)); return; }
+    attr = node.getAttribute("data-fav-move-slug");
+    if (attr) { event.preventDefault(); moveFav(attr, parseInt(node.getAttribute("data-fav-move"), 10)); return; }
     attr = node.getAttribute("data-fav-toggle");
     if (attr) { event.preventDefault(); toggleFav(attr); return; }
     attr = node.getAttribute("data-fav-remove");
@@ -6520,7 +6593,9 @@
     syncKeys: SYNC_BACKUP_KEYS.slice(),
     syncExportPayload: syncExportPayload,
     syncParsePayload: syncParsePayload,
-    syncMergeValues: syncMergeValues
+    syncMergeValues: syncMergeValues,
+    moveFav: moveFav,
+    getFavs: function () { return state.favs.map(function (f) { return f.slug; }); }
   };
 
   window.setTab = function (name, skipHash) {

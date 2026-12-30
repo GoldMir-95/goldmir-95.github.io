@@ -5066,8 +5066,20 @@ class Site:
             f'<li><a href="#{esc(section["id"])}">{esc(multi(section.get("title"), lang, guide._label))}</a></li>'
             for section in guide.sections
         )
+
+        def section_anchor(section_id: str, title: str) -> str:
+            # night-0330: 긴 가이드 섹션 제목 옆 앵커 — 클릭 시 해당 섹션
+            # 링크 복사(app.js), JS 없으면 일반 #앵커 이동으로 동작.
+            label = tpl(self.P.get("guides.anchor_copy", lang), title=title)
+            copied = self.P.get("guides.anchor_copied", lang)
+            return (f'<a class="guide-anchor" href="#{esc(section_id)}" data-guide-anchor '
+                    f'data-copied-label="{esc(copied)}" aria-label="{esc(label)}" '
+                    f'title="{esc(label)}"><span aria-hidden="true">#</span></a>')
+
         body_sections = "".join(
-            f'<section class="guide-section" id="{esc(section["id"])}">\n  <h2>{esc(multi(section.get("title"), lang, guide._label))}</h2>\n'
+            f'<section class="guide-section" id="{esc(section["id"])}">\n'
+            f'  <h2>{esc(multi(section.get("title"), lang, guide._label))}'
+            f'{section_anchor(section["id"], multi(section.get("title"), lang, guide._label))}</h2>\n'
             f'  {render_blocks(section.get("blocks", []), lang, f"{guide._label} {section["id"]}")}\n</section>'
             for section in guide.sections
         )
@@ -5080,7 +5092,8 @@ class Site:
                 for item in guide.faq
             )
             faq = (f'<section class="guide-section guide-faq" id="faq">\n'
-                   f'  <h2>{esc(self.P.get("guides.faq", lang))}</h2>\n    {rows}\n</section>')
+                   f'  <h2>{esc(self.P.get("guides.faq", lang))}'
+                   f'{section_anchor("faq", self.P.get("guides.faq", lang))}</h2>\n    {rows}\n</section>')
 
         sources = "".join(
             f'<li><a class="src-link" href="{esc(source["url"])}" rel="noopener nofollow" target="_blank">'
