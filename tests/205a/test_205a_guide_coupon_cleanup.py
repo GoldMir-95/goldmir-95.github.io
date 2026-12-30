@@ -11,7 +11,7 @@
   4. 감사 스냅샷(data/codes/coupon-status-2026-12-28.json)·이전 체크리스트는 무수정 상태로 만료(dead)만 표기.
   5. data/codes/patch-205a-expire-10m1ntrnr-2027-01-01.diff(+ .md) 존재·sha256·`git apply --check` 통과·
      정확히 1줄 삭제 + 1줄 추가(ACTIVE 의 10M1NTRNR → EXPIRED s=dead, expireDate/ends/reward/src 유지).
-  6. 시뮬레이션(임시 사본 · SSOT 무수정):
+  6. 시뮬레이션(임시 사본 · SSOT 무수정 — 205-A 적용 전/후 어느 상태에서도 기준본을 역적용 복원해 동일 검증):
        - 현재 SSOT 그대로 2027-01-01 00:00 → error 2(R3 PJ2KEBRAYSRM + R3 10M1NTRNR · 활성 40/만료 37)
        - 205-A 만 적용 2027-01-01 00:00 → error 1(R3 PJ2KEBRAYSRM 만 남음 · 활성 39/만료 38)
        - 196-A 만 적용 2026-12-30 00:00 → error 0(활성 39/만료 38) · 2027-01-01 00:00 → error 1(R3 10M1NTRNR)
@@ -112,13 +112,27 @@ def _copy_ssot(root: Path) -> Path:
 
 
 def _copy_base_ssot(root: Path) -> Path:
-    """219-A: 현재 SSOT(196-A 적용본 eb063335)에서 196-A diff 를 역적용해 기준본(c02c8470)을 복원한다."""
+    """219-A: 현재 SSOT(196-A 적용본 eb063335)에서 196-A diff 를 역적용해 기준본(c02c8470)을 복원한다.
+    2027-01-01 이후 205-A 까지 적용된 상태(2f7f2d18)에서는 205-A 를 먼저 역적용한다 —
+    전환 적용 여부와 무관하게 같은 기준본에서 시뮬레이션한다."""
     dest = _copy_ssot(root)
     subprocess.run(["git", "init", "-q", "."], cwd=root, check=True)
+    if _sha_bytes(dest.read_bytes()) == PATCHED_BOTH_SHA:
+        res = subprocess.run(["git", "apply", "--reverse", str(DIFF_205A)], cwd=root,
+                             capture_output=True, text=True)
+        assert res.returncode == 0, res.stderr
+        assert _sha_bytes(dest.read_bytes()) == PATCHED_196_ONLY_SHA
     res = subprocess.run(["git", "apply", "--reverse", str(DIFF_196A)], cwd=root, capture_output=True, text=True)
     assert res.returncode == 0, res.stderr
     assert _sha_bytes(dest.read_bytes()) == BASE_SSOT_SHA
     return dest
+
+
+def _live_ssot_sha() -> str:
+    """현재 SSOT 는 196-A 적용본(205-A 전) 또는 양쪽 적용본(205-A 후) 중 하나여야 한다."""
+    sha = _sha_bytes(SSOT_JS.read_bytes())
+    assert sha in (PATCHED_196_ONLY_SHA, PATCHED_BOTH_SHA), sha
+    return sha
 
 
 def _errors(report: dict) -> list[dict]:
@@ -178,10 +192,16 @@ def test_patch_205a_exists_sha_and_clean_apply(tmp_path):
     diff_bytes = DIFF_205A.read_bytes()
     assert _sha_bytes(diff_bytes) == DIFF_205A_SHA
 
-    # 저장소의 현재 SSOT(무수정) 기준으로 apply --check (임시 사본에서)
+    # 205-A 적용 전 상태(196-A 적용본) 기준으로 apply --check (임시 사본에서).
+    # 이미 적용된 뒤라면 역적용으로 적용 전 상태를 복원한 뒤 같은 검사를 한다.
     target = tmp_path / "site" / "static" / "js"
     target.mkdir(parents=True)
     shutil.copyfile(SSOT_JS, target / "nexa-shared-data.js")
+    if _live_ssot_sha() == PATCHED_BOTH_SHA:
+        rev = subprocess.run(["git", "apply", "--reverse", str(DIFF_205A)], cwd=tmp_path,
+                             capture_output=True, text=True)
+        assert rev.returncode == 0, rev.stderr
+        assert _sha_bytes((target / "nexa-shared-data.js").read_bytes()) == PATCHED_196_ONLY_SHA
     chk = subprocess.run(["git", "apply", "--check", str(DIFF_205A)], cwd=tmp_path,
                          capture_output=True, text=True)
     assert chk.returncode == 0, chk.stderr
@@ -203,15 +223,21 @@ def test_patch_205a_exists_sha_and_clean_apply(tmp_path):
 # --------------------------------------------------------------------------- 6. 시뮬레이션
 def test_simulation_current_ssot_has_one_error_at_2027_01_01(tmp_path):
     """219-A: 현재 SSOT(196-A 적용본 eb063335) → 2027-01-01 00:00 error 1(R3 10M1NTRNR) · 39/38.
-    역적용 기준본(c02c8470) → error 2(R3 PJ2KEBRAYSRM + R3 10M1NTRNR) · 40/37."""
-    assert _sha_bytes(SSOT_JS.read_bytes()) == PATCHED_196_ONLY_SHA
+    역적용 기준본(c02c8470) → error 2(R3 PJ2KEBRAYSRM + R3 10M1NTRNR) · 40/37.
+    205-A 적용 후(2f7f2d18)에는 같은 시각 error 0 · 38/39 여야 한다(날짜 경계 양쪽 상태 모두 검증)."""
+    live_sha = _live_ssot_sha()
     r = _audit(None, "2027-01-01 00:00")
     report = json.loads(r.stdout)
     errs = _errors(report)
-    assert report["summary"]["errors"] == 1, [f["message"] for f in errs]
-    assert len(errs) == 1 and errs[0]["rule"] == "R3" and CODE_10M in errs[0]["message"]
-    assert report["dataset"]["active_total"] == 39 and report["dataset"]["expired_total"] == 38
-    assert _audit(None, "2027-01-01 00:00", strict=True).returncode == 2
+    if live_sha == PATCHED_196_ONLY_SHA:
+        assert report["summary"]["errors"] == 1, [f["message"] for f in errs]
+        assert len(errs) == 1 and errs[0]["rule"] == "R3" and CODE_10M in errs[0]["message"]
+        assert report["dataset"]["active_total"] == 39 and report["dataset"]["expired_total"] == 38
+        assert _audit(None, "2027-01-01 00:00", strict=True).returncode == 2
+    else:
+        assert report["summary"]["errors"] == 0, [f["message"] for f in errs]
+        assert report["dataset"]["active_total"] == 38 and report["dataset"]["expired_total"] == 39
+        assert _audit(None, "2027-01-01 00:00", strict=True).returncode == 0
     # 만료 전(12-29 23:59) 현재 상태는 error 0
     assert _audit(None, "2026-12-29 23:59", strict=True).returncode == 0
 
@@ -266,14 +292,19 @@ def test_simulation_196a_and_205a_both_orders_zero_errors(tmp_path):
             r = json.loads(_audit(patched, when).stdout)
             assert r["summary"]["errors"] == 0, when
 
-    # 196-A 만 적용한 현재 SSOT: 12-30 00:00 error 0(39/38) · 2027-01-01 00:00 error 1(R3 10M1NTRNR)
-    assert _sha_bytes(SSOT_JS.read_bytes()) == PATCHED_196_ONLY_SHA
+    # 현재 SSOT 상태별 판정 — 196-A 만: 12-30 00:00 error 0(39/38) · 2027-01-01 error 1(R3 10M1NTRNR)
+    # 양쪽 적용 후: 두 시각 모두 error 0(38/39)
+    live_sha = _live_ssot_sha()
     r1230 = json.loads(_audit(None, "2026-12-30 00:00").stdout)
     assert r1230["summary"]["errors"] == 0
-    assert r1230["dataset"]["active_total"] == 39 and r1230["dataset"]["expired_total"] == 38
     r0701 = json.loads(_audit(None, "2027-01-01 00:00").stdout)
     errs = _errors(r0701)
-    assert len(errs) == 1 and errs[0]["rule"] == "R3" and CODE_10M in errs[0]["message"]
+    if live_sha == PATCHED_196_ONLY_SHA:
+        assert r1230["dataset"]["active_total"] == 39 and r1230["dataset"]["expired_total"] == 38
+        assert len(errs) == 1 and errs[0]["rule"] == "R3" and CODE_10M in errs[0]["message"]
+    else:
+        assert r1230["dataset"]["active_total"] == 38 and r1230["dataset"]["expired_total"] == 39
+        assert errs == [] and r0701["summary"]["errors"] == 0
 
 
 # --------------------------------------------------------------------------- 7. 문서

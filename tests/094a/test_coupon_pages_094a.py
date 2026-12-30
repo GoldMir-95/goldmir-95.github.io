@@ -66,8 +66,13 @@ def by_code(game: str, code: str) -> dict:
 # =========================================================================== #
 # A. 공용 데이터 원본 검증
 # =========================================================================== #
-check("A1 데이터 원본 로드 — ACTIVE 40(101-A STARRAILZZERO·119-A 신규 2건) · EXPIRED 37",
-      len(DATA["active"]) == 40 and len(DATA["expired"]) == 37,
+# 총량은 만료 전환 상태로 판정한다 — PJ2KEBRAYSRM 전환 후 39/38, 10M1NTRNR(2026-12-31 만료)
+# 전환(205-A)까지 적용되면 38/39. 날짜 경계 전후 어느 상태에서도 같은 총합(77)을 검증한다.
+_10m_active = any(c["code"] == "10M1NTRNR" for c in DATA["active"])
+_exp_totals = (39, 38) if _10m_active else (38, 39)
+check(f"A1 데이터 원본 로드 — ACTIVE {_exp_totals[0]} · EXPIRED {_exp_totals[1]}"
+      f" (10M1NTRNR {'ACTIVE' if _10m_active else 'EXPIRED'})",
+      (len(DATA["active"]), len(DATA["expired"])) == _exp_totals,
       f"{len(DATA['active'])}/{len(DATA['expired'])}")
 try:
     cp.validate_shared_data(DATA)
@@ -78,7 +83,7 @@ except Exception as exc:  # noqa: BLE001
 check("A2 데이터 계약 검사 통과 (코드 형식·중복·src·note·reward·만료 형식)", ok)
 
 EXPECT = {
-    "genshin": {"valid": 8, "unconf": 13, "expired": 14},  # 119-A: IVYY41SS212I 미검증 추가(12→13)
+    "genshin": {"valid": 7, "unconf": 13, "expired": 15},  # 119-A: IVYY41SS212I 미검증 추가(12→13) · 196-A: PJ2KEBRAYSRM 만료 전환(유효 8→7·만료 14→15)
     "wuwa": {"valid": 1, "unconf": 1, "expired": 6},
     "starrail": {"valid": 6, "unconf": 4, "expired": 11},  # 103-A: 101-A STARRAILZZERO 공식 추가(5→6) · 119-A: 5A5VAMGNBAV3 추가(3→4)
 }
@@ -155,7 +160,9 @@ info_exp = cp.expiry_info(ts, kst("2027-01-16T00:59:00+09:00"))
 check("B2b 만료 정각 expiryInfo.expired True · label 만료됨",
       info_exp["expired"] is True and info_exp["label"] == "만료됨" and info_exp["dateLabel"] == "2027-01-16 00:59")
 
-pj = by_code("genshin", "PJ2KEBRAYSRM")
+# 날짜만 있는 코드의 경계 판정은 전환 전 상태(s=official)로 검증한다 — 실제 기록은
+# 196-A 로 s=dead 가 돼 시점과 무관하게 expired 이므로, 합성 복사본으로 되돌린다.
+pj = dict(by_code("genshin", "PJ2KEBRAYSRM"), s="official")
 i_before = cp.expiry_info(pj, kst("2026-12-28T23:59:59+09:00"))
 check("B3 날짜만 있는 코드(2026-12-29) 전날 23:59:59 → D-1·내일, 유효",
       cp.classify_code(pj, kst("2026-12-28T23:59:59+09:00")) == "official_active"
@@ -171,6 +178,15 @@ i_d2 = cp.expiry_info(pj, kst("2026-12-27T00:00:00+09:00"))
 check("B4 D-2 부터 urgent(48시간 이내)", i_d2["urgency"] == "urgent" and i_d2["dday"] == 2, str(i_d2))
 i_d8 = cp.expiry_info(pj, kst("2026-12-21T00:00:00+09:00"))
 check("B4b D-8 은 urgency 없음(D-7 부터 soon)", i_d8["urgency"] == "" and i_d8["dday"] == 8, str(i_d8))
+
+# 10M1NTRNR(포켓몬 · reported · 날짜만 2026-12-31): 전환 전 기록 상태로 경계 검증 —
+# 12-31 23:59:59 KST 까지 미검증(활성 목록), 2027-01-01 00:00 KST 부터 만료 분류.
+_10m = dict(by_code("pokemon", "10M1NTRNR"), s="reported")
+check("B5a 10M1NTRNR 2026-12-31 23:59:59 KST 까지 unverified(만료 아님)",
+      cp.classify_code(_10m, kst("2026-12-31T23:59:59+09:00")) == "unverified"
+      and cp.expiry_info(_10m, kst("2026-12-31T00:00:00+09:00"))["dday"] == 0)
+check("B5b 10M1NTRNR 2027-01-01 00:00 KST 부터 expired",
+      cp.classify_code(_10m, kst("2027-01-01T00:00:00+09:00")) == "expired")
 
 ys = by_code("genshin", "YSUQJBOHAYII")
 check("B5 제보(미검증) 코드도 만료일을 지나면 만료로 빠진다",
