@@ -2,7 +2,7 @@
  "slug": "silver-palace-launch-platform-checklist",
  "game": null,
  "published_at": "2026-12-15",
- "updated_at": "2026-12-15",
+ "updated_at": "2026-12-30",
  "tags": [
   "release",
   "platform",
@@ -151,6 +151,14 @@
        }
       ]
      ]
+    },
+    {
+     "type": "note",
+     "text": {
+      "ko": "공식 홈페이지 다운로드 영역에는 PC 다운로드, Epic Store, Google Play, App Store, PS5, Google Play Games 여섯 개 버튼이 있습니다(2026-12-31 확인).",
+      "en": "The official home page's download area shows six buttons: PC download, Epic Store, Google Play, App Store, PS5 and Google Play Games (checked 31 December 2026).",
+      "zh-Hant": "官方首頁下載區列有 PC 下載、Epic Store、Google Play、App Store、PS5、Google Play Games 六個按鈕（2026-12-31 確認）。"
+     }
     },
     {
      "type": "p",
@@ -385,9 +393,9 @@
     {
      "type": "p",
      "text": {
-      "ko": "출시 기념으로 3일간 매일 우편이 옵니다. 12월 15일 판별 탄환 10개, 16일 추리 탄환 10개, 17일 판별 탄환 10개로 모두 30회분입니다. 캐릭터를 만들고 우편함을 열기만 하면 되고, 늦게 시작해도 세 번 모두 받을 수 있습니다. 우편 수령 기한은 2027년 1월 25일 05:59(UTC+8)입니다.",
-      "en": "To celebrate the launch, mail will arrive daily for 3 days: 10 Discernment Bullets on December 15, 10 Deduction Bullets on December 16, and 10 Discernment Bullets on December 17, totaling 30 pulls. You only need to create a character and open the mailbox, and even if you start late, you can receive all three. The mail claim deadline is January 25, 2027 at 05:59 (UTC+8).",
-      "zh-Hant": "為紀念上市，將連續 3 天每天發送郵件。12 月 15 日判別彈 10 個、16 日推理彈 10 個、17 日判別彈 10 個，共計 30 抽。只需建立角色並開啟郵箱即可，即使較晚開始也能全數領取三次獎勵。郵件領取期限為 2027 年 1 月 25 日 05:59（UTC+8）。"
+      "ko": "출시 기념으로 3일간 매일 우편이 옵니다. 서버 시간 12월 15일 10:00 판별 탄환 10개, 16일 10:00 추리 탄환 10개, 17일 10:00 판별 탄환 10개로 모두 30회분입니다. 캐릭터를 만들고 우편함을 열기만 하면 되고, 늦게 시작해도 세 번 모두 받을 수 있습니다. 지급 기간은 12월 15일 10:00부터 버전 업데이트 점검 전까지이고, 지급 조건(캐릭터 생성·우편함 해제)은 2027년 1월 25일 06:59:59(KST)까지입니다. 우편은 받은 날부터 30일 안에 수령해야 합니다.",
+      "en": "To celebrate the launch, mail arrives daily for 3 days at 10:00 (server time): 10 Discernment Bullets on December 15, 10 Deduction Bullets on December 16 and 10 Discernment Bullets on December 17, totaling 30 pulls. You only need to create a character and open the mailbox, and even if you start late, you can receive all three. The distribution period runs from December 15 at 10:00 until the version update maintenance, and the eligibility conditions (character created and mailbox unlocked) apply until January 25, 2027 at 06:59:59 KST. Each mail must be claimed within 30 days of receipt.",
+      "zh-Hant": "為紀念上市，將連續 3 天每天於 10:00（伺服器時間）發送郵件：12 月 15 日判別彈 10 個、16 日推理彈 10 個、17 日判別彈 10 個，共計 30 抽。只需建立角色並開啟郵箱即可，即使較晚開始也能全數領取三次獎勵。發送期間自 12 月 15 日 10:00 至版本更新維護前，領取條件（建立角色並解鎖郵箱）至 2027 年 1 月 25 日 06:59:59（KST）止。郵件自收到起 30 天內有效，須於期限內領取。"
      }
     },
     {
@@ -552,9 +560,9 @@
     "zh-Hant": "現在開始還能獲得上線獎勵嗎？"
    },
    "a": {
-    "ko": "네. 2027년 1월 25일 05:59(UTC+8) 전에 캐릭터를 만들고 우편함을 열면 출시 기념 우편 세 번을 모두 받을 수 있습니다.",
-    "en": "Yes. If you create a character and open the mailbox before January 25, 2027 at 05:59 (UTC+8), you can receive all three launch commemoration mails.",
-    "zh-Hant": "是的。在 2027 年 1 月 25 日 05:59(UTC+8) 前建立角色並開啟郵箱，即可獲得全部三次的上線紀念郵件。"
+    "ko": "네. 2027년 1월 25일 06:59:59(KST) 전에 캐릭터를 만들고 우편함을 열면 출시 기념 우편 세 번을 모두 받을 수 있고, 각 우편은 받은 날부터 30일 안에 수령하면 됩니다.",
+    "en": "Yes. If you create a character and open the mailbox before January 25, 2027 at 06:59:59 KST, you can receive all three launch commemoration mails, and each mail stays claimable for 30 days from receipt.",
+    "zh-Hant": "是的。在 2027 年 1 月 25 日 06:59:59（KST）前建立角色並開啟郵箱，即可獲得全部三次的上線紀念郵件；每封郵件自收到起 30 天內有效。"
    }
   },
   {
@@ -598,27 +606,32 @@
   {
    "label": "실버 팰리스 공식 사이트 (한국어)",
    "url": "https://silverpalace.elementagames.com/ko-kr/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "공식 정식 출시 FAQ — 사양·서버·계정·이벤트",
    "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=246",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "공식 쿠폰 교환 코드 페이지",
    "url": "https://silverpalace.elementagames.com/special/gift/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "공식 영문 출시 FAQ (2026-12-11)",
    "url": "https://silverpalace.elementagames.com/en-us/newsDetail?id=244",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "ZDNet 코리아 2026-12-14 출시 보도 — 사전예약 3,500만",
    "url": "https://zdnet.co.kr/view/?no=20261214165215",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
+  },
+  {
+   "label": "공식 「탐정님께 드리는 환영 선물」 (2026-12-14) — 출시 기념 우편 3일",
+   "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=318",
+   "verified_at": "2026-12-30"
   }
  ]
 }
