@@ -6,7 +6,7 @@
 검증 층
   1) 정적 계약 — `unified-search.ts` 의 `LOL_CHAMPION_KO_ALIASES`(≥30건 별칭) ·
      `buildLolChampionItems` 가 이 맵을 기존 별칭 뒤에 붙임 · 항목 수는 그대로(별칭은 항목을 늘리지 않음).
-  2) Node 22 런타임 하네스(실데이터) — item_count 831 유지 · 별칭 67건 전부 `?game=lol` 정확 일치 1위
+  2) Node 22 런타임 하네스(실데이터) — item_count 902 유지 · 별칭 67건 전부 `?game=lol` 정확 일치 1위
      · 파생 초성(예 ㅂㅊ→블츠, ㅌㅍ→트페)이 chosung_exact(alias)
      · 218-A/212-A/175-A 고정 순위 무회귀(퀸 1위 ARC queen → Quinn 2위 · 케틀 1위 ARC kettle ·
        ㅋㅌ 상위 2 ARC 케틀·칸토 · ㅇㅅ 1위 Ashe · ㅌㅈ 1위 탐정).
@@ -95,7 +95,7 @@ function ok(label, cond, extra) {
 }
 u.resetUnifiedSearchCacheForTests();
 const loaded = await u.getUnifiedSearchIndex({ dataDir: DATA });
-ok("item_count 831 유지(별칭은 항목을 늘리지 않음)", loaded.item_count === 831, loaded.item_count);
+ok("item_count 902 유지(별칭은 항목을 늘리지 않음 · 232-A 메이플 71 편입)", loaded.item_count === 902, loaded.item_count);
 const map = u.LOL_CHAMPION_KO_ALIASES;
 const entries = Object.entries(map);
 const flat = entries.flatMap(([id, arr]) => arr.map((a) => [id, a]));

@@ -220,8 +220,9 @@ const TMP = process.argv[2];
 const DATA = process.argv[3];
 const HAS_TFT_ITEMS = __HAS_TFT_ITEMS__;
 const HAS_ARC_RAIDERS = __HAS_ARC_RAIDERS__;
-const EXPECTED_SOURCES = (HAS_TFT_ITEMS ? 9 : 8) + (HAS_ARC_RAIDERS ? 1 : 0);
-const EXPECTED_OK_COUNT = 8; // 202a 픽스처에는 tft/items.json · arc-raiders 파일이 없다 — 정직한 missing
+const HAS_MAPLESTORY = __HAS_MAPLESTORY__;
+const EXPECTED_SOURCES = (HAS_TFT_ITEMS ? 9 : 8) + (HAS_ARC_RAIDERS ? 1 : 0) + (HAS_MAPLESTORY ? 1 : 0);
+const EXPECTED_OK_COUNT = 8; // 202a 픽스처에는 tft/items.json · arc-raiders · maplestory 파일이 없다 — 정직한 missing
 let checks = 0;
 let failures = 0;
 function ok(label, cond, extra) {
@@ -256,6 +257,7 @@ ok("A sources " + EXPECTED_SOURCES, loaded.sources.length === EXPECTED_SOURCES, 
 ok("A " + EXPECTED_OK_COUNT + "/" + EXPECTED_SOURCES + " ok", loaded.sources.filter((s) => s.status === "ok").length === EXPECTED_OK_COUNT, loaded.sources.map((s) => `${s.key}:${s.status}`));
 if (HAS_TFT_ITEMS) ok("A tft-items honest missing", m["tft-items"] && m["tft-items"].status === "missing" && m["tft-items"].count === 0, m["tft-items"]);
 if (HAS_ARC_RAIDERS) ok("A arc-raiders honest missing", m["arc-raiders"] && m["arc-raiders"].status === "missing" && m["arc-raiders"].count === 0, m["arc-raiders"]);
+if (HAS_MAPLESTORY) ok("A maplestory honest missing", m["maplestory"] && m["maplestory"].status === "missing" && m["maplestory"].count === 0, m["maplestory"]);
 const EXPECTED_OK = {
   "silver-palace-missions": 52, "silver-palace-characters": 20, "silver-palace-attributes": 7,
   "lol-champions": 173, "lol-duos": 432, "tft-decks": 11, "coupons": 2, "tools": 15,
@@ -359,12 +361,14 @@ class NodeRuntimeTests(unittest.TestCase):
         harness = self.src_dir / "harness.mjs"
         has_tft_items_js = "true" if '"tft-items"' in read(UNIFIED_TS) and '"tft/items.json"' in read(UNIFIED_TS) else "false"
         has_arc_js = "true" if '"arc-raiders"' in read(UNIFIED_TS) and '"games/arc-raiders/loadout-compare-v2.json"' in read(UNIFIED_TS) else "false"
+        has_maple_js = "true" if '"maplestory"' in read(UNIFIED_TS) and '"maplestory/maple-data.json"' in read(UNIFIED_TS) else "false"
         body = (
             'import { promises as fs } from "node:fs";\n'
             'import path from "node:path";\n'
             + ENGINE_HARNESS.replace('import { promises as fs } from "node:fs";\nimport path from "node:path";\n', "")
             .replace("__HAS_TFT_ITEMS__", has_tft_items_js)
             .replace("__HAS_ARC_RAIDERS__", has_arc_js)
+            .replace("__HAS_MAPLESTORY__", has_maple_js)
         )
         harness.write_text(body, encoding="utf-8")
         proc = subprocess.run(

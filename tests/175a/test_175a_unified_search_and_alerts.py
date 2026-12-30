@@ -443,14 +443,14 @@ class StaticContractTests(unittest.TestCase):
             self.assertIn(token, self.unified, f"unified-search.ts 누락: {token}")
         self.assertEqual(
             ts_array(self.unified, "UNIFIED_GAMES"),
-            ["lol", "tft", "silver-palace", "arc-raiders", "codes", "tools"],
+            ["lol", "tft", "silver-palace", "arc-raiders", "maplestory", "codes", "tools"],
         )
         self.assertEqual(
             ts_array(self.unified, "UNIFIED_TYPES"),
             ["champion", "duo", "deck"]
             + (["item"] if self.has_tft_items else [])
             + ["mission", "character", "coupon", "tool"]
-            + ["arc"],
+            + ["arc", "maple"],
         )
         # 타입 라벨 — 212-A: item = "TFT 아이템" (8타입 모두 라벨 1:1)
         type_labels = ts_string_record(self.unified, "UNIFIED_TYPE_LABELS")
@@ -460,6 +460,7 @@ class StaticContractTests(unittest.TestCase):
         if self.has_tft_items:
             self.assertEqual(type_labels["item"], "TFT 아이템")
         self.assertEqual(type_labels["arc"], "ARC 레이더스")
+        self.assertEqual(type_labels["maple"], "메이플스토리")
         self.assertEqual(ts_array(self.unified, "UNIFIED_GAME_FILTERS"), UNIFIED_GAME_FILTERS)
         # 공용 엔진은 top-level node: import 없음 — 동적 import 만 서버 로더 안에서
         top_imports = [ln for ln in self.unified.splitlines() if re.match(r"^\s*import\b", ln)]
@@ -715,8 +716,9 @@ function ids(r) { return r.results.map((h) => h.id); }
 
 // 1) 실제 data/** 로드 — 202-A lol-duos(432쌍) 포함 705건 · 8/8 ok · 212-A tft-items 연결 시 749건 · 9/9 ok
 //    218-A ARC Raiders 82항목 편입 시 831건 · 10/10 ok (무기 26·방패 3·증강 10·파츠 10·ARC 적 26·맵 7)
+//    232-A 메이플스토리 보스 56·직업 15(71항목) 편입 시 902건 · 11/11 ok
 const HAS_TFT_ITEMS = __HAS_TFT_ITEMS__;
-const EXPECTED_ITEMS = HAS_TFT_ITEMS ? 831 : 705;
+const EXPECTED_ITEMS = HAS_TFT_ITEMS ? 902 : 776;
 u.resetUnifiedSearchCacheForTests();
 const loaded = await u.getUnifiedSearchIndex({ dataDir: DATA });
 ok("item_count " + EXPECTED_ITEMS, loaded.item_count === EXPECTED_ITEMS, loaded.item_count);
@@ -732,6 +734,7 @@ ok("tool 15", byType.tool === 15, byType);
 ok("duo 432 loaded", byType.duo === 432, byType);
 if (HAS_TFT_ITEMS) ok("item 44 (212-A tft-items)", byType.item === 44, byType);
 ok("arc 82 (218-A ARC Raiders)", byType.arc === 82, byType);
+ok("maple 71 (232-A 메이플 보스 56·직업 15)", byType.maple === 71, byType);
 const src = Object.fromEntries(loaded.sources.map((s) => [s.key, s]));
 ok("src missions ok 52", src["silver-palace-missions"].status === "ok" && src["silver-palace-missions"].count === 52, src["silver-palace-missions"]);
 ok("src characters ok 20", src["silver-palace-characters"].status === "ok" && src["silver-palace-characters"].count === 20, src["silver-palace-characters"]);
@@ -743,7 +746,8 @@ if (HAS_TFT_ITEMS) ok("src tft-items ok 44", src["tft-items"].status === "ok" &&
 ok("src coupons ok 2", src["coupons"].status === "ok" && src["coupons"].count === 2, src["coupons"]);
 ok("src tools ok 15", src["tools"].status === "ok" && src["tools"].count === 15, src["tools"]);
 ok("src arc-raiders ok 82", src["arc-raiders"].status === "ok" && src["arc-raiders"].count === 82, src["arc-raiders"]);
-ok("sources 10 (218-A)", loaded.sources.length === 10, loaded.sources.length);
+ok("src maplestory ok 71", src["maplestory"].status === "ok" && src["maplestory"].count === 71, src["maplestory"]);
+ok("sources 11 (232-A)", loaded.sources.length === 11, loaded.sources.length);
 ok("src file paths under data/", loaded.sources.every((s) => s.file.startsWith("data/")));
 ok("duo file path", src["lol-duos"].file === "data/lol/duo-synergy.json", src["lol-duos"].file);
 
@@ -939,7 +943,7 @@ async function call(url, opts) {
 }
 const q = encodeURIComponent;
 const HAS_TFT_ITEMS = __HAS_TFT_ITEMS__;
-const EXPECTED_ITEMS = HAS_TFT_ITEMS ? 831 : 705;
+const EXPECTED_ITEMS = HAS_TFT_ITEMS ? 902 : 776;
 
 // 1) 200 + 헤더 + 결과
 route.resetUnifiedSearchRateLimiterForTests();

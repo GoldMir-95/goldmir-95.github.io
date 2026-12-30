@@ -350,11 +350,13 @@ ok("constant dirname", u.UNIFIED_BUNDLED_DATA_DIRNAME === ".generated-search-dat
 // 218-A: ARC Raiders 82항목(games/arc-raiders/loadout-compare-v2.json)을 EXTRA_SEARCH_DATA_FILES 로 복사 → 10소스 · 831건 · 10/10 ok.
 const HAS_TFT_ITEMS = __HAS_TFT_ITEMS__;
 const HAS_ARC_RAIDERS = __HAS_ARC_RAIDERS__;
+const HAS_MAPLESTORY = __HAS_MAPLESTORY__;
 const hasGenItems = HAS_TFT_ITEMS && (await fs.stat(path.join(generated, "tft", "items.json")).then((s) => s.isFile()).catch(() => false));
 const hasGenArc = HAS_ARC_RAIDERS && (await fs.stat(path.join(generated, "games", "arc-raiders", "loadout-compare-v2.json")).then((s) => s.isFile()).catch(() => false));
-const EXPECTED_SOURCES = (HAS_TFT_ITEMS ? 9 : 8) + (HAS_ARC_RAIDERS ? 1 : 0);
-const EXPECTED_ITEMS = 705 + (hasGenItems ? 44 : 0) + (hasGenArc ? 82 : 0);
-const EXPECTED_OK = 8 + (hasGenItems ? 1 : 0) + (hasGenArc ? 1 : 0);
+const hasGenMaple = HAS_MAPLESTORY && (await fs.stat(path.join(generated, "maplestory", "maple-data.json")).then((s) => s.isFile()).catch(() => false));
+const EXPECTED_SOURCES = (HAS_TFT_ITEMS ? 9 : 8) + (HAS_ARC_RAIDERS ? 1 : 0) + (HAS_MAPLESTORY ? 1 : 0);
+const EXPECTED_ITEMS = 705 + (hasGenItems ? 44 : 0) + (hasGenArc ? 82 : 0) + (hasGenMaple ? 71 : 0);
+const EXPECTED_OK = 8 + (hasGenItems ? 1 : 0) + (hasGenArc ? 1 : 0) + (hasGenMaple ? 1 : 0);
 await chdir(vercelRoot);
 delete process.env.NEXA_DATA_DIR;
 let dir = await u.resolveUnifiedDataDir();
@@ -366,6 +368,7 @@ const srcMap = Object.fromEntries(loaded.sources.map((s) => [s.key, s]));
 ok("sources " + EXPECTED_SOURCES, loaded.sources.length === EXPECTED_SOURCES, loaded.sources.length);
 if (HAS_TFT_ITEMS) ok("tft-items honest status", hasGenItems ? (srcMap["tft-items"].status === "ok" && srcMap["tft-items"].count === 44) : (srcMap["tft-items"].status === "missing" && srcMap["tft-items"].count === 0), srcMap["tft-items"]);
 if (HAS_ARC_RAIDERS) ok("arc-raiders honest status", hasGenArc ? (srcMap["arc-raiders"].status === "ok" && srcMap["arc-raiders"].count === 82) : (srcMap["arc-raiders"].status === "missing" && srcMap["arc-raiders"].count === 0), srcMap["arc-raiders"]);
+if (HAS_MAPLESTORY) ok("maplestory honest status", hasGenMaple ? (srcMap["maplestory"].status === "ok" && srcMap["maplestory"].count === 71) : (srcMap["maplestory"].status === "missing" && srcMap["maplestory"].count === 0), srcMap["maplestory"]);
 ok("missions ok 52", srcMap["silver-palace-missions"].status === "ok" && srcMap["silver-palace-missions"].count === 52, srcMap["silver-palace-missions"]);
 ok("characters ok 20", srcMap["silver-palace-characters"].status === "ok" && srcMap["silver-palace-characters"].count === 20, srcMap["silver-palace-characters"]);
 ok("attributes ok 7", srcMap["silver-palace-attributes"].status === "ok" && srcMap["silver-palace-attributes"].count === 7, srcMap["silver-palace-attributes"]);
@@ -489,7 +492,12 @@ class NodeRuntimeTests(unittest.TestCase):
         harness = self.src_dir / "harness.mjs"
         has_tft_items_js = "true" if '"tft-items"' in read(UNIFIED_TS) and '"tft/items.json"' in read(UNIFIED_TS) else "false"
         has_arc_js = "true" if '"arc-raiders"' in read(UNIFIED_TS) and '"games/arc-raiders/loadout-compare-v2.json"' in read(UNIFIED_TS) else "false"
-        script = ENGINE_HARNESS.replace("__HAS_TFT_ITEMS__", has_tft_items_js).replace("__HAS_ARC_RAIDERS__", has_arc_js)
+        has_maple_js = "true" if '"maplestory"' in read(UNIFIED_TS) and '"maplestory/maple-data.json"' in read(UNIFIED_TS) else "false"
+        script = (
+            ENGINE_HARNESS.replace("__HAS_TFT_ITEMS__", has_tft_items_js)
+            .replace("__HAS_ARC_RAIDERS__", has_arc_js)
+            .replace("__HAS_MAPLESTORY__", has_maple_js)
+        )
         harness.write_text(script, encoding="utf-8")
         proc = subprocess.run(
             [self.node, "--experimental-strip-types", "--no-warnings", str(harness), str(self.tmp)],
@@ -517,7 +525,7 @@ class BuildTraceTests(unittest.TestCase):
         expected = sorted(
             f".generated-search-data/{rel}"
             for rel in REQUIRED_FILES
-            + ["game-data/silver-palace/attributes.json", "lol/duo-synergy.json", "tft/items.json", "games/arc-raiders/loadout-compare-v2.json", "manifest.json"]
+            + ["game-data/silver-palace/attributes.json", "lol/duo-synergy.json", "tft/items.json", "games/arc-raiders/loadout-compare-v2.json", "maplestory/maple-data.json", "manifest.json"]
         )
         self.assertEqual(resolved, expected)
         for rel in resolved:

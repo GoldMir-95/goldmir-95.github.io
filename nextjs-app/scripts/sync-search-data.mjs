@@ -64,9 +64,14 @@ export const OPTIONAL_SEARCH_DATA_FILES = SEARCH_DATA_FILES.filter((e) => !e.req
 
 // 214-A: 212-A 통합검색 tft-items 소스(data/tft/items.json, 재료 8 + 완성템 36 = 44종)도 복사한다.
 // 218-A: ARC Raiders 82항목(data/games/arc-raiders/loadout-compare-v2.json — 무기 26·방패 3·증강 10·파츠 10·ARC 적 26·맵 7)도 복사한다.
-// Vercel `.generated-search-data` 레이아웃에서도 통합검색 831건 · 10/10 ok 로 일치.
+// 232-A: 메이플스토리 보스 56·직업 15(data/maplestory/maple-data.json — 허브 #maple-data 추출)도 복사한다.
+// Vercel `.generated-search-data` 레이아웃에서도 통합검색 902건 · 11/11 ok 로 일치.
 // 기존 195-A 계약(필수 6 · 선택 2 · manifest.files 8개)은 깨지 않도록 manifest.extra_files 에 따로 기록한다.
-export const EXTRA_SEARCH_DATA_FILES = ["tft/items.json", "games/arc-raiders/loadout-compare-v2.json"];
+export const EXTRA_SEARCH_DATA_FILES = [
+  "tft/items.json",
+  "games/arc-raiders/loadout-compare-v2.json",
+  "maplestory/maple-data.json",
+];
 
 async function copyExtraSearchFile(source, target, rel, extraFiles) {
   let text;
