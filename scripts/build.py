@@ -58,7 +58,7 @@ import os
 import re
 import shutil
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -649,7 +649,9 @@ HUB_POPULAR_TOOLS = [
     ("pkm-type", "pokemon", "#tab-type"),
     ("tft-items", "tft", "#tab-items"),
     ("wuwa-roster", "wuwa", "#tab-roster"),
-    ("ananta-calc", "ananta", "tools/calculator/"),
+    # night-c: 미출시 게임(ananta) 도구가 '인기 도구'에 출시작과 동급으로 서지 않게
+    # 출시작(arc-raiders) 도구로 교체 — i18n·앵커(#tab-weapons)는 기존 것 재사용.
+    ("arc-weapons", "arc-raiders", "#tab-weapons"),
 ]
 
 # 110-A: 결과 0건 안내의 고정 CTA 3종(운영팩 2번) — 리딤 코드 센터 · 실버 팰리스 DB · LoL 증바람 3택 비교기.
@@ -2699,7 +2701,7 @@ class Site:
             return ""
         fetch = ' fetchpriority="high"' if priority else ""
         return (f'<img src="{esc(cover)}" alt="" width="720" height="405" '
-                f'loading="{loading}" decoding="async"{fetch} onerror="window.NXS&amp;&amp;NXS.coverFail(this)">')
+                f'loading="{"eager" if priority else loading}" decoding="async"{fetch} onerror="window.NXS&amp;&amp;NXS.coverFail(this)">')
 
     def card_cover(self, cover: str, mark: str, color: str, tags: str, slug: str = "", name: str = "") -> str:
         """게임별 대표 이미지 — 없거나 실패하면 같은 박스의 자체 제작 대체 타일(.cover-fallback)로 물러납니다(P1 #07, 018-B)."""
@@ -3137,8 +3139,11 @@ class Site:
             extra = (f'<div class="nh-chips nh-chips--cta">'
                      f'<span class="nh-cta is-soon">{esc(self.P.get("badge.soon", lang))}</span></div>')
 
-        # 104-B: 알파벳 모노그램 배지·'예정' 내부 상태 배지 삭제 — 대체 커버는 빈 그라데이션만.
-        soon = ""
+        # 104-B: 알파벳 모노그램 배지 삭제 — 대체 커버는 빈 그라데이션만.
+        # night-c: 미출시 카드가 출시작과 동급 타일로 보이지 않게 썸네일 좌하단에
+        # '출시 예정' 배지 1개만 되살린다(신선도 배지 우상단·즐겨찾기 좌상단과 겹치지 않음).
+        soon = ("" if live else
+                f'<span class="nh-upcoming-badge">{esc(self.P.get("state.game.upcoming", lang))}</span>')
         fallback = '<span class="nh-cover-fallback" aria-hidden="true"></span>' 
         img = self.cover_img(cover, priority=priority) if cover else ""
         fav = self.fav_button(slug, name, url, accent, cover, lang) if url else ""
@@ -3146,9 +3151,9 @@ class Site:
         href_attr = f' href="{esc(url)}"' if url else ""
         return f"""
       <article class="nh-card" data-component="GameCard" data-genre-card data-genre="{esc(genre_id)}" data-slug="{esc(slug)}" data-name="{esc(name)}" data-state="{'live' if live else 'upcoming'}" data-updated="{esc(date)}" style="--nh-accent:{esc(accent)}">
-        {fav}{soon}
+        {fav}
         <{link_tag} class="nh-card-link"{href_attr}>
-          <span class="nh-thumb" data-cover-slot="{esc(slug)}" data-cover-name="{esc(name)}" style="--cover-accent:{esc(accent)}">{fallback}{img}</span>
+          <span class="nh-thumb" data-cover-slot="{esc(slug)}" data-cover-name="{esc(name)}" style="--cover-accent:{esc(accent)}">{fallback}{img}{soon}</span>
           <span class="nh-card-name">{esc(name)}</span>
         </{link_tag}>
         {extra}
@@ -3213,8 +3218,11 @@ class Site:
     def hub_body(self, lang: str) -> str:
         """104-B 홈 4섹션 — 내 고정 게임(즐겨찾기 있을 때만) · 게임 · 인기 도구 6 · 가이드 4."""
         items = self.hub_game_items()
-        cards = "".join(self.hub_game_card(item, lang, priority=(i == 0))
-                        for i, item in enumerate(items))
+        # night-c: 화면 첫 카드(132b CSS order -3 = tft)에만 LCP 우선순위 — DOM 첫 카드(lol)와 불일치 해소.
+        visual_first = next((it["slug"] for it in items if it["slug"] == "tft"),
+                            items[0]["slug"] if items else "")
+        cards = "".join(self.hub_game_card(item, lang, priority=(item["slug"] == visual_first))
+                        for item in items)
         counts = {tab: 0 for tab, _ in HUB_CATEGORY_TABS}
         counts["all"] = len(items)
         for item in items:
@@ -3233,6 +3241,27 @@ class Site:
             f'<button type="button" role="tab" aria-selected="{"true" if tab == "all" else "false"}" '
             f'data-genre-filter="{tab}">{esc(self.P.get(key, lang))}<small>{counts[tab]}</small></button>'
             for tab, key in HUB_CATEGORY_TABS)
+        # night-c: 홈 신선도 신호 — 카드 data-updated(JS 배지)만으로는 첫 화면·JS 전에는
+        # 갱신일이 안 보였다. 카드와 같은 실제 날짜들의 최댓값을 서버 렌더링으로 1줄만.
+        # 날짜가 없거나 미래뿐이면 만들지 않는다(날조 금지). 31일+면 점 색만 주의로.
+        fresh_dates = []
+        for item in items:
+            if item["kind"] == "soon":
+                continue
+            raw = (str(self.app_meta(item["slug"]).get("updated") or "")
+                   if item["slug"] in EXTRA_APPS
+                   else str(item["game"].meta.get("updated_at") or ""))
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw[:10]) and raw[:10] <= self.build_date:
+                fresh_dates.append(raw[:10])
+        fresh_html = ""
+        if fresh_dates:
+            latest = max(fresh_dates)
+            age = (date.fromisoformat(self.build_date) - date.fromisoformat(latest)).days
+            fresh_html = (
+                f'<span class="nh-fresh{" is-stale" if age > 30 else ""}" data-home-fresh>'
+                f'<span class="nh-fresh-dot" aria-hidden="true"></span>'
+                f'<time datetime="{esc(latest)}">'
+                f'{esc(tpl(self.P.get("search.updated", lang), date=latest))}</time></span>')
         return f"""
 <div class="nh-home">
 <nav class="nh-jump" aria-label="{esc(self.P.get('hub.home.games_title', lang))}">
@@ -3252,6 +3281,7 @@ class Site:
   <div class="nh-wrap">
     <div class="nh-sec-head nh-sec-head--games">
       <h1 class="nh-h1">{esc(self.P.get('hub.home.games_title', lang))}</h1>
+      {fresh_html}
       <span class="nh-count" data-game-count data-count-tpl="{esc(self.P.get('hub.games.count', lang))}" aria-hidden="true" hidden>{esc(tpl(self.P.get('hub.games.count', lang), n=len(items)))}</span>
     </div>
     <div class="nh-tabs" role="tablist" aria-label="{esc(self.P.get('genre.label', lang))}">{tabs}</div>
@@ -5596,11 +5626,24 @@ class Site:
         return count
 
     def build_root(self) -> None:
-        """`/` — 브라우저 언어로 /ko/ · /en/ · /zh-hant/ 로 보냅니다."""
+        """`/` — 브라우저 언어로 /ko/ · /en/ · /zh-hant/ 로 보냅니다.
+
+        canonical 은 기본 언어 허브를 가리키는 중복 통합 신호이므로 noindex 를
+        함께 붙이지 않습니다(둘을 같이 쓰면 검색엔진이 canonical 을 무시해
+        루트 신호가 기본 언어 허브로 모이지 않습니다). 게임 짧은 주소도 같다.
+        """
         links = "".join(
             f'<li><a href="{self.url(lang, None, "hub")}" hreflang="{lang}">'
             f'{esc(self.P.get("lang." + lang.lower(), lang))}</a></li>'
             for lang in self.languages
+        )
+        # 루트는 외부 링크가 가장 많이 닿는 주소라, 언어 링크만 두면 크롤러가
+        # 허브들로 퍼지는 내부링크 신호를 받지 못합니다. JS 리다이렉트가 없는
+        # 환경(크롤러·noscript)에서도 주요 허브로 바로 이어지게 링크를 둡니다.
+        hub_links = "".join(
+            f'<li><a href="{self.extra_app_href(slug)}">'
+            f'{esc(self.app_label(slug, EXTRA_APPS[slug].get("lang", "ko")))}</a></li>'
+            for slug in EXTRA_APPS
         )
         map_js = ", ".join(f'"{lang}":"{self.url(lang, None, "hub")}"' for lang in self.languages)
         root_urls = self.url_by_lang(lambda other: self.url(other, None, "hub"))
@@ -5611,7 +5654,7 @@ class Site:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(self.site_name)}</title>
 <meta name="description" content="{esc(self.meta_description(self.P.get("meta.hub.desc", self.default_lang)))}">
-<meta name="robots" content="noindex,follow">
+<meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{esc(self.site_name)}">
 <meta property="og:description" content="{esc(self.meta_description(self.P.get("meta.hub.desc", self.default_lang)))}">
@@ -5641,6 +5684,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:#ff2e63;text-deco
 <main>
 <h1>{esc(self.site_name)}</h1>
 <ul>{links}</ul>
+<ul>{hub_links}</ul>
 </main>
 <script>var m=navigator.language||"en",s={json.dumps(self.languages)},t=s.filter(function(x){{return m.toLowerCase().indexOf(x.toLowerCase().slice(0,2))===0}})[0]||"{self.default_lang}";var u={{{map_js}}}[t]||"{self.url(self.default_lang, None, "hub")}";if(location.pathname==="{self.base_path}/"||location.pathname==="{self.base_path}")location.replace(u);</script>
 </body>
@@ -5673,7 +5717,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:#ff2e63;text-deco
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(game.title(self.default_lang))} · {esc(self.site_name)}</title>
 <meta name="description" content="{esc(self.meta_description(self.page_description(game, "home", self.default_lang)))}">
-<meta name="robots" content="noindex,follow">
+<meta name="robots" content="index,follow">
 <link rel="icon" href="{self.asset_url(FAVICON_PATH)}" sizes="32x32" type="image/png">
 <link rel="icon" href="{self.asset_url(FAVICON_64_PATH)}" sizes="64x64" type="image/png">
 <link rel="apple-touch-icon" href="{self.asset_url(APPLE_TOUCH_ICON_PATH)}">
@@ -5721,37 +5765,47 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         '오늘 수정'으로 보여 검색엔진이 lastmod 를 신뢰하기 어려웠습니다.
         날짜가 없거나 미래면 빌드 날짜로 맞춥니다.
         """
+        return self._real_lastmod(*values) or self.build_date
+
+    def _real_lastmod(self, *values: str) -> str:
+        """실제 갱신일이 있을 때만 돌려줍니다(없으면 빈 문자열).
+
+        sitemap lastmod 는 이 값을 쓰고, 비어 있으면 <lastmod> 자체를 생략합니다.
+        갱신일을 모르는 페이지를 빌드 날짜로 채우면 빌드할 때마다 '오늘 수정'
+        으로 보여 검색엔진이 lastmod 전체를 신뢰하지 않게 됩니다.
+        """
         dates = [str(v)[:10] for v in values
                  if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(v or "")[:10])]
-        latest = max(dates) if dates else self.build_date
-        return min(latest, self.build_date)
+        if not dates:
+            return ""
+        return min(max(dates), self.build_date)
 
     def url_groups(self) -> list[tuple[dict[str, str], str]]:
         """같은 페이지의 언어별 주소 묶음 + 실제 갱신일(sitemap lastmod)."""
         # 070-F: hub_jsonld dateModified 와 같은 재료(게임 메타 포함)를 써서
         # sitemap lastmod 와 구조화 데이터 수정일이 어긋나지 않게 합니다.
-        hub_mod = self._lastmod(
+        hub_mod = self._real_lastmod(
             *[str(m.get("updated") or "") for m in self.apps_meta.values()],
             *[str(g.meta.get("updated_at") or "") for g in self.games],
             *[g.updated_at for g in self.guides])
         groups = [(self.url_by_lang(lambda lang: self.url(lang, None, "hub")), hub_mod)]
         for game in self.games:
-            mod = self._lastmod(str(game.meta.get("updated_at") or ""))
+            mod = self._real_lastmod(str(game.meta.get("updated_at") or ""))
             for module in game.modules_active():
                 groups.append((self.url_by_lang(
                     lambda lang, g=game, m=module: self.url(lang, g, m)), mod))
         pages_data = self.pages_data.get("pages") or {}
         for page_id in STATIC_PAGES:
             if page_id == "guides":
-                mod = self._lastmod(*[g.updated_at for g in self.guides])
+                mod = self._real_lastmod(*[g.updated_at for g in self.guides])
             else:
-                mod = self._lastmod(str((pages_data.get(page_id) or {}).get("updated_at") or ""))
+                mod = self._real_lastmod(str((pages_data.get(page_id) or {}).get("updated_at") or ""))
             groups.append((self.url_by_lang(
                 lambda lang, pid=page_id: self.static_url(lang, pid)), mod))
         for guide in self.guides:
             groups.append((self.url_by_lang(
                 lambda lang, g=guide: self.guide_url(lang, g)),
-                self._lastmod(guide.updated_at)))
+                self._real_lastmod(guide.updated_at)))
         return groups
 
     def sitemap_image(self, path: str) -> str:
@@ -5780,10 +5834,11 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             image = self.sitemap_image(app["url"])
             image_xml = (f"    <image:image><image:loc>{image}</image:loc></image:image>\n"
                          if image else "")
+            app_mod = self._real_lastmod(str(self.app_meta(app['slug']).get('updated') or ''))
             entries.append(
                 f"  <url>\n    <loc>{self.origin}{app['url']}</loc>\n"
-                f"    <lastmod>{self._lastmod(str(self.app_meta(app['slug']).get('updated') or ''))}</lastmod>\n"
-                f"{image_xml}"
+                + (f"    <lastmod>{app_mod}</lastmod>\n" if app_mod else "")
+                + f"{image_xml}"
                 f'      <xhtml:link rel="alternate" hreflang="{app["lang"]}" '
                 f'href="{self.origin}{app["url"]}"/>\n'
                 f'      <xhtml:link rel="alternate" hreflang="x-default" '
@@ -5804,8 +5859,8 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                              if image else "")
                 entries.append(
                     f"  <url>\n    <loc>{self.origin}{group[lang]}</loc>\n"
-                    f"    <lastmod>{lastmod}</lastmod>{image_xml}"
-                    f"{alternates}\n  </url>"
+                    + (f"    <lastmod>{lastmod}</lastmod>" if lastmod else "")
+                    + f"{image_xml}{alternates}\n  </url>"
                 )
         xml = (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -6147,6 +6202,10 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         self.write("_headers", (
             "/assets/data/*\n  Cache-Control: public, max-age=300\n"
             "/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n"
+            "/sitemap.xml\n  Cache-Control: public, max-age=0, must-revalidate\n"
+            "  Content-Type: application/xml; charset=utf-8\n"
+            "/robots.txt\n  Cache-Control: public, max-age=0, must-revalidate\n"
+            "  Content-Type: text/plain; charset=utf-8\n"
             "/*\n  X-Content-Type-Options: nosniff\n"
             "  Referrer-Policy: strict-origin-when-cross-origin\n"
             "  X-Frame-Options: SAMEORIGIN\n"
