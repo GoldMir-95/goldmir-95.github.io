@@ -186,20 +186,20 @@ def test_priority_docs_recomputed():
     rows.sort(key=lambda r: (r["lastmod"], r["minv"], -r["n"], r["slug"]))
     from collections import Counter
     dist = Counter(r["lastmod"] for r in rows)
-    # 244-A: 12-16 TOP 3편이 12-30 으로 올라 12-15 잔여 0편 · 12-16 8편 · 12-24 3편 · 12-30 17편
-    assert dist["2026-12-15"] == 0 and dist["2026-12-16"] == 8 and dist["2026-12-24"] == 3
-    assert dist["2026-12-30"] == 17 and "2026-12-31" not in dist
+    # 245-A: 12-16 TOP 4편이 12-30 으로 올라 12-15 잔여 0편 · 12-16 4편 · 12-24 3편 · 12-30 21편
+    assert dist["2026-12-15"] == 0 and dist["2026-12-16"] == 4 and dist["2026-12-24"] == 3
+    assert dist["2026-12-30"] == 21 and "2026-12-31" not in dist
     assert [r["slug"] for r in rows[:4]] == [
-        "silver-palace-characters-free", "silver-palace-boss-gate-guide",
-        "silver-palace-daily-vitality-farming-guide", "silver-palace-endgame-hotel-guide"]
-    assert [r["slug"] for r in rows[8:11]] == [
+        "silver-palace-thinking-experiment-guide", "silver-palace-party-synergy-guide",
+        "silver-palace-reroll-tier-guide", "silver-palace-weapons-implements-guide"]
+    assert [r["slug"] for r in rows[4:7]] == [
         "genshin-starrail-wuwa-stamina-routine-guide", "maplestory-weekly-boss-crystal-guide", "lol-aram-mayhem-augment-guide"]
     assert [r["slug"] for r in rows[23:28]] == [
         SLUG_PRE, SLUG_CHAR, SLUG_TEAM, SLUG_DMG, "ananta-nova-city-map-guide"]
-    assert sum(r["n"] for r in rows) == 251
+    assert sum(r["n"] for r in rows) == 254
 
     t229 = _read(DOC_229A)
-    for tok in ("2026-12-15 0편", "2026-12-16 8편", "2026-12-24 3편", "2026-12-30 17편"):
+    for tok in ("2026-12-15 0편", "2026-12-16 4편", "2026-12-24 3편", "2026-12-30 21편"):
         assert tok in t229, tok
     assert "12-15 잔여 0편" in t229
     sec = t229.split("### TOP 10", 1)[1].split("\n---", 1)[0]
@@ -222,17 +222,17 @@ def test_priority_docs_recomputed():
         assert c[1].strip("`") == exp["slug"] and c[3] == exp["lastmod"] and int(c[5]) == exp["n"]
     heads = [ln for ln in t228.splitlines() if re.match(r"^\*\*\d+\. `", ln)]
     assert len(heads) == 28
-    assert heads[0].startswith("**1. `silver-palace-characters-free`")
-    assert heads[17].startswith("**18. `silver-palace-boss-combat-guide`")
-    assert heads[19].startswith("**20. `silver-palace-beginner-progression-guide`")
-    assert heads[20].startswith("**21. `silver-palace-combat-reactions-team-guide`")
+    assert heads[0].startswith("**1. `silver-palace-thinking-experiment-guide`")
+    assert heads[14].startswith("**15. `silver-palace-boss-combat-guide`")
+    assert heads[18].startswith("**19. `silver-palace-beginner-progression-guide`")
+    assert heads[19].startswith("**20. `silver-palace-combat-reactions-team-guide`")
     assert heads[23].startswith(f"**24. `{SLUG_PRE}`")
     assert heads[24].startswith(f"**25. `{SLUG_CHAR}`")
     assert heads[25].startswith(f"**26. `{SLUG_TEAM}`")
     assert heads[26].startswith(f"**27. `{SLUG_DMG}`")
     assert heads[27].startswith("**28. `ananta-nova-city-map-guide`")
     # 228a 243-A·244-A 노트 · 기준선
-    assert "243-A 갱신" in t228 and "244-A 갱신" in t228 and "2026-12-15: 0편" in t228 and "출처 합계 251곳" in t228
+    assert "243-A 갱신" in t228 and "244-A 갱신" in t228 and "245-A 갱신" in t228 and "2026-12-15: 0편" in t228 and "출처 합계 254곳" in t228
 
 
 if __name__ == "__main__":

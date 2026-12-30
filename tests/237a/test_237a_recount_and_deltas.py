@@ -293,31 +293,43 @@ class TestRippleSync:
         for i, (cells, exp) in enumerate(zip(tbl, top10), 1):
             assert int(cells[0]) == i and cells[1] == f"`{exp['slug']}`" and cells[3] == exp["lastmod"]
             assert int(cells[4]) == exp["n"]
-        assert top10[-1]["slug"] == "maplestory-weekly-boss-crystal-guide"
-        # 분포 토큰 (244-A: 12-16 TOP 3편을 12-30 으로 올려 0·8·3·17편 · 12-15 잔여 0편)
-        assert "2026-12-15 0편" in text229 and "2026-12-16 8편" in text229
-        assert "2026-12-24 3편" in text229 and "2026-12-30 17편" in text229
-        # 228a — 28행 · 12-30 재확인 17편이 12~28순위(12=장비, 13=gta, 14=탐험, 15=new-releases,
-        # 16=뽑기, 17=리세마라, 18=보스전 공략, 19=세계관·전투, 20=초반 육성, 21=공명 반응·파티,
-        # 22=출시·플랫폼, 23=아난타 초보자 가이드, 24=사전예약, 25=캐릭터 정리, 26=실버 팰리스 속성, 27=전투 수치, 28=노바시티 지도),
+        assert top10[-1]["slug"] == "silver-palace-district-exploration-guide"
+        # 분포 토큰 (245-A: 12-16 TOP 4편을 12-30 으로 올려 0·4·3·21편 · 12-15 잔여 0편)
+        assert "2026-12-15 0편" in text229 and "2026-12-16 4편" in text229
+        assert "2026-12-24 3편" in text229 and "2026-12-30 21편" in text229
+        # 228a — 28행 · 12-30 재확인 21편이 8~28순위(8=장비, 9=gta, 10=탐험, 11=new-releases,
+        # 12=뽑기, 13=리세마라, 14=보스 12종·게이트, 15=보스전 공략, 16=일일·주간 루틴, 17=엔드게임 호텔,
+        # 18=세계관·전투, 19=초반 육성, 20=공명 반응·파티, 21=캐릭터 20명, 22=출시·플랫폼,
+        # 23=아난타 초보자 가이드, 24=사전예약, 25=캐릭터 정리, 26=실버 팰리스 속성, 27=전투 수치, 28=노바시티 지도),
         # 상위 10행 = 실측 TOP10
         text228 = _read(DOC_228A)
         t228 = [ln for ln in text228.splitlines() if re.match(r"^\|\s*\d+\s*\|\s*`", ln)]
         assert len(t228) == 28
-        assert "`ananta-nova-city-map-guide`" in t228[-1] and "2026-12-30" in t228[-1]
-        assert "`ananta-combat-damage-basics`" in t228[-2] and "2026-12-30" in t228[-2]
-        assert "`silver-palace-team-attributes-stamina`" in t228[-3] and "2026-12-30" in t228[-3]
-        assert "`ananta-characters-explained`" in t228[-4] and "2026-12-30" in t228[-4]
-        assert "`ananta-preregistration-guide`" in t228[-5] and "2026-12-30" in t228[-5]
-        assert "`ananta-beginner-guide`" in t228[-6] and "2026-12-30" in t228[-6]
-        assert "`silver-palace-launch-platform-checklist`" in t228[-7] and "2026-12-30" in t228[-7]
-        assert "`silver-palace-combat-reactions-team-guide`" in t228[-8] and "2026-12-30" in t228[-8]
-        assert "`silver-palace-beginner-progression-guide`" in t228[-9] and "2026-12-30" in t228[-9]
-        assert "`silver-palace-world-detective-combat`" in t228[-10] and "2026-12-30" in t228[-10]
-        assert "`silver-palace-boss-combat-guide`" in t228[-11] and "2026-12-30" in t228[-11]
-        assert "`silver-palace-reroll-banner-guide`" in t228[-12] and "2026-12-30" in t228[-12]
-        assert "`silver-palace-gacha-pity-system-guide`" in t228[-13] and "2026-12-30" in t228[-13]
-        assert "`new-releases-2027`" in t228[-14] and "2026-12-30" in t228[-14]
+        tail_expect = [
+            "ananta-nova-city-map-guide",            # -1  (28)
+            "ananta-combat-damage-basics",           # -2  (27)
+            "silver-palace-team-attributes-stamina", # -3  (26)
+            "ananta-characters-explained",           # -4  (25)
+            "ananta-preregistration-guide",          # -5  (24)
+            "ananta-beginner-guide",                 # -6  (23)
+            "silver-palace-launch-platform-checklist",  # -7 (22)
+            "silver-palace-characters-free",         # -8  (21)
+            "silver-palace-combat-reactions-team-guide",  # -9 (20)
+            "silver-palace-beginner-progression-guide",   # -10 (19)
+            "silver-palace-world-detective-combat",  # -11 (18)
+            "silver-palace-endgame-hotel-guide",     # -12 (17)
+            "silver-palace-daily-vitality-farming-guide", # -13 (16)
+            "silver-palace-boss-combat-guide",       # -14 (15)
+            "silver-palace-boss-gate-guide",         # -15 (14)
+            "silver-palace-reroll-banner-guide",     # -16 (13)
+            "silver-palace-gacha-pity-system-guide", # -17 (12)
+            "new-releases-2027",                     # -18 (11)
+            "silver-palace-district-exploration-guide",   # -19 (10)
+            "gta-6-release-map-characters-guide",    # -20 (9)
+            "silver-palace-equipment-build-guide",   # -21 (8)
+        ]
+        for k, slug in enumerate(tail_expect, 1):
+            assert f"`{slug}`" in t228[-k] and "2026-12-30" in t228[-k], (k, slug)
         for ln, exp in zip(t228[:10], top10):
             c = [x.strip() for x in ln.strip("|").split("|")]
             assert c[1].strip("`") == exp["slug"] and c[3] == exp["lastmod"] and int(c[5]) == exp["n"]
@@ -327,7 +339,11 @@ class TestRippleSync:
         assert re.search(r"^\*\*28\. `ananta-nova-city-map-guide`.*lastmod 2026-12-30", heads[-1])
         assert heads[-5].startswith("**24. `ananta-preregistration-guide`")
         assert re.search(r"^\*\*24\. `ananta-preregistration-guide`.*lastmod 2026-12-30", heads[-5])
-        assert heads[0].startswith("**1. `silver-palace-characters-free`")
+        assert heads[0].startswith("**1. `silver-palace-thinking-experiment-guide`")
+        assert heads[13].startswith("**14. `silver-palace-boss-gate-guide`")
+        assert heads[15].startswith("**16. `silver-palace-daily-vitality-farming-guide`")
+        assert heads[16].startswith("**17. `silver-palace-endgame-hotel-guide`")
+        assert heads[20].startswith("**21. `silver-palace-characters-free`")
 
     def test_193a_196a_113a_snapshots_synced(self):
         # 196a TSV 스냅샷 == docs TSV

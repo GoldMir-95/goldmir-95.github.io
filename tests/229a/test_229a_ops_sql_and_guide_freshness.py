@@ -320,9 +320,9 @@ class Test229AGuideFreshness:
 
     def test_freshness_distribution_tokens(self):
         text = read(DOC)
-        # 244-A: 12-16 TOP 3편을 12-30 으로 올려 분포가 0·8·3·17편(12-15 잔여 0편), #407 루트 등재로 sitemap 156 URL 이 됐다.
+        # 245-A: 12-16 TOP 4편을 12-30 으로 올려 분포가 0·4·3·21편(12-15 잔여 0편), #407 루트 등재로 sitemap 156 URL 이 됐다.
         for token in (
-            "2026-12-15 0편", "2026-12-16 8편", "2026-12-24 3편", "2026-12-30 17편",
+            "2026-12-15 0편", "2026-12-16 4편", "2026-12-24 3편", "2026-12-30 21편",
             "156 URL", "28편", "lastmod = max(updated_at, sources[].verified_at)",
             "날짜만 올리지 않는다",
         ):

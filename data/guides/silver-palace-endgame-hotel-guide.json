@@ -2,7 +2,7 @@
  "slug": "silver-palace-endgame-hotel-guide",
  "game": null,
  "published_at": "2026-12-16",
- "updated_at": "2026-12-16",
+ "updated_at": "2026-12-30",
  "tags": [
   "silver-palace",
   "endgame",
@@ -801,9 +801,9 @@
      "type": "list",
      "items": [
       {
-       "ko": "보스는 둘입니다. 「영원과 찰나」는 삶과 죽음(정화 40% 내성)이고 재료는 병 속의 배아, 「이별과 재」는 신데렐라(연소 40% 내성)이고 재료는 영원히 타오르는 체인소드입니다.",
-       "en": "Two bosses: The Eternal and the Ephemeral is Vita et Mors (40% Alba resistance) dropping Embryo in a Bottle; Farewells and Cinders is Cinderella (40% Ignis) dropping the Everburning Chainsword.",
-       "zh-Hant": "首領兩位：「永恆與剎那」為 Vita et Mors（淨化 40% 抗性），掉瓶中之胚；「離別與灰」為 Cinderella（燃燒 40% 抗性），掉永燃鏈鋸劍。"
+       "ko": "보스는 둘입니다. 「영원과 찰나」는 삶과 죽음이고 재료는 병 속의 배아, 「이별과 재」는 신데렐라이고 재료는 영원히 타오르는 체인소드입니다. 1.0 인게임 확인(2026-12-30)에서는 두 보스를 포함해 모든 적이 일곱 속성에 같은 저항을 받습니다.",
+       "en": "Two bosses: The Eternal and the Ephemeral is Vita et Mors, dropping Embryo in a Bottle; Farewells and Cinders is Cinderella, dropping the Everburning Chainsword. The 1.0 in-game check (2026-12-30) has every enemy, these two included, taking the same resistance on all seven attributes.",
+       "zh-Hant": "首領兩位：「永恆與剎那」為 Vita et Mors，掉瓶中之胚；「離別與灰」為 Cinderella，掉永燃鏈鋸劍。1.0 遊戲內確認（2026-12-30）中，包括這兩位在內的所有敵人對七種屬性承受相同抗性。"
       },
       {
        "ko": "메서드 9→10레벨에 보스 재료가 들어갑니다. 주력 4인의 메서드 소비처를 먼저 보고, 그 재료를 주는 사건 회고에 3회를 몰아주세요.",
@@ -811,9 +811,9 @@
        "zh-Hant": "Method 9→10 需要首領素材。先確認主力四人各缺哪一種，再把三次全投在掉該素材的首領。"
       },
       {
-       "ko": "딜러 속성이 40% 내성과 겹치면 딜이 60%만 들어갑니다. 정화 딜러로 「영원과 찰나」를 가는 식의 조합은 피하고, 같은 60 활력이면 내성이 없는 쪽을 고르세요.",
-       "en": "A carry whose attribute meets a 40% resistance deals only 60%. Avoid taking an Alba carry into The Eternal and the Ephemeral — for the same 60 Vitality, pick the boss without your resistance.",
-       "zh-Hant": "主輸出屬性撞上 40% 抗性只吃 60% 傷害。避免帶淨化輸出打「永恆與剎那」；同樣 60 活力就選沒有抗性的那邊。"
+       "ko": "1.0에서는 속성 저항이 모두 같아 어느 딜러 속성으로 어느 보스에 가도 됩니다. 같은 60 활력이면 주력 4인이 메서드 9→10에 쓰는 재료를 주는 보스를 고르세요.",
+       "en": "In 1.0 every attribute is resisted equally, so any carry attribute can go to either boss. For the same 60 Vitality, pick the boss whose material your main four need at Method 9 to 10.",
+       "zh-Hant": "1.0 中各屬性抗性相同，任何輸出屬性都能去打任一頭目。同樣 60 活力，就選會掉主力四人 Method 9→10 所需素材的首領。"
       },
       {
        "ko": "판당 오운스가 8,750에서 20,000까지 벌어지므로 가능한 높은 난이도가 이득입니다. 다만 적 레벨이 32에서 80으로 뛰므로, 위기 등급을 올린 직후에는 한 단계 낮춰 도는 편이 안전합니다.",
@@ -931,9 +931,9 @@
         "zh-Hant": "四人一隊"
        },
        {
-        "ko": "40% 내성에 맞춰 딜러 속성만 바꾸면 됨",
-        "en": "Swap only the carry's attribute against 40% resistances",
-        "zh-Hant": "只需依 40% 抗性換輸出屬性"
+        "ko": "속성 저항은 모두 같아 역할 4자리만 갖추면 됨",
+        "en": "Resistance is equal, so just fill the four roles",
+        "zh-Hant": "抗性相同，補齊四個定位即可"
        }
       ]
      ]
@@ -942,9 +942,9 @@
      "type": "list",
      "items": [
       {
-       "ko": "사고 실험에서는 내성 싸움이 사라집니다. 적이 모든 속성에 10%만 저항하므로, 두 팀의 딜러 속성을 다르게 가져갈 이유가 '내성 회피'가 아니라 '각 팀의 공명 3+1을 채우기 위해서'로 바뀝니다.",
-       "en": "The resistance game disappears there: enemies resist every attribute at only 10%, so splitting the two carries' attributes is no longer about dodging resistances but about completing 3+1 Resonance in each team.",
-       "zh-Hant": "思想實驗沒有抗性博弈：敵人全屬性僅 10%，兩隊輸出屬性不同不再是為了避抗性，而是為了各自湊成 3+1 共鳴。"
+       "ko": "1.0 인게임 확인에서는 모든 적이 일곱 속성에 같은 저항을 받습니다(야외 0% · 상시 구간·훈련 10% · 임플리먼트 보스 13.6%). 내성 싸움이 사라져, 두 팀의 딜러 속성을 다르게 가져갈 이유가 '내성 회피'가 아니라 '각 팀의 공명 3+1을 채우기 위해서'입니다.",
+       "en": "The 1.0 in-game check has every enemy taking the same resistance on all seven attributes (open world 0%, Ongoing Project and training 10%, Implement Overhaul bosses 13.6%). With the resistance game gone, splitting the two carries' attributes is no longer about dodging resistances but about completing 3+1 Resonance in each team.",
+       "zh-Hant": "1.0 遊戲內確認顯示所有敵人對七種屬性承受相同抗性（野外 0%、常駐區間與訓練 10%、Implement 首領 13.6%）。抗性博弈消失後，兩隊輸出屬性不同不再是為了避抗性，而是為了各自湊成 3+1 共鳴。"
       },
       {
        "ko": "서포터·생존은 두 팀에 한 명씩 나눠야 합니다. 한 팀에 신시아 2세와 그라티아를 같이 넣으면 다른 팀이 회복 없이 서게 됩니다.",
@@ -962,9 +962,9 @@
        "zh-Hant": "資源先集中一隊，再開始下一隊。單一角色升到 80 級約需 150 萬盎司，兩隊同時養會兩邊都跑不動關卡。"
       },
       {
-       "ko": "두 번째 팀의 딜러는 첫 팀과 다른 속성으로 잡는 편이 결국 이득입니다. 사고 실험에서는 상관없지만, 게이트·사건 회고·호텔 보스의 40% 내성을 두 팀으로 나눠 받으면 대응 폭이 두 배가 됩니다.",
-       "en": "Make the second carry a different attribute from the first. It does not matter inside Thought Experiment, but splitting the 40% resistances of Gauntlets, Case Review and hotel bosses across two teams doubles your coverage.",
-       "zh-Hant": "第二隊輸出選與第一隊不同的屬性長期更有利。思想實驗裡無所謂，但關卡、案件回顧與飯店首領的 40% 抗性由兩隊分擔，應對面就變兩倍。"
+       "ko": "두 번째 팀의 딜러는 첫 팀과 다른 속성으로 잡으면 각 팀의 공명 3+1을 맞추기 쉬워집니다. 1.0에서는 속성 저항이 모두 같아 내성 대응을 위해 속성을 나눌 필요는 없습니다.",
+       "en": "Making the second carry a different attribute from the first makes 3+1 Resonance easier to complete in each team. In 1.0 every attribute is resisted equally, so there is no resistance reason to split attributes.",
+       "zh-Hant": "第二隊輸出選與第一隊不同的屬性，較容易讓各隊湊成 3+1 共鳴。1.0 中各屬性抗性相同，不必為了抗性應對而分屬性。"
       }
      ]
     },
@@ -1093,19 +1093,19 @@
       ],
       [
        {
-        "ko": "사고 실험에서 내성 보고 팀 나누기",
-        "en": "Splitting teams by resistance in Thought Experiment",
-        "zh-Hant": "在思想實驗依抗性分隊"
+        "ko": "속성 표기 보고 팀 나누기",
+        "en": "Splitting teams by an attribute tag",
+        "zh-Hant": "只看屬性標示分隊"
        },
        {
-        "ko": "그 모드 적은 전 속성 10%라 나눌 이유가 없음",
-        "en": "Its enemies resist everything at 10%, so the split buys nothing",
-        "zh-Hant": "該模式全屬性 10%，分隊沒有意義"
+        "ko": "1.0은 일곱 속성 저항이 모두 같아 나눌 이유가 없음",
+        "en": "In 1.0 all seven attributes are resisted equally, so the split buys nothing",
+        "zh-Hant": "1.0 中七種屬性抗性相同，分隊沒有意義"
        },
        {
         "ko": "각 팀 공명 3+1과 역할 4자리로 나누기",
         "en": "Split by each team's 3+1 Resonance and four roles",
-        "zh-Hant": "依各隊 3+1 共鳴與四個職責分"
+        "zh-Hant": "依各隊 3+1 共鳴與四個定位分"
        }
       ]
      ]
@@ -1139,9 +1139,9 @@
        "zh-Hant": "Epiphany 書名的韓文、繁中遊戲內名稱：僅確認英文標題。"
       },
       {
-       "ko": "호텔 등장 보스의 40% 내성 — 호텔 방 적 정보는 확인하지 못했습니다. 게이트 보스 내성표와 별개로 봐야 합니다.",
-       "en": "40% resistances of hotel bosses — the hotel's enemy info was not confirmed and should be treated separately from the Gauntlet resistance table.",
-       "zh-Hant": "飯店首領的 40% 抗性：未能確認飯店敵人資訊，需與關卡首領抗性表分開看。"
+       "ko": "호텔 등장 보스의 속성 저항 — 1.0 인게임 확인에서는 모든 적이 일곱 속성에 같은 저항(상시 구간·훈련 10%, 임플리먼트 보스 13.6%)을 받습니다. 호텔 방 적의 개별 저항 표기는 따로 확인하지 못했습니다.",
+       "en": "Attribute resistance of hotel bosses — the 1.0 in-game check has every enemy taking the same resistance on all seven attributes (Ongoing Project and training 10%, Implement Overhaul bosses 13.6%). Per-enemy resistance labels inside hotel rooms were not confirmed separately.",
+       "zh-Hant": "飯店首領的屬性抗性：1.0 遊戲內確認顯示所有敵人對七種屬性承受相同抗性（常駐區間與訓練 10%、Implement 首領 13.6%）。飯店房間敵人的個別抗性標示則未另行確認。"
       },
       {
        "ko": "모비우스 스트립 — 2027-01-25 개방 예정으로만 공지됐고, 층과 보상은 게임 파일에 아직 없습니다.",
@@ -1231,67 +1231,72 @@
   {
    "label": "실버 팰리스 공식 사이트 (한국어)",
    "url": "https://silverpalace.elementagames.com/ko-kr/",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-30"
   },
   {
-   "label": "Tooltip.gg — 엔드게임 모드와 힐베르트 호텔 보상 (2026-12-15 갱신)",
+   "label": "Tooltip.gg — 엔드게임 모드와 힐베르트 호텔 보상 (2026-12-30 갱신)",
    "url": "https://tooltip.gg/silver-palace/guides/endgame/",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-30"
   },
   {
-   "label": "Tooltip.gg — 게이트·사건 회고 보상표 (2026-12-14 확인)",
+   "label": "Tooltip.gg — 게이트·사건 회고 보상표",
    "url": "https://tooltip.gg/silver-palace/gauntlets/",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-30"
   },
   {
-   "label": "SilverPalace.life — 힐베르트 호텔 난이도·보상 DB (2026-12-15 갱신)",
+   "label": "SilverPalace.life — 힐베르트 호텔 난이도·보상 DB (2026-12-26 갱신)",
    "url": "https://silverpalace.life/database/hotel/",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-30"
   },
   {
-   "label": "SilverPalace.life — 게이트·사건 회고 보상 DB",
+   "label": "SilverPalace.life — 게이트·사건 회고 보상 DB (2026-12-17 갱신)",
    "url": "https://silverpalace.life/database/gauntlets/",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "GachaDex — 힐베르트 호텔 주간 메리트 사다리",
    "url": "https://www.gachadex.gg/silver-palace/guides/hilberts-hotel/",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-30"
   },
   {
-   "label": "Silver Palace Fan Site — 힐베르트 호텔 가이드 (2026-12-12)",
+   "label": "Silver Palace Fan Site — 힐베르트 호텔 가이드 (2026-12-22 갱신)",
    "url": "https://silverpalace.gg/guides/hilberts-hotel/",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-30"
   },
   {
-   "label": "Kaiden.gg — 힐베르트 호텔 전투 튜토리얼 (2026-12-02)",
+   "label": "Kaiden.gg — 힐베르트 호텔 전투 튜토리얼 (2026-12-30 갱신)",
    "url": "https://www.kaiden.gg/silver-palace/tutorials/hilberts-hotel-combat-200191/",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Hideout Guides — 실버 팰리스 게임 모드",
    "url": "https://www.hideoutgacha.com/games/silver-palace/game-modes",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Silver Palace Meta — 엔드게임 모드 가이드",
    "url": "https://www.silverpalacemeta.com/guides/endgame",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-30"
   },
   {
-   "label": "Game8 — 일일·주간 루틴 가이드 (2026-12-15 갱신)",
+   "label": "Game8 — 일일·주간 루틴 가이드 (2026-12-19 갱신)",
    "url": "https://game8.co/games/Silver-Palace/archives/649906",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Prydwen — 실버 팰리스 게임 모드 가이드 (2026-12-08)",
    "url": "https://www.prydwen.gg/silver-palace/guides/game-modes-guide",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Silver Palace Wiki Vietnam — 게임 모드 해금과 보상 (2026-12-14 갱신)",
    "url": "https://silverpalacewikivietnam.com/en/guides/game-modes",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-30"
+  },
+  {
+   "label": "Silver Palace Meta 전투 메커니즘 — 상태 효과 (2026-12-30 인게임 확인)",
+   "url": "https://www.silverpalacemeta.com/guides/combat-mechanics",
+   "verified_at": "2026-12-30"
   }
  ]
 }

@@ -2,7 +2,7 @@
  "slug": "silver-palace-characters-free",
  "game": null,
  "published_at": "2026-12-15",
- "updated_at": "2026-12-16",
+ "updated_at": "2026-12-30",
  "tags": [
   "characters",
   "attributes",
@@ -690,9 +690,9 @@
     {
      "type": "p",
      "text": {
-      "ko": "캐릭터마다 리액터 속성이 하나씩 정해져 있습니다. 속성은 보스의 저항을 피하고 목표 공명을 맞추는 데 쓰이며, 서로 다른 속성을 섞어 반응을 터뜨리는 시스템은 확인되지 않았습니다.",
-      "en": "Each character carries one Reactor attribute. Attributes are used to dodge a boss resistance and to line up the target resonance; no system that mixes different attributes into a reaction has been confirmed.",
-      "zh-Hant": "每名角色擁有單一 Reactor 屬性。屬性用於避開首領抗性並對上目標共鳴；目前並未確認混合不同屬性觸發反應的系統。"
+      "ko": "캐릭터마다 리액터 속성이 하나씩 정해져 있습니다. 속성은 같은 속성을 몰아 공명 게이지를 빨리 채우고 목표 공명 효과를 맞추는 데 씁니다. 2026-12-30 인게임 확인에서는 모든 적이 일곱 속성에 같은 저항을 받아(야외 0% · 상시 구간·훈련 10% · 임플리먼트 보스 13.6%) 보스마다 속성 저항이 다른 모델은 1.0에서 확인되지 않았습니다. 서로 다른 속성을 섞어 반응을 터뜨리는 시스템도 확인되지 않았습니다.",
+      "en": "Each character carries one Reactor attribute. Attribute is used to stack one resonance gauge faster and line up the target Resonance Effect. The 2026-12-30 in-game check shows every enemy taking the same resistance on all seven attributes (open world 0%, Ongoing Project and training 10%, Implement Overhaul bosses 13.6%), and the model of a different resistance per boss was not found in 1.0. No system that mixes different attributes into a reaction has been confirmed either.",
+      "zh-Hant": "每名角色擁有單一 Reactor 屬性。屬性是為了集中同一屬性、讓共鳴計量充得更快並對上目標共鳴效果。2026-12-30 遊戲內確認顯示所有敵人對七種屬性承受相同抗性（野外 0%、常駐區間與訓練 10%、Implement 首領 13.6%），首領各異的抗性模型在 1.0 並未確認。混合不同屬性觸發反應的系統亦未確認。"
      }
     },
     {
@@ -811,9 +811,9 @@
     {
      "type": "note",
      "text": {
-      "ko": "부식은 모르가네 한 명뿐이라, 부식 약점을 가진 보스를 상대할 때 선택지가 좁습니다. 반대로 연소는 네 명이라 파티를 짜기 쉽습니다.",
-      "en": "Ferrugo has only Morgane, so bosses weak to it leave little choice. Ignis has four characters and is the easiest attribute to build around.",
-      "zh-Hant": "腐蝕僅有 Morgane 一人，面對腐蝕弱點的首領時選擇有限；燃燒則有四名，較容易組成隊伍。"
+      "ko": "부식은 모르가네 한 명뿐이라 부식 공명을 맞추려면 선택지가 좁습니다. 반대로 연소는 네 명이라 파티를 짜기 쉽습니다. 1.0에서는 속성 저항이 모두 같아 속성 때문에 보스를 못 잡는 경우는 없습니다.",
+      "en": "Ferrugo has only Morgane, so lining up its resonance leaves little choice. Ignis has four characters and is the easiest attribute to build around. In 1.0 all attributes are resisted equally, so no boss locks you out by attribute.",
+      "zh-Hant": "腐蝕僅有 Morgane 一人，要湊腐蝕共鳴選擇有限；燃燒則有四名，較容易組成隊伍。1.0 中各屬性抗性相同，不會因為屬性而打不了某個首領。"
      }
     }
    ]
@@ -911,9 +911,9 @@
     {
      "type": "p",
      "text": {
-      "ko": "기본형은 딜러 둘에 서포터 하나, 생존 하나입니다. 보스의 그로기 타이밍을 만들어야 할 때는 딜러 한 자리를 격파로 바꿉니다. 보스의 약점 속성을 맞추는 것은 역할을 갖춘 다음 문제입니다.",
-      "en": "The default is two damage, one support and one sustain. Swap one damage slot for a breaker when you need to create the groggy window. Matching the boss weakness comes after the roles are in place.",
-      "zh-Hant": "基本型為兩名輸出、一名輔助、一名生存。需要製造首領的眩暈時機時，將一個輸出席位換成擊破。對上首領弱點屬性則是角色齊備之後的事。"
+      "ko": "기본형은 딜러 둘에 서포터 하나, 생존 하나입니다. 보스의 그로기 타이밍을 만들어야 할 때는 딜러 한 자리를 격파로 바꿉니다. 속성은 역할을 갖춘 다음에 같은 속성 공명 3+1이나 공명 효과로 맞추는 문제입니다.",
+      "en": "The default is two damage, one support and one sustain. Swap one damage slot for a breaker when you need to create the groggy window. Attribute comes after the roles are in place — as a 3+1 resonance line-up or a Resonance Effect.",
+      "zh-Hant": "基本型為兩名輸出、一名輔助、一名生存。需要製造首領的眩暈時機時，將一個輸出席位換成擊破。屬性是角色齊備之後，靠同屬性 3+1 共鳴或共鳴效果來解決。"
      }
     }
    ]
@@ -1008,9 +1008,9 @@
     "zh-Hant": "哪些角色可免費取得？"
    },
    "a": {
-    "ko": "탐정(기본 지급 5성), 신시아 2세(14일 추론 출석 5성), 코델리아(사전예약 달성 보상 4성)입니다.",
-    "en": "Detective (starter 5-star), Cynthia II (5-star from the 14-day Deduction attendance) and Cordelia (4-star pre-registration reward).",
-    "zh-Hant": "偵探（初始 5 星）、Cynthia II（14 日推理簽到 5 星）、Cordelia（事前預約達標獎勵 4 星）。"
+    "ko": "탐정(기본 지급 5성), 신시아 2세(14일 추론 출석 3일차 5성), 벤담(같은 출석 2일차 4성), 코델리아(사전예약 달성 보상 4성), 로른(1막 1절 스토리), 퍼소(2막 3절 스토리) 여섯이고, 첫 뽑기 확정으로 알프가 더해집니다.",
+    "en": "Six: Detective (starter 5-star), Cynthia II (5-star on day 3 of the 14-day Deduction attendance), Bentham (4-star on day 2 of the same attendance), Cordelia (4-star pre-registration reward), Lorin (Act I, Scene I story) and Firtho (Act II, Scene III story). Alf is added from the guaranteed first pull.",
+    "zh-Hant": "共六名：偵探（初始 5 星）、Cynthia II（14 日推理簽到第 3 天 5 星）、Bentham（同簽到第 2 天 4 星）、Cordelia（事前預約達標獎勵 4 星）、Lorin（第 1 幕第 1 節主線）、Firtho（第 2 幕第 3 節主線）；首次抽卡保證取得 Alf，再添一名。"
    }
   },
   {
@@ -1054,27 +1054,32 @@
   {
    "label": "실버 팰리스 공식 사이트 (한국어)",
    "url": "https://silverpalace.elementagames.com/ko-kr/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "공식 정식 출시 FAQ (2026-12-11)",
    "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=246",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "공식 공지·뉴스 목록 (1.0 업데이트·버전 일정)",
    "url": "https://silverpalace.elementagames.com/ko-kr/news",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
-   "label": "Prydwen.gg 실버 팰리스 캐릭터 DB (2026-12-14 갱신)",
+   "label": "Prydwen.gg 실버 팰리스 캐릭터 DB (2026-12-28 갱신)",
    "url": "https://www.prydwen.gg/silver-palace/characters",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "실팰지지 SPGG 한국어·영어 이름 대조표",
    "url": "https://silpal.gg/ko/characters/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
+  },
+  {
+   "label": "Silver Palace Meta 전투 메커니즘 — 상태 효과 (2026-12-30 인게임 확인)",
+   "url": "https://www.silverpalacemeta.com/guides/combat-mechanics",
+   "verified_at": "2026-12-30"
   }
  ]
 }

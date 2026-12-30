@@ -6,6 +6,7 @@
 > **242-A 갱신(2026-12-30 UTC 기록)**: `silver-palace-world-detective-combat` · `silver-palace-launch-platform-checklist` · `ananta-beginner-guide` 3편을 실출처로 다시 대조해 정정·갱신(실제 열람 2026-12-31 02:22~02:44 KST = 2026-12-30 17:22~17:44 UTC, UTC `build_date` 게이트 때문에 UTC 기준일 2026-12-30 기록) → 25~27순위 · `ananta-nova-city-map-guide` 28순위. TOP 10·분포 재계산.
 > **243-A 갱신(2026-12-30 UTC 기록)**: 잔여 12-15 가이드 마지막 4편 `ananta-characters-explained` · `ananta-preregistration-guide` · `silver-palace-team-attributes-stamina` · `ananta-combat-damage-basics` 를 실출처로 다시 대조해 갱신(실제 열람 2026-12-31 03:29~03:40 KST = 2026-12-30 18:29~18:40 UTC) → 24~26순위 · **2026-12-15 잔여 0편.** TOP 10·분포 재계산.
 > **244-A 갱신(2026-12-30 UTC 기록)**: 242-A·243-A 이후 TOP 10 최상위 3편(모두 12-16) `silver-palace-boss-combat-guide` · `silver-palace-beginner-progression-guide` · `silver-palace-combat-reactions-team-guide` 를 실출처로 다시 대조해(실제 열람 2026-12-31 04:24~04:38 KST = 2026-12-30 19:24~19:38 UTC) 1.0 인게임 확인 기준으로 본문을 정정·갱신했고(→ 18·20·21순위) 출처 `verified_at`·`updated_at` 을 2026-12-30 으로 올렸습니다. TOP 10·분포 재계산.
+> **245-A 갱신(2026-12-30 UTC 기록)**: 244-A 이후 TOP 10 최상위 4편(모두 12-16) `silver-palace-characters-free` · `silver-palace-boss-gate-guide` · `silver-palace-daily-vitality-farming-guide` · `silver-palace-endgame-hotel-guide` 를 실출처로 다시 대조해(실제 열람 2026-12-31 05:06~05:45 KST = 2026-12-30 20:06~20:45 UTC) 1.0 인게임 확인 기준으로 속성 저항 모델을 정정·갱신했고(→ 14·16·17·21순위) 출처 `verified_at`·`updated_at` 을 2026-12-30 으로 올렸습니다. **2026-12-16 잔여 4편.** TOP 10·분포 재계산.
 
 ## 0. 요약
 
@@ -17,32 +18,31 @@
 
 ## 1. 가이드 신선도 TOP 10 핵심 요약 — 전체 표는 `docs/228a-guide-lastmod-priority.md` §4
 
-- **전체 우선순위표(오래된 8편 + 12-24 3편 + 12-30 갱신 17편)와 가이드별 출처 재확인 순서는 228-A 문서에 있다.** 이 문서는 그 표를 복사하지 않고 TOP 10만 요약한다.
+- **전체 우선순위표(오래된 4편 + 12-24 3편 + 12-30 갱신 21편)와 가이드별 출처 재확인 순서는 228-A 문서에 있다.** 이 문서는 그 표를 복사하지 않고 TOP 10만 요약한다.
 - 기준: 새 빌드 `dist/sitemap.xml` 실측 **156 URL** · 가이드 글 URL **84**(가이드 28편 × 3언어 `ko`/`en`/`zh-hant`) + `/guides/` 목록 3.
-- `lastmod = max(updated_at, sources[].verified_at)` (`scripts/build.py::guide_updated`, 220-A) — 12-24 이후 갱신된 가이드는 **17편**(240-A: `silver-palace-equipment-build-guide` Prydwen·Game8 대조 · 234-A: `gta-6-release-map-characters-guide` · 237-A: `silver-palace-district-exploration-guide` · 240-A: `new-releases-2027` 공식 출처 재확인 · 241-A: `silver-palace-gacha-pity-system-guide` 공식 서한·Prydwen·Game8 대조 · `silver-palace-reroll-banner-guide` 공식 서한·커뮤니티 재확인 · 242-A: `silver-palace-world-detective-combat` · `silver-palace-launch-platform-checklist` · `ananta-beginner-guide` 실열람 대조 · `ananta-nova-city-map-guide` 공식 사이트 지역 카드 대조 · 243-A: `ananta-preregistration-guide` 새 카운터·마일스톤 보상 대조 · `ananta-characters-explained` · `silver-palace-team-attributes-stamina` · `ananta-combat-damage-basics` 실출처 재확인 · 244-A: `silver-palace-boss-combat-guide`·`silver-palace-beginner-progression-guide`·`silver-palace-combat-reactions-team-guide` 1.0 인게임 확인 기준 정정·재확인 → 모두 2026-12-30).
-- 분포: **2026-12-15 0편 · 2026-12-16 8편 · 2026-12-24 3편 · 2026-12-30 17편** → 오래된 8편(12-16)이 출처 재확인 1순위(12-15 잔여 0편 · 243-A 완주 · 244-A 가 12-16 3편을 12-30 으로 올림).
+- `lastmod = max(updated_at, sources[].verified_at)` (`scripts/build.py::guide_updated`, 220-A) — 12-24 이후 갱신된 가이드는 **21편**(240-A: `silver-palace-equipment-build-guide` Prydwen·Game8 대조 · 234-A: `gta-6-release-map-characters-guide` · 237-A: `silver-palace-district-exploration-guide` · 240-A: `new-releases-2027` 공식 출처 재확인 · 241-A: `silver-palace-gacha-pity-system-guide` 공식 서한·Prydwen·Game8 대조 · `silver-palace-reroll-banner-guide` 공식 서한·커뮤니티 재확인 · 242-A: `silver-palace-world-detective-combat` · `silver-palace-launch-platform-checklist` · `ananta-beginner-guide` 실열람 대조 · `ananta-nova-city-map-guide` 공식 사이트 지역 카드 대조 · 243-A: `ananta-preregistration-guide` 새 카운터·마일스톤 보상 대조 · `ananta-characters-explained` · `silver-palace-team-attributes-stamina` · `ananta-combat-damage-basics` 실출처 재확인 · 244-A: `silver-palace-boss-combat-guide`·`silver-palace-beginner-progression-guide`·`silver-palace-combat-reactions-team-guide` 1.0 인게임 확인 기준 정정·재확인 · 245-A: `silver-palace-characters-free`·`silver-palace-boss-gate-guide`·`silver-palace-daily-vitality-farming-guide`·`silver-palace-endgame-hotel-guide` 1.0 인게임 확인 기준 정정·재확인 → 모두 2026-12-30).
+- 분포: **2026-12-15 0편 · 2026-12-16 4편 · 2026-12-24 3편 · 2026-12-30 21편** → 오래된 4편(12-16)이 출처 재확인 1순위(12-15 잔여 0편 · 243-A 완주 · 244-A 3편 · 245-A 4편을 12-30 으로 올림).
 - 우선순위 규칙: ① lastmod 오름차순 ② 같은 날짜면 출처 확인일(`verified_at`) 오래된 편 먼저 ③ 출처 수 많은 편 먼저 ④ slug 사전순.
 - 재확인 절차(228-A 문서 §3): 출처를 **실제로 열어** 수치·날짜가 지금도 맞는지 확인한 날만 `verified_at`·`updated_at` 을 갱신한다. **날짜만 올리지 않는다.**
 
-### TOP 10 (스냅샷 · `data/guides/*.json` 실측 · 2026-12-30 · 244-A 갱신)
+### TOP 10 (스냅샷 · `data/guides/*.json` 실측 · 2026-12-30 · 245-A 갱신)
 
 | 순위 | slug | 제목(ko) | lastmod | 출처 수 | 첫 재확인 출처(공식 우선) |
 |---:|---|---|---|---:|---|
-| 1 | `silver-palace-characters-free` | 실버 팰리스 캐릭터 20명 | 2026-12-16 | 5 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
-| 2 | `silver-palace-boss-gate-guide` | 실버 팰리스 보스 12종·게이트 공략 | 2026-12-16 | 19 | 엘리멘타 「탐정 실전 매뉴얼 I」 (2026-12-11) — 스턴·취약·처형 공식 정의 — https://silverpalace.elementagames.com/ko-kr/newsDetail?id=220 |
-| 3 | `silver-palace-daily-vitality-farming-guide` | 실버 팰리스 일일·주간 루틴 | 2026-12-16 | 16 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
-| 4 | `silver-palace-endgame-hotel-guide` | 실버 팰리스 엔드게임 공략 | 2026-12-16 | 13 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
-| 5 | `silver-palace-thinking-experiment-guide` | 실버 팰리스 사고 실험 공략 | 2026-12-16 | 12 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
-| 6 | `silver-palace-party-synergy-guide` | 실버 팰리스 파티 조합 가이드 | 2026-12-16 | 11 | 엘리멘타 「탐정 실전 매뉴얼 I」 (2026-12-11) — 스턴·취약·처형 공식 정의 — https://silverpalace.elementagames.com/ko-kr/news |
-| 7 | `silver-palace-reroll-tier-guide` | 실버 팰리스 리세마라 우선순위 | 2026-12-16 | 10 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
-| 8 | `silver-palace-weapons-implements-guide` | 실버 팰리스 무기·임플리먼트 우선순위 | 2026-12-16 | 10 | Prydwen.gg Motives 가이드 — 등급·정체성 패시브 — https://www.prydwen.gg/silver-palace/guides/motives-guide |
-| 9 | `genshin-starrail-wuwa-stamina-routine-guide` | 원신·스타레일·명조 일일 루틴 비교 | 2026-12-24 | 18 | HoYoverse 고객센터 — Effective Resin Management — https://support.hoyoverse.com/hc/en-us/articles/50333934832537-Effective-Resin-Management |
-| 10 | `maplestory-weekly-boss-crystal-guide` | 메이플스토리 주간 결정석 가이드 | 2026-12-24 | 7 | 메이플스토리 공식 — 1.2.419 업데이트 안내 (2026-09-17, 보스 리워드 개편) — https://maplestory.nexon.com/news/update/813 |
+| 1 | `silver-palace-thinking-experiment-guide` | 실버 팰리스 사고 실험 공략 | 2026-12-16 | 12 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
+| 2 | `silver-palace-party-synergy-guide` | 실버 팰리스 파티 조합 가이드 | 2026-12-16 | 11 | 엘리멘타 「탐정 실전 매뉴얼 I」 (2026-12-11) — 스턴·취약·처형 공식 정의 — https://silverpalace.elementagames.com/ko-kr/news |
+| 3 | `silver-palace-reroll-tier-guide` | 실버 팰리스 리세마라 우선순위 | 2026-12-16 | 10 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
+| 4 | `silver-palace-weapons-implements-guide` | 실버 팰리스 무기·임플리먼트 우선순위 | 2026-12-16 | 10 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
+| 5 | `genshin-starrail-wuwa-stamina-routine-guide` | 원신·스타레일·명조 일일 루틴 비교 | 2026-12-24 | 18 | HoYoverse 고객센터 — Effective Resin Management — https://support.hoyoverse.com/hc/en-us/articles/50333934832537-Effective-Resin-Management |
+| 6 | `maplestory-weekly-boss-crystal-guide` | 메이플스토리 주간 결정석 가이드 | 2026-12-24 | 7 | 메이플스토리 공식 — 1.2.419 업데이트 안내 (2026-09-17, 보스 리워드 개편) — https://maplestory.nexon.com/news/update/813 |
+| 7 | `lol-aram-mayhem-augment-guide` | 롤 증바람 증강 3택 선택법 | 2026-12-24 | 6 | Riot Games — 리그 오브 레전드 26.24 패치 노트 (한국어) — https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/ |
+| 8 | `silver-palace-equipment-build-guide` | 실버 팰리스 장비 세팅 | 2026-12-30 | 12 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
+| 9 | `gta-6-release-map-characters-guide` | GTA 6 출시일·지도·주인공 | 2026-12-30 | 9 | 록스타 게임즈 — Grand Theft Auto VI 공식 페이지 — https://www.rockstargames.com/VI |
+| 10 | `silver-palace-district-exploration-guide` | 실버 팰리스 실버니아 탐험 | 2026-12-30 | 9 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
 
-- TOP 10 은 lastmod **2026-12-16 8편**(1~8순위)과 **2026-12-24 3편** 중 앞의 2편(9~10순위)이다. 11순위는 `lol-aram-mayhem-augment-guide`(12-24), 12순위부터 12-30 갱신 17편이다. 12-15 편은 243-A 로 0편이 됐다.
-- 12-24 3편(`genshin-starrail-wuwa-stamina-routine-guide` 9순위 · `maplestory-weekly-boss-crystal-guide` 10순위 · `lol-aram-mayhem-augment-guide` 11순위)은 9~11순위, 12-30 재확인 17편(`silver-palace-equipment-build-guide` 12순위 · 234-A `gta-6-release-map-characters-guide` 13순위 · 237-A `silver-palace-district-exploration-guide` 14순위 · `new-releases-2027` 15순위 · 241-A `silver-palace-gacha-pity-system-guide` 16순위 · `silver-palace-reroll-banner-guide` 17순위 · 244-A `silver-palace-boss-combat-guide` 18순위 · 242-A `silver-palace-world-detective-combat` 19순위 · 244-A `silver-palace-beginner-progression-guide` 20순위 · 244-A `silver-palace-combat-reactions-team-guide` 21순위 · 242-A `silver-palace-launch-platform-checklist` 22순위 · 242-A `ananta-beginner-guide` 23순위 · 243-A `ananta-preregistration-guide` 24순위 · 243-A `ananta-characters-explained` 25순위 · 243-A `silver-palace-team-attributes-stamina` 26순위 · 243-A `ananta-combat-damage-basics` 27순위 · 241-A `ananta-nova-city-map-guide` 28순위, lastmod 2026-12-30)은 맨 뒤로 밀렸다.
+- TOP 10 은 lastmod **2026-12-16 4편**(1~4순위) · **2026-12-24 3편**(5~7순위) · **2026-12-30 3편**(8~10순위)이다. 11순위부터 12-30 갱신 나머지 18편이다. 12-15 편은 243-A 로 0편이 됐다.
+- 12-24 3편(`genshin-starrail-wuwa-stamina-routine-guide` 5순위 · `maplestory-weekly-boss-crystal-guide` 6순위 · `lol-aram-mayhem-augment-guide` 7순위)은 5~7순위, 12-30 재확인 21편(`silver-palace-equipment-build-guide` 8순위 · 234-A `gta-6-release-map-characters-guide` 9순위 · 237-A `silver-palace-district-exploration-guide` 10순위 · `new-releases-2027` 11순위 · 241-A `silver-palace-gacha-pity-system-guide` 12순위 · `silver-palace-reroll-banner-guide` 13순위 · 245-A `silver-palace-boss-gate-guide` 14순위 · 244-A `silver-palace-boss-combat-guide` 15순위 · 245-A `silver-palace-daily-vitality-farming-guide` 16순위 · 245-A `silver-palace-endgame-hotel-guide` 17순위 · 242-A `silver-palace-world-detective-combat` 18순위 · 244-A `silver-palace-beginner-progression-guide` 19순위 · 244-A `silver-palace-combat-reactions-team-guide` 20순위 · 245-A `silver-palace-characters-free` 21순위 · 242-A `silver-palace-launch-platform-checklist` 22순위 · 242-A `ananta-beginner-guide` 23순위 · 243-A `ananta-preregistration-guide` 24순위 · 243-A `ananta-characters-explained` 25순위 · 243-A `silver-palace-team-attributes-stamina` 26순위 · 243-A `ananta-combat-damage-basics` 27순위 · 241-A `ananta-nova-city-map-guide` 28순위, lastmod 2026-12-30)은 맨 뒤로 밀렸다.
 - 228-A 문서의 공식 출처 판정·가이드별 재확인 순서는 **병합 전 PR #400 기준**이다. 이 문서의 TOP 10 표는 같은 데이터(`data/guides/*.json`)로 독립 계산해 일치를 확인했다.
-
 ---
 
 ## 2. 운영 분석 SQL 2종 — 현행 스키마 100% 일치

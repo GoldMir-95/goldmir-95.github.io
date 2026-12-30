@@ -213,12 +213,12 @@ def test_priority_docs_recomputed():
                                                "ananta-nova-city-map-guide"]
     from collections import Counter
     dist = Counter(r["lastmod"] for r in rows)
-    # 244-A: 12-16 TOP 3편이 12-30 으로 올라 12-15 잔여 0편 · 12-16 8편 · 12-24 3편 · 12-30 17편
-    assert dist["2026-12-15"] == 0 and dist["2026-12-16"] == 8 and dist["2026-12-24"] == 3
-    assert dist["2026-12-30"] == 17 and "2026-12-31" not in dist
+    # 245-A: 12-16 TOP 4편이 12-30 으로 올라 12-15 잔여 0편 · 12-16 4편 · 12-24 3편 · 12-30 21편
+    assert dist["2026-12-15"] == 0 and dist["2026-12-16"] == 4 and dist["2026-12-24"] == 3
+    assert dist["2026-12-30"] == 21 and "2026-12-31" not in dist
 
     t229 = _read(DOC_229A)
-    for tok in ("2026-12-15 0편", "2026-12-16 8편", "2026-12-24 3편", "2026-12-30 17편"):
+    for tok in ("2026-12-15 0편", "2026-12-16 4편", "2026-12-24 3편", "2026-12-30 21편"):
         assert tok in t229, tok
     sec = t229.split("### TOP 10", 1)[1].split("\n---", 1)[0]
     tbl = [[c.strip() for c in ln.strip("|").split("|")] for ln in sec.splitlines() if re.match(r"^\|\s*\d+\s*\|", ln)]

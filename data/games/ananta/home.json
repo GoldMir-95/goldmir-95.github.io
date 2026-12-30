@@ -98,9 +98,9 @@
         {
           "kind": "status",
           "title": {
-            "ko": "아직 확인되지 않은 항목",
-            "en": "Not confirmed yet",
-            "zh-Hant": "尚未確認的項目"
+            "ko": "출시 전 확인 상태",
+            "en": "Pre-launch status",
+            "zh-Hant": "上市前確認狀態"
           },
           "rows": [
             {
@@ -164,16 +164,16 @@
                 "zh-Hant": "跨平台連線／存檔"
               },
               "value": {
-                "ko": "발표되지 않음",
-                "en": "Not announced",
-                "zh-Hant": "尚未公布"
+                "ko": "크로스 플랫폼 멀티플레이(Steam 기능 표시) · 크로스세이브는 미발표",
+                "en": "Cross-Platform Multiplayer listed on Steam · cross-save not announced",
+                "zh-Hant": "Steam 標示跨平台多人 · 跨平台存檔尚未公布"
               },
               "status": {
-                "ko": "미확인",
-                "en": "Unconfirmed",
-                "zh-Hant": "未確認"
+                "ko": "확인",
+                "en": "Confirmed",
+                "zh-Hant": "已確認"
               },
-              "kind": "wait"
+              "kind": "ok"
             },
             {
               "item": {
@@ -200,16 +200,16 @@
                 "zh-Hant": "語音與字幕語言"
               },
               "value": {
-                "ko": "발표되지 않음",
-                "en": "Not announced",
-                "zh-Hant": "尚未公布"
+                "ko": "지원 언어 16종 · 전체 음성: 영어·일본어·중국어 간체·한국어 (Steam)",
+                "en": "16 supported languages · full audio: English, Japanese, Simplified Chinese, Korean (Steam)",
+                "zh-Hant": "支援 16 種語言 · 完整語音：英文、日文、簡體中文、韓文（Steam）"
               },
               "status": {
-                "ko": "미확인",
-                "en": "Unconfirmed",
-                "zh-Hant": "未確認"
+                "ko": "확인",
+                "en": "Confirmed",
+                "zh-Hant": "已確認"
               },
-              "kind": "wait"
+              "kind": "ok"
             },
             {
               "item": {

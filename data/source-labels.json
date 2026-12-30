@@ -697,6 +697,82 @@
     "Silver Palace Meta 전투 메커니즘 — 상태 효과 (2026-12-30 인게임 확인)": {
       "en": "Silver Palace Meta combat mechanics — status effects (checked in game 30 Dec 2026)",
       "zh-Hant": "Silver Palace Meta 戰鬥機制 — 狀態效果（2026-12-30 遊戲內確認）"
+    },
+    "Prydwen.gg 실버 팰리스 캐릭터 DB (2026-12-28 갱신)": {
+      "en": "Prydwen.gg Silver Palace character DB (updated 2026-12-28)",
+      "zh-Hant": "Prydwen.gg 《白銀之城》角色資料庫（2026-12-28 更新）"
+    },
+    "Tooltip.gg 게이트 목록 — 임플리먼트 정비 8종": {
+      "en": "Tooltip.gg Gauntlet list — eight Implements maintenance runs",
+      "zh-Hant": "Tooltip.gg 關卡列表 — 八種 Implement 整備"
+    },
+    "SilverPalaceTools 보스 가이드 (2026-12-17, 베타 데이터 기준)": {
+      "en": "SilverPalaceTools boss guide (2026-12-17, beta data)",
+      "zh-Hant": "SilverPalaceTools 首領攻略（2026-12-17，封測資料）"
+    },
+    "SilverPalace.life 적 DB — 게이트 보스 4종 난이도·등장처 (2026-12-17 갱신)": {
+      "en": "SilverPalace.life enemy DB — gauntlet boss levels and appearances (updated 17 Dec 2026)",
+      "zh-Hant": "SilverPalace.life 敵人資料庫 — 關卡首領等級與出沒處（2026-12-17 更新）"
+    },
+    "Silver Palace Meta 적 DB — 구리 손가락 속성 저항 (2026-12-14 확인)": {
+      "en": "Silver Palace Meta enemy DB — Copper Finger attribute resistance (checked 14 Dec 2026)",
+      "zh-Hant": "Silver Palace Meta 敵人資料庫 — 銅指屬性抗性（2026-12-14 確認）"
+    },
+    "Silver Palace Meta 적 DB — 장검 전문가·아비우스·테일브레이크 속성 저항 (2026-12-14 확인)": {
+      "en": "Silver Palace Meta enemy DB — Longblade Specialist, Avius and Tailbreak attribute resistance (checked 14 Dec 2026)",
+      "zh-Hant": "Silver Palace Meta 敵人資料庫 — 長劍專家、Avius、Tailbreak 屬性抗性（2026-12-14 確認）"
+    },
+    "GM Treks 보스 가이드 (2026-12-26) — 공통 루프와 속성 저항": {
+      "en": "GM Treks boss guide (26 Dec 2026) — universal loop and attribute resistance",
+      "zh-Hant": "GM Treks 首領攻略（2026-12-26）— 通用循環與屬性抗性"
+    },
+    "Game8 실버 팰리스 초보자 가이드 (2026-12-29 갱신)": {
+      "en": "Game8 Silver Palace beginner guide (updated 2026-12-29)",
+      "zh-Hant": "Game8《白銀之城》新手入門指南（2026-12-29 更新）"
+    },
+    "AllThingsHow 활력 가이드 — 게이트 30활력·하루 150 소모 (2026-12-17)": {
+      "en": "AllThingsHow Vitality guide — 30-cost gauntlets, 150 a day (17 Dec 2026)",
+      "zh-Hant": "AllThingsHow 活力指南 — 30 活力關卡、每日 150（2026-12-17）"
+    },
+    "Tooltip.gg 힐베르트 호텔 엔드게임 가이드 — 주간 메리트·초기화 (2026-12-30 갱신)": {
+      "en": "Tooltip.gg Hilbert's Hotel endgame guide — weekly Merits and reset (updated 30 Dec 2026)",
+      "zh-Hant": "Tooltip.gg 希爾伯特飯店終盤指南 — 每週功績與重置（2026-12-30 更新）"
+    },
+    "SilverPalaceCalc 일일·주간 초기화 시각 (2026-12-26)": {
+      "en": "SilverPalaceCalc daily and weekly reset times (26 Dec 2026)",
+      "zh-Hant": "SilverPalaceCalc 每日與每週重置時間（2026-12-26）"
+    },
+    "SilverPalaceBuild 장비 가이드 (2026-12-30) — 세트·에피파니·어덴덤": {
+      "en": "SilverPalaceBuild gear guide (2026-12-30) — sets, Epiphanies and addenda",
+      "zh-Hant": "SilverPalaceBuild 裝備指南（2026-12-30）— 套裝、Epiphany 與附加"
+    },
+    "Tooltip.gg — 엔드게임 모드와 힐베르트 호텔 보상 (2026-12-30 갱신)": {
+      "en": "Tooltip.gg — endgame modes and Hilbert's Hotel rewards (updated 2026-12-30)",
+      "zh-Hant": "Tooltip.gg — 終局模式與希爾伯特飯店獎勵（2026-12-30 更新）"
+    },
+    "Tooltip.gg — 게이트·사건 회고 보상표": {
+      "en": "Tooltip.gg — Gauntlet and Case Review reward tables",
+      "zh-Hant": "Tooltip.gg — 關卡與案件回顧獎勵表"
+    },
+    "SilverPalace.life — 힐베르트 호텔 난이도·보상 DB (2026-12-26 갱신)": {
+      "en": "SilverPalace.life — Hilbert's Hotel difficulty and reward database (updated 2026-12-26)",
+      "zh-Hant": "SilverPalace.life — 希爾伯特飯店難度與獎勵資料庫（2026-12-26 更新）"
+    },
+    "SilverPalace.life — 게이트·사건 회고 보상 DB (2026-12-17 갱신)": {
+      "en": "SilverPalace.life — Gauntlet and Case Review reward database (updated 2026-12-17)",
+      "zh-Hant": "SilverPalace.life — 關卡與案件回顧獎勵資料庫（2026-12-17 更新）"
+    },
+    "Silver Palace Fan Site — 힐베르트 호텔 가이드 (2026-12-22 갱신)": {
+      "en": "Silver Palace Fan Site — Hilbert's Hotel guide (updated 2026-12-22)",
+      "zh-Hant": "Silver Palace Fan Site — 希爾伯特飯店指南（2026-12-22 更新）"
+    },
+    "Kaiden.gg — 힐베르트 호텔 전투 튜토리얼 (2026-12-30 갱신)": {
+      "en": "Kaiden.gg — Hilbert's Hotel combat tutorial (updated 2026-12-30)",
+      "zh-Hant": "Kaiden.gg — 希爾伯特飯店戰鬥教學（2026-12-30 更新）"
+    },
+    "Game8 — 일일·주간 루틴 가이드 (2026-12-19 갱신)": {
+      "en": "Game8 — daily and weekly routine guide (updated 2026-12-19)",
+      "zh-Hant": "Game8 — 每日與每週例行指南（2026-12-19 更新）"
     }
   }
 }
