@@ -901,7 +901,34 @@ html[data-nxs-game="feed"] .fd-groups.is-compact .fd.is-expanded .fd-foot .hub {
     border-right: 0;
   }
 }
+/* 235-B CLS: 공통 oneflow 예약(nexa-oneflow.css)에 더해 피드 전용 슬롯 예약.
+   - .of-controls 122(≤720:136) = 범위 54/50 + 안내줄들 최종 높이. 안내가 채워지며
+     액션 버튼이 밀리는 것 방지. 안내줄은 즐겨찾기 없을 때만 최종 표시라 그때만 예약.
+   - 칩 행: 게임 33(≤720:47) · 구분 36(≤720:52) 최종 높이.
+   - 레일: 다음 업데이트 2행 118 · 관심 게임 25(≤720:44).
+   - #feed-groups:empty 480은 채워지기 전만 예약해 아래 카드·푸터를 첫 화면 아래로 내림. */
+.of-controls{min-height:122px}
+#of-scope-note{display:block!important;min-height:18px} /* 최종 상태에선 즐겨찾기 유무와 무관하게 표시됨(실측) */
+#chips-game{min-height:33px}
+#chips-type{min-height:36px}
+#rail-next{min-height:118px}
+#rail-fav{min-height:25px}
+#feed-groups:empty{min-height:480px}
+/* 구분 칩이 채워지며 같은 줄 검색창이 오른쪽으로 밀리는 것 방지(최종 폭 292) */
+@media (min-width:721px){#chips-type{min-width:292px}.fd-row-sub{min-height:73px}}
+/* 탭 카운트 0→두 자리로 탭 폭이 바뀌는 것 방지 */
+.nx-tab small{display:inline-block;min-width:16px;text-align:center}
+@media (max-width:720px){
+  .of-controls{min-height:136px}
+  #of-scope-note{min-height:17px}
+  #chips-game{min-height:47px}
+  #chips-type{min-height:52px}
+  #rail-fav{min-height:44px}
+}
 </style>
+<script>/* 235-B: 첫 페인트 전에 즐겨찾기(nexa:favs:v1)를 읽어 내 게임 카드 슬롯을 최종 상태로 예약한다
+  (공통 규약 html.nx-of-favs, nexa-oneflow.css). 즐겨찾기가 없으면 접힌 상태가 최종이라 아무것도 붙이지 않는다. */
+(function(){try{var f=JSON.parse(localStorage.getItem("nexa:favs:v1")||"[]");if(Array.isArray(f)){for(var i=0;i<f.length;i++){var it=f[i];var s=String(typeof it==="string"?it:((it&&it.slug)||"")).trim();if(s&&["codes","calendar","feed","my"].indexOf(s)<0){document.documentElement.classList.add("nx-of-favs");break;}}}}catch(e){}})();</script>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-oneflow.css?v={{BUILD_ID}}">

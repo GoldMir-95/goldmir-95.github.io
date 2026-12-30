@@ -477,14 +477,20 @@
 
   /* 065-A 카테고리 필터 — 결과 배지(cat) 기준으로 좁힙니다. 순수 함수로 테스트합니다. */
   /* 219-B: 통합검색 arc 타입(game:"arc-raiders" · type:"arc") 프런트 호환 —
-     배지·필터가 undefined/빈칸이 되지 않게 cat "arc"로 정규화한다. */
+     배지·필터가 undefined/빈칸이 되지 않게 cat "arc"로 정규화한다.
+     235-B: 232-A에서 신설된 maple 타입(game:"maplestory" · type:"maple")도
+     같은 패턴으로 정규화한다(안 하면 cat "game"으로 떨어지고 배지가 빈다). */
   function isArcEntry(entry) {
     return !!entry && (entry.type === "arc" || entry.game === "arc-raiders" || entry.cat === "arc");
+  }
+  function isMapleEntry(entry) {
+    return !!entry && (entry.type === "maple" || entry.game === "maplestory" || entry.cat === "maple");
   }
   function entryCat(entry) {
     if (!entry) return "game";
     if (entry.related) return "related";
     if (isArcEntry(entry)) return "arc";
+    if (isMapleEntry(entry)) return "maple";
     return entry.cat || entry.kind || "game";
   }
   function catCounts(entries) {
@@ -612,7 +618,7 @@
     defaults: defaults, score: scoreEntry, suggest: suggest,
     personalEntries: personalEntries, slugSet: slugSet,
     parseActions: parseActions, matchActions: matchActions,
-    entryCat: entryCat, isArcEntry: isArcEntry, catCounts: catCounts, filterByCat: filterByCat,
+    entryCat: entryCat, isArcEntry: isArcEntry, isMapleEntry: isMapleEntry, catCounts: catCounts, filterByCat: filterByCat,
     highlight: highlight, completionFor: completionFor, resultHtml: resultHtml,
     togglePinnedList: togglePinnedList, mergeRecent: mergeRecent, capRecent: capRecent,
     correctionFor: correctionFor, toggleFavList: toggleFavList, favHtml: favHtml,
@@ -813,7 +819,7 @@
       ? '<kbd class="quick-result-key" aria-hidden="true">Alt+' + (index + 1) + "</kbd>"
       : "";
     var cat = entryCat(entry);
-    var badge = entry.badge || (cat === "arc" ? "ARC 레이더스" : "");
+    var badge = entry.badge || (cat === "arc" ? "ARC 레이더스" : cat === "maple" ? "메이플스토리" : "");
     var href = entry.url || entry.href || "";
     var sub = entry.sub || "";
     if (entry.kind === "game" && entry.state) sub = sub ? sub + " · " + entry.state : entry.state;
@@ -1004,7 +1010,7 @@
         filters.innerHTML = "";
         return;
       }
-      var order = ["action", "game", "arc", "tool", "stats", "guide", "character", "related", "personal"];
+      var order = ["action", "game", "arc", "tool", "maple", "stats", "guide", "character", "related", "personal"];
       cats.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
       function chip(cat, label, n) {
         return '<button type="button" class="quick-filter-chip' +
@@ -1024,7 +1030,7 @@
           cats.map(function (cat) {
             var badge = "";
             allEntries.forEach(function (e) { if (!badge && entryCat(e) === cat) badge = e.badge || ""; });
-            return chip(cat, catLabels[cat] || badge || (cat === "arc" ? "ARC 레이더스" : cat), counts[cat]);
+            return chip(cat, catLabels[cat] || badge || (cat === "arc" ? "ARC 레이더스" : cat === "maple" ? "메이플스토리" : cat), counts[cat]);
           }).join("") : "") +
         (showMore
           ? '<button type="button" class="quick-filter-chip quick-more-chip" data-search-more>' +

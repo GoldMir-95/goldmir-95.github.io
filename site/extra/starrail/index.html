@@ -454,7 +454,7 @@
   .sr-face--lg .sr-mono { font-size: 16px; }
   .sr-face-mini { width: 15px; height: 15px; border-radius: 4px; object-fit: cover;
     margin-right: 4px; vertical-align: -3px; background: var(--panel); }
-  .sr-hero-faces { display: flex; gap: 5px; }
+  .sr-hero-faces { display: flex; gap: 5px; min-height: 44px; }
   .sr-hero-face { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 9px;
     transition: transform .15s ease; }
   .sr-hero-face:hover { transform: translateY(-2px); }
@@ -763,7 +763,10 @@
   .d69-filter-note { margin: 6px 0 0; font-size: 11.5px; color: var(--text-3); }
   .d69-empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
   .d69-empty-conds { margin: 4px 0 0; font-size: 11.5px; font-weight: 700; color: var(--text-3); }
-  .d69-check { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line);
+  /* 235-B CLS: align-items:flex-end 열에서 체크 카드 폭이 내용(정적 문구 372px→JS 문구
+     350px)에 따라 줄며 카드·단계·레이아웃이 밀렸다(1280 0.0559). 열 폭으로 고정하고,
+     빈 #phase-dday(0→19px)·#hero-faces(0→44px)도 최종 높이로 예약한다. */
+  .d69-check { align-self: stretch; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line);
     border-radius: var(--radius-sm, 12px); background: var(--panel); text-align: left; }
   .d69-check-head { display: flex; align-items: center; gap: 8px; }
   .d69-check-head b { flex: 1; min-width: 0; font-size: 12.5px; color: var(--text); }
@@ -775,7 +778,7 @@
   .d69-check small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-3); }
 
   /* 071-D 단계별 체크 진행·다음 할 일·D-day (밝은 심플) */
-  .d71-dday { margin: 6px 0 0; font-size: 11.5px; font-weight: 800; color: var(--gold-2); }
+  .d71-dday { margin: 6px 0 0; min-height: 19px; font-size: 11.5px; font-weight: 800; color: var(--gold-2); }
   .d71-progress { height: 6px; margin: 8px 0 4px; border-radius: 999px; background: var(--panel-2); overflow: hidden; }
   .d71-progress i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--gold-2); transition: width .25s ease; }
   .d71-next { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px;
@@ -964,7 +967,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     </div>
     <div class="nx-shell sr-hero-inner">
       <div>
-        <p class="sr-eyebrow" id="phase-eyebrow">Ver 4.7 · 지금, 뭇별을 웃음으로</p>
+        <p class="sr-eyebrow" id="phase-eyebrow">Ver 4.8 개막 · 기준 4.7</p>
         <h1>붕괴: 스타레일 <em>공략 허브</em></h1>
         <p class="sr-lede">캐릭터 69명 티어·빌드, 파티 빌더, 리딤 코드.</p>
         <details class="nx-intro-more">
@@ -975,13 +978,13 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
           <div class="sr-kpi"><b>4.7</b><span>공략 기준</span></div>
           <div class="sr-kpi"><b>69</b><span>수록 캐릭터</span></div>
           <div class="sr-kpi"><b>300</b><span>개척력 상한</span></div>
-          <div class="sr-kpi"><b id="phase-kpi-v">12/23</b><span id="phase-kpi-l">4.8 업데이트</span></div>
+          <div class="sr-kpi"><b id="phase-kpi-v">4.8</b><span id="phase-kpi-l">개막 · 기준 4.7</span></div>
         </div>
 
         <!-- 065-D 빠른 진입 -->
         <nav class="sr-quick" aria-label="빠른 진입">
           <button type="button" class="sr-quick-btn" onclick="switchTab('codes')">
-            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-gift"></use></svg>리딤 코드<span class="sr-quick-n" id="quick-code-count">–</span>
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-gift"></use></svg>리딤 코드<span class="sr-quick-n" id="quick-code-count">6</span>
           </button>
           <button type="button" class="sr-quick-btn" onclick="goPickup()">
             <svg class="icon icon--sm" aria-hidden="true"><use href="#i-star"></use></svg><span id="quick-pickup-label">4.8 픽업</span>
@@ -995,7 +998,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
         </nav>
         <div class="sr-hero-codes" aria-label="활성 리딤 코드 빠른 복사">
           <b>지금 코드 · 눌러 복사</b>
-          <span id="hero-codes" style="display:contents"></span>
+          <span id="hero-codes" style="display:contents"><button type="button" class="sr-hero-code" onclick="copyCode('STARRAILZZZERO')" aria-label="STARRAILZZZERO 복사">STARRAILZZZERO</button><button type="button" class="sr-hero-code" onclick="copyCode('OMEGA')" aria-label="OMEGA 복사">OMEGA</button><button type="button" class="sr-hero-code" onclick="copyCode('CREATIONNYMPH')" aria-label="CREATIONNYMPH 복사">CREATIONNYMPH</button></span>
           <button type="button" class="sr-btn sm" onclick="switchTab('codes')">전체 코드·이벤트</button>
           <button type="button" class="sr-btn sm" onclick="goPickup()">픽업·무료 지급</button>
         </div>
@@ -1007,15 +1010,15 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
           <small id="phase-tag-sub">공략 기준 4.7 · 4.8 데이터 갱신 전</small>
         </div>
         <div class="nx-chip"><span id="hero-phase-label">4.8 개막</span>&nbsp;<span class="mono" id="hero-phase-timer">개막됨</span></div>
-        <p class="d71-dday" id="phase-dday" data-071d="dday" aria-live="polite"></p>
+        <p class="d71-dday" id="phase-dday" data-071d="dday" aria-live="polite">4.8 개막 · 엘렌·아스트라 야오 합류</p>
         <ol class="d72-steps" data-072d="steps" aria-label="4.8 단계"><li data-step="banner">4.7 픽업</li><li data-step="wait">4.8 점검 전</li><li data-step="after">4.8 개막</li></ol>
         <div class="d69-check" data-070d="checklist">
           <div class="d69-check-head"><b id="check-title">4.8 개막 후 체크</b><span id="check-count">0/4</span><button type="button" class="d71-reset" id="check-reset" onclick="resetCheck071()" hidden>초기화</button></div>
           <div class="d71-progress" id="check-progress" role="progressbar" aria-label="체크 진행" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><i id="check-progress-fill"></i></div>
-          <label><input type="checkbox" data-check="power" onchange="toggleCheck070(this)" /><span><span id="check-power-t">개척력 확인</span><small id="check-power-s">상한 300 · 가득이면 회복이 예비 개척력으로 느려집니다</small></span></label>
+          <label><input type="checkbox" data-check="power" onchange="toggleCheck070(this)" /><span><span id="check-power-t">개척력 확인</span><small id="check-power-s">상한 300</small></span></label>
           <label><input type="checkbox" data-check="mail" onchange="toggleCheck070(this)" /><span><span id="check-mail-t">점검 보상 확인</span><small id="check-mail-s">성옥 300 + 문제 수정 보상 300 · 개척 레벨 4 이상 · 우편 지급</small></span></label>
           <label><input type="checkbox" data-check="code" onchange="toggleCheck070(this)" /><span><span id="check-code-t">리딤 코드 확인</span><small id="check-code-s">활성 코드는 첫 화면·코드 탭에서 복사</small></span></label>
-          <label><input type="checkbox" data-check="party" onchange="toggleCheck070(this)" /><span><span id="check-party-t">엘렌·아스트라 야오 확인</span><small id="check-party-s">아스트라 야오는 버전 기간 로그인 무료 지급 · 육성은 4.8 데이터 갱신 후 확정</small></span></label>
+          <label><input type="checkbox" data-check="party" onchange="toggleCheck070(this)" /><span><span id="check-party-t">엘렌·아스트라 야오 확인</span><small id="check-party-s">육성은 4.8 데이터 갱신 후 확정</small></span></label>
           <div class="d71-next" data-071d="next"><b id="check-next-t">다음 할 일</b><button type="button" id="check-next-btn" onclick="nextCheck071()">바로 가기</button></div>
         </div>
         <div class="sr-hero-faces" id="hero-faces" aria-label="4.8 픽업 캐릭터"></div>
