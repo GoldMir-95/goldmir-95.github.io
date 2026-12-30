@@ -371,6 +371,18 @@
     border-radius: var(--radius-sm); border: 1px solid rgba(79, 211, 224, .45); background: var(--gold-soft);
     color: var(--gold-2); font-size: 11.5px; font-weight: 800; white-space: nowrap; text-decoration: none; }
   .wu-redeem:hover { border-style: solid; color: var(--text); }
+  /* 220-B: 코드 가독성·높이 예약·390px 줄바꿈 (기존 토큰만) */
+  .wu-code-main span { font-size: 12px; color: var(--text-2); }
+  #code-active { min-height: 96px; }
+  .m1f-code-summary { min-height: 26px; }
+  .wu-code:focus-visible, .wu-redeem:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  @media (max-width: 430px) {
+    #code-active { min-height: 118px; }
+    .wu-code-row { flex-wrap: wrap; }
+    .wu-code-row .wu-code { flex: 1 1 100%; }
+    .wu-redeem { flex: 1 1 100%; min-height: 44px; }
+    #panel-codes .wu-btn.sm { min-height: 44px; }
+  }
 
   /* ------------------------------------------------------------------- 표 */
   .wu-table-wrap { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--line); }
@@ -1206,6 +1218,22 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
           </div>
         </div>
 
+        <div class="nx-card" data-219b-sec="pity">
+          <div class="nx-ch"><h2>천장 · 별의 소리 계산기</h2><span class="nx-sp">공식 확정 · 인게임 기준 분리</span></div>
+          <div class="nx-cb">
+            <p class="wu-note"><strong>공식 확정(Convene Details)</strong> — 5★ 기본 확률 0.8% · 종합 평균 1.8% · 80회 천장 확정 · 픽업 50-50 · 무기 100% 확정 · 천장 카운트 이월 · 신규 공명자 50회 보장.</p>
+            <p class="wu-note"><span style="display:inline-block;padding:1px 8px;border:1px solid var(--line-2,#ddd);border-radius:999px;font-weight:700">인게임/커뮤니티 기준(공식 공지 미기재)</span> 별의 소리 160개/회 · 소프트 천장 66회 부근 확률 상승. 아래 기본값이 다르면 직접 고쳐 계산하세요.</p>
+            <div class="wu-pity-grid">
+              <label>보유 별의 소리<input id="pity-astrite" type="number" min="0" inputmode="numeric" value="0" oninput="calcPity219()"></label>
+              <label>보유 튜닝 아이템<input id="pity-items" type="number" min="0" inputmode="numeric" value="0" oninput="calcPity219()"></label>
+              <label>현재 천장 카운트<input id="pity-count" type="number" min="0" inputmode="numeric" value="0" oninput="calcPity219()"></label>
+              <label>1회 비용(별의 소리)<input id="pity-cost" type="number" min="1" inputmode="numeric" value="160" oninput="calcPity219()"></label>
+              <label>천장 횟수<input id="pity-cap" type="number" min="1" inputmode="numeric" value="80" oninput="calcPity219()"></label>
+            </div>
+            <p class="wu-note" id="pity-out" role="status" aria-live="polite">지금 뽑을 수 있는 횟수 0회 · 천장까지 80회 · 부족 80회 (별의 소리 12,800개 더 필요)</p>
+            <style>.wu-pity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.wu-pity-grid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700}.wu-pity-grid label{min-width:0}.wu-pity-grid input{width:100%;min-width:0;box-sizing:border-box;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-2,#ddd);background:var(--panel-2,#fff);color:var(--text,inherit);font-size:16px}#pity-out{min-height:2.6em}@media(max-width:430px){.wu-pity-grid{grid-template-columns:1fr 1fr}}</style>
+          </div>
+        </div>
         <div class="nx-card" data-099b-sec="guide">
           <div class="nx-ch"><h2>역경의 탑 구조와 초기화</h2><span class="nx-sp" id="tower-cycle">심경 구역 · 4주 주기</span></div>
           <div class="nx-cb">
@@ -1308,6 +1336,9 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
                   <tr><td><strong>4.0 인게임 핫픽스</strong></td><td class="num">12-24 18:00</td><td>스트라이더 메카슈트 스턴트 동력 용량 소모 오류 등 수정 · 별의 소리 80 보상(연각 Lv.2 이상·우편 해금, 4.1 점검 전까지) (완료)</td></tr>
                   <tr><td><strong>바닷속 폐허 주기</strong></td><td class="num">2027-01-18 05:00</td><td>재생 해역 다음 주기 (12-21 시작 · 4주 주기 환산)</td></tr>
                   <tr><td><strong>역경의 탑 심경</strong></td><td class="num">2027-01-04 05:00</td><td>4주 주기 환산 · 공식 공지 재확인 필요</td></tr>
+                  <tr><td><strong>4.0 전반 종료</strong></td><td class="num">2027-01-14 09:59</td><td>공식 일정(server time) · 전반 안나 픽업</td></tr>
+                  <tr><td><strong>4.0 후반 종료</strong></td><td class="num">2027-02-01 11:59</td><td>공식 일정(server time) · 후반 루시엘 픽업</td></tr>
+                  <tr><td><strong>4.0 신규 공명자</strong></td><td class="num">안나 · 루시엘</td><td>공식 패치노트 확인분 · 빌드·티어는 집계 준비 중</td></tr>
                 </tbody>
               </table>
             </div>
@@ -2944,12 +2975,22 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       ' data-hub-redeem="1" data-redeem-game="wuwa" data-redeem-code="' + esc(code) + '" data-redeem-auto="' + (auto ? "1" : "0") + '"' +
       ' title="' + esc(title) + '" onclick="copyCode(\'' + code + '\')">' + esc(label) + '</a>';
   }
+  /* 220-B: 마감 D-day — until 데이터가 있을 때만 계산(없으면 미공지 표기, 날짜 날조 금지) */
+  function codeDeadline220(c) {
+    if (!c.until) return "";
+    var m = String(c.until).match(/(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return "";
+    var kst = new Date(Date.now() + 9 * 3600000);
+    var days = (Date.UTC(+m[1], +m[2] - 1, +m[3]) -
+      Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate())) / 86400000; /* KST 날짜 차이 */
+    return "<span>마감 " + esc(c.until) + " · " + (days > 0 ? "D-" + days : days === 0 ? "오늘 마감" : "만료") + "</span>";
+  }
   function renderCodes() {
     var act = CODES_ACTIVE.map(function (c) {
       return '<div class="wu-code-row">' +
         '<button type="button" class="wu-code" id="code-' + esc(c.code) + '" onclick="copyCode(\'' + c.code + '\')" aria-label="' + esc(c.code) + ' 복사">' +
         '<span class="wu-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.reward) + "</span>" +
-        (c.note ? "<span>" + esc(c.note) + "</span>" : "") + "</span>" +
+        (c.note ? "<span>" + esc(c.note) + "</span>" : "") + codeDeadline220(c) + "</span>" +
         '<span class="wu-code-badge">활성 · 복사</span></button>' + hubRedeemLink(c.code) + '</div>';
     }).join("");
     document.getElementById("code-active").innerHTML = act ||
@@ -2964,11 +3005,26 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     document.getElementById("tabcount-codes").textContent = String(CODES_ACTIVE.length);
     var sum = document.getElementById("code-summary");
     if (sum) sum.innerHTML = "<span>활성 <b>" + CODES_ACTIVE.length + "개</b></span>" +
-      "<span>확인일 <b>2026-12-21</b></span><span>만료 <b>" + CODES_EXPIRED.length + "개</b> (아래 접힘)</span>";
+      "<span>확인일 <b>2026-12-21</b></span><span>마감 <b>" +
+      (CODES_ACTIVE.some(function (c) { return c.until; }) ? "코드별 표기" : "미공지 · 상시") +
+      "</b></span><span>만료 <b>" + CODES_EXPIRED.length + "개</b> (아래 접힘)</span>";
     var esum = document.getElementById("code-expired-summary");
     if (esum) esum.textContent = "만료된 코드 " + CODES_EXPIRED.length + "개 (참고 · 눌러서 펼치기)";
   }
 
+  /* 219-B: 천장·별의 소리 계산기 — 기준값은 입력으로 수정 가능, 확정 수치로 단정하지 않음 */
+  window.calcPity219 = function () {
+    function num(id, dflt) { var el = document.getElementById(id); var v = el ? parseFloat(el.value) : NaN;
+      return isFinite(v) && v >= 0 ? v : dflt; }
+    var cost = Math.max(1, num("pity-cost", 160)), cap = Math.max(1, Math.floor(num("pity-cap", 80)));
+    var pulls = Math.floor(num("pity-astrite", 0) / cost) + Math.floor(num("pity-items", 0));
+    var count = Math.min(Math.floor(num("pity-count", 0)), cap);
+    var need = Math.max(0, cap - count), short = Math.max(0, need - pulls);
+    var out = document.getElementById("pity-out");
+    if (out) out.textContent = "지금 뽑을 수 있는 횟수 " + pulls + "회 · 천장까지 " + need + "회" +
+      (short ? " · 부족 " + short + "회 (별의 소리 " + (short * cost).toLocaleString("ko-KR") + "개 더 필요)"
+             : " · 천장 도달 가능");
+  };
   window.copyCode = function (code) {
     copyText(code, code + " 를 복사했습니다. 게임 → 터미널 → 설정 → 기타 설정 → 교환 코드에 붙여 넣으세요.");
   };

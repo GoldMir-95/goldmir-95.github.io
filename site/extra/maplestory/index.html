@@ -543,6 +543,26 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
 .filters,.chip-row,.db-filter-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .filters::-webkit-scrollbar,.chip-row::-webkit-scrollbar,.db-filter-row::-webkit-scrollbar{display:none}
 .filters>*{flex:none}
+/* 220-B: 파티 칩 1~6인 44px 터치 · 파괴 방지 토글 상시 노출 · 목표 성수 가독성 (높이 예약으로 CLS 방지) */
+.bc-row--party{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+#party-chips{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:6px;max-width:560px;min-height:44px}
+#party-chips .chip{min-height:44px;min-width:44px;padding:8px 4px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;border-radius:12px}
+#party-chips .chip:focus-visible,#sf-safeguard .sf-opt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.party-note-wrap{min-height:1.6em}
+#sf-014-badge{padding:2px 16px 0}
+.sf-safeguard-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:9px 16px 2px;min-height:55px}
+#sf-safeguard{flex:0 1 168px;min-width:156px;min-height:44px}
+#sf-safeguard .sf-opt{width:100%;min-height:44px;justify-content:center;font-size:13.5px;font-weight:800;padding:8px 14px}
+.sf-safeguard-row .bc-note{flex:1 1 190px}
+.sf-f select{min-height:44px}
+#sf-to{font-size:16px;font-weight:900;color:var(--gold-2);border-color:color-mix(in srgb,var(--gold) 55%,var(--line-2));background:var(--gold-soft)}
+#sf-track-mid{font-size:13px;font-weight:900;color:var(--gold-2)}
+@media (max-width:560px){
+  #party-chips{max-width:none;gap:5px}
+  #party-chips .chip{font-size:13.5px;padding-inline:2px}
+  #sf-014-badge{padding-inline:14px}
+  .sf-safeguard-row{padding-inline:14px}
+}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-202b-parity.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
@@ -767,16 +787,24 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
           <button type="button" class="nx-reset" onclick="resetBoss()">초기화</button>
         </div>
         <div class="boss-calc">
-          <div class="bc-row">
+          <div class="bc-row bc-row--party">
             <span class="lbl">분배 인원</span>
-            <div id="party-chips" role="group" aria-label="파티 인원" style="display:flex;gap:5px;flex-wrap:wrap"></div>
-            <span class="bc-note" id="party-note"></span>
+            <div id="party-chips" role="group" aria-label="파티 인원"></div>
+            <span class="bc-note party-note-wrap"><span id="party-note"></span> · 체크·인원 자동 저장됨</span>
           </div>
           <div class="bc-sum">
             <div class="bc-box"><b id="sum-week">0</b><span id="sum-week-sub">이번 주 상위 12종 합계</span></div>
             <div class="bc-box is-dim"><b id="sum-month">0</b><span>월간 보스 합계</span></div>
             <div class="bc-box is-dim"><b id="sum-pick">0종</b><span id="sum-pick-sub">체크한 주간 보스</span></div>
             <div class="bc-box is-alert"><b id="sum-cut">0종</b><span>12종 넘어 제외</span></div>
+            <div class="bc-box is-dim"><b id="sum-id90">0 / 90개</b><span id="sum-id90-sub">메이플ID 판매 한도 (본캐 0 + 타캐 0)</span></div>
+          </div>
+          <div class="bc-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px">
+            <label for="other-id90" style="font-weight:700">타 캐릭터 판매 결정석</label>
+            <input id="other-id90" type="number" min="0" max="90" step="1" inputmode="numeric" value="0"
+                   oninput="onOther90(this.value)" aria-label="타 캐릭터 판매 결정석 수"
+                   style="width:84px;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);font-size:16px">
+            <span class="bc-note" id="id90-note" role="status" aria-live="polite">본캐 0개 + 타캐 0개 = 0 / 90개 · 남은 한도 90개</span>
           </div>
           <p class="bc-note" id="boss-msg">잡을 보스를 체크하면 결정석 단가가 높은 순서로 상위 12종만 합산합니다.</p>
           <button type="button" class="e70-copy" data-070e="boss-copy" onclick="copyBossSummary()">이번 주 수익 한 줄 복사</button>
@@ -884,7 +912,9 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
           <button type="button" class="e66-preset" data-from="18" data-to="22" aria-pressed="false" onclick="setSfPreset(18,22)">18 → 22성</button>
           <button type="button" class="e66-preset" data-from="22" data-to="25" aria-pressed="false" onclick="setSfPreset(22,25)">22 → 25성</button>
         </div>
-        <details class="nx100b-adv" id="nx100b-sf-adv"><summary>상세 옵션 · 이벤트·파괴 방지 ▾</summary><div class="sf-opts" id="sf-opts" role="group" aria-label="이벤트·보호 옵션"></div></details>
+        <p class="bc-note" id="sf-014-badge"><span class="chip" aria-label="0에서 14성 구간 공식 문서 미확인">0~14성 공식 문서 미확인 · 커뮤니티 기준</span></p>
+        <div class="sf-safeguard-row"><div id="sf-safeguard" role="group" aria-label="파괴 방지"></div><span class="bc-note">켜면 15~17성 단계는 파괴 없이 유지돼요 · 방지 비용엔 할인 없음</span></div>
+        <details class="nx100b-adv" id="nx100b-sf-adv"><summary>상세 옵션 · 이벤트 ▾</summary><div class="sf-opts" id="sf-opts" role="group" aria-label="이벤트 옵션"></div></details>
         <div class="sf-track" id="sf-track"></div>
         <div class="sf-track-legend"><span>10성</span><span class="mono" id="sf-track-mid">—</span><span>25성</span></div>
         <div class="sf-out">
@@ -967,7 +997,8 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
     <div class="nx-card">
       <div class="nx-ch"><h3>오늘의 루틴</h3><span class="nx-sp mono" id="rt-count">0 / 9</span></div>
       <div class="nx-cb">
-        <div class="bar"><i id="rt-bar"></i></div>
+        <div class="bar" role="progressbar" aria-label="주간 숙제 진행률" aria-valuemin="0" aria-valuemax="100" id="rt-progress"><i id="rt-bar"></i></div>
+        <p class="bc-note" id="rt-dday" aria-live="polite"></p>
         <div id="rt-list"></div>
       </div>
     </div>
@@ -1289,6 +1320,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
     jobClass: 'all',
     jobQuery: '',
     party: 1,
+    other90: 0,
     bossTier: '전체',
     bossQuery: '',
     bossPickedOnly: false,
@@ -1586,12 +1618,17 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
     return '5억 이상';
   }
   function renderParty() {
-    var opts = [[1, '솔플'], [2, '2인'], [4, '4인'], [6, '6인']];
-    $('party-chips').innerHTML = opts.map(function (o) {
-      return '<button type="button" class="chip" aria-pressed="' + (state.party === o[0]) + '" data-p="' + o[0] + '">' + o[1] + '</button>';
+    var opts = [1, 2, 3, 4, 5, 6];
+    $('party-chips').innerHTML = opts.map(function (n) {
+      return '<button type="button" class="chip" aria-pressed="' + (state.party === n) + '" data-p="' + n +
+        '" aria-label="파티 ' + n + '인' + (n === 1 ? ' (솔플)' : '') + '">' + n + '인</button>';
     }).join('');
     each('#party-chips .chip', function (b) {
-      b.addEventListener('click', function () { state.party = parseInt(b.getAttribute('data-p'), 10); renderParty(); renderBossRows(); computeBoss(); });
+      b.addEventListener('click', function () {
+        state.party = parseInt(b.getAttribute('data-p'), 10);
+        saveBoss(); /* 220-B: 인원 변경도 체크와 함께 기존 키에 자동 저장 */
+        renderParty(); renderBossRows(); computeBoss();
+      });
     });
     $('party-note').textContent = state.party === 1 ? '혼자 잡았을 때의 결정석 전액입니다.' : state.party + '인으로 나눠 받는 1인 몫으로 계산합니다.';
   }
@@ -1700,6 +1737,17 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
     $('sum-pick').textContent = week.length + '종';
     $('sum-pick-sub').textContent = month.length ? '주간 ' + week.length + '종 · 월간 ' + month.length + '종' : '체크한 주간 보스';
     $('sum-cut').textContent = cut.length + '종';
+    /* 219-B + 222-B: 메이플ID당 90개 한도 = 본캐 상위 12종 + 타 캐릭터 판매분 합산 */
+    var other90 = Math.max(0, Math.min(90, Math.floor(state.other90 || 0)));
+    var total90 = top.length + other90;
+    var id90 = $('sum-id90'); if (id90) id90.textContent = total90 + ' / 90개';
+    var id90sub = $('sum-id90-sub');
+    if (id90sub) id90sub.textContent = '메이플ID 판매 한도 (본캐 ' + top.length + ' + 타캐 ' + other90 + ')';
+    var id90note = $('id90-note');
+    if (id90note) id90note.textContent = '본캐 ' + top.length + '개 + 타캐 ' + other90 + '개 = ' + total90 + ' / 90개 · ' +
+      (total90 > 90 ? '한도 ' + (total90 - 90) + '개 초과 — 단가 낮은 결정석부터 빼세요' : '남은 한도 ' + (90 - total90) + '개');
+    var otherInput = $('other-id90');
+    if (otherInput && document.activeElement !== otherInput) otherInput.value = other90;
 
     each('#boss-rows .bcut', function (el) {
       var i = parseInt(el.getAttribute('data-cut'), 10);
@@ -1811,7 +1859,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
 
   function saveBoss() {
     try {
-      var raw = JSON.stringify({ picked: state.picked, party: state.party });
+      var raw = JSON.stringify({ picked: state.picked, party: state.party, other90: state.other90 || 0 });
       localStorage.setItem('nexa:maple:boss', raw);
       return localStorage.getItem('nexa:maple:boss') === raw;
     } catch (e) { return false; }
@@ -1821,8 +1869,19 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
       var raw = localStorage.getItem('nexa:maple:boss');
       if (!raw) return;
       var o = JSON.parse(raw);
-      if (o && o.picked) state.picked = o.picked;
-      if (o && o.party) state.party = o.party;
+      if (!o || typeof o !== 'object') return;
+      if (o.picked && typeof o.picked === 'object') {
+        var picked = {};
+        Object.keys(o.picked).forEach(function (k) {
+          var idx = parseInt(k, 10);
+          if (o.picked[k] && idx >= 0 && idx < D.bosses.length) picked[idx] = true;
+        });
+        state.picked = picked;
+      }
+      var party = parseInt(o.party, 10);
+      if (party >= 1 && party <= 6) state.party = party;
+      var other90 = parseInt(o.other90, 10);
+      if (other90 >= 0 && other90 <= 90) state.other90 = other90;
     } catch (e) {}
   }
 
@@ -1880,14 +1939,17 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
       ['starCatch', '스타캐치', '표기 확률'],
       ['shining', '샤이닝', '30% 할인'],
       ['destroy30', '썬데이 파괴 -30%', '21성 이하'],
-      ['free', '5·10·15성 100%', '성공 고정'],
-      ['safeguard', '파괴 방지', '15~17성']
+      ['free', '5·10·15성 100%', '성공 고정']
     ];
-    $('sf-opts').innerHTML = opts.map(function (o) {
+    function optBtn(o) {
       return '<button type="button" class="sf-opt" aria-pressed="' + !!state.sf[o[0]] + '" data-k="' + o[0] + '">' +
         esc(o[1]) + ' <i>' + esc(o[2]) + '</i></button>';
-    }).join('');
-    each('#sf-opts .sf-opt', function (b) {
+    }
+    $('sf-opts').innerHTML = opts.map(optBtn).join('');
+    /* 220-B: 파괴 방지는 details 밖 배지 아래 한 곳에만 렌더(상태는 state.sf.safeguard 하나) */
+    var sg = $('sf-safeguard');
+    if (sg) sg.innerHTML = optBtn(['safeguard', '파괴 방지', '15~17성']);
+    each('#sf-opts .sf-opt, #sf-safeguard .sf-opt', function (b) {
       b.addEventListener('click', function () {
         var k = b.getAttribute('data-k');
         state.sf[k] = !state.sf[k];
@@ -2067,8 +2129,14 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
     });
     var n = 0;
     D.routine.forEach(function (r) { if (done[r.k]) n++; });
-    $('rt-count').textContent = n + ' / ' + D.routine.length;
-    $('rt-bar').style.width = Math.round(n / D.routine.length * 100) + '%';
+    var pct = D.routine.length ? Math.round(n / D.routine.length * 100) : 0;
+    $('rt-count').textContent = n + ' / ' + D.routine.length + ' · ' + pct + '%';
+    $('rt-bar').style.width = pct + '%';
+    var prog = $('rt-progress'); if (prog) prog.setAttribute('aria-valuenow', String(pct));
+    /* 219-B: 목요일 00:00 KST 주간 리셋 D-day (기존 localStorage 키 유지) */
+    var dd = $('rt-dday');
+    if (dd) { var left = nextWeekly().getTime() - Date.now();
+      dd.textContent = '주간 숙제 리셋(목요일 00:00 KST)까지 D-' + Math.max(0, Math.ceil(left / 86400000)) + ' · ' + fmtLeft(left) + ' 남음'; }
   }
 
   /* ================= 일정 ================= */
@@ -2143,6 +2211,12 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
   window.resetSF = resetSF;
   window.calcSF = calcSF;
   window.onBossSearch = onBossSearch;
+  /* 222-B: 타 캐릭터 판매분 입력 — 같은 nexa:maple:boss 키에 other90으로 저장(하위 호환) */
+  window.onOther90 = function (v) {
+    var n = parseInt(v, 10);
+    state.other90 = isNaN(n) ? 0 : Math.max(0, Math.min(90, n));
+    saveBoss(); computeBoss();
+  };
   window.toggleBossPickedOnly = toggleBossPickedOnly;
   window.resetBossFilter = resetBossFilter;
   window.clearJobQueryOnly = clearJobQueryOnly;

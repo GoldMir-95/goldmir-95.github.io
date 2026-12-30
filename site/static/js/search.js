@@ -442,9 +442,15 @@
   }
 
   /* 065-A 카테고리 필터 — 결과 배지(cat) 기준으로 좁힙니다. 순수 함수로 테스트합니다. */
+  /* 219-B: 통합검색 arc 타입(game:"arc-raiders" · type:"arc") 프런트 호환 —
+     배지·필터가 undefined/빈칸이 되지 않게 cat "arc"로 정규화한다. */
+  function isArcEntry(entry) {
+    return !!entry && (entry.type === "arc" || entry.game === "arc-raiders" || entry.cat === "arc");
+  }
   function entryCat(entry) {
     if (!entry) return "game";
     if (entry.related) return "related";
+    if (isArcEntry(entry)) return "arc";
     return entry.cat || entry.kind || "game";
   }
   function catCounts(entries) {
@@ -572,7 +578,7 @@
     defaults: defaults, score: scoreEntry, suggest: suggest,
     personalEntries: personalEntries, slugSet: slugSet,
     parseActions: parseActions, matchActions: matchActions,
-    entryCat: entryCat, catCounts: catCounts, filterByCat: filterByCat,
+    entryCat: entryCat, isArcEntry: isArcEntry, catCounts: catCounts, filterByCat: filterByCat,
     highlight: highlight, completionFor: completionFor, resultHtml: resultHtml,
     togglePinnedList: togglePinnedList, mergeRecent: mergeRecent, capRecent: capRecent,
     correctionFor: correctionFor, toggleFavList: toggleFavList, favHtml: favHtml,
@@ -771,7 +777,9 @@
     var keyHint = query && typeof index === "number" && index >= 0 && index < 9
       ? '<kbd class="quick-result-key" aria-hidden="true">Alt+' + (index + 1) + "</kbd>"
       : "";
-    var cat = entry.related ? "related" : (entry.cat || entry.kind || "game");
+    var cat = entryCat(entry);
+    var badge = entry.badge || (cat === "arc" ? "ARC 레이더스" : "");
+    var href = entry.url || entry.href || "";
     var sub = entry.sub || "";
     if (entry.kind === "game" && entry.state) sub = sub ? sub + " · " + entry.state : entry.state;
     var mine = entry.mine && labelMine
@@ -785,7 +793,7 @@
     return '<a class="quick-result quick-result--card' + (entry.kind === "action" ? " is-action" : "") +
       '" data-kind="' + escapeHtml(entry.kind || cat) + '"' +
       (entry.mine ? ' data-mine="1"' : "") +
-      ' href="' + escapeHtml(entry.url) + '">' +
+      ' href="' + escapeHtml(href) + '">' +
       thumbHtml(entry) +
       '<span class="quick-result-main">' +
         '<span class="quick-result-title">' + highlight(entry.title, query) + "</span>" +
@@ -793,7 +801,7 @@
       "</span>" +
       '<span class="quick-result-side">' + mine + updated + keyHint +
         '<span class="quick-result-badge" data-cat="' + escapeHtml(cat) + '">' +
-          escapeHtml(entry.badge || "") + "</span>" +
+          escapeHtml(badge) + "</span>" +
         '<span class="quick-result-arrow" aria-hidden="true">›</span>' +
       "</span></a>";
   }
@@ -961,7 +969,7 @@
         filters.innerHTML = "";
         return;
       }
-      var order = ["action", "game", "tool", "stats", "guide", "character", "related", "personal"];
+      var order = ["action", "game", "arc", "tool", "stats", "guide", "character", "related", "personal"];
       cats.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
       function chip(cat, label, n) {
         return '<button type="button" class="quick-filter-chip' +
@@ -981,7 +989,7 @@
           cats.map(function (cat) {
             var badge = "";
             allEntries.forEach(function (e) { if (!badge && entryCat(e) === cat) badge = e.badge || ""; });
-            return chip(cat, catLabels[cat] || badge || cat, counts[cat]);
+            return chip(cat, catLabels[cat] || badge || (cat === "arc" ? "ARC 레이더스" : cat), counts[cat]);
           }).join("") : "") +
         (showMore
           ? '<button type="button" class="quick-filter-chip quick-more-chip" data-search-more>' +
