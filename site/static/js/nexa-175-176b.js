@@ -195,9 +195,23 @@
       var sub = [r.sub, r.subtitle, r.description].filter(function (x) {
         return typeof x === "string" && x.trim();
       })[0] || "";
-      /* 219-B: arc 타입 등 game/type/badge를 버리지 않는다(빈 배지 방지) */
+      /* 219-B: arc 타입 등 game/type/badge를 버리지 않는다(빈 배지 방지).
+         235-B: API hit에는 badge 필드가 없어(nextjs-app unified-search
+         UnifiedSearchHit = id/game/type/title/subtitle/href…) 이 폴백이
+         유일한 배지 공급원이다. arc만 처리해 232-A에서 신설된 maple 행과
+         champion/duo/deck/item/mission/character/coupon/tool 행까지 전부
+         빈 배지였다. 서버 UNIFIED_TYPE_LABELS를 그대로 미러링한다
+         (r.type === "arc" → "ARC 레이더스", r.type === "maple" → "메이플스토리"). */
+      var TYPE_BADGES = {
+        champion: "LoL 챔피언", duo: "LoL 듀오", deck: "TFT 메타 덱",
+        item: "TFT 아이템", mission: "실버 팰리스 임무",
+        character: "실버 팰리스 캐릭터", coupon: "쿠폰", tool: "도구",
+        arc: "ARC 레이더스", maple: "메이플스토리"
+      };
       var badge = typeof r.badge === "string" && r.badge.trim() ? r.badge.trim()
-        : (r.type === "arc" || r.game === "arc-raiders" ? "ARC 레이더스" : "");
+        : (TYPE_BADGES[r.type] ||
+           (r.game === "arc-raiders" ? "ARC 레이더스"
+            : r.game === "maplestory" ? "메이플스토리" : ""));
       out.push({ title: title.trim().slice(0, 200), url: url, sub: sub.trim().slice(0, 300),
                  game: typeof r.game === "string" ? r.game : "",
                  type: typeof r.type === "string" ? r.type : "", badge: badge });

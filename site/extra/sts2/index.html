@@ -441,7 +441,13 @@
   .e69-sort select { font: inherit; font-size: 12.5px; padding: 6px 9px; border-radius: 999px; border: 1px solid var(--line-2, var(--line)); background: transparent; color: var(--text); }
   td .e69-empty-actions { justify-content: flex-start; }
   /* 070-E 실제 캐릭터 이미지 히어로 + 덱 복사 */
-  .e70-hero-chars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  /* 235-B CLS: 빈 #hero-chars에 JS가 6명(3열×2행)을 주입하며 FIGURE.st-hero-shot이
+     0→198px로 커져 아래 카드가 밀렸다(1280 간헐 0.0671). 최종 높이(행 95px×2+gap 8px)를
+     그대로 예약 — 390에서도 행 높이가 같아 동일값. 캐릭터 칩도 같은 이유로 예약
+     (1280 2행 96px · 390 1행 46px 실측, 최종 높이와 같아 빈 공간 없음). */
+  .e70-hero-chars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; min-height: 198px; }
+  .st-chips { min-height: 96px; }
+  @media (max-width: 900px) { .st-chips { min-height: 46px; } }
   .e70-hero-char { display: grid; justify-items: center; gap: 4px; padding: 10px 4px 8px; border-radius: 12px;
     border: 1px solid var(--line); background: var(--panel); font: inherit; cursor: pointer; color: var(--text); }
   .e70-hero-char:hover { border-color: var(--gold); }

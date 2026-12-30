@@ -422,3 +422,35 @@ html:not([data-theme="light"]) .of-tag[data-g="pokemon"] { color: #ffdd8f; }
 .of-dock a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .of-dock a:active { background: var(--gold-soft); }
 @media (prefers-reduced-motion: reduce) { .of-dock a { transition: none !important; } }
+
+/* ==========================================================================
+   235-B 공통 슬롯 높이 예약 규약 (feed·MY CLS 청산, calendar 230-B와 동일 계열)
+   원인: 본문 끝 JS가 빈 oneflow 슬롯(내 게임·오늘 핵심·도크)을 채우며 첫 페인트
+   이후 아래/옆 패널을 밀어냄(/feed/ 0.59~0.81 · /my/ 0.07~0.17, 232-C 실측).
+   규약: JS가 채우는 슬롯은 최종 높이만큼 미리 예약하고, 예약은 해제하지 않는다
+   (해제 시 수축 시프트). 값은 구조에서 도출한 최종 높이 실측(2026-12-30, 1280/390):
+   - .of-today 383(>720)/321(≤720) = 패딩·헤더·요약줄 + 컨트롤 + 임박 패치
+     (헤더+최대 3행, urgentPatches limit=3). 쿠폰 있는 날은 그만큼 더 커지나
+     없는 날 빈공간을 만들지 않기 위해 포함하지 않음(calendar 230-B와 같은 판단).
+   - #of-scope 54(≤720: 50) = 버튼 44 + 패딩 8(모바일 4) + 테두리 2.
+   - .of-dock 49(≥641: 55) = 링크 실높이+테두리. 빈 nav가 채워지며 위로 자라는 것 방지.
+   - 내 게임 카드: 즐겨찾기 없으면 접힌 상태가 최종이라 그대로 두고, 있으면
+     <head> 인라인 스크립트가 html.nx-of-favs 를 첫 페인트 전에 붙여 카드를
+     최종 높이(118, ≤720: 52)로 예약한 채 보여 준다.
+   :where()로 특이도를 0으로 둬 페이지별 실측 예약(calendar·MY)이 항상 우선한다. */
+:where(.of-today) { min-height: 383px; box-sizing: border-box; }
+:where(#of-scope) { min-height: 54px; box-sizing: border-box; }
+:where(.of-dock) { min-height: 49px; box-sizing: border-box; }
+html.nx-of-favs .of-mygames:has(.of-games:empty) { display: block; min-height: 118px; box-sizing: border-box; }
+@media (min-width: 641px) { :where(.of-dock) { min-height: 55px; } }
+@media (max-width: 720px) {
+  :where(.of-today) { min-height: 321px; }
+  :where(#of-scope) { min-height: 50px; }
+  html.nx-of-favs .of-mygames:has(.of-games:empty) { min-height: 52px; }
+}
+/* 235-B: 오늘 요약줄은 최종 문구의 <b>(15px·모바일 14px)가 줄 높이를 정하므로
+   '불러오는 중…' 초기 줄도 같은 높이로 예약한다(15×1.55=23.25, 14×1.55=21.7). */
+:where(.of-today-line) { min-height: 23.25px; }
+@media (max-width: 720px) { :where(.of-today-line) { min-height: 21.7px; } }
+/* 235-B: 날짜 슬롯('—'→'12월 30일 (수) KST') 폭 예약 — 우측 정렬이라 안 잡으면 왼쪽으로 밀린다. */
+:where(.of-date) { min-width: 104px; text-align: right; }
