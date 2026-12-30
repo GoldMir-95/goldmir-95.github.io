@@ -698,6 +698,8 @@ section[data-seo-related]{contain-intrinsic-size:auto 488px}
   .cal-tools{min-height:56px}
   .of-mygames.e230-reserve{min-height:52px}
 }
+/* 232-C 최소 수리: 즐겨찾기 없는 초기 페인트에서 빈 내 게임 카드가 보였다 접히며(.of-empty 주입) 생기는 0.089 시프트 차단 */
+html[data-nxs-game="calendar"] #of-top .of-mygames:not(.e230-reserve):has(#of-fav-row:empty){display:none}
 </style>
 </head>
 <body>
