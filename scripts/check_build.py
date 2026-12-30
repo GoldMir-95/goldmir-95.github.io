@@ -152,13 +152,10 @@ def check_html_shell(path: Path, *, require_meta: bool) -> str:
             except json.JSONDecodeError as exc:
                 errors.append(f"{rel}: JSON-LD 파싱 오류 {exc}")
     else:
-        # 루트·게임 짧은 주소는 canonical 로 기본 언어 페이지에 통합되는 중복
-        # 주소다. noindex 를 함께 붙이면 검색엔진이 canonical 을 무시하므로,
-        # noindex 금지 + canonical 존재를 강제한다(404 는 require_meta 쪽).
-        if 'name="robots" content="noindex' in raw:
-            errors.append(f"{rel}: canonical 통합 주소에 noindex 가 있음 (신호 충돌)")
-        if '<link rel="canonical" href="' + ORIGIN + "/" not in raw:
-            errors.append(f"{rel}: canonical 이 없음")
+        # 220-A: 루트 `/` 는 require_meta=True 로 옮겨 색인 대상 계약을 검사하고,
+        # 404.html 과 언어 자동 선택 바로가기(/{game}/)는 기존대로 noindex 를 유지합니다.
+        if 'name="robots" content="noindex' not in raw:
+            errors.append(f"{rel}: 언어 바로가기/404 페이지에 noindex 가 없음")
 
     # 내부 링크·에셋·앵커
     check_internal_links(rel, raw)

@@ -159,9 +159,10 @@ class Test220ASitemapFreshness(unittest.TestCase):
             checked = str(pipe.get("checked_at") or "")[:10]
             if checked:
                 self.assertGreaterEqual(mod, checked, f"{slug}: patch-pipeline checked_at")
-        # 2026-12-29 실데이터 기준일 반영 (lol·tft·arc-raiders)
-        for slug in ("lol", "tft", "arc-raiders"):
+        # 2026-12-29 실데이터 기준일 반영 (lol·tft) · arc-raiders 는 219-A 공식 한글명 갱신(verified_at 12-30) 반영
+        for slug in ("lol", "tft"):
             self.assertEqual(self.map[f"{ORIGIN}/{slug}/"], "2026-12-29", slug)
+        self.assertEqual(self.map[f"{ORIGIN}/arc-raiders/"], "2026-12-30", "arc-raiders")
 
     def test_hub_lastmod_matches_jsonld(self) -> None:
         for lang in LANGS:

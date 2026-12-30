@@ -111,8 +111,10 @@ class CalendarDateStatus104A(unittest.TestCase):
         faq = re.search(r'"@type":"FAQPage".*?"text":"(.*?)"', CAL, re.S)
         self.assertIsNotNone(faq)
         answer = faq.group(1)
-        self.assertIn("2026년 12월 24일", answer)
-        self.assertIn("출시 예정", answer)
+        # night-20261230: 날짜 고정 FAQ 를 자동 정렬 안내(에버그린)로 교체 — 오래된 날짜가 남지 않았는지 검사.
+        self.assertIn("마감 임박 순", answer)
+        self.assertIn("자동 정렬", answer)
+        self.assertNotIn("2026년 12월 24일", answer)
         self.assertNotIn("2026년 12월 20일", answer)
         self.assertNotIn("12-22 00:59(한국 시간", answer)
         self.assertNotIn("POYMANSXF877 만료(이미 지남)", CAL)

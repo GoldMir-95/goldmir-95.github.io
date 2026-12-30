@@ -5738,7 +5738,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:#ff2e63;text-deco
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(game.title(self.default_lang))} · {esc(self.site_name)}</title>
 <meta name="description" content="{esc(self.meta_description(self.page_description(game, "home", self.default_lang)))}">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="noindex,follow">
 <link rel="icon" href="{self.asset_url(FAVICON_PATH)}" sizes="32x32" type="image/png">
 <link rel="icon" href="{self.asset_url(FAVICON_64_PATH)}" sizes="64x64" type="image/png">
 <link rel="apple-touch-icon" href="{self.asset_url(APPLE_TOUCH_ICON_PATH)}">
