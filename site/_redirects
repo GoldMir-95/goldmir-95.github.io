@@ -1,0 +1,43 @@
+# 220-A: /ko/<허브>/ 예측 경로 404 방지 — Cloudflare Pages _redirects (301)
+# 형식: <from> <to> [status] · 대상의 ORIGIN 자리표시자는 빌드 시 config.json site_origin 으로 치환됩니다.
+# 독립 허브는 언어 접두사 없는 루트 주소(/<slug>/)가 canonical 이므로 그쪽으로 301 보냅니다.
+# (dist/ko/ 아래에 실제 페이지가 있는 ananta·dednet·gta-6·palworld-mobile 은 넣지 않습니다.)
+
+# 게임 허브 10종
+/ko/lol/ {{ORIGIN}}/lol/ 301
+/ko/lol {{ORIGIN}}/lol/ 301
+/ko/tft/ {{ORIGIN}}/tft/ 301
+/ko/tft {{ORIGIN}}/tft/ 301
+/ko/arc-raiders/ {{ORIGIN}}/arc-raiders/ 301
+/ko/arc-raiders {{ORIGIN}}/arc-raiders/ 301
+/ko/maplestory/ {{ORIGIN}}/maplestory/ 301
+/ko/maplestory {{ORIGIN}}/maplestory/ 301
+/ko/wuwa/ {{ORIGIN}}/wuwa/ 301
+/ko/wuwa {{ORIGIN}}/wuwa/ 301
+/ko/genshin/ {{ORIGIN}}/genshin/ 301
+/ko/genshin {{ORIGIN}}/genshin/ 301
+/ko/starrail/ {{ORIGIN}}/starrail/ 301
+/ko/starrail {{ORIGIN}}/starrail/ 301
+/ko/sts2/ {{ORIGIN}}/sts2/ 301
+/ko/sts2 {{ORIGIN}}/sts2/ 301
+/ko/pokemon/ {{ORIGIN}}/pokemon/ 301
+/ko/pokemon {{ORIGIN}}/pokemon/ 301
+/ko/silver-palace/ {{ORIGIN}}/silver-palace/ 301
+/ko/silver-palace {{ORIGIN}}/silver-palace/ 301
+
+# 플랫폼 허브 4종
+/ko/codes/ {{ORIGIN}}/codes/ 301
+/ko/codes {{ORIGIN}}/codes/ 301
+/ko/calendar/ {{ORIGIN}}/calendar/ 301
+/ko/calendar {{ORIGIN}}/calendar/ 301
+/ko/my/ {{ORIGIN}}/my/ 301
+/ko/my {{ORIGIN}}/my/ 301
+/ko/feed/ {{ORIGIN}}/feed/ 301
+/ko/feed {{ORIGIN}}/feed/ 301
+
+# 리딤 코드 하위 페이지(/codes/genshin/ 등) — splat 으로 함께 넘깁니다.
+/ko/codes/* {{ORIGIN}}/codes/:splat 301
+
+# 예측 별칭 — 명조 영문 이름으로 들어오는 경로
+/ko/wuthering-waves/ {{ORIGIN}}/wuwa/ 301
+/ko/wuthering-waves {{ORIGIN}}/wuwa/ 301

@@ -38,7 +38,7 @@
     dist/{lang}/about/ · contact/ · privacy/ · terms/   소개·문의·개인정보처리방침·이용약관
     dist/{game}/                                  언어 자동 선택 바로가기
     dist/silver-palace/                          실버 팰리스 공략 허브 (site/extra/ 사본)
-    dist/sitemap.xml · robots.txt · feed.xml · 404.html · _headers · ads.txt · .nojekyll
+    dist/sitemap.xml · robots.txt · feed.xml · 404.html · _headers · _redirects · ads.txt · .nojekyll
     dist/google<토큰>.html                        검색엔진 소유확인 파일 (config.json verification.google_html_file)
     dist/assets/data/search.json                  통합 검색 인덱스
     dist/data/...                                 PR #274(149-A) 데이터 산출물 6종 복사·JSON 검증 (154-A ·
@@ -1573,6 +1573,10 @@ class Site:
         # 091-A: GA4 도 같은 운영 호스트에서만 — 로컬·미리보기·테스트 주소에서는 로더·수집 0건.
         self.analytics_prod_host = origin_hostname(str(self.config.get("site_origin") or self.origin))
         self.build_date = os.environ.get("BUILD_DATE") or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        # 220-A: sitemap lastmod·JSON-LD 신선도 — 선언 갱신일 외에 실제 데이터 기준일
+        # (patch-pipeline checked_at · data/ 파일의 checked_at/updated)을 함께 봅니다.
+        self.patch_pipeline = load_json(DATA / "patch-pipeline.json", optional=True)
+        self._fresh_date_cache: dict[tuple[str, ...], list[str]] = {}
 
         self.platform_payload = brandify(load_json(DATA / "i18n.json"), self.site_name)
         self.P = Strings([self.platform_payload], self.languages)
@@ -5307,7 +5311,8 @@ class Site:
                  "url": f"{self.origin}{self.static_url(lang, 'guides')}",
                  "inLanguage": HTML_LANGS.get(lang, lang),
                  # 072-F: sitemap lastmod(가이드 최신 갱신일)와 같은 재료.
-                 "dateModified": self._lastmod(*[g.updated_at for g in self.guides])},
+                 # 220-A: guide_updated 와 같은 재료(updated_at ∪ sources verified_at).
+                 "dateModified": self.guides_updated()},
                 # 072-F: 가이드 글에는 있던 BreadcrumbList 를 목록에도.
                 {"@type": "BreadcrumbList", "itemListElement": [
                     {"@type": "ListItem", "position": 1,
@@ -5396,10 +5401,7 @@ class Site:
                     "inLanguage": HTML_LANGS.get(lang, lang),
                     "description": self.P.get("meta.hub.desc", lang),
                     # 069-A: 실제 데이터 갱신일 중 최신값만 dateModified 로(빌드일 아님).
-                    "dateModified": self._lastmod(
-                        *[str(m.get("updated") or "") for m in self.apps_meta.values()],
-                        *[str(g.meta.get("updated_at") or "") for g in self.games],
-                        *[g.updated_at for g in self.guides]),
+                    "dateModified": self.hub_updated(),
                     "potentialAction": {
                         "@type": "SearchAction",
                         "target": self.abs_url(lang, None, "hub") + "?q={search_term_string}",
@@ -5430,7 +5432,8 @@ class Site:
             "description": self.page_description(game, page, lang),
             "applicationCategory": "Game",
             # 072-F: sitemap lastmod(게임 메타 updated_at)와 같은 재료.
-            "dateModified": self._lastmod(str(meta.get("updated_at") or "")),
+            # 220-A: game_updated 와 같은 재료(game_meta ∪ data/games/<slug>/ 실제 갱신일).
+            "dateModified": self.game_updated(game),
             "inLanguage": self.languages,
             "publisher": {"@type": "Organization", "name": meta.get("publisher", "")},
             "author": {"@type": "Organization", "name": meta.get("developer", "")},
@@ -5626,12 +5629,13 @@ class Site:
         return count
 
     def build_root(self) -> None:
-        """`/` — 브라우저 언어로 /ko/ · /en/ · /zh-hant/ 로 보냅니다.
+        """`/` — 루트 진입 페이지(220-A).
 
-        canonical 은 기본 언어 허브를 가리키는 중복 통합 신호이므로 noindex 를
-        함께 붙이지 않습니다(둘을 같이 쓰면 검색엔진이 canonical 을 무시해
-        루트 신호가 기본 언어 허브로 모이지 않습니다). 게임 짧은 주소도 같다.
+        검색엔진이 사이트 루트를 색인 가능한 첫 페이지로 읽도록 noindex 를 걷어내고
+        lang="ko" · canonical `/` · hreflang(ko/en/zh-Hant/x-default)을 맞춥니다.
+        브라우저 언어에 따른 /ko/ · /en/ · /zh-hant/ 이동은 그대로 둡니다.
         """
+        root_lang = "ko" if "ko" in self.languages else self.default_lang
         links = "".join(
             f'<li><a href="{self.url(lang, None, "hub")}" hreflang="{lang}">'
             f'{esc(self.P.get("lang." + lang.lower(), lang))}</a></li>'
@@ -5647,36 +5651,53 @@ class Site:
         )
         map_js = ", ".join(f'"{lang}":"{self.url(lang, None, "hub")}"' for lang in self.languages)
         root_urls = self.url_by_lang(lambda other: self.url(other, None, "hub"))
+        root_url = f"{self.origin}{self.base_path}/"
+        desc = self.meta_description(self.P.get("meta.hub.desc", root_lang))
+        title = self.P.get("meta.hub.title", root_lang) if self.P.has("meta.hub.title") else f"{self.site_name}"
+        alternates = [f'<link rel="alternate" hreflang="{lang}" href="{self.origin}{root_urls[lang]}">'
+                      for lang in self.languages]
+        alternates.append(f'<link rel="alternate" hreflang="x-default" href="{root_url}">')
+        root_jsonld = json.dumps({
+            "@context": "https://schema.org",
+            "@graph": [
+                {"@type": "WebSite", "name": self.site_name, "url": root_url,
+                 "inLanguage": HTML_LANGS.get(root_lang, root_lang),
+                 "description": desc},
+                {"@type": "Organization", "@id": root_url + "#org",
+                 "name": self.site_name, "url": root_url},
+            ],
+        }, ensure_ascii=False)
         root = f"""<!DOCTYPE html>
-<html lang="{HTML_LANGS.get(self.default_lang, self.default_lang)}">
+<html lang="{HTML_LANGS.get(root_lang, root_lang)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(self.site_name)}</title>
-<meta name="description" content="{esc(self.meta_description(self.P.get("meta.hub.desc", self.default_lang)))}">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="{esc(self.site_name)}">
-<meta property="og:description" content="{esc(self.meta_description(self.P.get("meta.hub.desc", self.default_lang)))}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
 <meta property="og:image" content="{self.og_image_url()}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="{esc(self.site_name)}">
-<meta property="og:url" content="{self.abs_url(self.default_lang, None, "hub")}">
+<meta property="og:image:alt" content="{esc(title)}">
+<meta property="og:url" content="{root_url}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{esc(self.site_name)}">
-<meta name="twitter:description" content="{esc(self.meta_description(self.P.get("meta.hub.desc", self.default_lang)))}">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{self.og_image_url()}">
-<meta name="twitter:image:alt" content="{esc(self.site_name)}">
+<meta name="twitter:image:alt" content="{esc(title)}">
 <meta name="theme-color" content="#f7f8fa">
 <link rel="manifest" href="{self.base_path}/manifest.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="{esc(self.site_name)}" href="{self.base_path}/feed.xml">
-<link rel="canonical" href="{self.abs_url(self.default_lang, None, "hub")}">
+<link rel="canonical" href="{root_url}">
 <link rel="icon" href="{self.asset_url(FAVICON_PATH)}" sizes="32x32" type="image/png">
 <link rel="icon" href="{self.asset_url(FAVICON_64_PATH)}" sizes="64x64" type="image/png">
 <link rel="apple-touch-icon" href="{self.asset_url(APPLE_TOUCH_ICON_PATH)}">
-<noscript><meta http-equiv="refresh" content="0; url={self.url(self.default_lang, None, "hub")}"></noscript>
-{self.hreflang_links(root_urls)}
+<noscript><meta http-equiv="refresh" content="0; url={self.url(root_lang, None, "hub")}"></noscript>
+{chr(10).join(alternates)}
+<script type="application/ld+json">{root_jsonld}</script>
 <style>body{{margin:0;background:#f7f8fa;color:#17202e;font:16px/1.6 -apple-system,"Noto Sans KR",sans-serif;display:grid;place-items:center;min-height:100vh}}
 ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:#ff2e63;text-decoration:none;font-weight:700}}</style>
 </head>
@@ -5686,7 +5707,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:#ff2e63;text-deco
 <ul>{links}</ul>
 <ul>{hub_links}</ul>
 </main>
-<script>var m=navigator.language||"en",s={json.dumps(self.languages)},t=s.filter(function(x){{return m.toLowerCase().indexOf(x.toLowerCase().slice(0,2))===0}})[0]||"{self.default_lang}";var u={{{map_js}}}[t]||"{self.url(self.default_lang, None, "hub")}";if(location.pathname==="{self.base_path}/"||location.pathname==="{self.base_path}")location.replace(u);</script>
+<script>var m=navigator.language||"{root_lang}",s={json.dumps(self.languages)},t=s.filter(function(x){{return m.toLowerCase().indexOf(x.toLowerCase().slice(0,2))===0}})[0]||"{root_lang}";var u={{{map_js}}}[t]||"{self.url(root_lang, None, "hub")}";if(location.pathname==="{self.base_path}/"||location.pathname==="{self.base_path}")location.replace(u);</script>
 </body>
 </html>
 """
@@ -5758,6 +5779,95 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             count += 1
         return count
 
+    # 220-A: 신선도(sitemap lastmod·JSON-LD dateModified) — 선언 갱신일만 보지 않고
+    # 실제 데이터의 기준일(data checked_at/updated)을 반영합니다.
+    _FRESH_DATE_KEYS = ("updated_at", "updated", "checked_at", "patch_checked_at",
+                        "data_checked", "meta_checked", "verified_at", "generated_at",
+                        "as_of_date", "source_ssot_verified_date")
+    _FRESH_DATA_DIRS = {
+        "lol": ("data/lol",),
+        "tft": ("data/tft",),
+        "arc-raiders": ("data/games/arc-raiders",),
+        "silver-palace": ("data/game-data/silver-palace",),
+        "codes": ("data/codes",),
+    }
+
+    @staticmethod
+    def _fresh_date(value: object) -> str:
+        match = re.match(r"^\d{4}-\d{2}-\d{2}", str(value or "").strip())
+        return match.group(0) if match else ""
+
+    @classmethod
+    def _scan_fresh_dates(cls, payload: object, out: list[str]) -> None:
+        if isinstance(payload, dict):
+            for key, value in payload.items():
+                if key in cls._FRESH_DATE_KEYS and not isinstance(value, (dict, list)):
+                    day = cls._fresh_date(value)
+                    if day:
+                        out.append(day)
+                cls._scan_fresh_dates(value, out)
+        elif isinstance(payload, list):
+            for item in payload:
+                cls._scan_fresh_dates(item, out)
+
+    def _dir_fresh_dates(self, *dirs: str) -> list[str]:
+        cached = self._fresh_date_cache.get(tuple(dirs))
+        if cached is not None:
+            return cached
+        out: list[str] = []
+        for rel in dirs:
+            base = ROOT / rel
+            if not base.is_dir():
+                continue
+            for path in sorted(base.rglob("*.json")):
+                try:
+                    payload = json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue
+                self._scan_fresh_dates(payload, out)
+        self._fresh_date_cache[tuple(dirs)] = out
+        return out
+
+    def hub_data_dates(self, slug: str) -> list[str]:
+        """220-A: 허브·게임의 실제 데이터 기준일 — patch-pipeline checked_at + data/ 파일의 checked_at/updated."""
+        dates: list[str] = []
+        games = self.patch_pipeline.get("games") if isinstance(self.patch_pipeline, dict) else None
+        pipe = (games or {}).get(slug) if isinstance(games, dict) else None
+        if isinstance(pipe, dict):
+            day = self._fresh_date(pipe.get("checked_at"))
+            if day:
+                dates.append(day)
+        dirs = self._FRESH_DATA_DIRS.get(slug)
+        if dirs:
+            dates += self._dir_fresh_dates(*dirs)
+        if slug in self.by_slug:
+            dates += self._dir_fresh_dates(f"data/games/{slug}")
+        return dates
+
+    def extra_hub_updated(self, slug: str) -> str:
+        """220-A: 독립 허브 갱신일 = apps.json updated ∪ 실제 데이터 기준일."""
+        return self._lastmod(str(self.app_meta(slug).get("updated") or ""), *self.hub_data_dates(slug))
+
+    def game_updated(self, game: "Game") -> str:
+        """220-A: 등록 게임 갱신일 = game_meta.updated_at ∪ data/games/<slug>/ 실제 갱신일."""
+        return self._lastmod(str(game.meta.get("updated_at") or ""), *self.hub_data_dates(game.slug))
+
+    def guide_updated(self, guide: "Guide") -> str:
+        """220-A: 가이드 갱신일 = updated_at ∪ 출처 verified_at."""
+        verified = [str(s.get("verified_at") or "") for s in guide.sources if isinstance(s, dict)]
+        return self._lastmod(guide.updated_at, *verified)
+
+    def hub_updated(self) -> str:
+        """220-A: 언어 허브 갱신일 — 모든 허브·게임·가이드의 실제 최신 갱신일."""
+        return self._lastmod(
+            *[self.extra_hub_updated(slug) for slug in self.apps_meta],
+            *[self.game_updated(game) for game in self.games],
+            *[self.guide_updated(guide) for guide in self.guides])
+
+    def guides_updated(self) -> str:
+        """220-A: 가이드 목록 갱신일."""
+        return self._lastmod(*[self.guide_updated(g) for g in self.guides])
+
     def _lastmod(self, *values: str) -> str:
         """sitemap lastmod(062-B) — 실제 갱신일 중 가장 최근 값.
 
@@ -5784,20 +5894,19 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         """같은 페이지의 언어별 주소 묶음 + 실제 갱신일(sitemap lastmod)."""
         # 070-F: hub_jsonld dateModified 와 같은 재료(게임 메타 포함)를 써서
         # sitemap lastmod 와 구조화 데이터 수정일이 어긋나지 않게 합니다.
-        hub_mod = self._real_lastmod(
-            *[str(m.get("updated") or "") for m in self.apps_meta.values()],
-            *[str(g.meta.get("updated_at") or "") for g in self.games],
-            *[g.updated_at for g in self.guides])
+        # 220-A: apps.json updated·game_meta.updated_at 선언값만 보지 않고
+        # 실제 데이터 기준일(data checked_at/updated · patch-pipeline checked_at)까지 반영합니다.
+        hub_mod = self.hub_updated()
         groups = [(self.url_by_lang(lambda lang: self.url(lang, None, "hub")), hub_mod)]
         for game in self.games:
-            mod = self._real_lastmod(str(game.meta.get("updated_at") or ""))
+            mod = self.game_updated(game)
             for module in game.modules_active():
                 groups.append((self.url_by_lang(
                     lambda lang, g=game, m=module: self.url(lang, g, m)), mod))
         pages_data = self.pages_data.get("pages") or {}
         for page_id in STATIC_PAGES:
             if page_id == "guides":
-                mod = self._real_lastmod(*[g.updated_at for g in self.guides])
+                mod = self.guides_updated()
             else:
                 mod = self._real_lastmod(str((pages_data.get(page_id) or {}).get("updated_at") or ""))
             groups.append((self.url_by_lang(
@@ -5805,7 +5914,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         for guide in self.guides:
             groups.append((self.url_by_lang(
                 lambda lang, g=guide: self.guide_url(lang, g)),
-                self._real_lastmod(guide.updated_at)))
+                self.guide_updated(guide)))
         return groups
 
     def sitemap_image(self, path: str) -> str:
@@ -5834,11 +5943,10 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             image = self.sitemap_image(app["url"])
             image_xml = (f"    <image:image><image:loc>{image}</image:loc></image:image>\n"
                          if image else "")
-            app_mod = self._real_lastmod(str(self.app_meta(app['slug']).get('updated') or ''))
             entries.append(
                 f"  <url>\n    <loc>{self.origin}{app['url']}</loc>\n"
-                + (f"    <lastmod>{app_mod}</lastmod>\n" if app_mod else "")
-                + f"{image_xml}"
+                f"    <lastmod>{self.extra_hub_updated(app['slug'])}</lastmod>\n"
+                f"{image_xml}"
                 f'      <xhtml:link rel="alternate" hreflang="{app["lang"]}" '
                 f'href="{self.origin}{app["url"]}"/>\n'
                 f'      <xhtml:link rel="alternate" hreflang="x-default" '
@@ -6210,6 +6318,23 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             "  Referrer-Policy: strict-origin-when-cross-origin\n"
             "  X-Frame-Options: SAMEORIGIN\n"
         ))
+
+    def build_redirects(self) -> None:
+        """220-A: Cloudflare Pages `_redirects` — site/_redirects 원본을 dist/ 루트로 복사합니다.
+
+        `/ko/<게임>/` 처럼 예상하지만 실제로 없는 경로를 존재하는 허브(`/<게임>/`)로 301 보냅니다.
+        `{{ORIGIN}}`·`{{BASE}}` 자리표시자는 config.json site_origin·base_path 로 치환됩니다.
+        """
+        src = ROOT / "site" / "_redirects"
+        if not src.is_file():
+            return
+        text = (src.read_text(encoding="utf-8")
+                    .replace("{{ORIGIN}}", self.origin)
+                    .replace("{{BASE}}", self.base_path))
+        leftover = sorted(set(re.findall(r"\{\{[A-Za-z_]+\}\}", text)))
+        if leftover:
+            die(f"site/_redirects: 치환되지 않은 자리표시자 {', '.join(leftover)}")
+        self.write("_redirects", text)
 
     def app_search_entries(self, slug: str, lang: str) -> list[dict]:
         """독립 허브 한 개의 검색 항목 — 게임 한 건 + 하위 탭/도구 전부.
@@ -6992,8 +7117,8 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             '    </ul>',
         ]
         # 072-F: 허브 데이터 갱신일을 화면에도 — JSON-LD dateModified·
-        # sitemap lastmod 와 같은 재료(data/apps.json updated)입니다.
-        updated = self._lastmod(str(self.app_meta(slug).get("updated") or ""))
+        # sitemap lastmod 와 같은 재료입니다(220-A: apps.json updated ∪ 실제 데이터 기준일).
+        updated = self.extra_hub_updated(slug)
         lines.append(
             f'    <p class="prerender-summary-text">데이터 갱신일 '
             f'<time datetime="{updated}">{updated}</time></p>')
@@ -7166,7 +7291,7 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         sitemap 에만 있고 페이지 자체에는 없었습니다. 이미 있으면
         원본 값을 존중하고, 원본 파일은 건드리지 않습니다.
         """
-        updated = self._lastmod(str(self.app_meta(slug).get("updated") or ""))
+        updated = self.extra_hub_updated(slug)
 
         def fill(match: re.Match) -> str:
             try:
@@ -7748,6 +7873,7 @@ def main() -> int:
     site.build_manifest()
     site.build_404()
     site.build_headers()
+    site.build_redirects()
     site.build_ads_txt()
     site.build_nojekyll()
     verification_file = site.build_google_verification_file()

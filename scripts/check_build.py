@@ -1130,6 +1130,40 @@ def check_robots_headers() -> None:
         errors.append("_headers 에 /assets/* 캐시 규칙이 없음")
     elif "/sitemap.xml" not in read(headers) or "/robots.txt" not in read(headers):
         errors.append("_headers 에 sitemap.xml·robots.txt 신선도 규칙이 없음")
+    redirects = DIST / "_redirects"
+    if not redirects.exists():
+        errors.append("_redirects 없음 (220-A)")
+    else:
+        raw = read(redirects)
+        if re.search(r"\{\{[A-Za-z_]+\}\}", raw):
+            errors.append("_redirects 에 치환되지 않은 자리표시자가 남음 (220-A)")
+        for line in raw.splitlines():
+            rule = line.strip()
+            if not rule or rule.startswith("#"):
+                continue
+            parts = rule.split()
+            if len(parts) < 2 or not parts[0].startswith("/"):
+                errors.append(f"_redirects 규칙 형식 오류: {rule!r}")
+                continue
+            target = parts[1]
+            if not target.startswith((f"{ORIGIN}/", "/")) or "{{{" in target:
+                errors.append(f"_redirects 대상 주소 오류: {rule!r}")
+            rel = target[len(ORIGIN):] if target.startswith(ORIGIN) else target
+            if "*" in rel or ":splat" in rel:
+                continue
+            rel_path = strip_base(rel).lstrip("/")
+            exists = (DIST / rel_path / "index.html").is_file() if rel_path.endswith("/") or not rel_path else (DIST / rel_path).is_file()
+            if not exists:
+                errors.append(f"_redirects 대상이 dist 에 없음: {rule!r}")
+        # 독립 허브(/<slug>/)면서 dist/ko/<slug>/ 가 없는 탈은 /ko/<slug>/ 301 이 있어야 합니다.
+        for slug in builder.EXTRA_APPS:
+            if slug == "ananta":  # /ko/ananta/ 실제 페이지가 있는 이중 허브
+                continue
+            has_page = (DIST / "ko" / slug / "index.html").is_file()
+            if has_page:
+                continue
+            if f"/ko/{slug}/ {ORIGIN}/{slug}/ 301" not in raw:
+                errors.append(f"_redirects 누락: /ko/{slug}/ → /{slug}/ (220-A)")
 
 
 def check_verification_files() -> None:
@@ -2055,8 +2089,11 @@ def main() -> int:
     for extra in (DIST / "index.html", DIST / "404.html"):
         if not extra.exists():
             errors.append(f"{extra.name} 없음")
+        elif extra.name == "index.html":
+            # 220-A: 루트 `/` 는 색인 가능한 첫 페이지 — noindex 대신 전체 메타 계약을 검사합니다.
+            check_html_shell(extra, require_meta=True)
         else:
-            check_html_shell(extra, require_meta=extra.name == "404.html")
+            check_html_shell(extra, require_meta=False)
     for game in site.games:
         if game.slug in builder.EXTRA_APPS:
             # 147-A: 이중 허브(예: ANANTA)의 /{slug}/ 는 짧은 주소가 아니라 독립 허브 본편이다 —
