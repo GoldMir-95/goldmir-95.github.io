@@ -347,7 +347,7 @@
       + '<button type="button" class="lsx-chip is-sm" data-lsx-share>링크 복사</button></div>'
       + '<div class="lsx-hero"><img class="lsx-hero-img" src="https://ddragon.leagueoflegends.com/cdn/img/champion/splash/' + esc(c.id) + '_0.jpg" alt="" loading="lazy">'
       + '<div class="lsx-hero-main"><img src="' + champIcon(c.id) + '" alt="" width="64" height="64">'
-      + '<div><h2>' + esc(c.name) + ' <span class="lsx-tier is-' + meta.tier.toLowerCase() + '">' + meta.tier + ' 티어</span></h2>'
+      + '<div><h2 tabindex="-1" data-lsx-detail-title>' + esc(c.name) + ' <span class="lsx-tier is-' + meta.tier.toLowerCase() + '">' + meta.tier + ' 티어</span></h2>'
       + '<div class="lsx-detail-sub">' + esc(c.title || '') + ' · ' + esc((c.tags || []).map(function (t) { return ROLE_KO[t] || t; }).join(' · ')) + '</div></div>'
       + '<button type="button" class="lsx-star' + (state.favs.indexOf(c.id) >= 0 ? ' is-on' : '') + '" data-lsx-star="' + esc(c.id) + '" aria-label="' + esc(c.name) + ' 즐겨찾기" aria-pressed="' + (state.favs.indexOf(c.id) >= 0) + '">★</button></div>'
       + (poss.length ? '<div class="lsx-pos lsx-detail-pos" role="group" aria-label="포지션">' + poss.map(function (p) {
@@ -461,11 +461,25 @@
         return '<button type="button" class="lsx-chip is-sm" data-lsx-filter="' + attr + '" data-lsx-value="' + esc(o[0]) + '" aria-pressed="' + (String(current) === String(o[0])) + '">' + esc(o[1]) + '</button>';
       }).join('') + '</div>';
   }
+  var baseTitle = document.title;
+  var lastDetailId = undefined;
+  function syncTitleAndFocus(root, detail) {
+    /* 공유·북마크·뒤로가기 목록에서 챔피언을 알아볼 수 있게 제목을 바꾸고,
+       상세가 바뀐 경우에만 포커스를 옮긴다(검색 입력 중 재렌더에서는 건드리지 않음). */
+    var suffix = baseTitle.indexOf('|') >= 0 ? baseTitle.slice(baseTitle.indexOf('|')) : '| TIERQ';
+    document.title = detail ? detail.name + ' 솔로 랭크 티어·추천 룬 ' + suffix : baseTitle;
+    if (lastDetailId === state.detailId) return;
+    var first = lastDetailId === undefined;
+    lastDetailId = state.detailId;
+    if (first) return; /* 첫 로드(딥링크 포함)는 포커스를 빼앗지 않는다 */
+    var target = root.querySelector(detail ? '[data-lsx-detail-title]' : '[data-lsx-list-title]');
+    if (target && target.focus) { try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); } }
+  }
   function render() {
     var root = document.getElementById('lsx-root');
     if (!root) return;
     var detail = state.detailId ? champById(state.detailId) : null;
-    if (detail) { root.innerHTML = detailPageHtml(detail); bind(root); return; }
+    if (detail) { root.innerHTML = detailPageHtml(detail); bind(root); syncTitleAndFocus(root, detail); return; }
     var list = rows();
     var counts = {};
     POS.forEach(function (p) {
@@ -474,7 +488,7 @@
     });
     var pv = state.ver ? state.ver.split('.') : null;
     var patchLabel = pv ? '패치 ' + (parseInt(pv[0], 10) + 10) + '.' + pv[1] : '';
-    var h = '<div class="lsx-head"><h2>협곡 솔로 랭크</h2>'
+    var h = '<div class="lsx-head"><h2 tabindex="-1" data-lsx-list-title>협곡 솔로 랭크</h2>'
       + '<span class="lsx-patch">' + esc(patchLabel) + (state.live ? ' · 챔피언·룬 최신 자동 갱신' : '') + '</span>'
       + (state.checkedAt ? '<span class="lsx-updated">포지션 비율 ' + esc(state.ratesPatch || '') + ' 패치 · ' + esc(state.checkedAt) + ' 확인</span>' : '')
       + '</div>'
@@ -543,24 +557,47 @@
     if (!list.length) h += '<p class="lsx-empty">조건에 맞는 챔피언이 없어요.</p>';
     root.innerHTML = h;
     bind(root);
+    syncTitleAndFocus(root, null);
   }
-  /* 딥링크: #tab-solo/pos=top/sort=win/champ=Warwick — 공유·북마크·새로고침 복원 */
-  function syncHash() {
+  /* 딥링크: #tab-solo/pos=top/sort=win/champ=Warwick — 공유·북마크·새로고침 복원.
+     상세 진입·목록 복귀만 히스토리에 쌓아 브라우저 뒤로가기가 상세→목록,
+     챔피언→이전 챔피언으로 동작하게 한다. 포지션·정렬 변경은 replace로
+     히스토리를 오염시키지 않는다. */
+  function syncHash(push) {
     var parts = ['#tab-solo'];
     if (state.pos !== 'all') parts.push('pos=' + state.pos);
     if (state.sort !== 'tier') parts.push('sort=' + state.sort);
     if (state.detailId) parts.push('champ=' + encodeURIComponent(state.detailId));
-    try { history.replaceState(null, '', parts.join('/')); } catch (e) {}
+    var hash = parts.join('/');
+    try {
+      if (push && location.hash !== hash && history.pushState) history.pushState(null, '', hash);
+      else history.replaceState(null, '', hash);
+    } catch (e) {}
+  }
+  function resolveChampRef(v) {
+    /* 공유 링크의 champ=ahri(소문자)·champ=아리(한글명)도 상세로 연다 */
+    var q = String(v || '').trim().toLowerCase().replace(/\s/g, '');
+    if (!q) return null;
+    var hit = state.champs.filter(function (c) {
+      return c.id.toLowerCase() === q || c.name.replace(/\s/g, '') === String(v).trim().replace(/\s/g, '');
+    })[0];
+    return hit ? hit.id : null;
   }
   function applyHash() {
     var raw = String(location.hash || '').replace(/^#/, '');
     if (raw.indexOf('tab-solo') !== 0) return false;
+    /* 해시가 가리키는 상태 그대로 복원한다: champ가 없으면 목록으로 닫고,
+       pos·sort가 없으면 기본값으로 되돌린다(뒤로가기·앞으로가기 정확 복원). */
+    state.pos = 'all'; state.sort = 'tier'; state.detailId = null;
     raw.split('/').slice(1).forEach(function (seg) {
       var kv = seg.split('='), k = kv[0], v = kv.slice(1).join('=');
       try { v = decodeURIComponent(v); } catch (e) {}
+      /* 옛 공유 형식 pos-jungle/sort-win 도 받아준다 */
+      if (k.indexOf('pos-') === 0) { v = seg.slice(4); k = 'pos'; }
+      else if (k.indexOf('sort-') === 0) { v = seg.slice(5); k = 'sort'; if (v !== 'win' && v !== 'name') v = 'tier'; }
       if (k === 'pos' && POS.some(function (p) { return p.key === v; })) state.pos = v;
       else if (k === 'sort' && SORTS.some(function (s) { return s[0] === v; })) state.sort = v;
-      else if (k === 'champ' && state.champs.some(function (c) { return c.id === v; })) state.detailId = v;
+      else if (k === 'champ') state.detailId = resolveChampRef(v);
     });
     if (state.detailId && state.pos !== 'all') {
       var dc = state.champs.filter(function (c) { return c.id === state.detailId; })[0];
@@ -585,7 +622,7 @@
         && !(state.pos === 'top' && measuredById[id]))) {
       if (poss[0]) state.pos = poss[0].key;
     }
-    remember(id); syncHash(); render();
+    remember(id); syncHash(true); render();
     var root = document.getElementById('lsx-root');
     if (root) root.scrollIntoView({ block: 'start' });
   }
@@ -624,7 +661,7 @@
       b.addEventListener('click', function () { openDetail(b.getAttribute('data-lsx-suggest')); });
     });
     var back = root.querySelector('[data-lsx-back]');
-    if (back) back.addEventListener('click', function () { state.detailId = null; syncHash(); render(); });
+    if (back) back.addEventListener('click', function () { state.detailId = null; syncHash(true); render(); });
     root.querySelectorAll('[data-lsx-detail-pos]').forEach(function (b) {
       b.addEventListener('click', function () { state.pos = b.getAttribute('data-lsx-detail-pos'); syncHash(); render(); });
     });

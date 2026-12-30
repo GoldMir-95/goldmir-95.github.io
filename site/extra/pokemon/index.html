@@ -596,6 +596,14 @@ if(Array.isArray(c)&&c.length)document.documentElement.setAttribute('data-pk-cmp
   .party-matrix .pm { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
   .party-matrix .pm .bad { color: var(--gold-2); font-weight: 800; font-size: 11.5px; }
   .party-share-note { font-size: 11.5px; color: var(--text-3); }
+  /* night-0300 파티 한눈 요약: 결과 맨 위 4타일(공통 약점·받을 곳 없음·공격 커버·최속), 모바일 2x2 */
+  .party-glance { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 2px 0 10px; }
+  .party-glance .pg { border: 1px solid var(--line-2); border-radius: 12px; background: var(--panel-2); padding: 9px 11px; min-width: 0; }
+  .party-glance .pg .lb { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; color: var(--text-3); margin-bottom: 5px; }
+  .party-glance .pg .val { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 13px; font-weight: 800; color: var(--text); line-height: 1.45; }
+  .party-glance .pg .val small { font-size: 11.5px; font-weight: 700; color: var(--text-2); }
+  .party-glance .pg.alert { border-color: var(--gold); }
+  @media (max-width: 720px) { .party-glance { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
   /* 122-B 상성 4배 하이라이트 · 활성 선물 카드 · 복사 토스트 */
   .tt.hit4{outline:2px solid rgba(255,84,112,.75);outline-offset:-2px}
@@ -1321,6 +1329,30 @@ function partyMatrix(sel){
       resist:ms.filter(v=>v<1&&v>0).length,immune:ms.filter(v=>v===0).length};
   }).filter(r=>r.weak>0).sort((a,b)=>b.weak-a.weak||b.x4-a.x4);
 }
+/* night-0300: 파티 한눈 요약 — 기존 상성표·커버리지 파생만, 새 수치 없음.
+   공통 약점=2마리 이상 약점, 받을 곳 없음=그중 반감·무효로 받는 멤버 0. */
+function partyGlance(sel){
+  if(!sel||!sel.length)return null;
+  const danger=partyMatrix(sel).filter(r=>r.weak>=2);
+  const exposed=danger.filter(r=>!r.resist&&!r.immune).map(r=>r.atk);
+  const fastest=sel.slice().sort((a,b)=>b.s[5]-a.s[5])[0];
+  return {count:sel.length,top:danger.slice(0,3),exposed,
+    cover:partyCoverage(sel).covered.length,coverTotal:TYPES.length,
+    fastest:{ko:fastest.ko,speed:fastest.s[5]}};
+}
+function partyGlanceHtml(sel){
+  const g=partyGlance(sel); if(!g)return '';
+  const top=g.count<2?'<small>2마리부터 집계</small>'
+    :g.top.length?g.top.map(r=>typeChip(r.atk)+'<small>'+r.weak+'마리'+(r.x4?' · ×4 '+r.x4:'')+'</small>').join('')
+    :'<small>겹치는 약점 없음</small>';
+  const exposed=g.exposed.length?g.exposed.map(typeChip).join(''):'<small>없음</small>';
+  return '<div class="party-glance" aria-label="파티 한눈 요약">'
+    +'<span class="pg'+(g.top.length?' alert':'')+'"><span class="lb">공통 약점 TOP</span><span class="val">'+top+'</span></span>'
+    +'<span class="pg'+(g.exposed.length?' alert':'')+'"><span class="lb">받을 곳 없는 약점</span><span class="val">'+exposed+'</span></span>'
+    +'<span class="pg"><span class="lb">공격 커버 (자속)</span><span class="val">'+g.cover+' / '+g.coverTotal+'<small>타입 ×2</small></span></span>'
+    +'<span class="pg"><span class="lb">최속 멤버</span><span class="val">'+g.fastest.ko+'<small>스피드 '+g.fastest.speed+'</small></span></span>'
+    +'</div>';
+}
 /* 073-C: 스피드 대결 — 현재 형식 목록 안에서 먼저 움직이는 상대 (종족값 스피드 기준) */
 function speedDuel(p){
   const list=modeList(state.mode).filter(k=>k!==p.k).map(k=>MON[k]);
@@ -1377,7 +1409,7 @@ function renderParty(){
   const dangerTypes=danger.map(([t])=>t);
   const suggest=dangerTypes.length?D.mons.filter(m=>!sel.includes(m)&&dangerTypes.some(t=>defMul(m,t)<1)).sort((a,b)=>((a.sr||99)-(b.sr||99))).slice(0,3):[];
   const cov=partyCoverage(sel); /* 073-C */
-  box.innerHTML=`<b>${sel.map(m=>m.ko).join(' · ')}</b> <button type="button" class="pk-reset" id="party-copy" onclick="copyParty()">파티 복사</button> <button type="button" class="pk-reset" id="party-share" onclick="copyPartyLink()">공유 링크 복사</button> <button type="button" class="pk-reset" id="party-share-text" onclick="copyPartyShare()">공유 문구 복사</button> <button type="button" class="pk-reset" onclick="clearParty()">파티 비우기</button><br>타입 구성: ${types.map(typeChip).join(' ')}<br>`+(danger.length?`⚠ 공통 약점: ${danger.map(([t,n])=>`${t} ${n}마리`).join(' · ')} — 이 타입을 받아낼 포켓몬을 고려하세요.`:'✅ 2마리 이상 겹치는 공통 약점이 없습니다.')
+  box.innerHTML=partyGlanceHtml(sel)+`<b>${sel.map(m=>m.ko).join(' · ')}</b> <button type="button" class="pk-reset" id="party-copy" onclick="copyParty()">파티 복사</button> <button type="button" class="pk-reset" id="party-share" onclick="copyPartyLink()">공유 링크 복사</button> <button type="button" class="pk-reset" id="party-share-text" onclick="copyPartyShare()">공유 문구 복사</button> <button type="button" class="pk-reset" onclick="clearParty()">파티 비우기</button><br>타입 구성: ${types.map(typeChip).join(' ')}<br>`+(danger.length?`⚠ 공통 약점: ${danger.map(([t,n])=>`${t} ${n}마리`).join(' · ')} — 이 타입을 받아낼 포켓몬을 고려하세요.`:'✅ 2마리 이상 겹치는 공통 약점이 없습니다.')
     +`<div class="party-extra"><span>받아낼 수 있는 타입 — 반감 ${resist.length}종${immune.length?' · 무효 '+immune.map(typeChip).join(' '):''}</span>`
     +`<span class="party-cover"><span class="lb">공격 커버리지(자속 기준)</span> ×2로 찌르는 타입 <b>${cov.covered.length} / ${TYPES.length}</b>${cov.uncovered.length?' · 못 찌르는 타입 '+cov.uncovered.map(typeChip).join(' '):' · 전 타입 커버'}</span>` /* 073-C */
     +`<span class="speed-order">스피드 순서: ${speedOrder.map(m=>`${m.ko} <b>${m.s[5]}</b>`).join(' → ')}</span>`

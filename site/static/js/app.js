@@ -266,5 +266,52 @@
     }
   } catch (e) {}
 
+  /* night-0330: 가이드 섹션 앵커 복사 — 제목 옆 # 클릭 시 섹션 링크 복사.
+     복사 실패 시 기본 앵커 이동으로 폴백해 주소창에서 복사할 수 있게 둔다. */
+  try {
+    var guideAnchors = Array.prototype.slice.call(
+      document.querySelectorAll("[data-guide-anchor]"));
+    guideAnchors.forEach(function (a) {
+      a.addEventListener("click", function (ev) {
+        var hash = a.getAttribute("href") || "";
+        if (hash.charAt(0) !== "#") return;
+        var url;
+        try { url = new URL(hash, window.location.href).href; }
+        catch (err) { url = window.location.href.split("#")[0] + hash; }
+        var markCopied = function () {
+          var span = a.querySelector("span");
+          if (span && !a._anchorTimer) {
+            span.textContent = a.getAttribute("data-copied-label") || "✓";
+          }
+          a.classList.add("is-copied");
+          try { window.history.replaceState(null, "", hash); } catch (err) {}
+          clearTimeout(a._anchorTimer);
+          a._anchorTimer = setTimeout(function () {
+            a.classList.remove("is-copied");
+            if (span) span.textContent = "#";
+            a._anchorTimer = 0;
+          }, 1600);
+        };
+        var fallbackCopy = function () {
+          var ta = document.createElement("textarea");
+          ta.value = url;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (err) {}
+          ta.remove();
+          if (ok) markCopied();
+          else window.location.hash = hash.slice(1);
+        };
+        ev.preventDefault();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(markCopied, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
+    });
+  } catch (e) {}
+
   window.__MIRUI__ = { openSearch: openSearch, closeSearch: closeSearch, applyTheme: applyTheme };
 })();

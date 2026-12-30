@@ -2037,3 +2037,19 @@ html[data-nxs-game="pokemon"] :where(button, [role="button"]) { touch-action: ma
 [data-component="PartyEntry"] :where(a, button) { min-height: var(--nx-touch, 44px); }
 /* Offscreen SEO prerender summary: skip initial layout/paint until scrolled near */
 .prerender-summary { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+
+/* night-0400 인쇄 — 가이드·쿠폰을 종이/PDF로 뽑을 때 본문만 남긴다.
+   화면 전용 크롬(헤더·탭바·검색 오버레이·맨 위로·독)은 숨기고,
+   어두운 배경·그림자를 걷어 잉크를 아끼며, 링크는 밑줄로 구분한다. */
+@media print {
+  .nx-top, .nx-tabbar, .nx-skip, .nx-rail, .nx-utils,
+  [data-search-overlay], [data-search-open], .nx-dock, .nx-back-top,
+  [data-fav-toggle] { display: none !important; }
+  html, body { background: #fff !important; color: #111 !important; }
+  body * { box-shadow: none !important; text-shadow: none !important; }
+  a { color: #111 !important; text-decoration: underline; }
+  img, svg { max-width: 100% !important; }
+  h1, h2, h3 { break-after: avoid; }
+  .nx-card, .nx-panel, table, figure { break-inside: avoid; }
+  @page { margin: 14mm; }
+}

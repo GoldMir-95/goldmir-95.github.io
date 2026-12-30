@@ -111,3 +111,20 @@ def test_champion_detail_page_and_search():
     assert "lsx-detail-row" not in js
     css = (ROOT / "site/static/css/lol-solo.css").read_text(encoding="utf-8")
     assert "lsx-suggest" in css and "lsx-detail-grid" in css
+
+
+def test_detail_history_back_and_share_link_robustness():
+    """상세 딥링크: 뒤로가기 히스토리·정확 복원·소문자/한글 champ 링크."""
+    js = (ROOT / "site/static/js/lol-solo.js").read_text(encoding="utf-8")
+    # 상세 진입·목록 복귀는 pushState로 쌓아 브라우저 뒤로가기가 동작한다
+    assert "history.pushState" in js
+    assert js.count("syncHash(true)") == 2, "openDetail·목록 복귀만 push"
+    # 해시에 champ가 없으면 상세를 닫고 pos·sort를 기본값으로 복원한다
+    assert "state.pos = 'all'; state.sort = 'tier'; state.detailId = null;" in js
+    # 공유 링크 champ=ahri(소문자)·champ=아리(한글명)도 연다
+    assert "resolveChampRef" in js and "c.id.toLowerCase() === q" in js
+    # 옛 공유 형식 pos-jungle/sort-win 호환
+    assert "pos-" in js and "sort-" in js
+    # 상세에서는 문서 제목에 챔피언명을 넣어 북마크·히스토리에서 구분된다
+    assert "document.title = detail ?" in js
+    assert "data-lsx-detail-title" in js and "data-lsx-list-title" in js
