@@ -2,7 +2,7 @@
  "slug": "ananta-combat-damage-basics",
  "game": "ananta",
  "published_at": "2026-12-15",
- "updated_at": "2026-12-15",
+ "updated_at": "2026-12-30",
  "tags": [
   "combat",
   "calculator",
@@ -321,12 +321,12 @@
   {
    "label": "NEXA 계산기 — 계산식 페이지",
    "url": "https://goldmir-95.github.io/ko/ananta/tools/calculator/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "anantagame.com — 공식 사이트",
    "url": "https://www.anantagame.com/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   }
  ]
 }
