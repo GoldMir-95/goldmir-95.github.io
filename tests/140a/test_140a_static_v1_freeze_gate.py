@@ -19,6 +19,7 @@ import json
 import re
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -87,7 +88,11 @@ def test_core_hub_meta_records_pass_schema():
 def test_tft_meta_standard_fields():
     meta = _json(TFT_META)
     assert meta["schema_version"] == "1.0"
-    assert meta["checked_at"] == meta["meta_checked"] == "2026-12-26"
+    # 240-A: 고정 날짜 대신 3자 일치(허브 meta ↔ patch-pipeline ↔ apps) + 형식 검증
+    assert meta["checked_at"] == meta["meta_checked"]
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", meta["checked_at"]) and meta["checked_at"] >= "2026-12-15"
+    assert meta["checked_at"] == _json(PATCH_PIPELINE)["games"]["tft"]["checked_at"]
+    assert meta["checked_at"] == _json(APPS)["apps"]["tft"]["updated"]
     assert "updated_at_kst" not in meta  # D-2: 표시 문자열은 파생
     assert re.match(r"^\d{4}-\d{2}-\d{2}T", meta["updated_at"])
     sources = meta["sources"]
@@ -114,7 +119,10 @@ def test_silver_palace_standard_fields():
     assert meta["game_version"] == meta["patch_version"] == "1.0"     # D-8
     assert meta["name"]["zh-Hant"] == "白銀之城"                     # D-11
     assert isinstance(meta["sources"], list) and len(meta["sources"]) >= 2   # D-4
-    assert meta["checked_at"] == "2026-12-15"
+    # 240-A: 고정 날짜 대신 3자 일치(허브 meta ↔ patch-pipeline ↔ apps) + 형식 검증
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", meta["checked_at"]) and meta["checked_at"] >= "2026-12-15"
+    assert meta["checked_at"] == _json(PATCH_PIPELINE)["games"]["silver-palace"]["checked_at"]
+    assert meta["checked_at"] == _json(APPS)["apps"]["silver-palace"]["updated"]
     sc = meta["sections_checked_at"]                                   # D-6
     assert sc["missions"] == "2026-12-15" and sc["missions_gate_bosses"] == "2026-12-16"
     assert sc["puzzle_guides"] == "2026-12-26"
@@ -140,16 +148,20 @@ def test_silver_palace_registered_in_patch_pipeline():
     games = _json(PATCH_PIPELINE)["games"]
     assert set(games) == {"lol", "tft", "arc-raiders", "silver-palace"}
     sp = games["silver-palace"]
-    assert sp["version"] == "1.0" and sp["checked_at"] == "2026-12-15"
+    assert sp["version"] == "1.0"
+    assert sp["checked_at"] == _json(SP_DIR / "meta.json")["checked_at"]
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", sp["checked_at"]) and sp["checked_at"] >= "2026-12-15"
     assert sp["source_url"] == "https://silverpalace.elementagames.com/ko-kr/news"
     assert sp["next_patch_at"] is None and sp.get("next_patch_note")
     assert sp["stale_after_days"] == 14
 
-    rep = ppc.check(ROOT, ppc.parse_as_of("2026-12-26 04:40"))
+    # 240-A: 기준 시각을 고정 날짜 대신 게임 checked_at 최법값에서 파생(상대 날짜)
+    latest = max(g["checked_at"] for g in games.values())
+    rep = ppc.check(ROOT, ppc.parse_as_of(latest + " 12:00"))
     assert rep["summary"] == {"errors": 0, "warnings": 0, "info": 5}
     assert rep["games"]["silver-palace"]["version"] == "1.0"
     assert rep["games"]["silver-palace"]["hub_version"] == "1.0"
-    assert rep["games"]["silver-palace"]["checked_age_days"] == 11
+    assert rep["games"]["silver-palace"]["checked_age_days"] == (date.fromisoformat(latest) - date.fromisoformat(sp["checked_at"])).days
     assert rep["games"]["silver-palace"]["stale"] is False
     assert rep["games"]["silver-palace"]["next_patch_unpublished"] is True
 

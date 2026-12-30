@@ -440,8 +440,9 @@ def run_checks():
               computed_migration["search_kinds"] == {"character": 48, "game": 54, "guide": 84, "hub": 3, "page": 24, "tool": 186})
         check("dist: 색인 lang 분포", computed_migration["search_langs"] == {"en": 127, "ko": 145, "zh-Hant": 127})
         check("dist: /codes/ 4쪽 · /feed/ 1쪽", computed_migration["codes_html"] == 4 and computed_migration["feed_html"] == 1)
-        check("dist: sitemap 155 URL · hreflang 556 · feed 20 item",
-              (computed_migration["sitemap_urls"], computed_migration["sitemap_hreflang"], computed_migration["feed_items"]) == (155, 556, 20),
+        # 240-A: #407(235-A·080b24b) 루트 `/` sitemap 등재로 155→156 URL · hreflang 556→560(루트 ko/en/zh-Hant/x-default 4개 추가)
+        check("dist: sitemap 156 URL · hreflang 560 · feed 20 item",
+              (computed_migration["sitemap_urls"], computed_migration["sitemap_hreflang"], computed_migration["feed_items"]) == (156, 560, 20),
               str((computed_migration["sitemap_urls"], computed_migration["sitemap_hreflang"], computed_migration["feed_items"])))
         # 114-B: search_build_id(자산 해시)는 문서 스냅샷과 비교 제외, 나머지 완전 일치 유지
         _mig = dict(MIGRATION or {}); _comp = dict(computed_migration)

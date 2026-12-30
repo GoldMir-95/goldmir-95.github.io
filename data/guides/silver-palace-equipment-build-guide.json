@@ -2,7 +2,7 @@
  "slug": "silver-palace-equipment-build-guide",
  "game": null,
  "published_at": "2026-12-15",
- "updated_at": "2026-12-15",
+ "updated_at": "2026-12-30",
  "tags": [
   "silver-palace",
   "equipment",
@@ -831,9 +831,9 @@
      "type": "list",
      "items": [
       {
-       "ko": "완성(Perfection)은 같은 제목의 책을 먹여 세 줄 중 하나를 무작위로 올립니다. 실패는 없고 비용은 1,000입니다. 에피파니만 중복을 모으는 장비이므로, 주력 딜러가 쓰는 책은 복사본을 다 모아 두세요.",
-       "en": "Perfection feeds a duplicate of the same title and raises one of three upgradable lines at random for a 1,000 fee, and it never fails. The Epiphany is the one piece you hoard duplicates for, so keep every copy of your carry's book.",
-       "zh-Hant": "完成（Perfection）餵入同名牌的副本，隨機提升三條可升詞條之一，費用 1,000、不會失敗。Epiphany 是唯一需要囤重複品的裝備，主輸出用的書每本都要留。"
+       "ko": "완성(Perfection)은 같은 제목·같은 등급의 책 복사본을 먹여 두 번째 주능력치를 한 단계 올립니다(최대 5단계). 게임 내 안내 문구는 '무작위 속성' 상승이라고 되어 있지만, 현재 모든 에피파니는 두 번째 주능력치 한 줄만 올라갑니다(Prydwen 2026-12-28 · Game8 2026-12-28). 실패는 없습니다. 에피파니만 중복을 모으는 장비이므로, 주력 딜러가 쓰는 책은 복사본을 다 모아 두세요.",
+       "en": "Perfection feeds a copy of the same title and rarity to raise the second main stat one step, up to five steps. The in-game text says a random attribute rises, but every Epiphany currently has only that one upgradeable stat (Prydwen and Game8, 28 Dec 2026), and it never fails. The Epiphany is the one piece you hoard duplicates for, so keep every copy of your carry's book.",
+       "zh-Hant": "完成（Perfection）餵入同書名、同稀有度的副本，使第二主能力值升一階（最多 5 階）。遊戲內文案雖寫「隨機屬性」提升，但目前每本 Epiphany 只有第二主能力值可升（Prydwen、Game8 2026-12-28），且不會失敗。Epiphany 是唯一需要囤重複品的裝備，主輸出用的書每本都要留。"
       },
       {
        "ko": "부가 효과(엔딩 이펙트)는 최대 4줄입니다. 스케치 잉크로 무작위 한 줄을 굴리고, 커스텀 잉크로 원하는 캐릭터에게 쓸모 있는 줄만 굴립니다. 같은 줄이 다시 나오면 그 줄이 한 단계 강화되고, 최대 5단계(스킬 레벨 줄은 3단계)입니다.",
@@ -860,9 +860,9 @@
     {
      "type": "note",
      "text": {
-      "ko": "잉크 비용은 자료마다 표기가 갈립니다. 임플리먼트·에피파니를 분해해 얻는 서플러스 머티리얼 600으로 스케치 잉크를 산다는 정리와, 잉크 1개에 오운스 10,000을 더한다는 테스트 서버 정리가 있습니다. 어느 쪽이든 '주력 책에만 쓴다'는 원칙은 같습니다.",
-      "en": "Ink costs differ by source: one record buys a Sketch Ink with 600 Surplus Materials from salvaged gear, another (test server) charges one ink plus 10,000 Ounce per roll. Either way the principle holds: spend on the carry's book only.",
-      "zh-Hant": "墨水成本各處記載不同：有以分解裝備得到的 600 個 surplus 素材買素描墨水的說法，也有測試伺服器「墨水 1 個＋10,000 盎司」的紀錄。不論哪一種，原則都是只花在主力的書上。"
+      "ko": "부가 효과(엔딩 이펙트) 1회 굴림은 재료 10개와 오운스 10,000이 듭니다(Game8 2026-12-28). 그 재료는 임플리먼트·에피파니를 분해해 얻습니다. 오래된 정리에는 서플러스 머티리얼 600으로 스케치 잉크를 산다는 표기도 있지만 지금 표시와 다르므로, 굴리기 전 인게임 화면의 재료 표시를 확인하세요. 어느 쪽이든 '주력 책에만 쓴다'는 원칙은 같습니다.",
+      "en": "One Addendum roll costs 10 materials plus 10,000 Ounce (Game8, 28 Dec 2026); the materials come from salvaging Implements and Epiphanies. Older write-ups quote 600 Surplus Materials for a Sketch Ink, which no longer matches the current display, so check the in-game cost before rolling. Either way the principle holds: spend on the carry's book only.",
+      "zh-Hant": "附加效果（Ending Effect）每次抽取花費素材 10 個與 10,000 盎司（Game8 2026-12-28）；素材由分解 Implement 與 Epiphany 取得。舊資料有以 600 個 surplus 素材購買素描墨水的說法，與現在顯示不同，抽之前請確認遊戲內標示。不論哪一種，原則都是只花在主力的書上。"
      }
     }
    ]
@@ -1163,9 +1163,9 @@
         "zh-Hant": "Epiphany 完成（Perfection）放最後"
        },
        {
-        "ko": "같은 책 중복 + 1,000 + 오운스 250,000 규모",
-        "en": "Duplicate books plus 1,000 fees, on the order of 250,000 Ounce",
-        "zh-Hant": "同書重複品＋1,000 費用，約 250,000 盎司"
+        "ko": "같은 책 중복 + 오운스 250,000 규모",
+        "en": "Duplicate books, on the order of 250,000 Ounce",
+        "zh-Hant": "同書重複品，約 250,000 盎司"
        },
        {
         "ko": "계산상 4~7% 수준. 마지막에 손대는 것이 맞습니다.",
@@ -1219,9 +1219,9 @@
        "zh-Hant": "Implement 最高等級看起來是 70（Prydwen、Game8 與 1.0 遊戲內數值一致），但部分上市前資料提到 80 級掉落。以遊戲內強化畫面的上限為準。"
       },
       {
-       "ko": "부가 효과 잉크 비용과 1회당 재화가 자료마다 다릅니다(서플러스 머티리얼 600 / 잉크 1 + 오운스 10,000). 1회 굴리는 총비용은 인게임 UI에서 확인하는 것이 정확합니다.",
-       "en": "Addendum ink pricing differs by source (600 Surplus Materials versus one ink plus 10,000 Ounce), so confirm the true per-roll cost in the in-game UI.",
-       "zh-Hant": "附加效果墨水成本各處不同（600 surplus 素材，或墨水 1 個＋10,000 盎司），單次抽取的實際總成本請以遊戲內介面為準。"
+       "ko": "부가 효과(Addendum) 1회 비용은 Game8 기준 재료 10개 + 오운스 10,000이지만(2026-12-28), 오래된 출처의 '서플러스 머티리얼 600' 표기와 차이가 있습니다. 1회 굴리는 총비용은 인게임 UI에서 확인하는 것이 정확합니다.",
+       "en": "Addendum costs 10 materials plus 10,000 Ounce per roll per Game8 (28 Dec 2026), which differs from the older '600 Surplus Materials' quote; confirm the true per-roll cost in the in-game UI.",
+       "zh-Hant": "依 Game8（2026-12-28），附加效果每次抽取代價為素材 10 個＋10,000 盎司，與舊資料「600 surplus 素材」不同；單次抽取的實際成本請以遊戲內介面為準。"
       },
       {
        "ko": "세트 개수는 16종으로 두 자료가 일치하지만, 4세트 효과가 없는 세트의 정확한 목록은 정리하지 못했습니다.",
@@ -1243,9 +1243,9 @@
     {
      "type": "note",
      "text": {
-      "ko": "이 글은 2026년 12월 15일 확인한 Prydwen·Game8·1.0 인게임 데이터 정리와 커뮤니티 빌드 계산을 대조해 썼습니다. 패치로 수치가 바뀌면 수정일과 함께 갱신합니다.",
-      "en": "This guide cross-checks Prydwen, Game8, 1.0 in-game records and community build math as of 15 December 2026, and will be updated with a new date when patches change the numbers.",
-      "zh-Hant": "本文對照了 2026-12-15 確認的 Prydwen、Game8、1.0 遊戲內資料整理與社群配裝計算，改版後會連同更新日期修訂。"
+      "ko": "이 글은 2026년 12월 15일 확인한 Prydwen·Game8·1.0 인게임 데이터 정리와 커뮤니티 빌드 계산을 대조해 썼고, 2026년 12월 30일 Prydwen 4편과 Game8 3편을 다시 열어 대조해 완성(Perfection)과 부가 효과 비용 서술을 고쳤습니다. 패치로 수치가 바뀌면 수정일과 함께 갱신합니다.",
+      "en": "This guide cross-checks Prydwen, Game8, 1.0 in-game records and community build math as of 15 December 2026. On 30 December 2026 we reopened four Prydwen guides and three Game8 pages and corrected the Perfection and Addendum cost wording; numbers will be updated with a new date when patches change them.",
+      "zh-Hant": "本文對照了 2026-12-15 確認的 Prydwen、Game8、1.0 遊戲內資料與社群配裝計算；2026-12-30 重新開啟四篇 Prydwen 與三篇 Game8 頁面，修正了 Perfection 與附加效果成本的敘述。改版後會連同日誌修訂。"
      }
     }
    ]
@@ -1329,37 +1329,37 @@
   {
    "label": "Prydwen.gg Implements 가이드 (2026-12-08) — 슬롯별 주능력치·강화",
    "url": "https://www.prydwen.gg/silver-palace/guides/implements-guide",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Prydwen.gg Epiphanies 가이드 — 완성·부가 효과 규칙",
    "url": "https://www.prydwen.gg/silver-palace/guides/epiphanies-guide",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Prydwen.gg Motives 가이드 — 등급·정체성 패시브",
    "url": "https://www.prydwen.gg/silver-palace/guides/motives-guide",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Prydwen.gg 캐릭터 성장 가이드 — 레벨·메서드·장비",
    "url": "https://www.prydwen.gg/silver-palace/guides/character-progression-guide",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
-   "label": "Game8 전체 임플리먼트 목록 (2026-12-15 갱신) — 세트 효과·게이트",
+   "label": "Game8 전체 임플리먼트 목록 (2026-12-18 갱신) — 세트 효과·게이트",
    "url": "https://game8.co/games/Silver-Palace/archives/651064",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Game8 퀸즈 디바인 라이트 세트 페이지 — 해금 조건",
    "url": "https://game8.co/games/Silver-Palace/archives/651081",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Game8 모티브 획득·천장 (5성 80회, 4성 10회)",
    "url": "https://game8.co/games/Silver-Palace/archives/651005",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Tooltip.gg 게이트 목록 (2026-12-14 확인) — 임플리먼트 정비 8종",
