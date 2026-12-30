@@ -474,7 +474,7 @@
       '<p class="tq211-legend">테두리 = 코스트 ' +
       [1, 2, 3, 4, 5, 7].map(function (n) {
         return '<span class="tq211-lg ' + costClass(n) + '">' + n + "</span>";
-      }).join(" ") + " · 굵은 테두리 = 캐리</p>";
+      }).join(" ") + " · 굵은 테두리=캐리</p>";
     return html;
   }
 
@@ -499,7 +499,7 @@
     if (!data) {
       root.innerHTML = '<div class="tq211-empty" role="status">' +
         "<strong>덱 데이터를 불러오지 못했어요.</strong>" +
-        "<p>이 페이지의 덱·아이템 데이터(#tft-data)가 있어야 추천할 수 있어요. 새로고침해 보세요.</p></div>";
+        "<p>덱·아이템 데이터(#tft-data)가 필요해요. 새로고침해 보세요.</p></div>";
       return { root: root, rank: function () { return []; }, clear: function () {}, getOwned: function () { return {}; } };
     }
 
@@ -601,10 +601,11 @@
       if (d.stats && d.stats.avg) stats.push("평균 " + d.stats.avg + "등");
       if (d.stats && d.stats.top4) stats.push("순방 " + d.stats.top4);
       var open = rank === 0 || !!state.openBoards[row.id];
+      /* 230-B: 가이드 긴 설명은 카드에서 3줄(390은 2줄) 클램프 — 전문은 덱 상세에 그대로 */
       var guide = "";
-      if (d.early) guide += '<p><b>초반</b> ' + esc(d.early) + "</p>";
-      if (d.lv) guide += '<p><b>레벨업</b> ' + esc(d.lv) + "</p>";
-      if (d.itemOrder) guide += '<p><b>아이템 순서</b> ' + esc(d.itemOrder) + "</p>";
+      if (d.early) guide += '<p class="tq230-guide-p"><b>초반</b> ' + esc(d.early) + "</p>";
+      if (d.lv) guide += '<p class="tq230-guide-p"><b>레벨업</b> ' + esc(d.lv) + "</p>";
+      if (d.itemOrder) guide += '<p class="tq230-guide-p"><b>아이템 순서</b> ' + esc(d.itemOrder) + "</p>";
       guide += boardHtml(data, d);
 
       return '<li class="tq211-card' + (rank === 0 ? " is-top" : "") + '">' +
@@ -653,7 +654,7 @@
           "<summary>전환 가이드 · 배치</summary>" +
           '<div class="tq211-guide-body">' + guide + "</div>" +
         "</details>" +
-        '<button type="button" class="tq211-open" data-tq211-open="' + esc(row.id) + '">덱 상세 보기</button>' +
+        '<button type="button" class="tq211-open" data-tq211-open="' + esc(row.id) + '">덱 상세</button>' +
       "</li>";
     }
 
@@ -682,7 +683,7 @@
       } else if (state.contractState === "loading") {
         statusEl.textContent = "불러오는 중…";
       } else {
-        statusEl.textContent = "별칭 검색 미연결 — 이름·초성 검색만 됩니다.";
+        statusEl.textContent = "별칭 미연결 · 이름·초성만";
       }
     }
     function compNameOf(key) {
@@ -694,8 +695,8 @@
       if (!normQuery(q)) { hitsEl.innerHTML = ""; return; }
       var rows = state.contract ? searchContract(state.contract, q) : searchPageData(data, q);
       if (!rows.length) {
-        hitsEl.innerHTML = '<li class="tq212-hit-none">검색 결과가 없어요.' +
-          (state.contract ? "" : " 별칭 검색은 미연결 상태예요.") + "</li>";
+        hitsEl.innerHTML = '<li class="tq212-hit-none">결과 없음' +
+          (state.contract ? "" : " · 별칭 미연결") + "</li>";
         return;
       }
       hitsEl.innerHTML = rows.map(function (r, idx) {
@@ -749,8 +750,8 @@
       if (!rows.length) {
         summaryEl.textContent = "재료 " + total + "개 · 겹치는 덱 없음";
         resultsEl.innerHTML = '<div class="tq211-empty">' +
-          "<strong>이 재료와 겹치는 메타 덱이 없어요.</strong>" +
-          "<p>다른 재료를 더하거나 초기화한 뒤 다시 골라 보세요.</p>" +
+          "<strong>겹치는 덱 없음</strong>" +
+          "<p>재료를 더하거나 초기화해 보세요.</p>" +
           '<button type="button" class="tq211-reset" data-tq211-reset2>초기화</button></div>';
         return;
       }
@@ -772,7 +773,7 @@
           '<ul class="tq212-build-chips">' + shownBuilds.map(buildChipHtml).join("") + "</ul>" +
           (builds.length > BUILD_TOP_N
             ? '<button type="button" class="tq212-builds-more" data-tq212-builds-more aria-expanded="' + showAllBuilds + '">' +
-              (showAllBuilds ? "접기" : "+" + (builds.length - BUILD_TOP_N) + "개 더 보기") + "</button>"
+              (showAllBuilds ? "접기" : "+" + (builds.length - BUILD_TOP_N) + "개 더") + "</button>"
             : "") +
           "</section>";
       }
@@ -782,7 +783,7 @@
         '<ol class="tq211-list">' + shown.map(cardHtml).join("") + "</ol>" +
         (rows.length > TOP_N
           ? '<button type="button" class="tq211-more" data-tq211-more aria-expanded="' + state.showAll + '">' +
-            (state.showAll ? "상위 " + TOP_N + "개만 보기" : "겹치는 덱 " + rows.length + "종 모두 보기") + "</button>"
+            (state.showAll ? "상위 " + TOP_N + "개만" : "덱 " + rows.length + "종 모두 보기") + "</button>"
           : "");
     }
 
