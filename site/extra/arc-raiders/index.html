@@ -249,10 +249,11 @@
   }
   /* 225-A: 겹침 0 — 바가 뜰 때 푸터 마지막 행(정보 제보 등)이 바 뒤로 갇히지 않게 하단 여백 */
   html[data-nxs-game="arc-raiders"] body.cmp-bar-on .foot { padding-bottom: 96px; }
-  /* 225-A: GA 동의 배너·설정 필(운영 호스트에만 뜸)과 겹침 방지 — 배너 중엔 바 숨김, 필은 바를 위로 */
-  body:has(#nx-consent) .cmp-bar { display: none; }
+  /* 225-A: GA 동의 배너(div)·설정 필(button)(data-component=AnalyticsOptOutToggle, 운영 호스트에만 뜸)과 겹침 방지 —
+     기본 배포 HTML 에 동의 UI 식별 문자열이 새지 않게 id 가 아니라 data-component 로 잡는다 */
+  body:has(div[data-component="AnalyticsOptOutToggle"]) .cmp-bar { display: none; }
   @media (max-width: 720px) {
-    body:has(#nx-consent-open) .cmp-bar { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+    body:has(button[data-component="AnalyticsOptOutToggle"]) .cmp-bar { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
   }
   #cmp-tray:focus { outline: none; }
   #cmp-tray:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
