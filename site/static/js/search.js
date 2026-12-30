@@ -388,6 +388,40 @@
     return out.slice(0, 5);
   }
 
+  /* 225-B 검색 0건 대안 칩 — 추천어 재검색과 별개로, 5대 주력 게임 인기 도구로
+     원클릭 이동하는 링크 칩을 0건 패널에 즉시 노출합니다. 링크(<a>)라 검색 제출이
+     아니므로 data-search-chip 을 붙이지 않고 search 이벤트도 발사하지 않습니다.
+     입력 중(input) 이벤트 불변식은 그대로입니다. 터치 타깃은 인라인 44px 로 보장합니다
+     (CSS .quick-chip--lg 44px 와 이중). */
+  var EMPTY_ALT_TOOLS = [
+    { href: "/tft/", ko: "롤토체스 덱 티어", en: "TFT deck tiers", zh: "TFT 陣容梯隊" },
+    { href: "/lol/aram-augment-tier/", ko: "롤 증바람 증강 티어", en: "LoL ARAM augment tiers", zh: "英雄聯盟 ARAM 增幅梯隊" },
+    { href: "/arc-raiders/", ko: "ARC 레이더스 도구", en: "ARC Raiders tools", zh: "ARC Raiders 工具" },
+    { href: "/maplestory/", ko: "메이플스토리 도구", en: "MapleStory tools", zh: "MapleStory 工具" },
+    { href: "/wuwa/", ko: "명조 도구", en: "Wuthering Waves tools", zh: "鳴潮工具" }
+  ];
+  var EMPTY_ALT_COPY = {
+    ko: { label: "인기 도구 바로가기",
+          tip: "초성(예: ㅁㅈ)이나 이름 일부만 입력해도 찾을 수 있어요." },
+    en: { label: "Popular tools",
+          tip: "Try initials (e.g. ㅁㅈ) or just part of a name." },
+    zh: { label: "熱門工具",
+          tip: "也可以只輸入首字母（例如 ㅁㅈ）或名稱的一部分來搜尋。" }
+  };
+  function emptyAltHtml(lang) {
+    var key = lang === "ko" ? "ko" : (String(lang || "").indexOf("zh") === 0 ? "zh" : "en");
+    var copy = EMPTY_ALT_COPY[key];
+    return '<div class="quick-empty-tools quick-empty-alt" data-component="SearchEmptyAltTools">' +
+      '<p class="quick-empty-alt-tip">' + escapeHtml(copy.tip) + "</p>" +
+      '<span class="quick-empty-tools-label">' + escapeHtml(copy.label) + "</span>" +
+      EMPTY_ALT_TOOLS.map(function (tool, i) {
+        return '<a class="quick-chip quick-chip--lg" data-empty-alt="' + (i + 1) +
+          '" href="' + escapeHtml(tool.href) + '"' +
+          ' style="min-height:44px;min-width:44px;display:inline-flex;align-items:center;box-sizing:border-box">' +
+          escapeHtml(tool[key]) + "</a>";
+      }).join(" ") + "</div>";
+  }
+
   function defaults(entries, lang) {
     return entries.filter(function (entry) {
       return !lang || !entry.lang || entry.lang === lang;
@@ -583,6 +617,7 @@
     togglePinnedList: togglePinnedList, mergeRecent: mergeRecent, capRecent: capRecent,
     correctionFor: correctionFor, toggleFavList: toggleFavList, favHtml: favHtml,
     emptyFallbackTerms: emptyFallbackTerms, EMPTY_FALLBACK_KO: EMPTY_FALLBACK_KO,
+    emptyAltHtml: emptyAltHtml, EMPTY_ALT_TOOLS: EMPTY_ALT_TOOLS,
     viewState: viewState, panelVisibility: panelVisibility,
     indexCandidates: indexCandidates, load: load,
     MAX_RESULTS: MAX_RESULTS, MAX_EXPANDED: MAX_EXPANDED
@@ -1112,6 +1147,9 @@
                   escapeHtml(e.title) + '">' + escapeHtml(e.title) + "</button>";
               }).join(" ") + "</span>";
           }
+          /* 225-B: 0건이면 색인·인기어 유무와 무관하게 5대 주력 게임 도구 칩과
+             초성/부분검색 안내를 같은 렌더에서 즉시 보여 줍니다. */
+          html += emptyAltHtml(lang);
           /* 197-B: 0건일 때 인기 검색어 TOP5 칩(순위 표시).
              209-B: 한국어 큐레이션 추천어를 앞에 합치되 색인에 걸리는 것만 남깁니다
              (emptyFallbackTerms). 클릭은 기존 data-search-chip 핸들러가 받아
