@@ -206,14 +206,19 @@ def test_priority_docs_recomputed():
         lm = max([str(d.get("updated_at"))[:10]] + vs)
         rows.append({"slug": d["slug"], "lastmod": lm, "minv": min(vs), "n": len(d["sources"])})
     rows.sort(key=lambda r: (r["lastmod"], r["minv"], -r["n"], r["slug"]))
-    assert [r["slug"] for r in rows[-4:]] == [SLUG_C, SLUG_B, SLUG_A, "ananta-nova-city-map-guide"]
+    # 243-A 로 12-15 4편이 12-30 으로 올라가 현행 최하위 4편은 캐릭터 정리·속성·전투 수치·노바시티 지도다.
+    assert [r["slug"] for r in rows[-4:]] == ["ananta-characters-explained",
+                                               "silver-palace-team-attributes-stamina",
+                                               "ananta-combat-damage-basics",
+                                               "ananta-nova-city-map-guide"]
     from collections import Counter
     dist = Counter(r["lastmod"] for r in rows)
-    assert dist["2026-12-15"] == 4 and dist["2026-12-16"] == 11 and dist["2026-12-24"] == 3
-    assert dist["2026-12-30"] == 10 and "2026-12-31" not in dist
+    # 243-A: 12-15 잔여 0편 · 12-16 11편 · 12-24 3편 · 12-30 14편
+    assert dist["2026-12-15"] == 0 and dist["2026-12-16"] == 11 and dist["2026-12-24"] == 3
+    assert dist["2026-12-30"] == 14 and "2026-12-31" not in dist
 
     t229 = _read(DOC_229A)
-    for tok in ("2026-12-15 4편", "2026-12-16 11편", "2026-12-24 3편", "2026-12-30 10편"):
+    for tok in ("2026-12-15 0편", "2026-12-16 11편", "2026-12-24 3편", "2026-12-30 14편"):
         assert tok in t229, tok
     sec = t229.split("### TOP 10", 1)[1].split("\n---", 1)[0]
     tbl = [[c.strip() for c in ln.strip("|").split("|")] for ln in sec.splitlines() if re.match(r"^\|\s*\d+\s*\|", ln)]
@@ -226,18 +231,19 @@ def test_priority_docs_recomputed():
     t228_rows = [ln for ln in t228.splitlines() if re.match(r"^\|\s*\d+\s*\|\s*`", ln)]
     assert len(t228_rows) == 28
     assert "`ananta-nova-city-map-guide`" in t228_rows[-1] and "2026-12-30" in t228_rows[-1]
-    assert "`ananta-beginner-guide`" in t228_rows[-2] and "2026-12-30" in t228_rows[-2]
-    assert "`silver-palace-launch-platform-checklist`" in t228_rows[-3]
-    assert "`silver-palace-world-detective-combat`" in t228_rows[-4]
+    assert "`ananta-combat-damage-basics`" in t228_rows[-2] and "2026-12-30" in t228_rows[-2]
+    assert "`silver-palace-team-attributes-stamina`" in t228_rows[-3] and "2026-12-30" in t228_rows[-3]
+    assert "`ananta-characters-explained`" in t228_rows[-4] and "2026-12-30" in t228_rows[-4]
     for ln, exp in zip(t228_rows[:10], rows[:10]):
         c = [x.strip() for x in ln.strip("|").split("|")]
         assert c[1].strip("`") == exp["slug"] and c[3] == exp["lastmod"] and int(c[5]) == exp["n"]
-    # 상세 순서 헤더: 25~27 = 세계관·전투 / 출시·플랫폼 / 아난타 초보자 가이드, 28 = 노바시티 지도
+    # 상세 순서 헤더: 24=사전예약 · 25=캐릭터 정리 · 26=속성 · 27=전투 수치 · 28=노바시티 지도 (243-A 이후 현행)
     heads = [ln for ln in t228.splitlines() if re.match(r"^\*\*\d+\. `", ln)]
     assert len(heads) == 28
-    assert heads[-4].startswith("**25. `silver-palace-world-detective-combat`")
-    assert heads[-3].startswith("**26. `silver-palace-launch-platform-checklist`")
-    assert heads[-2].startswith("**27. `ananta-beginner-guide`")
+    assert heads[23].startswith("**24. `ananta-preregistration-guide`")
+    assert heads[24].startswith("**25. `ananta-characters-explained`")
+    assert heads[25].startswith("**26. `silver-palace-team-attributes-stamina`")
+    assert heads[26].startswith("**27. `ananta-combat-damage-basics`")
     assert heads[-1].startswith("**28. `ananta-nova-city-map-guide`")
 
 

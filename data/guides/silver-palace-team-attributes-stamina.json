@@ -2,7 +2,7 @@
  "slug": "silver-palace-team-attributes-stamina",
  "game": null,
  "published_at": "2026-12-15",
- "updated_at": "2026-12-15",
+ "updated_at": "2026-12-30",
  "tags": [
   "party",
   "attributes",
@@ -776,22 +776,22 @@
   {
    "label": "실버 팰리스 공식 사이트 (한국어)",
    "url": "https://silverpalace.elementagames.com/ko-kr/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "공식 정식 출시 FAQ (2026-12-11)",
    "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=246",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "공식 공지·뉴스 목록 — 1.0 업데이트",
    "url": "https://silverpalace.elementagames.com/ko-kr/news",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "ZDNet 코리아 2026-12-14 출시 보도 — 5성 신시아 2세·146회 상당 재화",
    "url": "https://zdnet.co.kr/view/?no=20261214165215",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   }
  ]
 }
