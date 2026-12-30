@@ -563,6 +563,35 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
   #sf-014-badge{padding-inline:14px}
   .sf-safeguard-row{padding-inline:14px}
 }
+/* 225-B: 수익 복사 44px · 390px 첫 화면 중복 안내/여백 압축(계산기 조기 노출, 높이 예약으로 CLS 방지, 글자 하한 11.5px) */
+.e70-copy{min-height:44px;justify-content:center}
+#boss-msg{min-height:37px}
+@media (max-width:560px){
+  .nx-strip-inner{padding:14px 0 12px;gap:10px}
+  .nx-eyebrow{display:none}
+  .nx-strip h1{margin-top:0;font-size:21px;line-height:1.25}
+  .nx-lede{margin-top:6px;font-size:12.5px;line-height:1.5}
+  .nx-intro-more{margin-top:2px}
+  .nx-intro-more summary{min-height:44px;display:flex;align-items:center;font-size:12px}
+  .e65-quick{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+  .e65-q{min-height:48px;padding:8px 9px;gap:4px}
+  .e65-q b{font-size:12.5px;line-height:1.35}
+  .e65-q small{display:none}
+  .e65-q .e65-arr{font-size:13px}
+  .e71-myjob,.e73-recent{margin-top:8px}
+  .nx-kpis{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;margin-top:8px;min-height:36px}
+  .nx-kpis::-webkit-scrollbar{display:none}
+  .nx-kpis div{flex:none;padding:5px 9px}
+  .nx-kpis b{font-size:15px}
+  .nx-strip-art{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:44px}
+  .nx-strip-art::-webkit-scrollbar{display:none}
+  .nx-strip-art li{flex:none;min-width:0;padding:6px 9px}
+  .nx-layout{padding-top:12px}
+  .nx100b-subtabs{margin-bottom:8px}
+  .boss-calc{gap:8px;padding:10px 12px}
+  .bc-box{padding:7px 9px}
+  .e70-copy{width:100%;margin-top:2px}
+}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-202b-parity.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
@@ -807,7 +836,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
             <span class="bc-note" id="id90-note" role="status" aria-live="polite">본캐 0개 + 타캐 0개 = 0 / 90개 · 남은 한도 90개</span>
           </div>
           <p class="bc-note" id="boss-msg">잡을 보스를 체크하면 결정석 단가가 높은 순서로 상위 12종만 합산합니다.</p>
-          <button type="button" class="e70-copy" data-070e="boss-copy" onclick="copyBossSummary()">이번 주 수익 한 줄 복사</button>
+          <button type="button" class="e70-copy" data-070e="boss-copy" data-225b="boss-copy" onclick="copyBossSummary()" aria-label="주간 보스 총 수익, 선택 보스 수, 본캐와 타캐 90 한도, 고정 링크 복사">수익·90 한도·링크 한 줄 복사</button>
         </div>
         <div class="filters" id="boss-filters" role="group" aria-label="결정석 구간 필터"></div>
         <div class="e65-search" data-066e="boss-search">
@@ -1788,16 +1817,23 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
       ta.remove();
     }
   }
+  /* 225-B: 화면 실제 계산값(총 수익·선택 수·본캐+타캐 N/90) + 고정 링크 1클릭 복사 */
   function copyBossSummary() {
-    var week = $('sum-week').textContent, pick = $('sum-pick').textContent;
     if (!Object.keys(state.picked).length) { resetToast('먼저 잡을 보스를 체크하세요.'); return; }
-    copyLine('[NEXA 메이플] 이번 주 결정석 ' + week + ' · 체크 ' + pick +
+    var pickSub = $('sum-pick-sub').textContent;
+    var pick = pickSub.indexOf('월간') >= 0 ? pickSub : $('sum-pick').textContent;
+    var id90sub = $('sum-id90-sub').textContent;
+    var id90who = id90sub.match(/\((본캐[^)]*)\)/);
+    copyLine('[TIERQ 메이플] 주간 보스 결정석 총 수익 ' + $('sum-week').textContent +
+      ' · 선택 보스 ' + pick +
       (state.party === 1 ? ' (솔플)' : ' (' + state.party + '인 분배)') +
-      ' · 제외 ' + $('sum-cut').textContent,
-      '이번 주 수익 한 줄을 복사했습니다.');
+      ' · 제외 ' + $('sum-cut').textContent +
+      ' · 본캐+타캐 ' + $('sum-id90').textContent + (id90who ? ' (' + id90who[1] + ')' : '') +
+      ' · https://tierq.pages.dev/maplestory/',
+      '수익·90 한도·링크를 복사했습니다.');
   }
   function copySfSummary() {
-    copyLine('[NEXA 메이플] 스타포스 ' + state.sf.lv + '제 ' + state.sf.from + '성→' + state.sf.to +
+    copyLine('[TIERQ 메이플] 스타포스 ' + state.sf.lv + '제 ' + state.sf.from + '성→' + state.sf.to +
       '성 평균 ' + $('sf-cost').textContent + ' · 파괴 ' + $('sf-dest').textContent +
       ' · 파괴 없이 도달 ' + $('sf-safe').textContent,
       '스타포스 결과 한 줄을 복사했습니다.');

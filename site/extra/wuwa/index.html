@@ -383,7 +383,6 @@
     .wu-redeem { flex: 1 1 100%; min-height: 44px; }
     #panel-codes .wu-btn.sm { min-height: 44px; }
   }
-
   /* ------------------------------------------------------------------- 표 */
   .wu-table-wrap { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--line); }
   table.wu-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 440px; }
@@ -638,7 +637,7 @@
   html[data-theme="light"] .wu-tier.t1 { color: #0e7490; border-color: rgba(14, 116, 144, .4); }
 
   /* 065-D 퀵 진입·카드 퀵 액션 (밝은 심플) */
-  .wu-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+  .wu-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-top: 14px; }
   .wu-quick-btn { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
     padding: 9px 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel);
     color: var(--text); font: inherit; font-size: 12.5px; font-weight: 750; cursor: pointer;
@@ -774,6 +773,37 @@
     background: var(--panel); font-size: 11.5px; font-weight: 700; color: var(--text-2); cursor: pointer; }
   button.d73-team.first { color: var(--gold-2); border-color: var(--gold); background: var(--gold-soft); }
   button.d73-team:hover { border-color: var(--gold); color: var(--text); }
+  /* 225-B: 천장 결과 복사(44px) · 390px 첫 화면 중복 안내/여백 압축 · CLS 높이 예약 */
+  .wu-pity-copy { display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; margin-top: 10px; padding: 10px 16px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text);
+    font: inherit; font-size: 12.5px; font-weight: 750; cursor: pointer; }
+  .wu-pity-copy:hover { color: var(--gold-2); border-color: rgba(79, 211, 224, .4); background: var(--gold-soft); }
+  .wu-pity-copy:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .wu-quick-n { min-width: 2.2em; text-align: center; box-sizing: border-box; }
+  @media (max-width: 430px) {
+    .wu-hero-inner { gap: 10px; padding: 10px 0; }
+    /* 중복 안내: 버전/기준은 탭바 메타·버전 태그에 이미 있어 아이브로·단계 스테퍼·상태 칩은 접는다 */
+    .wu-eyebrow, .d72-steps, .wu-hero-side .nx-chip { display: none; }
+    .wu-hero h1 { margin-top: 0; font-size: 21px; }
+    .wu-lede { margin-top: 6px; font-size: 12.5px; line-height: 1.5; }
+    .m1f-basis { margin-top: 4px; line-height: 1.45; }
+    .nx-intro-more { margin-top: 2px; }
+    .nx-intro-more summary { display: flex; align-items: center; min-height: 44px; padding-block: 0; font-size: 11.5px; }
+    .wu-kpis { gap: 6px; margin-top: 6px; }
+    .wu-kpi { padding: 5px 9px; }
+    .wu-kpi b { font-size: 15px; }
+    .wu-quick { gap: 6px; margin-top: 8px; }
+    .wu-quick-btn--pity { grid-column: 1 / -1; }
+    .wu-hero-side { gap: 6px; width: 100%; }
+    .wu-version-tag { width: 100%; min-height: 72px; padding: 8px 10px; box-sizing: border-box; }
+    .d71-dday { min-height: 18px; margin-top: 0; }
+    .d69-check { margin-top: 2px; padding: 8px 10px; }
+    .d69-check label { min-height: 44px; padding: 5px 0; }
+    .d71-next button { min-height: 44px; }
+    [data-219b-sec="pity"] .wu-note { margin-top: 6px; line-height: 1.5; }
+    .wu-pity-copy { width: 100%; }
+  }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -931,6 +961,9 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
           </button>
           <button type="button" class="wu-quick-btn" onclick="goCharSearch()">
             <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"></use></svg>공명자 검색
+          </button>
+          <button type="button" class="wu-quick-btn wu-quick-btn--pity" onclick="goPity225()">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-bolt"></use></svg>천장 · 별의 소리 계산기
           </button>
         </nav>
       </div>
@@ -1218,7 +1251,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
           </div>
         </div>
 
-        <div class="nx-card" data-219b-sec="pity">
+        <div class="nx-card" data-219b-sec="pity" id="pity-card">
           <div class="nx-ch"><h2>천장 · 별의 소리 계산기</h2><span class="nx-sp">공식 확정 · 인게임 기준 분리</span></div>
           <div class="nx-cb">
             <p class="wu-note"><strong>공식 확정(Convene Details)</strong> — 5★ 기본 확률 0.8% · 종합 평균 1.8% · 80회 천장 확정 · 픽업 50-50 · 무기 100% 확정 · 천장 카운트 이월 · 신규 공명자 50회 보장.</p>
@@ -1231,6 +1264,9 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
               <label>천장 횟수<input id="pity-cap" type="number" min="1" inputmode="numeric" value="80" oninput="calcPity219()"></label>
             </div>
             <p class="wu-note" id="pity-out" role="status" aria-live="polite">지금 뽑을 수 있는 횟수 0회 · 천장까지 80회 · 부족 80회 (별의 소리 12,800개 더 필요)</p>
+            <button type="button" class="wu-pity-copy" onclick="copyPity225()">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-copy"></use></svg>천장 계산 결과 복사
+            </button>
             <style>.wu-pity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.wu-pity-grid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700}.wu-pity-grid label{min-width:0}.wu-pity-grid input{width:100%;min-width:0;box-sizing:border-box;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line-2,#ddd);background:var(--panel-2,#fff);color:var(--text,inherit);font-size:16px}#pity-out{min-height:2.6em}@media(max-width:430px){.wu-pity-grid{grid-template-columns:1fr 1fr}}</style>
           </div>
         </div>
@@ -3012,18 +3048,50 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     if (esum) esum.textContent = "만료된 코드 " + CODES_EXPIRED.length + "개 (참고 · 눌러서 펼치기)";
   }
 
-  /* 219-B: 천장·별의 소리 계산기 — 기준값은 입력으로 수정 가능, 확정 수치로 단정하지 않음 */
-  window.calcPity219 = function () {
+  /* 219-B: 천장·별의 소리 계산기 — 기준값은 입력으로 수정 가능, 확정 수치로 단정하지 않음
+     225-B: 계산 상태를 pityState225 하나로 모아 화면 결과와 복사문이 같은 값을 쓴다 */
+  window.pityState225 = function () {
     function num(id, dflt) { var el = document.getElementById(id); var v = el ? parseFloat(el.value) : NaN;
       return isFinite(v) && v >= 0 ? v : dflt; }
+    var astrite = Math.floor(num("pity-astrite", 0)), items = Math.floor(num("pity-items", 0));
     var cost = Math.max(1, num("pity-cost", 160)), cap = Math.max(1, Math.floor(num("pity-cap", 80)));
-    var pulls = Math.floor(num("pity-astrite", 0) / cost) + Math.floor(num("pity-items", 0));
+    var pulls = Math.floor(astrite / cost) + items;
     var count = Math.min(Math.floor(num("pity-count", 0)), cap);
     var need = Math.max(0, cap - count), short = Math.max(0, need - pulls);
+    return { astrite: astrite, items: items, cost: cost, cap: cap, pulls: pulls,
+             count: count, need: need, short: short, needAstrite: short * cost };
+  };
+  window.calcPity219 = function () {
+    var st = window.pityState225();
     var out = document.getElementById("pity-out");
-    if (out) out.textContent = "지금 뽑을 수 있는 횟수 " + pulls + "회 · 천장까지 " + need + "회" +
-      (short ? " · 부족 " + short + "회 (별의 소리 " + (short * cost).toLocaleString("ko-KR") + "개 더 필요)"
+    if (out) out.textContent = "지금 뽑을 수 있는 횟수 " + st.pulls + "회 · 천장까지 " + st.need + "회" +
+      (st.short ? " · 부족 " + st.short + "회 (별의 소리 " + st.needAstrite.toLocaleString("ko-KR") + "개 더 필요)"
              : " · 천장 도달 가능");
+  };
+  /* 225-B: 현재 입력값 기준 결과 + 고정 링크 1클릭 복사 (기존 copyText/토스트 재사용) */
+  window.copyPity225 = function () {
+    var st = window.pityState225();
+    function n(v) { return v.toLocaleString("ko-KR"); }
+    var lines = [
+      "명조 천장 계산",
+      "보유 별의 소리 " + n(st.astrite) + "개 · 튜닝 아이템 " + n(st.items) + "개 (지금 " + n(st.pulls) + "회)",
+      "현재 천장 카운트 " + n(st.count) + "회 · 천장까지 " + n(st.need) + "회 남음",
+      st.short ? "추가로 필요한 별의 소리 " + n(st.needAstrite) + "개 (부족 " + n(st.short) + "회)"
+               : "추가로 필요한 별의 소리 0개 · 천장 도달 가능",
+      "기준: 공식 확정 80회 천장(Convene Details) / 계산 입력값 천장 " + n(st.cap) + "회 · 1회 " + n(st.cost) + "개(인게임/커뮤니티 기준, 공식 공지 미기재)",
+      "https://tierq.pages.dev/wuwa/"
+    ];
+    copyText(lines.join("\n"), "천장 계산 결과를 복사했어요.");
+  };
+  window.goPity225 = function () {
+    switchTab("tower");
+    var el = document.getElementById("pity-card");
+    if (!el) return;
+    setTimeout(function () {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.classList.add("wu-flash");
+      setTimeout(function () { el.classList.remove("wu-flash"); }, 1600);
+    }, 80);
   };
   window.copyCode = function (code) {
     copyText(code, code + " 를 복사했습니다. 게임 → 터미널 → 설정 → 기타 설정 → 교환 코드에 붙여 넣으세요.");
