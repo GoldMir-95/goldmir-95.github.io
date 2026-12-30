@@ -1094,7 +1094,7 @@ class I18nCoverageTests(unittest.TestCase):
 
     def test_i18n_file_integrity(self):
         self.assertEqual(I18N["languages"], list(LANGS))
-        self.assertEqual(len(I18N_STRINGS), 743)  # 153-A: PR #228 741 + hub.ananta.card/desc 2키
+        self.assertEqual(len(I18N_STRINGS), 741)  # 234-A: 현행 741키(153-A 743 스냅샷에서 2키 감소, hub.ananta.card/desc 존재)
         bad = []
         for key, entry in I18N_STRINGS.items():
             for lang in LANGS:

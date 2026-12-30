@@ -89,15 +89,16 @@ class AnantaI18nTests(unittest.TestCase):
         self.assertTrue(cond)
         self.assertEqual(len(self.strings["hub.ananta.card"]), 3)
 
-    def test_i18n_key_count_snapshot_743(self):
-        # 153-A: PR #228 741 + hub.ananta.card/desc 2키 = 743. 스냅샷 테스트 3곳이 같은 값을 본다.
-        self.assertEqual(len(self.strings), 743)
+    def test_i18n_key_count_snapshot_741(self):
+        # 234-A: 현행 data/i18n.json 문자열 사전은 741키(153-A 743 스냅샷에서 후속 정리로 2키 감소, hub.ananta.card/desc 2키는 그대로).
+        # 스냅샷 테스트 3곳(119a·120a·113a)이 같은 값을 본다.
+        self.assertEqual(len(self.strings), 741)
         for path, token in (
-            (ROOT / "tests" / "119a" / "test_119a_data_cms_supabase.py", "len(I18N_STRINGS), 743"),
-            (ROOT / "tests" / "120a" / "test_120a_cms_ananta_and_retention.py", "len(I18N_STRINGS), 743"),
-            (TEST_113A, 'computed_migration["i18n_strings"] == 743'),
+            (ROOT / "tests" / "119a" / "test_119a_data_cms_supabase.py", "len(I18N_STRINGS), 741"),
+            (ROOT / "tests" / "120a" / "test_120a_cms_ananta_and_retention.py", "len(I18N_STRINGS), 741"),
+            (TEST_113A, 'computed_migration["i18n_strings"] == 741'),
         ):
-            self.assertIn(token, read(path), f"{path.name}: i18n 키 수 스냅샷 743 미반영")
+            self.assertIn(token, read(path), f"{path.name}: i18n 키 수 스냅샷 741 미반영")
 
     def test_i18n_all_keys_have_three_nonempty_languages(self):
         bad = []
@@ -134,9 +135,9 @@ class RegressionFixTests(unittest.TestCase):
         self.assertIn("analytics_daily_ops.sql", text)
         self.assertIn("005_gamer_identity_cards.sql", text)
         self.assertNotIn("*.sql 파일 4개", text)
-        self.assertIn('computed_migration["i18n_strings"] == 743', text)
-        self.assertIn("len(ls_keys) == 87", text)
-        self.assertIn('"merged_localstorage_key_literals": 87', text)
+        self.assertIn('computed_migration["i18n_strings"] == 741', text)
+        self.assertIn("len(ls_keys) == 97", text)
+        self.assertIn('"merged_localstorage_key_literals": 97', text)
         # 실제 저장소 SQL 파일: 정본 3 + nextjs-app 허용 접두사만
         sql_files = sorted(str(p.relative_to(ROOT)) for p in ROOT.rglob("*.sql"))
         core = [f for f in sql_files if f.startswith("supabase/") and f.count("/") == 1]
@@ -153,10 +154,10 @@ class RegressionFixTests(unittest.TestCase):
         doc = read(DOC_113A)
         mig_block = doc.split("<!-- 113A-MIGRATION -->", 1)[1]
         mig = json.loads(mig_block.split("```json", 1)[1].split("```", 1)[0])
-        self.assertEqual(mig["i18n_strings"], 743)
-        self.assertEqual(mig["merged_i18n_strings"], 743)
-        self.assertEqual(mig["localstorage_key_literals"], 87)
-        self.assertEqual(mig["merged_localstorage_key_literals"], 87)
+        self.assertEqual(mig["i18n_strings"], 741)
+        self.assertEqual(mig["merged_i18n_strings"], 741)
+        self.assertEqual(mig["localstorage_key_literals"], 97)
+        self.assertEqual(mig["merged_localstorage_key_literals"], 97)
 
     def test_122a_pglast_analytics_verified_by_statement_not_literal(self):
         text = read(TEST_122A)
