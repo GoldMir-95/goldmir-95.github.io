@@ -122,10 +122,10 @@ def test_preregistration_guide_corrections():
         assert tk in en, tk
     for tk in ("16 種語言", "跨平台多人", "TBD"):
         assert tk in zh, tk
-    # 이전의 26,450,491 은 허브 표시라는 명시적 안내에서만 등장한다(사전예약 현황 수치로 남지 않음)
+    # 244-A: 허브도 공식 카운터 34,313,774명(2026-12-31 04:25 KST)·마일스톤 6단계로 동기화 → 11-09 값(26,450,491) 안내 문단 제거
     blob = _blob(g)
-    assert "26,450,491명" in ko and "허브" in ko
-    assert blob.count("26,450,491") == 3  # ko/en/zh-Hant 각 1회 — 허브 표시 안내 문단만
+    assert "34,313,774" in ko and "허브" in ko
+    assert "26,450,491" not in blob
     assert "hub" in en and "專區" in zh
     for stale in ("2,645만", "26.45 million", "2,645 萬", "945만", "9.45 million",
                   "보상 내용은 아직 공개되지 않았습니다", "The rewards are not published yet",
@@ -186,20 +186,20 @@ def test_priority_docs_recomputed():
     rows.sort(key=lambda r: (r["lastmod"], r["minv"], -r["n"], r["slug"]))
     from collections import Counter
     dist = Counter(r["lastmod"] for r in rows)
-    # 243-A: 12-15 잔여 0편 · 12-16 11편 · 12-24 3편 · 12-30 14편
-    assert dist["2026-12-15"] == 0 and dist["2026-12-16"] == 11 and dist["2026-12-24"] == 3
-    assert dist["2026-12-30"] == 14 and "2026-12-31" not in dist
+    # 244-A: 12-16 TOP 3편이 12-30 으로 올라 12-15 잔여 0편 · 12-16 8편 · 12-24 3편 · 12-30 17편
+    assert dist["2026-12-15"] == 0 and dist["2026-12-16"] == 8 and dist["2026-12-24"] == 3
+    assert dist["2026-12-30"] == 17 and "2026-12-31" not in dist
     assert [r["slug"] for r in rows[:4]] == [
-        "silver-palace-boss-combat-guide", "silver-palace-beginner-progression-guide",
-        "silver-palace-combat-reactions-team-guide", "silver-palace-characters-free"]
-    assert [r["slug"] for r in rows[11:14]] == [
+        "silver-palace-characters-free", "silver-palace-boss-gate-guide",
+        "silver-palace-daily-vitality-farming-guide", "silver-palace-endgame-hotel-guide"]
+    assert [r["slug"] for r in rows[8:11]] == [
         "genshin-starrail-wuwa-stamina-routine-guide", "maplestory-weekly-boss-crystal-guide", "lol-aram-mayhem-augment-guide"]
     assert [r["slug"] for r in rows[23:28]] == [
         SLUG_PRE, SLUG_CHAR, SLUG_TEAM, SLUG_DMG, "ananta-nova-city-map-guide"]
-    assert sum(r["n"] for r in rows) == 249
+    assert sum(r["n"] for r in rows) == 251
 
     t229 = _read(DOC_229A)
-    for tok in ("2026-12-15 0편", "2026-12-16 11편", "2026-12-24 3편", "2026-12-30 14편"):
+    for tok in ("2026-12-15 0편", "2026-12-16 8편", "2026-12-24 3편", "2026-12-30 17편"):
         assert tok in t229, tok
     assert "12-15 잔여 0편" in t229
     sec = t229.split("### TOP 10", 1)[1].split("\n---", 1)[0]
@@ -222,14 +222,17 @@ def test_priority_docs_recomputed():
         assert c[1].strip("`") == exp["slug"] and c[3] == exp["lastmod"] and int(c[5]) == exp["n"]
     heads = [ln for ln in t228.splitlines() if re.match(r"^\*\*\d+\. `", ln)]
     assert len(heads) == 28
-    assert heads[0].startswith("**1. `silver-palace-boss-combat-guide`")
+    assert heads[0].startswith("**1. `silver-palace-characters-free`")
+    assert heads[17].startswith("**18. `silver-palace-boss-combat-guide`")
+    assert heads[19].startswith("**20. `silver-palace-beginner-progression-guide`")
+    assert heads[20].startswith("**21. `silver-palace-combat-reactions-team-guide`")
     assert heads[23].startswith(f"**24. `{SLUG_PRE}`")
     assert heads[24].startswith(f"**25. `{SLUG_CHAR}`")
     assert heads[25].startswith(f"**26. `{SLUG_TEAM}`")
     assert heads[26].startswith(f"**27. `{SLUG_DMG}`")
     assert heads[27].startswith("**28. `ananta-nova-city-map-guide`")
-    # 228a 243-A 노트 · 기준선
-    assert "243-A 갱신" in t228 and "2026-12-15: 0편" in t228 and "출처 합계 249곳" in t228
+    # 228a 243-A·244-A 노트 · 기준선
+    assert "243-A 갱신" in t228 and "244-A 갱신" in t228 and "2026-12-15: 0편" in t228 and "출처 합계 251곳" in t228
 
 
 if __name__ == "__main__":

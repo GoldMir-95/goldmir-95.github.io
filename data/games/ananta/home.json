@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-30",
   "notice": {
     "ko": "출시일·플랫폼·사전예약 수치는 공식 페이지와 공식 카운터에서 확인한 값입니다. 전투 수치·지도 좌표처럼 아직 공개되지 않은 항목은 '미발표'로 남겼고, 추정값은 넣지 않았습니다.",
     "en": "Release date, platforms and pre-registration figures come from official pages and the official counter. Anything still unpublished — combat stats, map coordinates — is left marked as not announced, with no estimates.",
@@ -268,9 +268,9 @@
                 "zh-Hant": "完成官方事前預約"
               },
               "detail": {
-                "ko": "공식 카운터 26,450,491명(2026-11-09). 마일스톤 보상 내용은 아직 공개되지 않았습니다.",
-                "en": "Official counter 26,450,491 (2026-11-09). Milestone rewards have not been detailed.",
-                "zh-Hant": "官方計數 26,450,491（2026-11-09），里程碑獎勵內容尚未公開。"
+                "ko": "공식 카운터 34,313,774명(2026-12-31 04:25 KST). 사전예약 마일스톤 보상 6단계가 공개됐고 3,000만 명 단계까지 달성했습니다(3,500만 명 미달).",
+                "en": "Official counter 34,313,774 (2026-12-31 04:25 KST). All six pre-registration milestone rewards are published; reached up to 30 million, with 35 million not yet reached.",
+                "zh-Hant": "官方計數器 34,313,774 人（2026-12-31 04:25 KST）。事前預約里程碑獎勵六階段已公開，至 3,000 萬人已達成（3,500 萬人未達）。"
               }
             },
             {
@@ -494,7 +494,7 @@
           "en": "Official pre-registration counter",
           "zh-Hant": "官方事前預約計數器"
         },
-        "url": "https://ananta.evergamer.com/"
+        "url": "https://www.anantagame.com/"
       },
       {
         "label": {
@@ -578,14 +578,14 @@
           "zh-Hant": "事前預約"
         },
         "value": {
-          "ko": "26,450,491",
-          "en": "26,450,491",
-          "zh-Hant": "26,450,491"
+          "ko": "34,313,774",
+          "en": "34,313,774",
+          "zh-Hant": "34,313,774"
         },
         "note": {
-          "ko": "2026-11-09 공식 카운터",
-          "en": "Official counter, 2026-11-09",
-          "zh-Hant": "官方計數器 2026-11-09"
+          "ko": "2026-12-31 04:25 KST 공식 카운터",
+          "en": "Official counter, 2026-12-31 04:25 KST",
+          "zh-Hant": "官方計數器 2026-12-31 04:25 KST"
         }
       }
     ],

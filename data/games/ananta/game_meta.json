@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0.0",
-  "updated_at": "2026-12-03T08:20:00Z",
+  "updated_at": "2026-12-30T19:25:00Z",
   "slug": "ananta",
   "status": "active",
   "states": {
@@ -120,46 +120,64 @@
     }
   },
   "preregistration": {
-    "count": 26450491,
-    "as_of": "2026-11-09T04:28:00Z",
+    "count": 34313774,
+    "as_of": "2026-12-30T19:25:00Z",
     "status": "confirmed",
-    "source_label": "Official pre-registration counter",
-    "source_url": "https://ananta.evergamer.com/",
+    "source_label": "anantagame.com — official pre-registration counter",
+    "source_url": "https://www.anantagame.com/",
     "history": [
       {
         "count": 17000000,
         "as_of": "2026-08-26",
         "detail": "110개국",
         "source_url": "https://prtimes.jp/main/html/rd/p/000000668.000071247.html"
+      },
+      {
+        "count": 26450491,
+        "as_of": "2026-11-09T04:28:00Z",
+        "detail": "이전 카운터(ananta.evergamer.com — 2026-12-31 확인 시 mgn.gg로 리다이렉트)",
+        "source_url": "https://ananta.evergamer.com/"
       }
     ],
     "milestones": [
       {
         "target": 15000000,
         "reached": true,
-        "rewards": "not_announced"
+        "rewards": "10K Golvent"
       },
       {
         "target": 20000000,
         "reached": true,
-        "rewards": "not_announced"
+        "rewards": "10 Clothing Dye"
       },
       {
         "target": 25000000,
         "reached": true,
-        "rewards": "not_announced"
+        "rewards": "1 Profile Card"
       },
       {
         "target": 30000000,
+        "reached": true,
+        "rewards": "100 Jillion Vouchers"
+      },
+      {
+        "target": 35000000,
         "reached": false,
-        "rewards": "not_announced"
+        "rewards": "Character Outfit"
+      },
+      {
+        "target": 7000000,
+        "kind": "social_followers",
+        "reached": null,
+        "rewards": "1 Car Paint Selector"
       }
     ],
     "note": {
-      "ko": "마일스톤 보상 내용은 공식 발표가 확인되지 않아 비워 두었습니다.",
-      "en": "Milestone reward contents are left blank because no official announcement was confirmed.",
-      "zh-Hant": "里程碑獎勵內容因未見官方公告而留空。"
-    }
+      "ko": "2026년 12월 31일 04:25 KST(2026-12-30 19:25 UTC) 공식 사이트 카운터 34,313,774명 기준입니다. 마일스톤 보상 6단계가 공개됐고, 예약자 3,000만 명 단계까지 달성(3,500만 미달), SNS 팔로워 700만 단계는 달성 표시가 확인되지 않았습니다.",
+      "en": "Checked on the official site counter at 34,313,774 on 31 December 2026 04:25 KST (30 December 2026 19:25 UTC). Six milestone rewards are now published: the registration track is reached up to 30 million (35 million not reached), and no reached marker was shown for the 7 million social followers stage.",
+      "zh-Hant": "以 2026-12-31 04:25 KST（2026-12-30 19:25 UTC）官網計數器 34,313,774 人為準。里程碑獎勵六階段已公開：預約人數至 3,000 萬已達成（3,500 萬未達），社群追蹤者 700 萬階段未見達成標示。"
+    },
+    "as_of_kst": "2026-12-31 04:25 KST"
   },
   "world": {
     "cities": [
@@ -352,13 +370,13 @@
     {
       "id": "prereg",
       "label": {
-        "ko": "글로벌 사전예약 26,450,491명 (2026-11-09 04:28 UTC)",
-        "en": "26,450,491 global pre-registrations (2026-11-09 04:28 UTC)",
-        "zh-Hant": "全球事前登錄 26,450,491 人（2026-11-09 04:28 UTC）"
+        "ko": "글로벌 사전예약 34,313,774명 (2026-12-31 04:25 KST · 공식 카운터) · 마일스톤 보상 6단계 공개",
+        "en": "34,313,774 global pre-registrations (31 Dec 2026 04:25 KST, official counter) · six milestone rewards published",
+        "zh-Hant": "全球事前登錄 34,313,774 人（2026-12-31 04:25 KST · 官方計數器）· 里程碑獎勵六階段公開"
       },
-      "source_url": "https://ananta.evergamer.com/",
-      "source_label": "Official pre-registration counter",
-      "verified_at": "2026-12-03"
+      "source_url": "https://www.anantagame.com/",
+      "source_label": "anantagame.com — official pre-registration counter",
+      "verified_at": "2026-12-30"
     },
     {
       "id": "chongxiao",

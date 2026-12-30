@@ -165,7 +165,7 @@ for lang in ("ko", "en", "zh-hant"):
                                       "게임 상태", "데이터 상태", "사전 정보 제공",
                                       "Game status", "Data status", "Preview data only")))
     check(f"{lang} ananta: 기준일 주석 치환 완료",
-          'class="an-footnote"' in body and 'class="an-date">2026-12-15</span>' in body and "{date}" not in body)
+          'class="an-footnote"' in body and 'class="an-date">2026-12-30</span>' in body and "{date}" not in body)
     check(f"{lang} ananta: 도구 3개 + 확인 그리드 7개 + 카드 4장",
           body.count('class="an-tool"') == 3 and body.count('class="an-fact"') == 7
           and body.count('class="an-card"') == 4 and body.count("data-nx-tab=") == 6

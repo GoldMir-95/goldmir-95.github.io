@@ -2,7 +2,7 @@
  "slug": "silver-palace-boss-combat-guide",
  "game": null,
  "published_at": "2026-12-15",
- "updated_at": "2026-12-16",
+ "updated_at": "2026-12-30",
  "tags": [
   "silver-palace",
   "boss",
@@ -17,9 +17,9 @@
   "zh-Hant": "《白銀之城》首領戰攻略"
  },
  "summary": {
-  "ko": "1.0 보스전은 속성 상성 싸움이 아니라 타이밍 시험입니다. 노랑은 패링, 빨강은 회피, 파랑은 강공격으로 끊고, 스턴 게이지가 차면 취약 배율을 150%까지 올린 뒤 주력 딜러로 처형을 넣습니다. 보스마다 40% 내성 속성 하나와 테너시티(끈기)가 다르므로, 들어가기 전에 그 두 줄만 확인하면 절반은 끝납니다. 사건 회고 주간 보스 두 개와 사고 실험 보스 구간까지 함께 정리했습니다.",
-  "en": "A 1.0 boss fight is a timing test, not an element puzzle. Parry the yellow flash, dodge the red one, interrupt the blue one, then push Vulnerability to 150% on a stunned boss and land the Execution with your carry. Each boss resists one attribute at 40% and has its own Tenacity, so checking those two lines before you enter settles half the fight. The two weekly Case Review bosses and the Thought Experiment boss rooms are covered too.",
-  "zh-Hant": "1.0 的首領戰不是屬性相剋，而是時機考試。黃光要招架、紅光要閃避、藍光要用強攻擊打斷；暈眩條滿後把易傷倍率推到 150%，再讓主輸出角色處刑。每名首領都有一個 40% 抗性屬性與各自的韌性，進場前確認這兩行就已經解決一半。文中也整理了每週兩場「案件回顧」首領與「思想實驗」的首領房間。"
+  "ko": "1.0 보스전은 속성 상성 싸움이 아니라 타이밍 시험입니다. 노랑은 패링, 빨강은 회피, 파랑은 강공격으로 끊고, 스턴 게이지가 차면 취약 배율을 150%까지 올린 뒤 주력 딜러로 처형을 넣습니다. 1.0 인게임 확인에서는 모든 속성 저항이 같아 속성으로 피하는 게임이 사라졌고, 보스마다 다른 것은 테너시티(끈기)입니다. 사건 회고 주간 보스 두 개와 사고 실험 보스 구간까지 함께 정리했습니다.",
+  "en": "A 1.0 boss fight is a timing test, not an element puzzle. Parry the yellow flash, dodge the red one, interrupt the blue one, then push Vulnerability to 150% on a stunned boss and land the Execution with your carry. As checked in game for 1.0, every attribute is resisted equally and what changes from boss to boss is Tenacity, so there is no resistance to dodge. The two weekly Case Review bosses and the Thought Experiment boss rooms are covered too.",
+  "zh-Hant": "1.0 的首領戰不是屬性相剋，而是時機考試。黃光要招架、紅光要閃避、藍光要用強攻擊打斷；暈眩條滿後把易傷倍率推到 150%，再讓主輸出角色處刑。1.0 遊戲內確認顯示所有屬性的抗性相同，不再需要靠屬性迴避，每名首領不同的是韌性。文中也整理了每週兩場「案件回顧」首領與「思想實驗」的首領房間。"
  },
  "sections": [
   {
@@ -114,9 +114,9 @@
     {
      "type": "p",
      "text": {
-      "ko": "스턴 게이지는 적 HP 바 아래에 있고, 가득 차면 빨갛게 변하면서 적이 스턴 상태가 됩니다. 이때 적은 행동하지 못하고, 공격을 계속 넣으면 스턴 지속시간이 늘어납니다. HP 바 오른쪽의 취약 배율은 처형 피해를 올려 주며 최대 150%까지 오릅니다. 처형은 파티 전체 피해 증가 버프와 실버드립을 주고, 적을 잠깐 약화 상태로 만듭니다. 약화 상태에서는 방어력이 낮아지고 공명 게이지가 빨리 차므로, 교대 기습기를 몰아넣는 구간입니다.",
-      "en": "The Stun meter sits under the enemy HP bar and turns red when full, which is when the enemy is Stunned. A stunned enemy cannot act, and continuing to attack extends the stun. The Vulnerability multiplier to the right of the HP bar raises Execution damage and climbs to 150%. An Execution grants a party-wide damage buff, produces Silverdrip and leaves the enemy briefly Weakened: lower DEF and faster Resonance buildup, which is when your Tactical Assaults belong.",
-      "zh-Hant": "暈眩條位於敵人 HP 條下方，滿了會轉紅並使敵人陷入暈眩。暈眩中的敵人無法行動，持續攻擊可延長暈眩時間。HP 條右側的易傷倍率會提高處刑傷害，最高 150%。處刑會給全隊傷害增益、產生 Silverdrip，並讓敵人短暫進入弱化狀態：防禦降低、共鳴累積加快，這正是投入戰術突襲的時機。"
+      "ko": "스턴 게이지는 적 HP 바 아래에 있고, 가득 차면 빨갛게 변하면서 적이 스턴 상태가 됩니다. 이때 적은 행동하지 못하고, 공격을 계속 넣으면 스턴 지속시간이 늘어납니다. HP 바 오른쪽의 취약 배율은 처형 피해를 올려 주며 최대 150%까지 오릅니다. 처형은 큰 피해와 함께 실버드립(리액터 에너지 회복)을 남기고, 그 캐릭터 속성의 공명 게이지를 채웁니다. 2026-12-30 인게임 확인에 따르면 처형은 파티 전체 피해 증가 버프를 주지 않으며, 적이 약화 상태로 방어력이 낮아지는 것도 힐베르트 호텔 전용입니다. 처형 직후에는 채워진 리액터 에너지와 공명 게이지로 교대 기습기를 이어 쓰세요.",
+      "en": "The Stun meter sits under the enemy HP bar and turns red when full, which is when the enemy is Stunned. A stunned enemy cannot act, and continuing to attack extends the stun. The Vulnerability multiplier to the right of the HP bar raises Execution damage and climbs to 150%. An Execution lands heavy damage, leaves Silverdrips (which refill Reactor Energy) and fills the enemy's Resonance meter for the attacker's attribute. As checked in game on 30 December 2026, an Execution does not grant a party-wide damage buff, and the Weakened status that lowers DEF exists only inside Hilbert's Hotel. Right after the Execution, spend the Reactor Energy and Resonance the finisher built up on Tactical Assaults.",
+      "zh-Hant": "暈眩條位於敵人 HP 條下方，滿了會轉紅並使敵人陷入暈眩。暈眩中的敵人無法行動，持續攻擊可延長暈眩時間。HP 條右側的易傷倍率會提高處刑傷害，最高 150%。處刑除了高額傷害，還會留下 Silverdrip（回復反應爐能量）並累積該角色屬性的共鳴計量。依 2026-12-30 遊戲內確認，處刑不會給予全隊傷害增益，降低防禦的「弱化」狀態只存在於 Hilbert's Hotel。處刑後請用填好的反應爐能量與共鳴計量接著打出戰術突襲。"
      }
     },
     {
@@ -360,9 +360,9 @@
         "zh-Hant": "即將破防"
        },
        {
-        "ko": "주력 딜러로 미리 교대해 둡니다. 처형 피해는 때리는 캐릭터의 공격력·치명타를 따르고, 파티 버프는 누가 넣든 똑같이 붙습니다.",
-        "en": "Swap to your carry beforehand. Execution damage scales with the attacker's stats, while the party buff applies whoever lands it.",
-        "zh-Hant": "先換成主輸出角色。處刑傷害看攻擊者自身的攻擊與暴擊，而全隊增益不分誰出手都會生效。"
+        "ko": "주력 딜러로 미리 교대해 둡니다. 처형 피해는 때리는 캐릭터의 공격력·치명타를 따르므로, 게이지가 거의 다 찼을 때 캐리를 필드에 세워 둡니다.",
+        "en": "Swap to your carry beforehand. Execution damage scales with the attacker's ATK and CRIT, so have the carry on the field as the gauge is about to fill.",
+        "zh-Hant": "先換成主輸出角色。處刑傷害看攻擊者自身的攻擊與暴擊，所以暈眩條快滿時讓主輸出站在場上。"
        },
        {
         "ko": "서포터가 필드에 있을 때 처형이 떠서 그대로 눌러 버립니다.",
@@ -389,19 +389,19 @@
       ],
       [
        {
-        "ko": "약화",
-        "en": "Weakened",
-        "zh-Hant": "弱化"
+        "ko": "처형 직후",
+        "en": "Right after the Execution",
+        "zh-Hant": "處刑之後"
        },
        {
-        "ko": "방어력이 낮고 공명이 빨리 차는 구간입니다. 쌓아 둔 리액터 에너지로 네 명을 순서대로 교대해 기습기와 촉매를 터뜨립니다.",
-        "en": "DEF is down and Resonance builds faster. Spend the banked Reactor Energy swapping through all four so each Tactical Assault and Catalyst fires.",
-        "zh-Hant": "防禦降低、共鳴累積加快。用存下的反應爐能量依序換完四人，讓每次戰術突襲與觸媒都發動。"
+        "ko": "처형이 남긴 실버드립으로 리액터 에너지를 채우고, 그 속성의 공명 게이지가 오른 상태입니다. 쌓아 둔 리액터 에너지로 네 명을 순서대로 교대해 기습기와 촉매를 터뜨립니다.",
+        "en": "The Execution has refilled Reactor Energy through Silverdrips and raised the attacker's attribute Resonance. Spend the banked Reactor Energy swapping through all four so each Tactical Assault and Catalyst fires.",
+        "zh-Hant": "處刑留下的 Silverdrip 填好了反應爐能量，該屬性的共鳴計量也已上升。用存下的反應爐能量依序換完四人，讓每次戰術突襲與觸媒都發動。"
        },
        {
-        "ko": "교대를 아껴서 약화가 끝난 뒤에 씁니다.",
-        "en": "Saving the swaps until the Weakened window has closed.",
-        "zh-Hant": "把換人留到弱化結束後才用。"
+        "ko": "교대를 아껴 두지 않아 처형 직후 몰아칠 기습기가 없습니다.",
+        "en": "Having burned the swaps early, leaving no Tactical Assault to chain after the Execution.",
+        "zh-Hant": "太早用完換人，處刑後沒有戰術突襲可接。"
        }
       ]
      ]
@@ -444,17 +444,17 @@
   {
    "id": "boss-list",
    "title": {
-    "ko": "보스별 40% 내성과 테너시티 한눈에",
-    "en": "Every boss: the 40% resistance and Tenacity at a glance",
-    "zh-Hant": "各首領的 40% 抗性與韌性一覽"
+    "ko": "보스별 테너시티와 CBT2 내성 한눈에",
+    "en": "Tenacity and CBT2 resistance at a glance",
+    "zh-Hant": "各首領韌性與 CBT2 抗性一覽"
    },
    "blocks": [
     {
      "type": "p",
      "text": {
-      "ko": "아래 표의 내성은 CBT2 적 데이터베이스 관측값입니다. 40% 내성 속성은 원시 피해의 60%만 들어가고, 기본 10%만 있는 속성은 90%가 들어갑니다. 즉 주력 딜러의 속성 하나만 피하면 딜이 1.5배 차이 납니다. 보스전에 들어가기 전에 이 표에서 내 주력의 속성 줄을 확인하는 습관이 가장 값싼 준비입니다.",
-      "en": "The resistances below are CBT2 observations. An attribute resisted at 40% deals 60% of raw damage while one at the 10% floor deals 90%, so avoiding the one wrong attribute is worth a 1.5x difference. Checking your carry's attribute against this table before entering is the cheapest preparation there is.",
-      "zh-Hant": "下表抗性為 CBT2 觀察值。被抗 40% 的屬性只吃原始傷害的 60%，僅有 10% 基礎抗性的屬性則吃 90%，避開錯的那一個屬性就是 1.5 倍差距。進場前拿主輸出的屬性對一下這張表，是最便宜的準備。"
+      "ko": "2026-12-30 인게임 확인(silverpalacemeta)에서는 1.0의 모든 적이 일곱 속성에 같은 저항을 갖습니다(야외 0%, 상시 구간·훈련 10%, 임플리먼트 보스 13.6%). 베타(CBT2) 적 데이터베이스에서 관측된 보스별 40% 내성은 1.0 인게임에서는 확인되지 않았습니다. 아래 표의 'CBT2 내성' 열은 그 베타 관측 기록이니 참고용으로만 보고, 1.0에서는 속성보다 테너시티와 한 줄 요령을 기준으로 팀을 짜세요.",
+      "en": "As checked in game on 30 December 2026 (silverpalacemeta), every 1.0 enemy resists all seven attributes by the same amount: 0% in the open world, 10% in Ongoing Project and training stages, and 13.6% for Implement Overhaul bosses. The per-boss 40% resistances observed in the CBT2 enemy database were not found in the 1.0 game. The CBT2 resist column below is that beta record and is reference only; for 1.0, build around Tenacity and the one-line answer rather than attributes.",
+      "zh-Hant": "依 2026-12-30 遊戲內確認（silverpalacemeta），1.0 的所有敵人對七種屬性的抗性相同：野外 0%、常駐區間與訓練 10%、Implement 關卡首領 13.6%。CBT2 敵人資料庫觀察到的各首領 40% 抗性，在 1.0 遊戲內並未確認。下表「CBT2 抗性」欄只是封測紀錄，僅供參考；1.0 請以韌性與一句話要點來組隊，而不是屬性。"
      }
     },
     {
@@ -466,9 +466,9 @@
        "zh-Hant": "首領"
       },
       {
-       "ko": "40% 내성",
-       "en": "40% resist",
-       "zh-Hant": "40% 抗性"
+       "ko": "CBT2 내성",
+       "en": "CBT2 resist",
+       "zh-Hant": "CBT2 抗性"
       },
       {
        "ko": "테너시티",
@@ -816,9 +816,9 @@
     {
      "type": "note",
      "text": {
-      "ko": "한국어 보스 이름은 클라이언트 표기가 아니라 커뮤니티 번역을 따랐습니다(삶과 죽음, 무혼 경 등). 실제 게임 표기와 다를 수 있으니 영어 이름을 함께 확인하세요. 내성·HP·게이지 수치는 CBT2 관측값이고, 1.0에서 바뀐 값은 인게임 적 정보 화면이 우선입니다.",
-      "en": "Korean boss names here follow community translations rather than the client (Vita et Mors is often rendered as Life and Death). Check the English names too. Resistances, HP and gauge figures are CBT2 observations; where 1.0 differs, the in-game enemy page wins.",
-      "zh-Hant": "韓文首領名稱採用社群翻譯而非客戶端顯示，請一併對照英文名。抗性、HP 與暈眩數值為 CBT2 觀察值，1.0 若有差異以遊戲內敵人資訊為準。"
+      "ko": "한국어 보스 이름은 클라이언트 표기가 아니라 커뮤니티 번역을 따랐습니다(삶과 죽음, 무혼 경 등). 실제 게임 표기와 다를 수 있으니 영어 이름을 함께 확인하세요. HP·게이지 수치는 CBT2 관측값이고, 1.0 인게임 확인에서는 속성별 저항 차등이 사라져 모든 속성이 같은 저항을 받습니다.",
+      "en": "Korean boss names here follow community translations rather than the client (Vita et Mors is often rendered as Life and Death). Check the English names too. HP and gauge figures are CBT2 observations; in the 1.0 in-game check the per-attribute resistance difference is gone and every attribute is resisted equally.",
+      "zh-Hant": "韓文首領名稱採用社群翻譯而非客戶端顯示，請一併對照英文名。HP 與暈眩數值為 CBT2 觀察值；1.0 遊戲內確認中已沒有屬性抗性差異，所有屬性受到相同抗性。"
      }
     }
    ]
@@ -840,14 +840,14 @@
        "zh-Hant": "生與死是「Evermore」飛船上的序幕首領。兩個巨大形體共用一條 HP 條，一個近戰掃地、一個遠程射擊。兩者都無法打斷且韌性高，沒必要帶破防角色。乾淨地招架與閃避、直接削共用血條即可，本質上是招架教學。只需注意兩者攻擊重疊的時機。"
       },
       {
-       "ko": "「신데렐라」 — 1페이즈는 백마 두 마리가 끄는 호박 마차로 전장을 가로지릅니다. 마차 진로에서 옆으로 비키고, 방향을 바꾸느라 속도가 줄 때 붙어서 때리세요. 2페이즈는 마차에서 내려 불붙은 검과 기관총을 번갈아 씁니다. 검 구간에 붙어 다단 패링으로 스턴을 채우고, 총을 들면 옆으로 움직여 사선을 피합니다. 연소 40% 내성이라 애슐리·붉은 장미를 주력으로 데려가면 손해입니다.",
-       "en": "Cinderella's first phase charges across the arena in a pumpkin carriage pulled by two white horses: step sideways out of the lane and punish when it slows to turn. Phase two dismounts and alternates a burning sword with a machine gun. Close in during the sword to parry the multi-hit combo and fill the gauge, and strafe out of the line of fire when the gun comes up. At 40% Ignis resistance, carrying Ashley or Red Rose as your main is a loss.",
-       "zh-Hant": "「灰姑娘」第一階段乘白馬南瓜馬車橫越場地：橫向離開路線，趁轉向減速時輸出。第二階段下車，火焰長劍與機槍交替。長劍時貼身以多段招架累積暈眩，舉槍時橫移離開火線。她抗燃燒 40%，把 Ashley 或紅薔薇當主輸出會吃虧。"
+       "ko": "「신데렐라」 — 1페이즈는 백마 두 마리가 끄는 호박 마차로 전장을 가로지릅니다. 마차 진로에서 옆으로 비키고, 방향을 바꾸느라 속도가 줄 때 붙어서 때리세요. 2페이즈는 마차에서 내려 불붙은 검과 기관총을 번갈아 씁니다. 검 구간에 붙어 다단 패링으로 스턴을 채우고, 총을 들면 옆으로 움직여 사선을 피합니다. CBT2에서는 연소 40% 내성이었지만, 1.0 인게임 확인에서는 속성 저항이 모두 같아 애슐리·붉은 장미를 주력으로 데려가도 속성 때문에 손해 보지 않습니다.",
+       "en": "Cinderella's first phase charges across the arena in a pumpkin carriage pulled by two white horses: step sideways out of the lane and punish when it slows to turn. Phase two dismounts and alternates a burning sword with a machine gun. Close in during the sword to parry the multi-hit combo and fill the gauge, and strafe out of the line of fire when the gun comes up. In CBT2 she resisted Ignis at 40%, but in the 1.0 in-game check all attributes are resisted equally, so carrying Ashley or Red Rose as your main costs you nothing on attribute.",
+       "zh-Hant": "「灰姑娘」第一階段乘白馬南瓜馬車橫越場地：橫向離開路線，趁轉向減速時輸出。第二階段下車，火焰長劍與機槍交替。長劍時貼身以多段招架累積暈眩，舉槍時橫移離開火線。CBT2 時她抗燃燒 40%，但 1.0 遊戲內確認所有屬性抗性相同，把 Ashley 或紅薔薇當主輸出也不會因屬性吃虧。"
       },
       {
-       "ko": "렉스·감독관 — 곤봉과 경찰견 두 마리를 데리고 나오는 공격적인 근접 보스입니다. 곤봉 연타가 빠르게 이어지는데, 이게 오히려 이 게임에서 가장 효율 좋은 스턴 공급원입니다. 뒤로 물러나며 피하지 말고 자리를 지키고 연타 전체를 패링하세요. 패링 카운터까지 넣으면 게이지가 눈에 띄게 빨리 찹니다. 전격 40% 내성이라 렉스 본인을 딜러로 쓰는 팀은 다른 캐리를 세워야 합니다.",
-       "en": "Rex brings a baton and two police dogs and fights as an aggressive melee duelist. His baton flurries come fast, which makes him the most efficient Stun source in the game: hold your ground and parry the whole chain rather than backing off, and add Parry Counters to watch the gauge jump. At 40% Fulmen resistance, a team built around Rex as the damage dealer should field a different carry.",
-       "zh-Hant": "Rex 帶警棍與兩隻警犬，是侵略型近戰決鬥者。警棍連擊很快，反而是全遊戲最有效率的暈眩來源：不要後退，站穩把整串接下來，再補招架反擊，暈眩條會明顯加速。他抗電擊 40%，以 Rex 本人當輸出的隊伍要換主輸出。"
+       "ko": "렉스·감독관 — 곤봉과 경찰견 두 마리를 데리고 나오는 공격적인 근접 보스입니다. 곤봉 연타가 빠르게 이어지는데, 이게 오히려 이 게임에서 가장 효율 좋은 스턴 공급원입니다. 뒤로 물러나며 피하지 말고 자리를 지키고 연타 전체를 패링하세요. 패링 카운터까지 넣으면 게이지가 눈에 띄게 빨리 찹니다. CBT2에서는 전격 40% 내성이었지만, 1.0 인게임 확인에서는 속성 저항이 모두 같아 렉스 본인을 딜러로 쓰는 팀도 막히지 않습니다.",
+       "en": "Rex brings a baton and two police dogs and fights as an aggressive melee duelist. His baton flurries come fast, which makes him the most efficient Stun source in the game: hold your ground and parry the whole chain rather than backing off, and add Parry Counters to watch the gauge jump. In CBT2 he resisted Fulmen at 40%, but in the 1.0 in-game check all attributes are resisted equally, so a team built around Rex as the damage dealer is no longer blocked.",
+       "zh-Hant": "Rex 帶警棍與兩隻警犬，是侵略型近戰決鬥者。警棍連擊很快，反而是全遊戲最有效率的暈眩來源：不要後退，站穩把整串接下來，再補招架反擊，暈眩條會明顯加速。CBT2 時他抗電擊 40%，但 1.0 遊戲內確認所有屬性抗性相同，以 Rex 本人當輸出的隊伍也不會受阻。"
       },
       {
        "ko": "불량아 3인방 — 알렉스·보보·카이사르 세 명과 싸웁니다. 공유 보스 바 아래에 각자 HP 바가 따로 있어서 '한 명을 먼저 지운다'가 통합니다. 테너시티가 낮아 범위 끊기 공격이 세 명에게 동시에 들어가고, 신시아 2세 같은 군중 제어로 셋을 한 점에 모으면 스턴이 한꺼번에 옵니다. 뒤에서 맞지 않도록 셋을 화면 안에 두는 것이 유일한 생존 규칙입니다.",
@@ -860,9 +860,9 @@
        "zh-Hant": "機械廠房中的雙首領，抗性分為電擊與燃燒，只用單一屬性的主輸出一定會對其中一人吃虧。凝結（Bentham、Gratia）或重力（偵探）可同時避開。沿場地邊緣繞行、不站在兩人之間，趁一人準備重招時打另一人建立節奏。"
       },
       {
-       "ko": "무혼 경 — 속이 빈 거대 석상이고 2페이즈에서 빙의된 형태로 바뀝니다. 내려찍기의 준비 동작이 길게 늘어져 있어서 미리 패링하면 그대로 맞습니다. 손이 땅에 닿기 직전에 뜨는 노랑 신호를 보고 눌러야 합니다. 정화 40% 내성이라 전격이나 연소 딜러가 답입니다.",
-       "en": "A giant hollow statue that shifts into a possessed form in phase two. The overhead slam has a long, deliberately delayed wind-up that punishes an early parry: press on the yellow flash just before the hand lands. At 40% Alba resistance, a Fulmen or Ignis carry is the answer.",
-       "zh-Hant": "巨大的中空石像，第二階段轉為附身形態。下砸準備動作刻意拉長，提早招架就會吃招；要等手快觸地前的黃光再按。抗淨化 40%，答案是用電擊或燃燒主輸出。"
+       "ko": "무혼 경 — 속이 빈 거대 석상이고 2페이즈에서 빙의된 형태로 바뀝니다. 내려찍기의 준비 동작이 길게 늘어져 있어서 미리 패링하면 그대로 맞습니다. 손이 땅에 닿기 직전에 뜨는 노랑 신호를 보고 눌러야 합니다. CBT2에서는 정화 40% 내성이었지만, 1.0 인게임 확인에서는 속성 저항이 모두 같아 어느 속성 딜러든 쓸 수 있습니다.",
+       "en": "A giant hollow statue that shifts into a possessed form in phase two. The overhead slam has a long, deliberately delayed wind-up that punishes an early parry: press on the yellow flash just before the hand lands. In CBT2 it resisted Alba at 40%, but in the 1.0 in-game check all attributes are resisted equally, so any attribute carry works.",
+       "zh-Hant": "巨大的中空石像，第二階段轉為附身形態。下砸準備動作刻意拉長，提早招架就會吃招；要等手快觸地前的黃光再按。CBT2 時抗淨化 40%，但 1.0 遊戲內確認所有屬性抗性相同，任何屬性主輸出都能用。"
       },
       {
        "ko": "훈장 기사 — 광장에서 만나는 기마 보스입니다. 베타 영상에 1분 30초 제한이 찍혀 있었고, 체력도 두꺼워서 한 방 버스트로 끝나는 상대가 아닙니다. 돌진을 흘리고 후딜레이에 꾸준히 때리는 운영이 답이고, 스턴-처형 사이클을 끊지 않는 것이 가장 중요합니다. 게이트 「기사의 창」에서도 같은 보스가 임플리먼트와 함께 나옵니다.",
@@ -903,9 +903,9 @@
        "zh-Hant": "案件回顧"
       },
       {
-       "ko": "보스 / 40% 내성",
-       "en": "Boss / 40% resist",
-       "zh-Hant": "首領／40% 抗性"
+       "ko": "보스 / 속성",
+       "en": "Boss / attribute",
+       "zh-Hant": "首領／屬性"
       },
       {
        "ko": "드롭 재료",
@@ -994,9 +994,9 @@
     {
      "type": "p",
      "text": {
-      "ko": "사고 실험은 스토리 2막 2장 「치안대」를 끝내면 열리는 고난도 콘텐츠입니다. 상시 구간은 10개 방이고 적 레벨이 25에서 80까지 올라갑니다. 1~4번 방은 한 팀에 240초, 5번 방부터는 상단·하단으로 갈라져 두 팀에 480초가 주어집니다. 별은 남은 시간으로 매겨져 30개가 최대이고, 별 보상은 리액터 결정 1,600개를 한 번에 줍니다. 여기에 7개 방짜리 브레인스톰이 따로 돌아가며, 적 레벨 75~110에 페이즈마다 결정 700개를 줍니다.",
-      "en": "Thought Experiment unlocks after Main Quest Act II Scene II, The Constabulary. Its permanent run is 10 rooms from enemy level 25 to 80. Rooms 1 to 4 take one team on a 240-second clock; from room 5 each room splits into a Top and Bottom half, two teams and 480 seconds. Stars come from time left over, 30 in all, and the star ladder pays 1,600 Reactor Crystals once. A separate seven-room Brainstorm runs at enemy level 75 to 110 and pays 700 Crystals per phase.",
-      "zh-Hant": "思想實驗在主線第 2 幕第 2 章「治安隊」後開放。常駐區間共 10 間，敵等級 25～80。1～4 間為單隊 240 秒，第 5 間起分上下半、兩隊 480 秒。星數依剩餘時間計算，最多 30 顆，星級獎勵一次性給 1,600 反應爐結晶。另有 7 間「Brainstorm」，敵等級 75～110，每階段給 700 結晶。"
+      "ko": "사고 실험은 메이저 케이스 2막 3절 「모두 밝혀지다」(All Becomes Clear)를 끝내면 열리는 고난도 콘텐츠입니다. 상시 구간은 10개 방이고 적 레벨이 25에서 80까지 올라갑니다. 1~4번 방은 한 팀에 240초, 5번 방부터는 상단·하단으로 갈라져 두 팀에 480초가 주어집니다. 별은 남은 시간으로 매겨져 30개가 최대이고, 별 보상은 리액터 결정 1,600개를 한 번에 줍니다. 여기에 7개 방짜리 브레인스톰이 따로 돌아가며, 적 레벨 75~110에 페이즈마다 결정 700개를 줍니다.",
+      "en": "Thought Experiment unlocks after Major Case Act II, Scene III: All Becomes Clear. Its permanent run is 10 rooms from enemy level 25 to 80. Rooms 1 to 4 take one team on a 240-second clock; from room 5 each room splits into a Top and Bottom half, two teams and 480 seconds. Stars come from time left over, 30 in all, and the star ladder pays 1,600 Reactor Crystals once. A separate seven-room Brainstorm runs at enemy level 75 to 110 and pays 700 Crystals per phase.",
+      "zh-Hant": "思想實驗在主要案件第 2 幕第 3 節「All Becomes Clear」後開放。常駐區間共 10 間，敵等級 25～80。1～4 間為單隊 240 秒，第 5 間起分上下半、兩隊 480 秒。星數依剩餘時間計算，最多 30 顆，星級獎勵一次性給 1,600 反應爐結晶。另有 7 間「Brainstorm」，敵等級 75～110，每階段給 700 結晶。"
      }
     },
     {
@@ -1013,9 +1013,9 @@
        "zh-Hant": "第 8 間起上下半各是一場首領戰。第 10 間上半為無魂爵、下半為「Lead」與「Chief」，最後一間要求兩隊都能打首領。"
       },
       {
-       "ko": "사고 실험의 적은 모든 속성에 10%만 내성을 갖습니다. 즉 여기서는 40% 내성 속성을 피하는 게임이 사라지고, 순수하게 클리어 속도와 팀 완성도 싸움이 됩니다.",
-       "en": "Thought Experiment enemies resist every attribute at only 10%, so the avoid-the-40% game disappears here and it becomes purely a clear-speed and roster-depth test.",
-       "zh-Hant": "思想實驗的敵人對所有屬性只有 10% 抗性，這裡不再需要避開 40% 屬性，純粹比通關速度與隊伍完整度。"
+       "ko": "1.0 인게임 확인에서는 사고 실험의 적도 모든 속성에 같은 저항(10%)을 갖습니다. 속성으로 피하는 게임이 사라져 순수하게 클리어 속도와 팀 완성도 싸움이 됩니다.",
+       "en": "In the 1.0 in-game check, Thought Experiment enemies also resist every attribute equally (10%), so the avoid-the-resistance game is gone and it becomes purely a clear-speed and roster-depth test.",
+       "zh-Hant": "1.0 遊戲內確認中，思想實驗的敵人也對所有屬性有相同抗性（10%）。不再需要靠屬性迴避，純粹比通關速度與隊伍完整度。"
       },
       {
        "ko": "브레인스톰은 페이즈마다 적 구성이 바뀝니다. 스토리에서 익힌 패링 타이밍이 그대로 통하지 않을 수 있으니, 새 페이즈는 새 보스처럼 다시 읽으세요.",
@@ -1048,9 +1048,9 @@
        "zh-Hant": "一名破防角色常比兩名主輸出更快，因為開啟處刑窗口比紙面傷害重要。但面對高韌性首領就要換掉破防，改用增益與純傷害。"
       },
       {
-       "ko": "필드에 안 나오는 캐릭터의 촉매도 채워 두세요. 교대할 때마다 들어오는 캐릭터의 촉매가 터지므로, 빈 리액터는 약화 구간의 버스트 기회를 그대로 버리는 것입니다.",
-       "en": "Fill the Catalysts of the characters you rarely control. Every swap fires the incoming character's Catalysts, so an empty Reactor throws away a burst window in the Weakened phase.",
-       "zh-Hant": "少上場的角色也要裝好觸媒。每次換人都會觸發進場角色的觸媒，空的反應爐等於丟掉弱化階段的爆發機會。"
+       "ko": "필드에 안 나오는 캐릭터의 촉매도 채워 두세요. 교대할 때마다 들어오는 캐릭터의 촉매가 터지므로, 빈 리액터는 처형 직후 교대 기습기의 버스트 기회를 그대로 버리는 것입니다.",
+       "en": "Fill the Catalysts of the characters you rarely control. Every swap fires the incoming character's Catalysts, so an empty Reactor throws away a burst window right after the Execution.",
+       "zh-Hant": "少上場的角色也要裝好觸媒。每次換人都會觸發進場角色的觸媒，空的反應爐等於丟掉處刑後的爆發機會。"
       }
      ]
     },
@@ -1081,9 +1081,9 @@
         "zh-Hant": "暈眩條未滿就把戰術突襲花掉"
        },
        {
-        "ko": "가장 큰 피해 배율인 약화 구간에 쓸 카드가 없습니다",
-        "en": "Nothing left for the Weakened window, the biggest multiplier in the fight",
-        "zh-Hant": "弱化窗口這個最大倍率時沒牌可打"
+        "ko": "정작 처형 직후에 몰아칠 교대 기습기가 남지 않습니다",
+        "en": "Nothing is left to chain after the Execution",
+        "zh-Hant": "真正到了處刑之後，反而沒有戰術突襲可接"
        },
        {
         "ko": "리액터 에너지는 3칸까지 쌓아 두고 깨진 직후에 몰아 씁니다",
@@ -1093,19 +1093,19 @@
       ],
       [
        {
-        "ko": "40% 내성 속성을 주력으로 데려가기",
-        "en": "Bringing a carry of the 40% resisted attribute",
-        "zh-Hant": "帶上被抗 40% 的主輸出"
+        "ko": "베타 내성표만 믿고 속성 맞추기",
+        "en": "Picking attributes off a beta resistance table",
+        "zh-Hant": "只看封測抗性表來配屬性"
        },
        {
-        "ko": "같은 딜이 90% 대신 60%만 들어갑니다",
-        "en": "The same rotation lands at 60% instead of 90%",
-        "zh-Hant": "同樣輸出的傷害只有 60% 而非 90%"
+        "ko": "1.0에서는 모든 속성 저항이 같아 그 노력이 딜로 돌아오지 않습니다",
+        "en": "In 1.0 every attribute is resisted equally, so that effort buys no damage",
+        "zh-Hant": "1.0 所有屬性抗性相同，這份功夫不會變成傷害"
        },
        {
-        "ko": "들어가기 전에 보스 정보 화면에서 내성 한 줄을 확인합니다",
-        "en": "Read the one resistance line on the boss page before entering",
-        "zh-Hant": "進場前先看首領資訊的抗性那一行"
+        "ko": "들어가기 전에 인게임 적 정보 화면의 저항을 확인합니다",
+        "en": "Check the resistance line on the in-game enemy screen before entering",
+        "zh-Hant": "進場前先看遊戲內敵人資訊的抗性欄"
        }
       ],
       [
@@ -1221,9 +1221,9 @@
         "zh-Hant": "Stonefall Syndicate 成員。關卡說明把「依賴火力」寫成弱點。遊戲內說明為「No Intel」。"
        },
        {
-        "ko": "개별 모션·테너시티·40% 내성 속성(출처 갈림).",
-        "en": "Moves, Tenacity and which attribute sits at 40% (sources disagree).",
-        "zh-Hant": "個別招式、韌性、40% 抗性屬性（來源不一）。"
+        "ko": "개별 모션·테너시티(미확인). 속성 저항은 전 속성 동일(인게임 확인).",
+        "en": "Moves and Tenacity (unconfirmed). Resistance is equal across all attributes (checked in game).",
+        "zh-Hant": "個別招式、韌性（未確認）。屬性抗性全屬性相同（遊戲內確認）。"
        }
       ],
       [
@@ -1243,9 +1243,9 @@
         "zh-Hant": "MISS 的東方武士。遊戲內說明：「以長劍使出華麗而致命的斬擊」。"
        },
        {
-        "ko": "콤보 개수·사거리 판정·페이즈·40% 내성 속성(출처 갈림).",
-        "en": "Combo count, reach hitboxes, phases, and the 40% attribute (sources disagree).",
-        "zh-Hant": "連段數、距離判定、階段、40% 抗性屬性（來源不一）。"
+        "ko": "콤보 개수·사거리 판정·페이즈(미확인). 속성 저항은 전 속성 동일.",
+        "en": "Combo count, reach hitboxes, phases (unconfirmed). Resistance is equal across all attributes.",
+        "zh-Hant": "連段數、距離判定、階段（未確認）。屬性抗性全屬性相同。"
        }
       ],
       [
@@ -1265,9 +1265,9 @@
         "zh-Hant": "騎乘 UMI 機車、以廢氣作煙幕。說明寫他從不關燈。"
        },
        {
-        "ko": "돌진 판정·연막 지속·페이즈·40% 내성 속성(출처 갈림).",
-        "en": "Charge hitboxes, smokescreen duration, phases, and the 40% attribute (sources disagree).",
-        "zh-Hant": "衝撞判定、煙幕持續、階段、40% 抗性屬性（來源不一）。"
+        "ko": "돌진 판정·연막 지속·페이즈(미확인). 속성 저항은 전 속성 동일.",
+        "en": "Charge hitboxes, smokescreen duration, phases (unconfirmed). Resistance is equal across all attributes.",
+        "zh-Hant": "衝撞判定、煙幕持續、階段（未確認）。屬性抗性全屬性相同。"
        }
       ],
       [
@@ -1287,9 +1287,9 @@
         "zh-Hant": "遊戲內說明為「No Intel」。成就需擊殺 50 次，也出現在思想實驗第 9 房。"
        },
        {
-        "ko": "패턴·테너시티·페이즈 전반과 40% 내성 속성(출처 갈림).",
-        "en": "Patterns, Tenacity, phases in general, and the 40% attribute (sources disagree).",
-        "zh-Hant": "招式、韌性、階段整體，以及 40% 抗性屬性（來源不一）。"
+        "ko": "패턴·테너시티·페이즈 전반(미확인). 속성 저항은 전 속성 동일.",
+        "en": "Patterns, Tenacity and phases in general (unconfirmed). Resistance is equal across all attributes.",
+        "zh-Hant": "招式、韌性、階段整體（未確認）。屬性抗性全屬性相同。"
        }
       ]
      ]
@@ -1297,9 +1297,9 @@
     {
      "type": "note",
      "text": {
-      "ko": "내성 표기는 도구 사이트(tooltip.gg)와 적 DB(silverpalacemeta)가 서로 다릅니다. 게이트 입장 화면의 적 정보가 확정값이므로 그 화면을 기준으로 주력 속성을 정하세요.",
-      "en": "The tag differs between the tool sites (tooltip.gg) and the enemy DB (silverpalacemeta). The gauntlet entry screen is authoritative, so pick your carry's attribute from it.",
-      "zh-Hant": "抗性標示在工具站（tooltip.gg）與敵人資料庫（silverpalacemeta）之間不同。以關卡入場畫面的敵人資訊為準來決定主輸出屬性。"
+      "ko": "2026-12-30 인게임 확인(silverpalacemeta 적 DB)에서는 게이트 보스 4종 모두 '추가로 높은 속성 저항 없음 — 일곱 속성 동일'로 바뀌었습니다. 게이트 입장 화면의 적 정보가 확정값이므로 그 화면을 기준으로 주력 속성을 정하세요.",
+      "en": "As checked in game on 30 December 2026 (silverpalacemeta enemy DB), all four gauntlet bosses now show no raised attribute resistance: all seven attributes are resisted equally. The gauntlet entry screen is authoritative, so pick your carry's attribute from it.",
+      "zh-Hant": "依 2026-12-30 遊戲內確認（silverpalacemeta 敵人 DB），四名關卡首領都改為「沒有額外高抗性屬性—七屬性相同」。以關卡入場畫面的敵人資訊為準來決定主輸出屬性。"
      }
     }
    ]
@@ -1316,9 +1316,9 @@
      "type": "list",
      "items": [
       {
-       "ko": "스턴 게이지 8,000·600과 내성 10%/40%는 2차 비공개 테스트 클라이언트 데이터입니다. 1.0 정식 서버에서 같은 값인지 공식적으로 공개된 적이 없습니다.",
-       "en": "The 8,000 and 600 gauge values and the 10%/40% resistance split come from the CBT2 client. Nothing official states they are unchanged on the 1.0 live server.",
-       "zh-Hant": "暈眩 8,000・600 與 10%／40% 抗性來自 CBT2 客戶端資料，官方未曾說明 1.0 正式伺服器是否相同。"
+       "ko": "스턴 게이지 8,000·600은 2차 비공개 테스트 클라이언트 데이터입니다. 1.0 정식 서버에서 같은 값인지 공식적으로 공개된 적이 없습니다. 내성은 1.0 인게임 확인에서 모든 속성이 같은 값으로 바뀌었습니다.",
+       "en": "The 8,000 and 600 gauge values come from the CBT2 client, and nothing official states they are unchanged on the 1.0 live server. Resistance in the 1.0 in-game check is equal for all attributes.",
+       "zh-Hant": "暈眩 8,000・600 來自 CBT2 客戶端資料，官方未曾說明 1.0 正式伺服器是否相同。1.0 遊戲內確認中，所有屬性抗性都相同。"
       },
       {
        "ko": "테너시티는 등급만 알려져 있고 정확한 수치가 공개되지 않았습니다. 같은 보스라도 난이도에 따라 체감이 다르다는 보고가 있습니다.",
@@ -1336,18 +1336,18 @@
        "zh-Hant": "韓文首領與難度名稱混有社群翻譯，可能與客戶端不同。"
       },
       {
-       "ko": "게이트 보스 4종의 개별 모션·테너시티·내성은 공개 자료가 갈리거나 비어 있습니다. 인게임 확인분이 생기면 이 절에 채웁니다.",
-       "en": "For the four gauntlet bosses, moves, Tenacity and resistances are either disputed or missing in public sources. They will be filled in here as they are confirmed in game.",
-       "zh-Hant": "四個關卡首領的招式、韌性與抗性，在公開資料中不是說法不一就是空白。遊戲內確認後會補進本節。"
+       "ko": "게이트 보스 4종의 개별 모션·테너시티는 공개 자료가 갈리거나 비어 있습니다. 인게임 확인분이 생기면 이 절에 채웁니다.",
+       "en": "For the four gauntlet bosses, moves and Tenacity are either disputed or missing in public sources; they will be filled in here as they are confirmed in game.",
+       "zh-Hant": "四個關卡首領的招式與韌性，在公開資料中不是說法不一就是空白；遊戲內確認後會補進本節。"
       }
      ]
     },
     {
      "type": "note",
      "text": {
-      "ko": "이 글은 2026년 12월 15일 확인한 공식 「탐정 실전 매뉴얼 I·II」, 1.0 인게임 표기 정리, 그리고 Prydwen·Game8·커뮤니티 데이터마인 자료를 대조해 썼습니다. 패치가 나오면 수정일과 함께 갱신합니다.",
-      "en": "This guide cross-checks Elementa's Detective's Field Manual I and II, 1.0 in-game records, and Prydwen, Game8 and community datamining as of 15 December 2026. It will be updated with a new date when patches land.",
-      "zh-Hant": "本文交叉核對了 2026-12-15 為止的官方《偵探實戰手冊 I・II》、1.0 遊戲內資料，以及 Prydwen、Game8 與社群資料挖掘。改版後會連同更新日期修訂。"
+      "ko": "이 글은 2026년 12월 15일 확인한 공식 「탐정 실전 매뉴얼 I·II」, 1.0 인게임 표기 정리, 그리고 Prydwen·Game8·커뮤니티 데이터마인 자료를 2026-12-30에 다시 대조해 썼습니다. 패치가 나오면 수정일과 함께 갱신합니다.",
+      "en": "This guide cross-checks Elementa's Detective's Field Manual I and II, 1.0 in-game records, and Prydwen, Game8 and community datamining, re-checked on 30 December 2026. It will be updated with a new date when patches land.",
+      "zh-Hant": "本文交叉核對官方《偵探實戰手冊 I・II》、1.0 遊戲內資料，以及 Prydwen、Game8 與社群資料挖掘，並於 2026-12-30 重新對照。改版後會連同更新日期修訂。"
      }
     }
    ]
@@ -1361,9 +1361,9 @@
     "zh-Hant": "首領有弱點屬性嗎？"
    },
    "a": {
-    "ko": "없습니다. 모든 속성에 기본 10% 내성이 깔려 있고, 보스마다 한 속성만 40%로 강하게 막습니다. 그래서 '약점을 찌르는' 대신 '40% 내성 속성만 피하는' 방식으로 팀을 짭니다.",
-    "en": "No. Every attribute sits behind a 10% floor and each boss strongly resists one attribute at 40%. You build by avoiding the 40% line rather than by hitting a weakness.",
-    "zh-Hant": "沒有。所有屬性都有 10% 基礎抗性，每名首領只對一個屬性有 40% 強抗。組隊方式是避開那 40%，而不是打弱點。"
+    "ko": "없습니다. 약점 속성이 따로 없고, 2026-12-30 인게임 확인에서는 모든 속성이 같은 저항을 받습니다(야외 0%, 상시 구간·훈련 10%, 임플리먼트 보스 13.6%). 베타 시절의 보스별 40% 내성은 1.0에서 확인되지 않았으니, 속성보다 테너시티와 처형 타이밍으로 팀을 짭니다.",
+    "en": "No. There is no weakness attribute, and the 30 December 2026 in-game check shows every attribute is resisted equally (0% open world, 10% Ongoing Project and training, 13.6% Implement Overhaul bosses). The beta per-boss 40% resistances were not found at 1.0, so build around Tenacity and Execution timing instead of attributes.",
+    "zh-Hant": "沒有。沒有獨立弱點屬性，依 2026-12-30 遊戲內確認，所有屬性受到相同抗性（野外 0%、常駐區間與訓練 10%、Implement 關卡首領 13.6%）。封測時期的各首領 40% 抗性在 1.0 並未確認，因此請以韌性與處刑時機組隊。"
    }
   },
   {
@@ -1421,9 +1421,9 @@
     "zh-Hant": "首領戰該怎麼組隊？"
    },
    "a": {
-    "ko": "캐리·브레이커·서포트·생존 네 역할을 기본으로 하고, 테너시티가 높으면 브레이커를 서포트로 바꿉니다. 주력 속성은 보스의 40% 내성을 피하고, 교대하는 네 명 모두 촉매를 채워 두세요.",
-    "en": "Start from carry, Breaker, support and sustain, and swap the Breaker for a second support against high Tenacity. Keep your main attribute off the boss's 40% line and fill all four Reactors so every swap fires Catalysts.",
-    "zh-Hant": "基本是主輸出、破防、輔助、生存四角，遇到高韌性就把破防換成輔助。主屬性避開首領的 40% 抗性，四人的反應爐觸媒都要裝滿。"
+    "ko": "캐리·브레이커·서포트·생존 네 역할을 기본으로 하고, 테너시티가 높으면 브레이커를 서포트로 바꿉니다. 1.0에서는 속성 저항 차이가 없으니 주력 속성은 자유롭게 고르고, 교대하는 네 명 모두 촉매를 채워 두세요.",
+    "en": "Start from carry, Breaker, support and sustain, and swap the Breaker for a second support against high Tenacity. With no attribute resistance gap at 1.0, pick your main attribute freely and fill all four Reactors so every swap fires Catalysts.",
+    "zh-Hant": "基本是主輸出、破防、輔助、生存四角，遇到高韌性就把破防換成輔助。1.0 沒有屬性抗性差異，主屬性可自由挑選，四人的反應爐觸媒都要裝滿。"
    }
   }
  ],
@@ -1431,77 +1431,82 @@
   {
    "label": "엘리멘타 「탐정 실전 매뉴얼 I」 (2026-12-11) — 스턴·취약·처형 공식 정의",
    "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=220",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "엘리멘타 「탐정 실전 매뉴얼 II」 (2026-12-12) — 노랑·빨강·파랑 신호",
    "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=236",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "실버 팰리스 공식 사이트 (한국어)",
    "url": "https://silverpalace.elementagames.com/ko-kr/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Prydwen.gg 게임 모드 가이드 — 사건 회고 구조",
    "url": "https://www.prydwen.gg/silver-palace/guides/game-modes-guide",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Game8 일일·주간 과제 가이드 — 사건 회고 주 3회·활력 60",
    "url": "https://game8.co/games/Silver-Palace/archives/649906",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Tooltip.gg 게이트·보상 정리 — 사건 회고 두 보스와 재료",
    "url": "https://tooltip.gg/silver-palace/gauntlets/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Silver Palace Wiki 보스 가이드 — 게이지·내성 데이터마인",
    "url": "https://silverpalacegame.wiki/guides/boss-guide-silver-palace/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Silver Palace Codex 보스 가이드 — 텔레그래프와 전투 형태",
    "url": "https://silverpalaces.wiki/guides/silver-palace-bosses",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Silver Palace Codex 스턴·처형 가이드",
    "url": "https://silverpalaces.wiki/guides/silver-palace-stun-execution-guide",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "GachaDex 보스 가이드 — 보스별 페이즈·내성 대응표",
    "url": "https://www.gachadex.gg/silver-palace/guides/boss-guide/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "SilverPalaceTools 보스 가이드 (2026-12-12)",
    "url": "https://silverpalacetools.com/boss-guide",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Silver Palace Meta 사고 실험 가이드 — 방·별·브레인스톰",
    "url": "https://www.silverpalacemeta.com/guides/thought-experiment",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "SilverPalace.life 적 DB — 게이트 보스 4종 난이도·등장처 (2026-12-15 갱신)",
    "url": "https://silverpalace.life/database/gauntlets/",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Silver Palace Meta 적 DB — 구리 손가락 내성 (2026-12-14 확인)",
    "url": "https://www.silverpalacemeta.com/enemies/arms-smuggler-copper-finger",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Silver Palace Meta 적 DB — 장검 전문가·아비우스·테일브레이크 내성 (2026-12-14 확인)",
    "url": "https://www.silverpalacemeta.com/enemies/longblade-specialist",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-30"
+  },
+  {
+   "label": "Silver Palace Meta 전투 시스템 — 스턴·처형·공명 (2026-12-30 인게임 확인)",
+   "url": "https://www.silverpalacemeta.com/guides/combat",
+   "verified_at": "2026-12-30"
   }
  ]
 }

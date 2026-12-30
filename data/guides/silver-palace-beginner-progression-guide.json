@@ -2,7 +2,7 @@
  "slug": "silver-palace-beginner-progression-guide",
  "game": null,
  "published_at": "2026-12-15",
- "updated_at": "2026-12-16",
+ "updated_at": "2026-12-30",
  "tags": [
   "silver-palace",
   "beginner",
@@ -291,18 +291,18 @@
        "zh-Hant": "穩定劑可立即回復 60 活力，每日有使用次數上限。前期關卡素材效率較低，建議留到後期。"
       },
       {
-       "ko": "리액터 결정으로도 활력을 살 수 있습니다. 60 결정으로 60 활력이지만 같은 날 더 사면 가격이 120으로 올라갑니다.",
-       "en": "Vitality can also be bought with Reactor Crystals: 60 Crystals for 60 Vitality, rising to 120 for further purchases the same day.",
-       "zh-Hant": "也能用反應釜結晶購買活力：60 結晶換 60 活力，同一天再買會漲到 120。"
+       "ko": "리액터 결정으로도 활력을 살 수 있습니다. 하루 6회까지 가능하고, 1~2회차는 60 결정으로 60 활력, 3회차부터는 120 결정이 듭니다(서버 04:00 초기화).",
+       "en": "Vitality can also be bought with Reactor Crystals, up to six times a day: the first two purchases cost 60 Crystals for 60 Vitality and the third onward cost 120 (reset at 04:00 server time).",
+       "zh-Hant": "也能用反應爐結晶購買活力，一天最多六次：第 1～2 次為 60 結晶換 60 活力，第 3 次起改為 120 結晶（伺服器 04:00 重置）。"
       }
      ]
     },
     {
      "type": "note",
      "text": {
-      "ko": "스테이지별 활력 소모와 안정제 가격은 1.0 기준 커뮤니티 정리 값입니다. 패치로 조정될 수 있으니 인게임 화면의 표기를 함께 확인하세요.",
-      "en": "Per-stage Vitality costs and Stabiliser pricing come from community records at 1.0 and may be adjusted by patches; check the in-game labels as well.",
-      "zh-Hant": "各關卡活力消耗與穩定劑價格為 1.0 的社群整理值，可能隨改版調整，請一併確認遊戲內標示。"
+      "ko": "스테이지별 활력 소모와 안정제 가격은 1.0 기준 커뮤니티 정리 값이고, 활력 리필 가격·횟수는 Game8 일일 가이드(2026-12-19 갱신)와 대조했습니다. 패치로 조정될 수 있으니 인게임 화면의 표기를 함께 확인하세요.",
+      "en": "Per-stage Vitality costs and Stabiliser pricing come from community records at 1.0, and the Vitality refill price and limit were checked against Game8's dailies guide (updated 19 December 2026); patches may adjust them, so check the in-game labels as well.",
+      "zh-Hant": "各關卡活力消耗與穩定劑價格為 1.0 的社群整理值，活力補充的價格與次數已與 Game8 每日指南（2026-12-19 更新）對照。可能隨改版調整，請一併確認遊戲內標示。"
      }
     }
    ]
@@ -401,6 +401,22 @@
         "zh-Hant": "揭穿並擊敗一名偽裝敵人"
        },
        "40"
+      ],
+      [
+       {
+        "ko": "재료 3개 수집",
+        "en": "Pick up 3 materials",
+        "zh-Hant": "拾取 3 個材料"
+       },
+       "20"
+      ],
+      [
+       {
+        "ko": "소모품 1회 사용",
+        "en": "Use 1 consumable",
+        "zh-Hant": "使用 1 次消耗品"
+       },
+       "20"
       ]
      ]
     },
@@ -692,28 +708,23 @@
      "type": "list",
      "items": [
       {
-       "ko": "도시 순찰 100스텝의 리액터 결정 총량은 커뮤니티 정리마다 50개에서 140개까지 갈립니다. 확정된 값이 나오면 이 글에 반영하겠습니다.",
-       "en": "The total Reactor Crystals from 100 City Roaming Steps ranges from 50 to 140 across community records. We will fix the number here once it is settled.",
-       "zh-Hant": "城市漫遊 100 步的結晶總量，各社群整理從 50 到 140 不一。確定後會更新本文。"
+       "ko": "도시 순찰 100스텝 보상 합계는 커뮤니티 정리마다 리액터 결정 50개에서 140개까지 갈립니다. 1.0 게임 파일 기준 정리(SPBUILD, 2026-12-14)는 리액터 결정 50개·명성 1,500·재료로 적고 있어, 확정 전까지는 참고값으로 둡니다.",
+       "en": "The total reward from 100 City Roaming Steps ranges from 50 to 140 Reactor Crystals across community records. A 1.0 game-file summary (SPBUILD, 14 December 2026) lists 50 Reactor Crystals, 1,500 Reputation and materials, so treat it as a reference until confirmed.",
+       "zh-Hant": "城市漫遊 100 步的獎勵合計，各社群整理從 50 到 140 個反應爐結晶不一。依 1.0 遊戲檔案的整理（SPBUILD，2026-12-14）為 50 個結晶、1,500 聲望與素材，確定前暫作參考值。"
       },
       {
        "ko": "스테이지별 활력 소모(30·40·60)는 출시 전 테스트 빌드 기준 정리라, 1.0에서 바뀌었을 수 있습니다.",
        "en": "Per-stage Vitality costs (30, 40, 60) come from pre-launch build summaries and may have changed at 1.0.",
        "zh-Hant": "各關卡活力消耗（30、40、60）來自上市前的測試版本整理，1.0 可能已調整。"
-      },
-      {
-       "ko": "활력 리필 가격이 같은 날 몇 번까지 오르는지는 인게임 상점 표기가 가장 정확합니다.",
-       "en": "The in-game shop is the most accurate source for how far the Vitality refill price climbs in one day.",
-       "zh-Hant": "活力補充價格同一天會漲幾次，以遊戲內商店標示為準。"
       }
      ]
     },
     {
      "type": "note",
      "text": {
-      "ko": "이 글은 2026년 12월 15일 확인한 공식 공지와 커뮤니티 자료를 바탕으로 했습니다. 패치가 나오면 수정일과 함께 갱신합니다.",
-      "en": "This guide is based on official notices and community sources checked on 15 December 2026, and will be updated with a new date when patches land.",
-      "zh-Hant": "本文依 2026-12-15 確認的官方公告與社群資料撰寫，改版後會連同更新日期一併修訂。"
+      "ko": "이 글은 2026년 12월 15일 확인한 공식 공지와 커뮤니티 자료를 바탕으로 하고, 2026-12-30에 출처를 다시 열어 대조했습니다. 패치가 나오면 수정일과 함께 갱신합니다.",
+      "en": "This guide is based on official notices and community sources checked on 15 December 2026 and re-checked on 30 December 2026, and will be updated with a new date when patches land.",
+      "zh-Hant": "本文依 2026-12-15 確認的官方公告與社群資料撰寫，並於 2026-12-30 重新開起來源對照，改版後會連同更新日期一併修訂。"
      }
     }
    ]
@@ -785,42 +796,42 @@
   {
    "label": "실버 팰리스 공식 사이트 (한국어)",
    "url": "https://silverpalace.elementagames.com/ko-kr/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "공식 정식 출시 FAQ (2026-12-11)",
    "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=246",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Prydwen.gg 초보자 가이드 (2026-12-11 갱신)",
    "url": "https://www.prydwen.gg/silver-palace/guides/beginner-guide",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Prydwen.gg 팁 & 트릭 — 활력·파밍 우선순위",
    "url": "https://www.prydwen.gg/silver-palace/guides/tips-tricks",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Game8 실버 팰리스 초보자 가이드 (2026-12-15 갱신)",
    "url": "https://game8.co/games/Silver-Palace/archives/648851",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Game8 일일 과제 가이드 — 도시 순찰 스텝",
    "url": "https://game8.co/games/Silver-Palace/archives/649906",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "SilverPalace.life 단계 계획 8단계 보상표",
    "url": "https://silverpalace.life/database/phase-plan/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "실버 팰리스 1.0 초보자 가이드 (데이터마인 정리)",
    "url": "https://silverpalacewikivietnam.com/en/guides/beginner-guide",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   }
  ]
 }
