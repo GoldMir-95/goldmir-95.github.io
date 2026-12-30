@@ -143,7 +143,9 @@ def run_smoke(site_origin: str, api_origin: str, expect_brand: str, *,
 
     m = TITLE_RE.search(text or "")
     title = re.sub(r"\s+", " ", m.group(1)).strip() if m else ""
-    brand_ok = bool(title) and (expect_brand in title)
+    # 220-A: 루트 `/` 타이틀은 기본 언어 허브(i18n meta.hub.title ko)로 한국 브랜드명 '티어큐 — …' 를 씁니다.
+    brand_names = (expect_brand, "티어큐") if expect_brand.upper() == "TIERQ" else (expect_brand,)
+    brand_ok = bool(title) and any(name in title for name in brand_names)
     rep.check("1-title", f"<title> 에 '{expect_brand}' 포함", brand_ok, title[:120])
 
     cm = CANONICAL_RE.search(text or "")
