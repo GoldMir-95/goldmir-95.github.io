@@ -126,7 +126,8 @@ def check_facts(cid: str, facts: dict, official_hosts: tuple[str, ...]) -> None:
                   bool(str(f.get("basis") or "").strip()))
 
 
-def check_faq(cid: str, faq: list, official_hosts: tuple[str, ...], needles: list[str], expect: int = 6) -> None:
+def check_faq(cid: str, faq: list, official_hosts: tuple[str, ...], needles: list[str], expect: int = 6,
+              allowed_checked: tuple[str, ...] = (CHECKED,)) -> None:
     check(f"{cid}: FAQ {expect}문항(5문항 이상)", isinstance(faq, list) and len(faq) == expect,
           f"len={len(faq) if isinstance(faq, list) else '?'}")
     if not isinstance(faq, list):
@@ -134,7 +135,7 @@ def check_faq(cid: str, faq: list, official_hosts: tuple[str, ...], needles: lis
     for i, q in enumerate(faq):
         ok = (isinstance(q, dict)
               and bool(str(q.get("q", "")).strip()) and bool(str(q.get("a", "")).strip())
-              and q.get("checked") == CHECKED
+              and q.get("checked") in allowed_checked
               and isinstance(q.get("official"), bool)
               and isinstance(q.get("sources"), list) and bool(q["sources"])
               and all(is_https(u) for u in q["sources"]))
@@ -244,7 +245,7 @@ def check_arc(data: dict, faq: list) -> None:
     check(f"{cid}: 허브 weapons 26·arc 26·maps 7", len(W) == 26 and len(arc["arc"]) == 26 and len(arc["maps"]) == 7)
     check(f"{cid}: data_meta 개수·기준 일치",
           meta["weapon_count"] == 26 and meta["arc_count"] == 26 and meta["map_count"] == 7
-          and meta["hub_basis_version"] == "2.11.0" and meta["hub_basis_date"] == "2026-12-22"
+          and meta["hub_basis_version"] == "2.12.0" and meta["hub_basis_date"] == "2026-12-29"
           and meta["hub_tier_basis"] == "2.9.0"
           and meta["augment_count"] == 10 and meta["shield_count"] == 3 and meta["quick_slot_count"] == 10
           and meta["weight_warn_ratio"] == 0.7)
@@ -294,9 +295,11 @@ def check_arc(data: dict, faq: list) -> None:
           facts["live_update_2_9_0"]["value"]["date"] == "2026-12-08"
           and facts["live_update_2_9_0"]["official"] is True
           and facts["live_update_2_9_0"]["sources"] == ["https://arcraiders.com/news/live-update-2-9-0"])
-    check(f"{cid}: 2.10.0(12-15)·2.11.0(12-22) official:true",
+    check(f"{cid}: 2.10.0(12-15)·2.11.0(12-22)·2.12.0(12-29) official:true",
           facts["store_update_2_10_0"]["value"] == "2026-12-15" and facts["store_update_2_10_0"]["official"] is True
-          and facts["store_update_2_11_0"]["value"] == "2026-12-22" and facts["store_update_2_11_0"]["official"] is True)
+          and facts["store_update_2_11_0"]["value"] == "2026-12-22" and facts["store_update_2_11_0"]["official"] is True
+          and facts["store_update_2_12_0"]["value"] == "2026-12-29" and facts["store_update_2_12_0"]["official"] is True
+          and facts["store_update_2_12_0"]["sources"] == ["https://arcraiders.com/news/store-update-2-12-0"])
     check(f"{cid}: PvE Ceasefire 2026-11-30 공지 → 2026-12-08 복귀 official:true",
           facts["ceasefire_pve_returns"]["value"] == {"announced": "2026-11-30", "returns": "2026-12-08"}
           and facts["ceasefire_pve_returns"]["official"] is True)
@@ -304,9 +307,9 @@ def check_arc(data: dict, faq: list) -> None:
           facts["renegade_weapon_stencil_in_2_9_pass"]["official"] is True
           and facts["renegade_weapon_stencil_in_2_9_pass"]["value"] == "Renegade"
           and facts["weapon_model_distance_appearance_2_9_0"]["official"] is True)
-    check(f"{cid}: 2.9~2.11 무기 피해·연사 수치 변경 없음 official:true",
-          facts["no_weapon_damage_rpm_changes_2_9_to_2_11"]["official"] is True
-          and len(facts["no_weapon_damage_rpm_changes_2_9_to_2_11"]["sources"]) == 3)
+    check(f"{cid}: 2.9~2.12 무기 피해·연사 수치 변경 없음 official:true",
+          facts["no_weapon_damage_rpm_changes_2_9_to_2_12"]["official"] is True
+          and len(facts["no_weapon_damage_rpm_changes_2_9_to_2_12"]["sources"]) == 4)
     for key in ("weapon_list_26_editorial", "weapon_stats_source_wiki_editorial", "weapon_tiers_source_community_editorial",
                 "armor_penetration_rule_editorial", "planner_augments_10_editorial", "planner_shields_3_editorial"):
         check(f"{cid}: {key} official:false · basis", facts[key]["official"] is False and bool(facts[key].get("basis")))
@@ -387,8 +390,10 @@ def check_arc(data: dict, faq: list) -> None:
           "무게 한도·방패 호환·인벤 칸" in hub)
     check(f"{cid}: 허브 티어 표기(Anvil PvP·PvE 양쪽 S)", "Anvil은 PvP·PvE 양쪽 S인 유일한 무기" in hub)
 
+    # 243-B: 최신 패치 문항은 2.12.0(2026-12-29) 검증일로 갱신
     check_faq(cid, faq, ARC_OFFICIAL_HOSTS,
-              ["26종", "Anvil", "106.7", "240", "중형", "50", "6.0", "2.9.0", "Renegade", "Ceasefire"])
+              ["26종", "Anvil", "106.7", "240", "중형", "50", "6.0", "2.9.0", "2.12.0", "Renegade", "Ceasefire"],
+              allowed_checked=(CHECKED, "2026-12-29"))
 
 
 # ------------------------------------------------------------------ sts2
