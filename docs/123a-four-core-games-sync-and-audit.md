@@ -126,12 +126,12 @@
 <!-- 123A-AUDIT -->
 ```json
 {
-  "as_of": "2026-12-26 02:35 KST",
-  "as_of_date": "2026-12-26",
+  "as_of": "2026-12-29 02:35 KST",
+  "as_of_date": "2026-12-29",
   "games": {
     "lol": {
       "basis_date": "2026-12-26",
-      "basis_age_days": 0,
+      "basis_age_days": 3,
       "patch": "26.24",
       "version": "16.24.1",
       "counts": {
@@ -166,12 +166,12 @@
       }
     },
     "tft": {
-      "basis_date": "2026-12-26",
+      "basis_date": "2026-12-29",
       "basis_age_days": 0,
       "patch": "19.2",
       "sample_version": "19.2",
       "since": "2026-12-15",
-      "basis_checked": "2026-12-26",
+      "basis_checked": "2026-12-29",
       "counts": {
         "decks": 11,
         "items": 36,
@@ -193,7 +193,7 @@
     },
     "pokemon": {
       "basis_date": "2026-12-15",
-      "basis_age_days": 11,
+      "basis_age_days": 14,
       "season": "M-9",
       "regulation": "M-D",
       "reg_period": "2026-12-02 ~ 2027-03-03 10:59",
@@ -227,9 +227,9 @@
       }
     },
     "arc-raiders": {
-      "basis_date": "2026-12-22",
-      "basis_age_days": 4,
-      "version": "2.11.0",
+      "basis_date": "2026-12-29",
+      "basis_age_days": 0,
+      "version": "2.12.0",
       "online_version": null,
       "counts": {
         "weapons": 26,
@@ -270,7 +270,7 @@
         "code": "10M1NTRNR",
         "s": "reported",
         "expiry": "2026-12-31",
-        "dday": 5
+        "dday": 2
       }
     ],
     "unverified": [
@@ -279,7 +279,7 @@
         "code": "10M1NTRNR",
         "s": "reported",
         "expiry": "2026-12-31",
-        "dday": 5
+        "dday": 2
       }
     ],
     "checked": [
@@ -288,31 +288,31 @@
         "code": "10M1NTRNR",
         "s": "reported",
         "expiry": "2026-12-31",
-        "dday": 5
+        "dday": 2
       }
     ]
   },
   "summary": {
     "errors": 0,
-    "warnings": 0,
-    "info": 3
+    "warnings": 1,
+    "info": 2
   },
   "findings": [
     {
       "rule": "C1",
-      "level": "info",
-      "message": "쿠폰 pokemon:10M1NTRNR — D-5 만료 임박 · 2026-12-31 · s=reported",
+      "level": "warn",
+      "message": "쿠폰 pokemon:10M1NTRNR — D-2 만료 임박 · 2026-12-31 · s=reported",
       "game": "pokemon",
       "item": "10M1NTRNR",
-      "dday": 5
+      "dday": 2
     },
     {
       "rule": "C2",
       "level": "info",
-      "message": "쿠폰 pokemon:10M1NTRNR — 미검증(제보만) 유지 · D-5 · 2026-12-31",
+      "message": "쿠폰 pokemon:10M1NTRNR — 미검증(제보만) 유지 · D-2 · 2026-12-31",
       "game": "pokemon",
       "item": "10M1NTRNR",
-      "dday": 5
+      "dday": 2
     },
     {
       "rule": "F6",
@@ -324,6 +324,11 @@
   ]
 }
 ```
+
+> 225-A 갱신(2026-12-30): 위 `<!-- 123A-AUDIT -->` 스냅샷은 218-B·219-A의 12-29 갱신 데이터
+> (TFT `patch.checked` 12-29 · ARC 2.12.0/12-29) 기준으로 `--as-of \"2026-12-29 02:35\"` 실행 결과로 재생성했습니다
+> (error 0 · warn 1 · info 2 — `10M1NTRNR` D-2 로 C1 warn). `tests/123a` 의 쿠폰 D-day fixture 는
+> AS_OF 상대 날짜(`_ends`)로 바꿔 기준 시각을 옮겨도 경계 검사가 함께 따라가게 했습니다.
 
 ## 4. 이번 PR의 최소 정합성 수정
 

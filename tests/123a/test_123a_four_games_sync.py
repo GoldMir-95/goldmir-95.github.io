@@ -9,7 +9,7 @@
   2) 합성 fixture 규칙: 중복 ID(D1) · 필수 필드(F1)·빈 값(F2) · 허용값(F4) · 짝 필드(F5) ·
      교차 참조(F3) · 상성 배수 이상치(T1)·18×18 행렬(T2) · 기준일(G1·G2·G3) ·
      쿠폰 D-day 경계(C1·C2·C3·C4) · 출처 URL(S1·S2·S3·S4)
-  3) 실제 저장소 데이터 실행 결과(`--as-of "2026-12-26 02:35"`)와 문서 `<!-- 123A-AUDIT -->` 스냅샷 일치
+  3) 실제 저장소 데이터 실행 결과(`--as-of "2026-12-29 02:35"`)와 문서 `<!-- 123A-AUDIT -->` 스냅샷 일치
   4) 최소 수정: 아크 Stiletto range 51.8 · Dolabra 만 결측 · LoL 제보 링크 현 저장소 · 스킬 트리 데이터 없음
   5) CLI 출력(JSON·Markdown·텍스트) · `--strict` 정책 · 문서 필수 섹션
 """
@@ -30,8 +30,10 @@ import four_games_integrity_audit as fga  # noqa: E402
 SCRIPT = ROOT / "scripts" / "four_games_integrity_audit.py"
 DOC = ROOT / "docs" / "123a-four-core-games-sync-and-audit.md"
 KST = timezone(timedelta(hours=9))
-AS_OF = "2026-12-26 02:35"
-AS_OF_FMT = "2026-12-26 02:35 KST"
+# 225-A: 218-B·219-A의 12-29 데이터(TFT checked 12-29 · ARC 2.12.0/12-29)에 맞춰 기준 시각을 현행 데이터 기준일로 올림.
+#       쿠폰 D-day fixture 는 AS_OF 상대(_ends)로 계산해 기준 시각을 옮겨도 경계 테스트가 함께 따라간다.
+AS_OF = "2026-12-29 02:35"
+AS_OF_FMT = "2026-12-29 02:35 KST"
 
 _CACHE: dict = {}
 
@@ -99,7 +101,7 @@ def test_four_hub_schema_and_counts():
 
     # TFT — 덱 11 · 아이템 36 · 재료 8 · 증강 20 · augFit 4
     assert tft["patch"] == {"currentVersion": "19.2", "sampleVersion": "19.2",
-                            "since": "2026-12-15", "checked": "2026-12-26"}
+                            "since": "2026-12-15", "checked": "2026-12-29"}
     assert (len(tft["decks"]), len(tft["items"]), len(tft["components"]),
             len(tft["augments"]), len(tft["augFit"])) == (11, 36, 8, 20, 4)
 
@@ -110,9 +112,9 @@ def test_four_hub_schema_and_counts():
     assert pkm["meta"]["season"] == "M-9" and pkm["meta"]["reg"] == "M-D"
     assert pkm["meta"]["official"] == "2026-12-15 20:09 KST"
 
-    # 아크 레이더스 — 무기 26 · ARC 26 · 맵 7 · 2.11.0(12-22) · 스킬 트리 데이터 없음
+    # 아크 레이더스 — 무기 26 · ARC 26 · 맵 7 · 2.12.0(12-29) · 스킬 트리 데이터 없음
     assert (len(arc["weapons"]), len(arc["arc"]), len(arc["maps"])) == (26, 26, 7)
-    assert "2.11.0 · 2026-12-22 기준" in arc_html
+    assert "2.12.0 · 2026-12-29 기준" in arc_html
     assert not any(k in arc for k in ("skills", "skillTree", "skill_tree"))
 
 
@@ -137,21 +139,22 @@ def test_minimal_data_fixes():
 # --------------------------------------------------------------------------- #
 # 2) 실제 데이터 실행 결과
 # --------------------------------------------------------------------------- #
-def test_real_audit_as_of_2026_12_26():
+def test_real_audit_as_of_2026_12_29():
     rep = rep_of()
-    assert rep["as_of"] == AS_OF_FMT and rep["as_of_date"] == "2026-12-26"
-    assert rep["summary"] == {"errors": 0, "warnings": 0, "info": 3}, rep["summary"]
+    assert rep["as_of"] == AS_OF_FMT and rep["as_of_date"] == "2026-12-29"
+    assert rep["summary"] == {"errors": 0, "warnings": 1, "info": 2}, rep["summary"]
 
     # 게임별 기준일·경과
     ages = {slug: rep["games"][slug]["basis_age_days"] for slug in fga.HUBS}
     dates = {slug: rep["games"][slug]["basis_date"] for slug in fga.HUBS}
-    assert dates == {"lol": "2026-12-26", "tft": "2026-12-26",
-                     "pokemon": "2026-12-15", "arc-raiders": "2026-12-22"}
-    assert ages == {"lol": 0, "tft": 0, "pokemon": 11, "arc-raiders": 4}
+    assert dates == {"lol": "2026-12-26", "tft": "2026-12-29",
+                     "pokemon": "2026-12-15", "arc-raiders": "2026-12-29"}
+    assert ages == {"lol": 3, "tft": 0, "pokemon": 14, "arc-raiders": 0}
 
     # 130-B: TFT augFit을 현재 덱·증강 목록만 참조하도록 정리해 교차 참조 누락 F3 0건
+    # 225-A(12-29 기준): 10M1NTRNR 이 D-2 가 되어 C1 이 warn 으로 올라섬(유일한 warn)
     warns = [f for f in rep["findings"] if f["level"] == "warn"]
-    assert warns == [], warns
+    assert [f["rule"] for f in warns] == ["C1"], warns
     assert rep["games"]["tft"]["counts"]["augFit"] == 4
     tft_aug_names = {a["n"] for a in games()["tft"]["data"]["augments"]}
     tft_deck_names = {d["name"] for d in games()["tft"]["data"]["decks"]}
@@ -160,20 +163,20 @@ def test_real_audit_as_of_2026_12_26():
         assert set(fit["augs"]) <= tft_aug_names, fit["augs"]
         assert fit["w"] and fit["w"] != "x"
 
-    # info 3건: 10M1NTRNR D-5(C1·C2) + Dolabra 수치 없음(F6)
+    # info 2건: 10M1NTRNR 미검증(C2) + Dolabra 수치 없음(F6) · C1 은 D-2 라 warn
     infos = [f for f in rep["findings"] if f["level"] == "info"]
-    assert sorted(f["rule"] for f in infos) == ["C1", "C2", "F6"]
+    assert sorted(f["rule"] for f in infos) == ["C2", "F6"]
     f6 = hits(rep, "F6")
     assert [f["item"] for f in f6] == ["Dolabra"] and f6[0]["game"] == "arc-raiders"
 
-    # 쿠폰: 4개 게임 활성 쿠폰은 10M1NTRNR 하나 · D-5 · 미검증(제보만) 유지
+    # 쿠폰: 4개 게임 활성 쿠폰은 10M1NTRNR 하나 · D-2 · 미검증(제보만) 유지
     cp = rep["coupons"]
     assert cp["active_total"] == 1 and cp["expiring_d7"] == [
-        {"g": "pokemon", "code": "10M1NTRNR", "s": "reported", "expiry": "2026-12-31", "dday": 5}
+        {"g": "pokemon", "code": "10M1NTRNR", "s": "reported", "expiry": "2026-12-31", "dday": 2}
     ], cp
     assert len(cp["unverified"]) == 1 and cp["unverified"][0]["code"] == "10M1NTRNR"
     c1 = hits(rep, "C1")[0]
-    assert (c1["game"], c1["item"], c1["dday"], c1["level"]) == ("pokemon", "10M1NTRNR", 5, "info")
+    assert (c1["game"], c1["item"], c1["dday"], c1["level"]) == ("pokemon", "10M1NTRNR", 2, "warn")
 
     # 게임별 출처 요약(공식 도메인 포함 · 레거시 없음)
     src = {slug: rep["games"][slug]["sources"] for slug in fga.HUBS}
@@ -316,9 +319,14 @@ def test_pair_and_reference_rules():
 # --------------------------------------------------------------------------- #
 # 3) 쿠폰 D-day 규칙
 # --------------------------------------------------------------------------- #
+def _ends(dday: int) -> str:
+    """AS_OF 기준 D-day 의 만료일 — 기준 시각을 옮겨도 쿠폰 경계 fixture 가 함께 따라가게 한다."""
+    return (at(AS_OF).date() + timedelta(days=dday)).isoformat()
+
+
 def _coupon(code: str, g: str = "pokemon", **kw) -> dict:
     base = {"g": g, "label": "테스트", "code": code, "reward": "보상",
-            "s": "official", "ends": "2026-12-31", "src": "https://champions-news.pokemon-home.com/en/page/887.html"}
+            "s": "official", "ends": _ends(5), "src": "https://champions-news.pokemon-home.com/en/page/887.html"}
     base.update(kw)
     return base
 
@@ -346,17 +354,18 @@ def test_coupon_dday_boundaries():
     assert lv == {"C1": "info", "C2": "info"}, lv
 
     # D-4 info / D-3 warn / D-0 warn
-    for ends, dd, lvl in (("2026-12-30", 4, "info"), ("2026-12-29", 3, "warn"), ("2026-12-26", 0, "warn")):
+    for dd, lvl in ((4, "info"), (3, "warn"), (0, "warn")):
+        ends = _ends(dd)
         cp = _coupon_audit([_coupon("X", ends=ends)])
         c1 = [f for f in cp["findings"] if f["rule"] == "C1"]
         assert c1 and c1[0]["level"] == lvl and c1[0]["dday"] == dd, (ends, c1)
 
     # D-8 은 임박 아님
-    cp = _coupon_audit([_coupon("X", ends="2027-01-03")])
+    cp = _coupon_audit([_coupon("X", ends=_ends(8))])
     assert cp["expiring_d7"] == [] and not [f for f in cp["findings"] if f["rule"] == "C1"]
 
     # 만료 잔존(C3 error) · 중복(C4 error) · 출처 형식(S1 error)
-    cp = _coupon_audit([_coupon("E1", ends="2026-12-25", g="lol"),
+    cp = _coupon_audit([_coupon("E1", ends=_ends(-1), g="lol"),
                         _coupon("D1", g="tft", src="not a url")],
                        [_coupon("D1", g="tft", s="dead", expireDate="2026-11-01")])
     rules = {f["rule"]: f["level"] for f in cp["findings"]}
@@ -446,7 +455,7 @@ def test_cli_json_md_and_strict():
                          capture_output=True, text=True, cwd=str(ROOT))
     assert out.returncode == 0, out.stderr
     parsed = json.loads(out.stdout)
-    assert parsed["as_of"] == AS_OF_FMT and parsed["summary"] == {"errors": 0, "warnings": 0, "info": 3}
+    assert parsed["as_of"] == AS_OF_FMT and parsed["summary"] == {"errors": 0, "warnings": 1, "info": 2}
 
     md = subprocess.run([sys.executable, str(SCRIPT), "--as-of", AS_OF, "--md"],
                         capture_output=True, text=True, cwd=str(ROOT))
@@ -455,7 +464,7 @@ def test_cli_json_md_and_strict():
 
     txt = subprocess.run([sys.executable, str(SCRIPT), "--as-of", AS_OF],
                          capture_output=True, text=True, cwd=str(ROOT))
-    assert txt.returncode == 0 and "error 0 · warn 0 · info 3" in txt.stdout
+    assert txt.returncode == 0 and "error 0 · warn 1 · info 2" in txt.stdout
 
     strict = subprocess.run([sys.executable, str(SCRIPT), "--as-of", AS_OF, "--strict"],
                             capture_output=True, text=True, cwd=str(ROOT))
