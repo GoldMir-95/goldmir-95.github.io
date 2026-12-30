@@ -2,7 +2,7 @@
  "slug": "silver-palace-world-detective-combat",
  "game": null,
  "published_at": "2026-12-15",
- "updated_at": "2026-12-15",
+ "updated_at": "2026-12-30",
  "tags": [
   "world",
   "detective",
@@ -16,7 +16,7 @@
  "summary": {
   "ko": "빅토리아풍 도시 실버니아와 LS(리퀴드 실버), 사건 파일로 단서를 맞추는 추리, 4인 교대와 공명·처형으로 돌아가는 전투까지. 2026년 12월 14일 출시된 1.0 「잿더미 신데렐라」의 공식 자료와 출시 FAQ로 확인한 범위만 정리했습니다.",
   "en": "Silvernia, the Victorian city that runs on Liquid Silver; deduction built on clues and case files; combat built on four-character switching, Resonance and Execution. Only what official material and the launch FAQ confirm about 1.0 “Burned to Cinders”, released on 14 December 2026.",
-  "zh-Hant": "從維多利亞風格城市白銀城與 LS（液態銀）、透過案件檔案拼湊線索的推理，到以 4 人輪替與共鳴·處刑運作的戰鬥。本篇僅整理了透過 2026 年 12 月 14 日發布的 1.0「灰燼仙蒂瑞拉」官方資料與發布 FAQ 所確認的內容範圍。"
+  "zh-Hant": "從維多利亞風格城市白銀城與 LS（液態銀）、透過案件檔案拼湊線索的推理，到以 4 人輪替與共鳴·處刑運作的戰鬥。本篇僅整理了透過 2026 年 12 月 14 日發布的 1.0「焚盡灰姑娘」官方資料與發布 FAQ 所確認的內容範圍。"
  },
  "sections": [
   {
@@ -32,7 +32,7 @@
      "text": {
       "ko": "실버 팰리스(Silver Palace)는 엘레멘타(Elementa)가 서비스하는 오픈월드 탐정 액션 RPG입니다. 언리얼 엔진 5로 개발됐고, 2026년 12월 14일 12:00(KST)에 PC·iOS·Android·PlayStation 5로 글로벌 동시 출시됐습니다. 지금 서비스 중인 버전은 1.0 「잿더미 신데렐라」입니다.",
       "en": "Silver Palace (Silver Palace) is an open-world detective action RPG serviced by Elementa (Elementa). Developed with Unreal Engine 5, it was launched globally at the same time on December 14, 2026, at 12:00 (KST) for PC, iOS, Android, and PlayStation 5. The version currently in service is 1.0 \"Burned to Cinders\".",
-      "zh-Hant": "《白銀之城》（Silver Palace）是由 Elementa（Elementa）營運的開放世界偵探動作 RPG。遊戲採用虛幻引擎 5 開發，於 2026 年 12 月 14 日 12:00（KST）在 PC、iOS、Android 及 PlayStation 5 平台全球同步發行。目前營運中的版本為 1.0「灰燼仙蒂瑞拉」。"
+      "zh-Hant": "《白銀之城》（Silver Palace）是由 Elementa（Elementa）營運的開放世界偵探動作 RPG。遊戲採用虛幻引擎 5 開發，於 2026 年 12 月 14 日 12:00（KST）在 PC、iOS、Android 及 PlayStation 5 平台全球同步發行。目前營運中的版本為 1.0「焚盡灰姑娘」。"
      }
     },
     {
@@ -46,9 +46,9 @@
     {
      "type": "note",
      "text": {
-      "ko": "이 글은 공식 사이트와 2026년 12월 11일 정식 출시 FAQ, 1.0 업데이트 공지로 확인한 내용만 담았습니다. 확인되지 않은 수치나 일정은 넣지 않았고, 끝부분에 '아직 확인되지 않은 것'으로 따로 적었습니다.",
-      "en": "This article contains only contents confirmed through the official site, the official release FAQ on December 11, 2026, and the 1.0 update notice. Unconfirmed numbers or schedules were not included, and were separately noted as 'Things Not Yet Confirmed' at the end.",
-      "zh-Hant": "本文僅包含透過官方網站、2026 年 12 月 11 日正式發布 FAQ 以及 1.0 更新公告所確認的內容。未經確認的數據或時程並未納入，並於末尾另行記錄為「尚未確認的事項」。"
+      "ko": "이 글은 공식 사이트와 2026년 12월 11일 정식 출시 FAQ, 공식 「탐정 실전 매뉴얼 I·II」, 2026년 12월 12일 버전 일정표, 2026년 12월 19일 스튜디오 서한으로 확인한 내용만 담았습니다. 확인되지 않은 수치나 일정은 넣지 않았고, 끝부분에 '아직 확인되지 않은 것'으로 따로 적었습니다.",
+      "en": "This article contains only contents confirmed through the official site, the official release FAQ on December 11, 2026, the official Detective's Field Manuals I and II, the version calendar of December 12, 2026, and the studio letter of December 19, 2026. Unconfirmed numbers or schedules were not included, and were separately noted as 'Things Not Yet Confirmed' at the end.",
+      "zh-Hant": "本文僅包含透過官方網站、2026 年 12 月 11 日正式發布 FAQ、官方《偵探實戰手冊 I·II》、2026 年 12 月 12 日版本日曆以及 2026 年 12 月 19 日工作室公開信所確認的內容。未經確認的數據或時程並未納入，並於末尾另行記錄為「尚未確認的事項」。"
      }
     }
    ]
@@ -58,7 +58,7 @@
    "title": {
     "ko": "실버니아와 「잿더미 신데렐라」",
     "en": "Silvernia and \"Burned to Cinders\"",
-    "zh-Hant": "白銀城與「灰燼仙蒂瑞拉」"
+    "zh-Hant": "白銀城與「焚盡灰姑娘」"
    },
    "blocks": [
     {
@@ -73,8 +73,8 @@
      "type": "p",
      "text": {
       "ko": "1.0 메인 스토리의 이름은 「잿더미 신데렐라」입니다. 신데렐라처럼 익숙한 동화를 비틀어 사건으로 다시 쓰는 구성이 이 게임 스토리의 특징으로 소개됐습니다. 도시로 돌아온 탐정이 사건을 하나씩 해결하는 동안, 사건마다 성격이 다른 동료가 파티에 합류합니다.",
-      "en": "The 1.0 main story is titled “Ashen Cinderella”. The structure of twisting a familiar fairy tale like Cinderella and rewriting it into a case was introduced as a feature of this game's story. While the detective who returned to the city solves cases one by one, a companion with a different personality joins the party for each case.",
-      "zh-Hant": "1.0 主線劇情的名稱為「灰燼仙履奇緣」。扭轉像仙履奇緣這樣熟悉的童話並將其重新改寫為事件的結構，被介紹為這款遊戲劇情的特色。在返回城市的偵探逐一解決事件的期間，每個事件都會有性格不同的夥伴加入隊伍。"
+      "en": "The 1.0 main story is titled “Burned to Cinders”. The structure of twisting a familiar fairy tale like Cinderella and rewriting it into a case was introduced as a feature of this game's story. While the detective who returned to the city solves cases one by one, a companion with a different personality joins the party for each case.",
+      "zh-Hant": "1.0 主線劇情的名稱為「焚盡灰姑娘」。扭轉像仙履奇緣這樣熟悉的童話並將其重新改寫為事件的結構，被介紹為這款遊戲劇情的特色。在返回城市的偵探逐一解決事件的期間，每個事件都會有性格不同的夥伴加入隊伍。"
      }
     },
     {
@@ -181,9 +181,9 @@
        "zh-Hant": "屬性共鳴 — 以同屬性攻擊填滿共鳴量條來觸發共鳴傷害。共鳴傷害與一般暴擊分開，會透過「共鳴暴擊」提高。"
       },
       {
-       "ko": "섬광 신호 — 노란 섬광은 패링, 붉은 섬광은 회피, 파란 섬광은 강공격으로 대응하는 것으로 정리돼 있습니다(테스트·커뮤니티 기준).",
-       "en": "Flash Signals — It is summarized that yellow flashes are responded to with parrying, red flashes with dodging, and blue flashes with heavy attacks (based on tests and community findings).",
-       "zh-Hant": "閃光信號 — 已整理為以黃色閃光對應招架、紅色閃光對應閃避、藍色閃光對應重攻擊（依測試與社群基準）。"
+       "ko": "섬광 신호 — 노란 섬광은 패링, 붉은 섬광은 회피, 파란 섬광은 더 강한 공격으로 끊어(인터럽트) 대응합니다(공식 「탐정 실전 매뉴얼 II」, 2026-12-12).",
+       "en": "Flash Signals — Parry yellow flashes, dodge red flashes, and interrupt blue flashes with a stronger attack (official Detective's Field Manual II, 12 December 2026).",
+       "zh-Hant": "閃光信號 — 黃色閃光以招架應對、紅色閃光以閃避應對、藍色閃光則以更強力的攻擊打斷（官方《偵探實戰手冊 II》，2026-12-12）。"
       }
      ]
     },
@@ -216,9 +216,9 @@
     {
      "type": "p",
      "text": {
-      "ko": "1.0 「잿더미 신데렐라」는 2026년 12월 14일부터 2027년 1월 24일까지 운영되고, 다음 버전은 2027년 1월 25일에 시작됩니다. 1.0에서 플레이할 수 있는 캐릭터는 20명입니다.",
-      "en": "1.0 \"Burned to Cinders\" runs from December 14, 2026 to January 24, 2027, and the next version begins on January 25, 2027. There are 20 playable characters in 1.0.",
-      "zh-Hant": "1.0「灰燼Cinderella」營運期間為 2026 年 12 月 14 日至 2027 年 1 月 24 日，下一版本將於 2027 年 1 月 25 日開始。1.0 可遊玩的角色共有 20 名。"
+      "ko": "1.0 「잿더미 신데렐라」는 2026년 12월 14일부터 2027년 1월 24일까지 운영되고, 다음 버전 「지난날의 소망과 첫눈」은 2027년 1월 25일 05:59(UTC+8)=06:59(KST)에 시작하는 업데이트 점검 뒤 24일간 운영됩니다. 1.0 기간 중 2027년 1월 4일(서버 시간)에는 새 이야기 「사랑과 낙화」와 붉은 장미의 한정 공연 「핏빛 성상에 피어난 장미」·한정 독백 「장미 전쟁」이 열립니다(공식 버전 일정표 2026-12-12). 1.0에서 플레이할 수 있는 캐릭터는 20명입니다.",
+      "en": "1.0 \"Burned to Cinders\" runs from December 14, 2026 to January 24, 2027, and the next version, \"Of Bygone Dreams and First Snow\", opens after the update maintenance that begins on January 25, 2027 at 05:59 (UTC+8) — 06:59 KST — and runs for 24 days. On January 4 (server time) during 1.0, a new story chapter and Red Rose's limited Repertoire and Monologue open (official version calendar, 12 December 2026). There are 20 playable characters in 1.0.",
+      "zh-Hant": "1.0「焚盡灰姑娘」營運期間為 2026 年 12 月 14 日至 2027 年 1 月 24 日，下一版本「舊願與新雪」（Of Bygone Dreams and First Snow）將於 2027 年 1 月 25 日 05:59（UTC+8，即 06:59 KST）開始更新維護後登場，為期 24 天。1.0 期間自 1 月 4 日（伺服器時間）起開放新劇情「愛與凋零」與紅薔薇的限定表演「血色聖像枝頭的玫瑰」、限定專屬「薔薇戰爭」（官方版本日曆 2026-12-12）。1.0 可遊玩的角色共有 20 名。"
      }
     },
     {
@@ -262,9 +262,9 @@
     {
      "type": "note",
      "text": {
-      "ko": "확률과 천장 횟수는 공식 1.0 론칭 프리뷰 방송과 출시 FAQ에서 확인된 값입니다. 픽업 일정은 바뀔 수 있으니 인게임 공연 화면도 함께 확인하세요.",
-      "en": "Rates and pity counts are values confirmed in the official 1.0 launch preview broadcast and release FAQ. Pickup schedules may change, so please also check the in-game performance screen.",
-      "zh-Hant": "機率與保底次數為官方 1.0 預覽直播與發售 FAQ 中確認的數值。UP 時程可能會有所變動，請一併確認遊戲內的表演畫面。"
+      "ko": "확률과 천장 횟수는 공식 1.0 론칭 프리뷰 방송·출시 FAQ·2026-12-19 스튜디오 서한에서 확인된 값입니다. 픽업 일정은 바뀔 수 있으니 인게임 공연 화면도 함께 확인하세요.",
+      "en": "Rates and pity counts are values confirmed in the official 1.0 launch preview broadcast, the release FAQ and the studio letter of 19 December 2026. Pickup schedules may change, so please also check the in-game performance screen.",
+      "zh-Hant": "機率與保底次數為官方 1.0 預覽直播、發售 FAQ 與 2026-12-19 工作室公開信確認的數值。UP 時程可能會有所變動，請一併確認遊戲內的表演畫面。"
      }
     }
    ]
@@ -280,9 +280,9 @@
     {
      "type": "p",
      "text": {
-      "ko": "다음 버전의 세부 콘텐츠, 신규 캐릭터 명단, 멀티플레이 콘텐츠의 일정은 공식 공지로 확인되지 않았습니다. 보도로는 '탐욕의 저택'이라는 멀티플레이 콘텐츠가 예고됐지만 출시일은 공개되지 않았습니다.",
-      "en": "Detailed content for the next version, the new character roster, and the schedule for multiplayer content have not been confirmed through official announcements. Reports previewed multiplayer content titled 'Manor of Greed', but the release date has not been disclosed.",
-      "zh-Hant": "下個版本的詳細內容、新角色名單以及多人遊戲內容的時程尚未透過官方公告確認。雖然報導預告了名為「貪婪宅邸」的多人遊戲內容，但發售日期並未公開。"
+      "ko": "다음 버전 「지난날의 소망과 첫눈」의 공식 버전 일정표에는 1월 25일 시작 항목으로 분젠의 한정 공연 「황혼의 샛별」·한정 독백 「소망 없는 귀로」, 새 이야기 「강령술 수수께끼」, 새 상시 콘텐츠 「뫼비우스 회랑」, 한정 이벤트 「마음꽃 피는 밤」이 올라 있습니다(2026-12-12). 세부 확률·보상과 멀티플레이 콘텐츠 '탐욕의 저택'의 출시일은 아직 공개되지 않았습니다.",
+      "en": "The official version calendar lists what opens on January 25 in the next version, \"Of Bygone Dreams and First Snow\": Bunsen's limited Repertoire and limited Monologue, a new story chapter, a new permanent mode, \"Möbius Strip\", and a limited-time event (12 December 2026). Detailed rates and rewards, and the release date of the multiplayer content 'Manor of Greed', have not been disclosed.",
+      "zh-Hant": "官方版本日曆已列出下一版本「舊願與新雪」於 1 月 25 日開放的項目：新角色絆生的限定表演與限定專屬、新劇情、新常駐模式 Möbius Strip 與限定活動（2026-12-12）。詳細機率、獎勵以及多人遊戲內容「貪婪宅邸」的發售日期尚未公開。"
      }
     },
     {
@@ -340,9 +340,9 @@
     "zh-Hant": "1.0 之後的下一次更新是什麼時候？"
    },
    "a": {
-    "ko": "2027년 1월 25일에 다음 버전이 시작됩니다.",
-    "en": "The next version begins on January 25, 2027.",
-    "zh-Hant": "下一個版本將於 2027 年 1 月 25 日開始。"
+    "ko": "2027년 1월 25일 05:59(UTC+8)=06:59(KST)에 시작하는 업데이트 점검 뒤 「지난날의 소망과 첫눈」으로 시작됩니다(24일 특별 버전).",
+    "en": "The next version, \"Of Bygone Dreams and First Snow\", begins with the update maintenance that starts on January 25, 2027 at 05:59 (UTC+8) — 06:59 KST — and runs as a 24-day special version.",
+    "zh-Hant": "2027 年 1 月 25 日 05:59（UTC+8，即 06:59 KST）開始更新維護後進入「舊願與新雪」（Of Bygone Dreams and First Snow），為期 24 天的特別版本。"
    }
   }
  ],
@@ -350,27 +350,52 @@
   {
    "label": "실버 팰리스 공식 사이트 (한국어)",
    "url": "https://silverpalace.elementagames.com/ko-kr/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "공식 정식 출시 FAQ (2026-12-11)",
    "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=246",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "공식 공지·뉴스 목록",
    "url": "https://silverpalace.elementagames.com/ko-kr/news",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "ZDNet 코리아 2026-12-14 출시 보도",
    "url": "https://zdnet.co.kr/view/?no=20261214165215",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "비즈트리뷴 2026-12-14 출시 보도",
    "url": "https://biztribune.co.kr/news/articleView.html?idxno=364309",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
+  },
+  {
+   "label": "엘리멘타 「탐정 실전 매뉴얼 I」 (2026-12-11) — 스턴·취약·처형 공식 정의",
+   "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=220",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "label": "엘리멘타 「탐정 실전 매뉴얼 II」 (2026-12-12) — 노랑·빨강·파랑 신호",
+   "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=236",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "label": "공식 「개미의 복수」 기간 한정 공연 오프닝 (2026-12-14) — 신데렐라 픽업",
+   "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=258",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "label": "공식 버전 일정표 (2026-12-12) — 1.0·1월 4일·1월 25일 일정",
+   "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=210",
+   "verified_at": "2026-12-30"
+  },
+  {
+   "label": "실버 팰리스 공식 — 실버 스튜디오 서한 (2026-12-19) — 확률·천장 상세",
+   "url": "https://silverpalace.elementagames.com/en-us/newsDetail?id=376",
+   "verified_at": "2026-12-30"
   }
  ]
 }

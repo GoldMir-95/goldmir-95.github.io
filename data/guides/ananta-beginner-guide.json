@@ -2,7 +2,7 @@
  "slug": "ananta-beginner-guide",
  "game": "ananta",
  "published_at": "2026-12-15",
- "updated_at": "2026-12-15",
+ "updated_at": "2026-12-30",
  "tags": [
   "beginner",
   "start-here"
@@ -37,9 +37,9 @@
     {
      "type": "p",
      "text": {
-      "ko": "기본 이용료는 무료입니다. PC(공식 클라이언트와 Steam), PlayStation 5, iOS, Android에서 같은 날 시작하며, 중국을 포함한 전 세계 동시 출시로 안내됐습니다. 콘솔·PC·모바일을 한 계정으로 넘나드는지(크로스플레이·크로스세이브)는 아직 공식 발표가 없습니다.",
-      "en": "It is free to play. PC (the official client and Steam), PlayStation 5, iOS and Android start on the same day, announced as a simultaneous worldwide launch that includes China. Whether one account carries across console, PC and mobile — crossplay and cross-save — has not been announced.",
-      "zh-Hant": "基本遊玩免費。PC（官方客戶端與 Steam）、PlayStation 5、iOS 與 Android 同日開始，並宣布為包含中國在內的全球同步上市。是否以同一帳號跨主機、PC 與手機使用（跨平台連線與存檔），官方尚未公布。"
+      "ko": "기본 이용료는 무료입니다. PC(공식 클라이언트와 Steam), PlayStation 5, iOS, Android에서 같은 날 시작하며, 중국을 포함한 전 세계 동시 출시로 안내됐습니다. Steam 상점 페이지에는 '크로스 플랫폼 멀티플레이' 기능이 표시돼 있지만, 한 계정으로 콘솔·PC·모바일을 넘나드는 크로스세이브는 아직 공식 발표가 없습니다.",
+      "en": "It is free to play. PC (the official client and Steam), PlayStation 5, iOS and Android start on the same day, announced as a simultaneous worldwide launch that includes China. The Steam page lists a Cross-Platform Multiplayer feature, but cross-save — one account carrying across console, PC and mobile — has not been announced.",
+      "zh-Hant": "基本遊玩免費。PC（官方客戶端與 Steam）、PlayStation 5、iOS 與 Android 同日開始，並宣布為包含中國在內的全球同步上市。Steam 商店頁標示「跨平台多人」功能，但以同一帳號跨主機、PC 與手機使用的存檔（跨平台存檔）官方尚未公布。"
      }
     }
    ]
@@ -63,17 +63,17 @@
     {
      "type": "p",
      "text": {
-      "ko": "PC는 공식 클라이언트와 Steam 두 경로가 있고, Steam 상점 페이지(앱 4814120)가 열려 있습니다. PS5와 모바일(iOS·Android)도 같은 날 대상입니다. 최소·권장 사양과 설치 용량은 아직 공개되지 않았으니, 지금 기기를 바꿀 계획이라면 그 발표를 기다리는 편이 안전합니다.",
-      "en": "On PC there are two routes — the official client and Steam, where the store page (app 4814120) is already live. PS5 and mobile (iOS and Android) are targeted for the same day. Minimum and recommended specs and the install size are not public yet, so if you are planning a hardware change, waiting for that announcement is the safer call.",
-      "zh-Hant": "PC 有官方客戶端與 Steam 兩條途徑，Steam 商店頁（app 4814120）已開放。PS5 與手機（iOS、Android）同為同日對象。最低／建議配備與安裝容量尚未公開，若正打算更換設備，建議等官方公布後再決定。"
+      "ko": "PC는 공식 클라이언트와 Steam 두 경로가 있고, Steam 상점 페이지(앱 4814120)가 열려 있습니다. 공식 사이트 플랫폼 목록에는 PlayStation 5·Steam·Google Play Games·Google Play·App Store·NetEase Games가 올라 있습니다. PS5와 모바일(iOS·Android)도 같은 날 대상입니다. 최소·권장 사양과 설치 용량은 아직 공개되지 않았으니(Steam 사양란도 OS만 있고 프로세서·그래픽은 TBD), 지금 기기를 바꿀 계획이라면 그 발표를 기다리는 편이 안전합니다.",
+      "en": "On PC there are two routes — the official client and Steam, where the store page (app 4814120) is already live. The official site's platform list shows PlayStation 5, Steam, Google Play Games, Google Play, App Store and NetEase Games. PS5 and mobile (iOS and Android) are targeted for the same day. Minimum and recommended specs and the install size are not public yet (the Steam spec table lists only the OS, with processor and graphics marked TBD), so if you are planning a hardware change, waiting for that announcement is the safer call.",
+      "zh-Hant": "PC 有官方客戶端與 Steam 兩條途徑，Steam 商店頁（app 4814120）已開放。官網平台列表列有 PlayStation 5、Steam、Google Play Games、Google Play、App Store 與 NetEase Games。PS5 與手機（iOS、Android）同為同日對象。最低／建議配備與安裝容量尚未公開（Steam 配備欄僅列 OS，處理器與顯示卡為 TBD），若正打算更換設備，建議等官方公布後再決定。"
      }
     },
     {
      "type": "note",
      "text": {
-      "ko": "확인된 것: 2027-01-15, PC·PS5·iOS·Android, 전세계 동시(중국 포함), 무료 플레이. 확인되지 않은 것: 출시 시각, 사양, 용량, 크로스세이브, 음성·자막 언어.",
-      "en": "Confirmed: 2027-01-15; PC, PS5, iOS and Android; worldwide including China; free to play. Not confirmed: launch hour, system specs, install size, cross-save, voice and text languages.",
-      "zh-Hant": "已確認：2027-01-15；PC、PS5、iOS、Android；全球同步（含中國）；免費遊玩。未確認：上市時刻、配備需求、容量、跨平台存檔、語音與字幕語言。"
+      "ko": "확인된 것: 2027-01-15, PC·PS5·iOS·Android, 전세계 동시(중국 포함), 무료 플레이. Steam 상점 페이지에는 지원 언어 16종(전체 음성: 영어·일본어·중국어 간체·한국어)과 '크로스 플랫폼 멀티플레이' 기능이 표시돼 있습니다. 확인되지 않은 것: 출시 시각, 사양(프로세서·그래픽 TBD), 용량, 크로스세이브.",
+      "en": "Confirmed: 2027-01-15; PC, PS5, iOS and Android; worldwide including China; free to play. The Steam page lists 16 supported languages (full audio: English, Japanese, Simplified Chinese, Korean) and a Cross-Platform Multiplayer feature. Not confirmed: launch hour, system specs (processor and graphics TBD), install size, cross-save.",
+      "zh-Hant": "已確認：2027-01-15；PC、PS5、iOS、Android；全球同步（含中國）；免費遊玩。Steam 商店頁列出 16 種支援語言（完整語音：英語、日語、簡體中文、韓語）與「跨平台多人」功能。未確認：上市時刻、配備需求（處理器與顯示卡 TBD）、容量、跨平台存檔。"
      }
     }
    ]
@@ -116,9 +116,9 @@
      "type": "list",
      "items": [
       {
-       "ko": "공식 사전예약에 참여하고, 보상 공지가 나오면 조건을 확인한다 (2026년 12월 기준 보상 내용은 미공개).",
-       "en": "Join the official pre-registration and, when reward notices appear, check the conditions — as of December 2026 the rewards are unannounced.",
-       "zh-Hant": "參加官方事前登錄，並在獎勵公告出現時確認條件（截至 2026 年 12 月獎勵內容尚未公布）。"
+       "ko": "공식 사전예약에 참여한다. 공식 사이트 「사전 예약 달성 보상」에 글로벌 예약자 1,500만·2,000만·2,500만·3,000만·3,500만과 공식 SNS 팔로워 700만 단계가 공개돼 있고, 보상은 골벤 코인 ×10,000, 코스튬 염색제 ×10, 개인 공간 명함 ×1, 만상권 ×100, 캐릭터 코스튬 세트, 페인팅 커스텀패키지 ×1이다(2026-12-31 확인). 지급 조건·시점은 출시 후 공지로 확인한다.",
+       "en": "Join the official pre-registration. The official site's Pre-Registration Milestones list global pre-registration steps at 15M, 20M, 25M, 30M and 35M and official social followers at 7M, with rewards of 10K Golvent, 10 Clothing Dye, 1 Profile Card, 100 Jillion Vouchers, a Character Outfit and 1 Car Paint Selector (checked 31 December 2026). When and how they are granted will follow the launch notice.",
+       "zh-Hant": "參加官方事前登錄。官網「預約里程碑」已列出全球預約人數 1,500 萬、2,000 萬、2,500 萬、3,000 萬、3,500 萬與官方社媒關注數 700 萬階段，獎勵為金約幣 × 10,000、服飾染色劑 ×10、個人空間名片 × 1、萬象券 × 100、角色服裝套件、痛車塗裝自選包 × 1（2026-12-31 確認）。發放條件與時機待上市後公告確認。"
       },
       {
        "ko": "플레이할 플랫폼을 먼저 정한다. PC·PS5·모바일이 같은 날 시작하지만 계정 연동 여부는 미확인이다.",
@@ -155,9 +155,9 @@
     {
      "type": "p",
      "text": {
-      "ko": "출시 로스터, 최소·권장 사양, 설치 용량, 음성·자막 지원 언어, 크로스플레이·크로스세이브 — 이 다섯 가지는 공식 발표가 확인되지 않아 비워 두었습니다. 커뮤니티에 숫자가 돌더라도 출처가 공식 자료가 아니면 이 사이트에는 넣지 않습니다.",
-      "en": "Launch roster, minimum and recommended specs, install size, voice and text languages, and crossplay or cross-save — these five have no confirmed official announcement, so they are left empty. Numbers circulating in communities are not added here unless their source is official.",
-      "zh-Hant": "上市陣容、最低／建議配備、安裝容量、語音與字幕語言、跨平台連線與存檔，這五項因未見官方確認而留空。社群流傳的數字若來源非官方，本站不予收錄。"
+      "ko": "출시 로스터, 최소·권장 사양(프로세서·그래픽 TBD), 설치 용량, 크로스세이브 — 이 네 가지는 공식 발표가 확인되지 않아 비워 두었습니다. Steam 상점 페이지에는 지원 언어 16종(전체 음성: 영어·일본어·중국어 간체·한국어)과 크로스 플랫폼 멀티플레이 기능이 표시돼 있지만, 계정 하나로 기기를 넘나드는 크로스세이브는 아직 공식 발표가 없습니다. 커뮤니티에 숫자가 돌더라도 출처가 공식 자료가 아니면 이 사이트에는 넣지 않습니다.",
+      "en": "Launch roster, minimum and recommended specs (processor and graphics TBD), install size, and cross-save — these four have no confirmed official announcement, so they are left empty. The Steam page lists 16 supported languages (full audio: English, Japanese, Simplified Chinese, Korean) and a Cross-Platform Multiplayer feature, but cross-save across devices on one account has not been announced. Numbers circulating in communities are not added here unless their source is official.",
+      "zh-Hant": "上市陣容、最低／建議配備（處理器與顯示卡 TBD）、安裝容量、跨平台存檔，這四項因未見官方確認而留空。Steam 商店頁列出 16 種支援語言（完整語音：英語、日語、簡體中文、韓語）與跨平台多人功能，但以同一帳號跨裝置的存檔尚未有官方公告。社群流傳的數字若來源非官方，本站不予收錄。"
      }
     },
     {
@@ -203,9 +203,9 @@
     "zh-Hant": "韓國也同日上市嗎？"
    },
    "a": {
-    "ko": "공식 발표는 전세계 동시 출시이며 중국을 포함한다고 안내했습니다. 한국어 서비스 형태는 별도 공지가 확인되지 않았습니다.",
-    "en": "The official announcement describes a simultaneous worldwide launch that includes China. No separate notice on the Korean service has been confirmed.",
-    "zh-Hant": "官方發表為包含中國在內的全球同步上市；韓國服務形式尚無另行公告。"
+    "ko": "공식 발표는 전세계 동시 출시이며 중국을 포함한다고 안내했습니다. Steam 상점 페이지의 지원 언어 16종에 한국어가 들어 있고 한국어 음성도 전체 음성 지원으로 표시돼 있습니다. 다만 한국어 서비스 운영 형태는 별도 공지가 확인되지 않았습니다.",
+    "en": "The official announcement describes a simultaneous worldwide launch that includes China. Korean is one of the 16 languages listed on the Steam page and is marked as full audio supported. A separate notice on how the Korean service runs has not been confirmed.",
+    "zh-Hant": "官方發表為包含中國在內的全球同步上市；Steam 商店頁的 16 種支援語言之列包含韓語，並標示完整語音支援。惟韓國服務的營運形式尚無另行公告。"
    }
   },
   {
@@ -225,27 +225,27 @@
   {
    "label": "anantagame.com — 공식 사이트",
    "url": "https://www.anantagame.com/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "PR TIMES 2026-08-26 — 2027-01-15 발표",
    "url": "https://prtimes.jp/main/html/rd/p/000000668.000071247.html",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Steam — app 4814120",
    "url": "https://store.steampowered.com/app/4814120/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "NetEase Q3 2026 실적 — 일정 재확인",
    "url": "https://quartr.com/events/netease-inc-9999-q3-2026_3gmsRewd",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Gamers Together 2026-11-09 — 과금 구조 보도",
    "url": "https://gamerstogether.cz/en/ananta-characters/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   }
  ]
 }
