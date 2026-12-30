@@ -5,8 +5,8 @@
 검사 항목
   1. 실버 팰리스 임무 검색(초성·별칭·키워드) — 허브 실제 JS(quickjs) 와 파이썬 포팅 대조.
      질의 20종 이상, `ㅅㄱㅅㅎ`(사고 실험) 3건 매칭 · `ㅅㄱㅌ` 0건(기준선 힌트 오타).
-  2. 만료 임박(D-7) 쿠폰 D-day 재계산 — 2026-12-26 기준
-     `PJ2KEBRAYSRM` D-3 · `10M1NTRNR` D-5, `scripts/coupon_audit.py --as-of` R5/R6 판정.
+  2. 만료 임박(D-7) 쿠폰 D-day — 229-A 현행화: 고정 기준일 2026-12-26 대신 실행일(KST) 기준으로
+     SSOT 만료일·상태(dead 여부)와 `scripts/coupon_audit.py --as-of` R5/R6·캘린더 C1 D-day 를 대조.
   3. LoL·TFT 기준일 정합성 — 허브 인라인 JSON ↔ `data/patch-pipeline.json` ↔ `data/apps.json`.
   4. 문서 `docs/127a-integration-sequence-and-data-audit.md` 핵심 섹션(§1~§4) 존재.
   5. (조건부) PR #241/#243 통합 뒤 `data/tft/meta.json` 의 low-confidence 항목 = qiyana 1건.
@@ -18,7 +18,7 @@ import pathlib
 import re
 import subprocess
 import sys
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
@@ -34,9 +34,14 @@ PIPELINE_PATH = ROOT / "data" / "patch-pipeline.json"
 APPS_PATH = ROOT / "data" / "apps.json"
 COUPON_AUDIT = ROOT / "scripts" / "coupon_audit.py"
 
-AS_OF = date(2026, 12, 26)              # 127-A 기준일 (2026-12-26 KST)
-AS_OF_TEXT = "2026-12-26 13:45"
+AS_OF = date(2026, 12, 26)              # 127-A 기준일 (2026-12-26 KST) — 아래 LoL 기준일 테스트에만 사용
+# 229-A: 쿠폰 D-day·상태 테스트는 고정 기준일을 버리고 실행일(KST) 기준으로 상대 판정한다.
+KST = timezone(timedelta(hours=9))
+TODAY_KST = datetime.now(KST).date()
 ROWS = json.loads(MISSIONS_PATH.read_text(encoding="utf-8"))["rows"]
+
+sys.path.insert(0, str(ROOT / "scripts"))
+import coupon_audit as ca  # noqa: E402
 
 
 # --------------------------------------------------------------------------- #
@@ -68,6 +73,20 @@ def _ssot_coupon_line(code: str) -> str:
 def _ssot_expiry(code: str) -> str:
     m = re.search(r'"expireDate": "(\d{4}-\d{2}-\d{2})"', _ssot_coupon_line(code))
     assert m, f"{code}: expireDate 없음"
+    return m.group(1)
+
+
+def _ssot_state(code: str) -> str:
+    m = re.search(r'"s": "([^"]+)"', _ssot_coupon_line(code))
+    assert m, f"{code}: s 없음"
+    return m.group(1)
+
+
+def _ssot_block(name: str) -> str:
+    """SSOT 의 var ACTIVE / var EXPIRED 배열 본문(줄 단위 레코드)."""
+    src = SHARED_JS.read_text(encoding="utf-8")
+    m = re.search(rf"var {name} = \[(.*?)\n  \];", src, re.S)
+    assert m, f"SSOT {name} 블록 없음"
     return m.group(1)
 
 
@@ -234,39 +253,72 @@ def test_dday_formula_boundaries():
     assert _dday("2027-01-05", date(2026, 12, 26)) == 10  # D-7 밖
 
 
-def test_ssot_expiring_coupons_dday_2026_12_26():
-    assert _ssot_expiry("PJ2KEBRAYSRM") == "2026-12-29"
-    assert _ssot_expiry("10M1NTRNR") == "2026-12-31"
-    assert _dday(_ssot_expiry("PJ2KEBRAYSRM")) == 3
-    assert _dday(_ssot_expiry("10M1NTRNR")) == 5
-    assert '"s": "official"' in _ssot_coupon_line("PJ2KEBRAYSRM")
-    assert '"s": "reported"' in _ssot_coupon_line("10M1NTRNR")  # 미검증 유지
+def test_ssot_coupon_expiry_state_relative_to_today():
+    """229-A: 만료일·상태를 오늘(KST) 기준으로 상대 판정한다.
+
+    PJ2KEBRAYSRM 은 2026-12-29 만료(196-A·#384 로 2026-12-30 00:00 KST 만료 처리 → EXPIRED · s=dead),
+    10M1NTRNR 은 2026-12-31 만료(제보만 · 205-A 패치 전까지 ACTIVE).
+    """
+    ends = {"PJ2KEBRAYSRM": date(2026, 12, 29), "10M1NTRNR": date(2026, 12, 31)}
+    for code, end in ends.items():
+        assert _ssot_expiry(code) == end.isoformat()
+        state = _ssot_state(code)
+        if TODAY_KST > end:
+            assert state == "dead", f"{code}: 만료일({end}) 경과 — s=dead 여야 한다(현재 {state})"
+        else:
+            assert state != "dead", f"{code}: 만료 전({end}) — 활성이어야 한다(현재 {state})"
+            assert _dday(_ssot_expiry(code), TODAY_KST) == (end - TODAY_KST).days
+    if TODAY_KST <= ends["PJ2KEBRAYSRM"]:
+        assert '"s": "official"' in _ssot_coupon_line("PJ2KEBRAYSRM")
+    if TODAY_KST <= ends["10M1NTRNR"]:
+        assert '"s": "reported"' in _ssot_coupon_line("10M1NTRNR")  # 미검증 유지
 
 
-def test_coupon_audit_r5_r6_at_2026_12_26():
+def test_coupon_audit_r5_r6_relative_to_today():
+    """229-A: --as-of 를 실행 시각(KST)으로 넣어 R5/R6·R8·캘린더 C1 D-day 를 SSOT·캘린더 원문과 대조한다."""
+    now = datetime.now(KST)
+    as_of_text = now.strftime("%Y-%m-%d %H:%M")
+    today = now.date()
     proc = subprocess.run(
-        [sys.executable, str(COUPON_AUDIT), "--as-of", AS_OF_TEXT, "--json"],
+        [sys.executable, str(COUPON_AUDIT), "--as-of", as_of_text, "--json"],
         capture_output=True,
         text=True,
         cwd=ROOT,
     )
     assert proc.returncode == 0, proc.stderr[-800:]
     payload = json.loads(proc.stdout)
-    assert payload["as_of"] == f"{AS_OF_TEXT} KST"
+    assert payload["as_of"] == f"{as_of_text} KST"
     assert payload["summary"]["errors"] == 0
 
-    by_rule_code = {(f.get("rule"), f.get("code")): f for f in payload["findings"] if f.get("code")}
-    r5 = by_rule_code.get(("R5", "PJ2KEBRAYSRM"))
-    r6 = by_rule_code.get(("R6", "10M1NTRNR"))
-    assert r5 is not None and r5["dday"] == 3, "PJ2KEBRAYSRM 은 D-3(R5 긴급) 이어야 한다"
-    assert r6 is not None and r6["dday"] == 5, "10M1NTRNR 은 D-5(R6 임박) 이어야 한다"
-    assert ("R8", "10M1NTRNR") in by_rule_code, "10M1NTRNR 은 미검증(제보만) 표기를 유지한다"
+    # 활성 쿠폰 중 만료 D-7 이내인 것만 R5(<=D-3)·R6(D-4~D-7) 로 잡히고 dday = 만료일 − 오늘(KST).
+    expected = {}
+    for line in _ssot_block("ACTIVE").splitlines():
+        m_code = re.search(r'"code": "([^"]+)"', line)
+        m_exp = re.search(r'"expireDate": "(\d{4}-\d{2}-\d{2})"', line) or re.search(r'"ends": "(\d{4}-\d{2}-\d{2})"', line)
+        if not m_code or not m_exp or '"s": "dead"' in line:
+            continue
+        dd = (date.fromisoformat(m_exp.group(1)) - today).days
+        if 0 <= dd <= 7:
+            expected[("R5" if dd <= 3 else "R6", m_code.group(1))] = dd
+    got = {(f["rule"], f["code"]): f["dday"] for f in payload["findings"] if f.get("rule") in ("R5", "R6")}
+    assert got == expected, got
 
+    # 10M1NTRNR 은 제보만(reported) — 만료 전이면 미검증(R8) 표기를 유지한다.
+    if today <= date(2026, 12, 31) and _ssot_state("10M1NTRNR") != "dead":
+        assert ("R8", "10M1NTRNR") in {(f.get("rule"), f.get("code")) for f in payload["findings"]}
+
+    # 캘린더 C1 D-day 도 오늘(KST) 기준 — 종료일 − 오늘 = dday (0~7 만).
+    cal_expected = {}
+    for ev in ca.load_calendar_events():
+        expiry = ev.get("end") or (ev.get("start") if ev.get("t") == "code" else "")
+        m = re.match(r"^(\d{4}-\d{2}-\d{2})", expiry or "")
+        if not m:
+            continue
+        dd = (date.fromisoformat(m.group(1)) - today).days
+        if 0 <= dd <= 7:
+            cal_expected[ev["id"]] = dd
     calendar = {f.get("id"): f["dday"] for f in payload["findings"] if f.get("rule") == "C1"}
-    assert calendar.get("g-code2") == 4   # PJ2KEBRAYSRM 만료(캘린더 12-30)
-    assert calendar.get("g-quest") == 5   # 7.3 Discord Quest 12-31 00:59
-    assert calendar.get("k-code") == 5    # 10M1NTRNR 만료 12-31
-    assert calendar.get("k-gc") == 2      # 글로벌 챌린지 종료 12-28 10:59
+    assert calendar == cal_expected, calendar
 
 
 # --------------------------------------------------------------------------- #
@@ -304,7 +356,9 @@ def test_tft_basis_date_matches_registry_and_apps():
     assert tft["patch"]["currentVersion"] == "19.2" == pipeline["version"]
     assert checked == pipeline["checked_at"], "TFT 허브 확인일 ↔ patch-pipeline.checked_at"
     assert apps["tft"]["updated"] == checked, "apps.json tft.updated ↔ TFT 허브 확인일"
-    assert checked in {"2026-12-20", "2026-12-26"}, checked  # 통합(#241/#243) 전 12-20 · 후 12-26
+    # 229-A: 날짜 하드코딩(2026-12-20·12-26) 제거 — 세 출처 일치 + 실제 날짜 형식·미래 아님만 확인한다.
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", checked), checked
+    assert date.fromisoformat(checked) <= TODAY_KST, checked
 
 
 def test_apps_json_basis_dates_match_or_known_baseline_mismatch():
