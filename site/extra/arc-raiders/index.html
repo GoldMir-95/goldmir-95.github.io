@@ -1110,6 +1110,33 @@
   @media (max-width: 640px) {
     html[data-nxs-game="arc-raiders"] [data-nx166-slot] { min-height: 218px; }
   }
+  /* 230-B: 첫 무기 행 top 802→≤790(@1280 실측) + 390 여백 압축. 터치 44px·비교 바(bottom 고정)·
+     하단 예약(88px)은 무변경이라 비교 바 겹침 0 유지. 핵심은 닫힌 own-miss-fold가
+     flex 100%로 한 줄을 통째로 차지하던 것(44+gap6)을 데스크톱에서 보유 줄 오른쪽으로
+     되돌리는 것 — 펼치면 기존 [open] 100% 규칙대로 아래로 열린다(218-B 겹침 수리 유지).
+     #401(228-B) 공유 행이 인트로에 +약52px를 얹어도 790 아래에 남도록 여유를 둔다. */
+  @media (min-width: 769px) {
+    html[data-nxs-game="arc-raiders"] #owned-strip .own-miss-fold:not([open]) { flex: 0 1 auto; margin-left: auto; }
+    html[data-nxs-game="arc-raiders"] #weapons-table > .nx-ch { padding-block: 10px; }
+    html[data-nxs-game="arc-raiders"] .qe-card { padding-block: 9px; }
+    html[data-nxs-game="arc-raiders"] .arc-topbar { padding-block: 4px 2px; }
+    html[data-nxs-game="arc-raiders"] .arc-quickbar { row-gap: 4px; padding-block: 2px 4px; }
+    html[data-nxs-game="arc-raiders"] .arc-adv-fold { margin-bottom: 4px; }
+    html[data-nxs-game="arc-raiders"] #cmp-tray.is-empty { padding-block: 3px; }
+    html[data-nxs-game="arc-raiders"] .wthead { padding-block: 6px; }
+    html[data-nxs-game="arc-raiders"] .owned-strip { padding-block: 4px; }
+  }
+  @media (max-width: 640px) {
+    html[data-nxs-game="arc-raiders"] #weapons-table > .nx-ch { padding-block: 8px; }
+    html[data-nxs-game="arc-raiders"] .nx-intro-more { margin-top: 4px; }
+    html[data-nxs-game="arc-raiders"] .quick-entry { margin-bottom: 4px; }
+    html[data-nxs-game="arc-raiders"] .owned-strip { padding-block: 4px; }
+    html[data-nxs-game="arc-raiders"] .arc-topbar { padding-block: 4px 2px; row-gap: 6px; }
+    html[data-nxs-game="arc-raiders"] .arc-quickbar { padding-block: 2px 4px; }
+    html[data-nxs-game="arc-raiders"] .arc-adv-fold { margin-bottom: 4px; }
+    html[data-nxs-game="arc-raiders"] #cmp-tray.is-empty { padding-block: 3px; }
+    html[data-nxs-game="arc-raiders"] .wthead { padding-block: 6px; }
+  }
   @media (max-width: 560px) {
     html[data-nxs-game="arc-raiders"] .wthead-main,
     html[data-nxs-game="arc-raiders"] .wdetail {

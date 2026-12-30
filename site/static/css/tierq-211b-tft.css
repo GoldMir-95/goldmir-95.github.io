@@ -166,6 +166,16 @@
 .tq211-guide-body { display: grid; gap: 8px; padding-bottom: 8px; }
 .tq211-guide-body p { margin: 0; font-size: 12.5px; color: var(--tq211-sub); overflow-wrap: anywhere; }
 .tq211-guide-body p b { color: var(--tq211-ink); }
+/* 230-B: 추천 카드 가이드 긴 설명(초반·레벨업·아이템 순서) 다이어트 — 228-B 칩 다이어트가
+   건드리지 않은 잔여. 전문은 덱 상세(모달·아코디언)에 그대로 있고, 카드에선 3줄(390은 2줄)만. */
+.tq211-guide-body { gap: 5px; padding-bottom: 6px; }
+.tq230-guide-p {
+  line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+}
+@media (max-width: 480px) {
+  .tq230-guide-p { -webkit-line-clamp: 2; line-clamp: 2; }
+}
 .tq211-open {
   margin-top: auto; min-height: 44px; padding: 8px 14px;
   border: 1px solid var(--tq211-accent); border-radius: 999px;

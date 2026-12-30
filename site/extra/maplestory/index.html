@@ -592,6 +592,29 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
   .bc-box{padding:7px 9px}
   .e70-copy{width:100%;margin-top:2px}
 }
+
+/* 230-B CLS 예약(390px 간헐 0.150103, DIV.job-head·SECTION.prerender-summary 이동):
+   원인 = 본문 끝 JS가 빈 #job-filters/#job-count/#job-rows를 채우며 아래를 밀어냄.
+   예약값 근거(최종 높이와 동일하게 맞춤, 과도한 빈공간 방지):
+   - 필터 칩 12px*1.55+padding12+border2=32.6 + .filters padding-top12·bottom2·border1 = 47.6 → 48
+   - #job-count 한 줄 14.5px*1.55=22.5 → 23 / #boss-count padding-top8+12px*1.55=26.6 → 27
+   - .job-head 데스크톱 padding-block18+11.5px*1.55+border1=36.8 → 37;
+     560px 이하 2행: padding20+행17.8+gap12+행17.8+border1=68.6 → 69, 라벨 줄바꿈 금지로 고정
+   - #job-rows/#boss-rows는 비어 있을 때만 420 예약해 prerender/하단을 첫 화면(844) 아래로
+     내리고, 채워지면(:empty 해제) 예약이 사라져 최종 레이아웃에 빈공간이 남지 않음
+   - prerender-summary는 chrome의 contain-intrinsic-size 320px가 실제(약 336px: 헤더66+
+     본문 padding26+요약 2줄48+링크 4*44+gap18)와 어긋나 보정. SEO 블록(링크6+FAQ4) 약 576 */
+#job-filters,#boss-filters{min-height:48px}
+#job-count{min-height:23px}
+#boss-count{min-height:27px}
+.job-head{min-height:37px}
+.job-head>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#job-rows:empty,#boss-rows:empty{min-height:420px}
+.nx-main>.prerender-summary{contain-intrinsic-size:auto 336px}
+section[data-seo-related]{contain-intrinsic-size:auto 576px}
+#my-job.e230-reserve{min-height:36px}
+#recent-jobs.e230-reserve{min-height:34px}
+@media (max-width:560px){.job-head{min-height:69px}}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-202b-parity.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
@@ -673,6 +696,10 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
     </ul>
   </div>
 </section>
+<script>/* 230-B: 저장된 칩이 있으면 본문 페인트 전에 자리만 예약(내용은 본문 끝 JS가 채움) */
+try{if(localStorage.getItem('nexa:maple:my-job')){var _a=document.getElementById('my-job');if(_a){_a.hidden=false;_a.classList.add('e230-reserve');}}
+var _r=JSON.parse(localStorage.getItem('nexa:maple:recent-jobs')||'[]');
+if(_r&&_r.length){var _b=document.getElementById('recent-jobs');if(_b){_b.hidden=false;_b.classList.add('e230-reserve');}}}catch(e){}</script>
 
 <div class="nx-shell nx-layout">
   <main class="nx-main" id="main">
@@ -1817,18 +1844,32 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
       ta.remove();
     }
   }
-  /* 225-B: 화면 실제 계산값(총 수익·선택 수·본캐+타캐 N/90) + 고정 링크 1클릭 복사 */
+  /* 225-B + 230-B 재검수: 복사 직전 재계산해 화면값 최신화, 월간 수익·단위·본캐/타캐
+     내역이 빠지지 않게 보강(월간만 체크·보조 문구 형식 변경 시에도 누락 없음) */
   function copyBossSummary() {
     if (!Object.keys(state.picked).length) { resetToast('먼저 잡을 보스를 체크하세요.'); return; }
+    if (typeof computeBoss === 'function') computeBoss();
+    var weekTxt = $('sum-week').textContent;
+    if (!/메소$/.test(weekTxt)) weekTxt = (weekTxt + ' 메소 ').trim();
+    var monthEl = $('sum-month');
+    var monthTxt = monthEl ? monthEl.textContent : '';
     var pickSub = $('sum-pick-sub').textContent;
-    var pick = pickSub.indexOf('월간') >= 0 ? pickSub : $('sum-pick').textContent;
+    var pick = pickSub && pickSub.indexOf('월간') >= 0 ? pickSub : $('sum-pick').textContent;
+    if (!pick) pick = Object.keys(state.picked).length + '종';
     var id90sub = $('sum-id90-sub').textContent;
     var id90who = id90sub.match(/\((본캐[^)]*)\)/);
-    copyLine('[TIERQ 메이플] 주간 보스 결정석 총 수익 ' + $('sum-week').textContent +
+    var who = id90who ? id90who[1] : '';
+    if (!who) {
+      var other90 = Math.max(0, Math.min(90, Math.floor(state.other90 || 0)));
+      var total90 = parseInt($('sum-id90').textContent, 10);
+      if (!isNaN(total90)) who = '본캐 ' + Math.max(0, total90 - other90) + ' + 타캐 ' + other90;
+    }
+    copyLine('[TIERQ 메이플] 주간 보스 결정석 총 수익 ' + weekTxt +
+      (monthTxt && monthTxt !== '0' ? ' · 월간 수익 ' + monthTxt : '') +
       ' · 선택 보스 ' + pick +
       (state.party === 1 ? ' (솔플)' : ' (' + state.party + '인 분배)') +
       ' · 제외 ' + $('sum-cut').textContent +
-      ' · 본캐+타캐 ' + $('sum-id90').textContent + (id90who ? ' (' + id90who[1] + ')' : '') +
+      ' · 본캐+타캐 ' + $('sum-id90').textContent + (who ? ' (' + who + ')' : '') +
       ' · https://tierq.pages.dev/maplestory/',
       '수익·90 한도·링크를 복사했습니다.');
   }

@@ -658,6 +658,46 @@
 .ev .ev-copy:focus-visible{outline:2px solid var(--gold,#c9a227);outline-offset:2px}
 .cal-copy-note{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:700px){.ev-act{flex-wrap:wrap;gap:6px}}
+
+/* 230-B CLS 예약(1280 0.61·390 0.81, #panel-list/.of-today/.nx-rail/.cal-tools/.of-dock 이동):
+   원인 = 본문 끝 JS가 빈 오늘핵심·필터·일정목록·레일·도크를 채우며 아래/옆을 밀어냄.
+   예약값 근거(최종 높이 근사, 채워진 뒤 빈공간이 남지 않게 :empty·실측 구성 기준):
+   - .of-today 데스크톱 376 = padding22+헤더26+요약줄27+컨트롤76(범위54+안내22)
+     +임박패치218(여백16+헤더44+3행*48+gap10)+내부여백7. 오늘 마감 쿠폰이 있는 날은
+     그만큼(약137) 더 커지나, 없는 날 빈공간을 만들지 않기 위해 포함하지 않음
+   - 721~759px 컨트롤 세로 배치라 425, 720px 이하 압축 패딩·요약 2줄 기준 354
+   - #of-scope 54=버튼44+padding8+border2 (모바일 padding4 → 48)
+   - #filter-list 48=칩30.6+padding16+border1 (모바일 칩32.6+padding12+border1=45.6 → 46)
+   - .cal-tools 60=padding-top8+세그52(버튼44+padding6+border2), 모바일 padding-top4 → 56
+   - #upcoming:empty 480은 채워지기 전만 예약해 지난 일정/레일을 첫 화면 아래로 내림
+   - 레일: #next-list 4행*56+gap21=245→244, #game-checks 8행*54+gap42=474, #tz-now 한 줄 19
+   - .of-dock 55=링크54+border1 (빈 nav가 채워지며 위로 자라는 것 방지) */
+.of-today{min-height:376px}
+.of-today.e230-fav{min-height:354px}
+.of-today-line{min-height:21px}
+#of-scope{min-height:54px}
+#filter-list{min-height:48px}
+.cal-tools{min-height:60px}
+#panel-list:has(#upcoming:empty){min-height:720px}
+#upcoming:empty{min-height:480px}
+.nx-rail:has(#game-checks:empty){min-height:1100px}
+#next-list:empty{min-height:244px}
+#game-checks:empty{min-height:474px}
+#tz-now:empty{min-height:19px}
+.of-dock{min-height:55px}
+.of-mygames.e230-reserve{min-height:116px}
+#next-chip{min-width:54px;text-align:center}
+section[data-seo-related]{contain-intrinsic-size:auto 488px}
+@media (max-width:759px){.of-today{min-height:425px}.of-today.e230-fav{min-height:403px}}
+@media (max-width:720px){
+  .of-today{min-height:354px}
+  .of-today.e230-fav{min-height:333px}
+  .of-today-line{min-height:39px}
+  #of-scope{min-height:48px}
+  #filter-list{min-height:46px}
+  .cal-tools{min-height:56px}
+  .of-mygames.e230-reserve{min-height:52px}
+}
 </style>
 </head>
 <body>
@@ -752,6 +792,13 @@
         <div class="of-sub" id="of-patches" hidden></div>
       </section>
     </div>
+    <script>/* 230-B: 즐겨찾기 있으면 내 게임 카드 자리를 본문 페인트 전에 예약하고,
+       범위 안내줄이 없는 만큼 오늘 핵심 예약 높이를 줄임(내용은 본문 끝 JS가 채움) */
+    try{var _f=JSON.parse(localStorage.getItem('nexa:favs:v1')||'[]');
+    if(_f&&_f.length){var _row=document.getElementById('of-fav-row');
+    if(_row){_row.innerHTML='<span aria-hidden="true"></span>';
+    var _card=_row.closest('.of-mygames');if(_card)_card.classList.add('e230-reserve');}
+    var _today=document.querySelector('.of-today');if(_today)_today.classList.add('e230-fav');}}catch(e){}</script>
 
     <!-- ===================== 일정 목록 ===================== -->
     <section class="nx-panel" id="panel-list" role="tabpanel" aria-labelledby="tab-list" data-sub="list">

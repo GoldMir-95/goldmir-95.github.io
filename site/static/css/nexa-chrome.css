@@ -1737,6 +1737,18 @@ html[data-theme="light"] .nx-back-top {
     bottom: calc(68px + env(safe-area-inset-bottom, 0px));
   }
 }
+/* 230-B: GA4 동의 배너 열림 중(390px 등 모바일) '맨 위로' 겹침 수리 — 전 사이트 공통.
+   실제 DOM(build.py 로더): 배너는 div[data-component="AnalyticsOptOutToggle"]
+   (fixed left/right/bottom 12px·max-width 440px), 선택 후(거부 포함) 설정 필은
+   같은 data-component 의 button 이다. 배너 높이는 언어·줄바꿈마다 달라 오프셋 대신
+   배너가 열려 있는 동안만 숨긴다. button(필)에는 걸리지 않아 거부 후 필과 함께
+   버튼이 그대로 돌아오고, bottom 을 건드리지 않아 ARC 비교 바의
+   body.cmp-bar-on 오프셋(86px·필 있을 때 142px) 규칙과 충돌이 없다. */
+@media (max-width: 720px) {
+  body:has(div[data-component="AnalyticsOptOutToggle"]) .nx-back-top {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .nx-back-top { transition: none; }
   .nx-back-top:hover { transform: none; }
