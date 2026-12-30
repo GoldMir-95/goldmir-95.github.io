@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import datetime
 import json
 import pathlib
 import subprocess
@@ -78,13 +79,24 @@ def test_149a_meta_diagnosis_doc_present():
 
 
 def test_10m1ntrnr_patch_prepared_but_not_applied():
-    # 205-A 준비 diff 는 현재 SSOT(196-A 적용본)에 --check 통과 · 아직 미적용(ACTIVE 에 10M1NTRNR 잔존)
-    res = subprocess.run(["git", "apply", "--check", str(DIFF_205A)], cwd=str(ROOT), capture_output=True, text=True)
-    assert res.returncode == 0, res.stderr
+    # 날짜 기준 판정(127a 229-A 방식): 만료일(2026-12-31, 시각 미공지)까지는 205-A 준비 diff 가
+    # 현재 SSOT(196-A 적용본)에 --check 통과 · 미적용(ACTIVE 잔존)이어야 하고,
+    # 2027-01-01 KST 부터는 전환이 적용돼 EXPIRED(s=dead)에 있어야 한다(역적용 dry-run 통과).
+    today_kst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date()
     js = SSOT_JS.read_text(encoding="utf-8")
     active = js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
     expired = js.split("var EXPIRED = [", 1)[1].split("];", 1)[0]
-    assert '"code": "10M1NTRNR"' in active and '"code": "10M1NTRNR"' not in expired
+    if today_kst <= datetime.date(2026, 12, 31):
+        res = subprocess.run(["git", "apply", "--check", str(DIFF_205A)], cwd=str(ROOT), capture_output=True, text=True)
+        assert res.returncode == 0, res.stderr
+        assert '"code": "10M1NTRNR"' in active and '"code": "10M1NTRNR"' not in expired
+    else:
+        res = subprocess.run(["git", "apply", "--reverse", "--check", str(DIFF_205A)],
+                             cwd=str(ROOT), capture_output=True, text=True)
+        assert res.returncode == 0, res.stderr
+        assert '"code": "10M1NTRNR"' not in active
+        dead = [ln for ln in expired.splitlines() if '"code": "10M1NTRNR"' in ln]
+        assert len(dead) == 1 and '"s": "dead"' in dead[0]
     # 196-A diff 도 무수정(역방향 dry-run 통과)
     diff_196 = ROOT / "data" / "codes" / "patch-196a-expire-pj2kebraysrm-2026-12-30.diff"
     rev = subprocess.run(["git", "apply", "--reverse", "--check", str(diff_196)], cwd=str(ROOT), capture_output=True, text=True)

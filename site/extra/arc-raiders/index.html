@@ -3392,7 +3392,7 @@
         + tree.nodes.map(function (n) {
           var cur = alloc[n.id] || 0;
           var cap = n.max_points == null ? (n.node_type === 'large' ? 1 : null) : n.max_points;
-          var capLabel = cap == null ? '상한 미확인' : cur + '/' + cap;
+          var capLabel = cap == null ? cur + 'pt' : cur + '/' + cap;
           var lock = '';
           if (n.large_node && treePt < n.large_node.unlock_points && cur === 0) lock = ' <span class="sk217-badge">' + n.large_node.unlock_points + 'pt 해금</span>';
           return '<div class="sk217-node"><span><b>' + esc(n.ko || n.name) + '</b>' + (n.ko ? ' <small>(' + esc(n.name) + ')</small>' : ' <span class="sk217-badge">공식 한글명 미확인</span>') + lock

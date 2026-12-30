@@ -11,6 +11,17 @@ def hub(path):
 def test_hub_coupon_sets_match_ssot():
     assert hub("site/extra/genshin/index.html") == ssot("genshin")
     assert hub("site/extra/starrail/index.html") == ssot("starrail")
+    assert hub("site/extra/wuwa/index.html") == ssot("wuwa")
+def test_static_code_counts_match_hub_lists():
+    gi = read("site/extra/genshin/index.html")
+    ok = gi.split("var CODES_OK")[1].split("];")[0]
+    n = len(re.findall(r'\{ code: "', ok))
+    assert f'<small id="tabcount-codes">{n}</small>' in gi
+    assert f'id="rail-code-count">{n}개</span>' in gi
+    sr = read("site/extra/starrail/index.html")
+    dead = sr.split("var CODES_EXPIRED")[1].split("];")[0]
+    dn = len(re.findall(r'\{ code: "', dead))
+    assert f'id="code-dead-count">{dn}개</span>' in sr
 def test_expired_pj2k_not_active_in_genshin_hub():
     h = read("site/extra/genshin/index.html")
     ok = h.split("var CODES_OK")[1].split("var CODES_SOFT")[0]
