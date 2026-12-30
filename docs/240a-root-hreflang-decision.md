@@ -2,6 +2,7 @@
 
 > 240-A · 2026-12-30 KST · 기준 `origin/source` `0732027f`
 > 이 문서는 **비교 기록만** 남긴다. `scripts/build.py` 수정 0건(루트 `x-default` 재설계는 미실행).
+> **241-A 확정(2026-12-30)**: 결론 — **현행 `H10 info` 영구 유지 확정 (241차 재오픈 방지)**. `scripts/build.py` 루트 `x-default` 전용 재설계는 다시 열지 않는다.
 
 ## 1. 현재 상태 (실빌드 실측)
 
@@ -16,7 +17,7 @@
 2. **SEO 영향(현행)** — Google 은 `x-default` 를 언어 미지정 대체본으로 읽는다. 루트가 `x-default`=`/` 이면서 `ko`→`/ko/`·`en`→`/en/`·`zh-Hant`→`/zh-hant/` 를 선언해 루트→허브 대체 신호가 살아 있고, H10 은 error 가 아니라 색인을 막지 않는다(색인·순위 개선 효과는 미실측 — 단정하지 않음).
 3. **`build.py` 루트 `x-default` 전용 재설계** — 루트 헤드의 `ko`/`en`/`zh-Hant` alternate 를 빼고 `x-default`→`/` 하나만 남기며, sitemap 루트 `<xhtml:link>` 4개도 같은 모양으로 줄여야 한다(둘을 따로 바꾸면 `sitemap.alternate_html_mismatch` warning). 장점: H3/H6 예외·H10 info 소멸 · 규칙 예외 없는 상태. 단점: `build.py`(`build_root`·`build_sitemap`) 동시 수정 · hreflang 수 560→556 변동으로 `tests/113a`(560) · `tests/151a` · `tests/174a` · `tests/237a` 스냅샷 ripple · 루트→`/ko/` 대체 신호 상실.
 4. **SEO 영향(재설계 시)** — 루트는 별도 hreflang 클러스터가 되어 `/ko/` 와의 언어 묶음이 끊긴다. 루트는 이미 `lang="ko"`·자기 canonical `/` 이라 색인은 유지되지만, `x-default` 백업 역할이 약해져 `/en/`·`/zh-hant/` 로의 대체 신호도 약해질 수 있다(개선 확인된 근거 없음).
-5. **결론** — 이번 `240-A` 는 **현행 유지(H10 info)**. `info` 는 통과를 막지 않고 `errors 0 · warnings 0 · exit 0` 이다. `build.py` 루트 재설계는 빌드 구조와 스냅샷 5종을 건드리는 별도 차수 결정 사항이라 **수정하지 않는다**(사용자/총괄 판단 몫).
+5. **결론** — 이번 `240-A` 는 **현행 유지(H10 info)**. `info` 는 통과를 막지 않고 `errors 0 · warnings 0 · exit 0` 이다. `build.py` 루트 재설계는 빌드 구조와 스냅샷 5종을 건드리는 별도 차수 결정 사항이라 **수정하지 않는다**. 241-A에서 **현행 `H10 info` 영구 유지 확정(241차 재오픈 방지)**.
 
 ## 3. 재현
 

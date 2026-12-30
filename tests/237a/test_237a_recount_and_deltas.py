@@ -293,25 +293,29 @@ class TestRippleSync:
         for i, (cells, exp) in enumerate(zip(tbl, top10), 1):
             assert int(cells[0]) == i and cells[1] == f"`{exp['slug']}`" and cells[3] == exp["lastmod"]
             assert int(cells[4]) == exp["n"]
-        assert top10[-1]["slug"] == "ananta-nova-city-map-guide"
-        # 분포 토큰 (240-A: 장비 가이드·new-releases-2027 12-30 갱신 → 10·11·3·4편)
-        assert "2026-12-15 10편" in text229 and "2026-12-16 11편" in text229
-        assert "2026-12-24 3편" in text229 and "2026-12-30 4편" in text229
-        # 228a — 28행·12-30 재확인 4편이 25~28순위(25=장비, 26=gta, 27=탐험, 28=new-releases), 상위 10행 = 실측 TOP10
+        assert top10[-1]["slug"] == "silver-palace-combat-reactions-team-guide"
+        # 분포 토큰 (241-A: 뽑기·리세마라·노바시티 지도 12-30 갱신 → 7·11·3·7편)
+        assert "2026-12-15 7편" in text229 and "2026-12-16 11편" in text229
+        assert "2026-12-24 3편" in text229 and "2026-12-30 7편" in text229
+        # 228a — 28행·12-30 재확인 7편이 22~28순위(22=장비, 23=gta, 24=탐험, 25=new-releases,
+        # 26=뽑기, 27=리세마라, 28=노바시티 지도), 상위 10행 = 실측 TOP10
         text228 = _read(DOC_228A)
         t228 = [ln for ln in text228.splitlines() if re.match(r"^\|\s*\d+\s*\|\s*`", ln)]
         assert len(t228) == 28
-        assert "`new-releases-2027`" in t228[-1] and "2026-12-30" in t228[-1]
-        assert "`silver-palace-district-exploration-guide`" in t228[-2] and "2026-12-30" in t228[-2]
-        assert "`gta-6-release-map-characters-guide`" in t228[-3] and "2026-12-30" in t228[-3]
-        assert "`silver-palace-equipment-build-guide`" in t228[-4] and "2026-12-30" in t228[-4]
+        assert "`ananta-nova-city-map-guide`" in t228[-1] and "2026-12-30" in t228[-1]
+        assert "`silver-palace-reroll-banner-guide`" in t228[-2] and "2026-12-30" in t228[-2]
+        assert "`silver-palace-gacha-pity-system-guide`" in t228[-3] and "2026-12-30" in t228[-3]
+        assert "`new-releases-2027`" in t228[-4] and "2026-12-30" in t228[-4]
+        assert "`silver-palace-district-exploration-guide`" in t228[-5] and "2026-12-30" in t228[-5]
+        assert "`gta-6-release-map-characters-guide`" in t228[-6] and "2026-12-30" in t228[-6]
+        assert "`silver-palace-equipment-build-guide`" in t228[-7] and "2026-12-30" in t228[-7]
         for ln, exp in zip(t228[:10], top10):
             c = [x.strip() for x in ln.strip("|").split("|")]
             assert c[1].strip("`") == exp["slug"] and c[3] == exp["lastmod"] and int(c[5]) == exp["n"]
-        # 228a 상세 순서도 28번이 new-releases-2027
+        # 228a 상세 순서도 28번이 ananta-nova-city-map-guide
         heads = [ln for ln in text228.splitlines() if re.match(r"^\*\*\d+\. `", ln)]
-        assert len(heads) == 28 and heads[-1].startswith("**28. `new-releases-2027`")
-        assert re.search(r"^\*\*28\. `new-releases-2027`.*lastmod 2026-12-30", heads[-1])
+        assert len(heads) == 28 and heads[-1].startswith("**28. `ananta-nova-city-map-guide`")
+        assert re.search(r"^\*\*28\. `ananta-nova-city-map-guide`.*lastmod 2026-12-30", heads[-1])
 
     def test_193a_196a_113a_snapshots_synced(self):
         # 196a TSV 스냅샷 == docs TSV

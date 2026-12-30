@@ -2,7 +2,7 @@
  "slug": "silver-palace-reroll-banner-guide",
  "game": null,
  "published_at": "2026-12-15",
- "updated_at": "2026-12-15",
+ "updated_at": "2026-12-30",
  "tags": [
   "silver-palace",
   "reroll",
@@ -33,9 +33,9 @@
     {
      "type": "p",
      "text": {
-      "ko": "리세마라는 선택입니다. 게임이 무료 5성 한 명과 확정 5성 한 명을 이미 주기 때문에, 하지 않아도 스토리를 진행하는 데 문제가 없습니다. 다만 한정 캐릭터 신데렐라를 처음부터 쓰고 싶거나, 상설 5성 중 원하는 캐릭터가 정해져 있을 때만 하면 됩니다.",
-      "en": "Rerolling is optional. Since the game provides one free 5-star and one guaranteed 5-star, there are no issues progressing through the story without it. You should only reroll if you want to use the limited character Cinderella from the start or if you have a specific permanent 5-star character in mind.",
-      "zh-Hant": "首抽是可選項。由於遊戲已贈送一名免費 5 星與一名保底 5 星，不刷首抽也不影響劇情推進。僅在想從開局就使用限定角色仙蒂瑞拉，或有特定想要的常駐 5 星角色時才建議進行。"
+      "ko": "리세마라는 선택입니다. 게임이 무료 5성 한 명과 확정 5성 한 명을 이미 주고, 2026-12-19 공식 서한으로 상시 5성 캐릭터와 상시 5성 모티브를 하나씩 고를 수 있는 선택권이 우편에 추가되어, 하지 않아도 스토리를 진행하는 데 문제가 없습니다. 다만 한정 캐릭터 신데렐라를 처음부터 쓰고 싶거나, 상설 5성 중 원하는 캐릭터가 정해져 있을 때만 하면 됩니다.",
+      "en": "Rerolling is optional. The game already provides one free 5-star and one guaranteed 5-star, and the official letter of 19 December 2026 added a selector ticket for one standard 5-star character and one standard 5-star Motive to the mailbox, so there is no issue progressing through the story without rerolling. You should only reroll if you want to use the limited character Cinderella from the start or if you have a specific permanent 5-star character in mind.",
+      "zh-Hant": "首抽是可選項。遊戲已贈送一名免費 5 星與一名保底 5 星，且依 2026-12-19 官方公開信，信箱另贈可自選一名常駐 5 星角色與一名常駐 5 星 Motif 的選擇券，不刷首抽也不影響劇情推進。僅在想從開局就使用限定角色仙蒂瑞拉，或有特定想要的常駐 5 星角色時才建議進行。"
      }
     },
     {
@@ -94,9 +94,9 @@
     {
      "type": "note",
      "text": {
-      "ko": "이 글의 확률과 천장 수치는 1.0 출시 방송과 커뮤니티 정리 자료에서 확인한 값입니다. 패치로 바뀔 수 있으니 인게임 공연 화면의 확률 표기를 함께 확인하세요.",
-      "en": "The probability and pity figures in this article are based on the 1.0 launch broadcast and community data. These may change with patches, so please check the probability display on the in-game Performance screen.",
-      "zh-Hant": "本文中的機率與保底數值參考自 1.0 上市直播與社群整理資料。數值可能隨更新變動，請以遊戲內表演介面的機率標示為準。"
+      "ko": "이 글의 확률과 천장 수치는 1.0 출시 방송, 실버 스튜디오 공식 서한(2026-12-19), 커뮤니티 정리 자료를 2026-12-30 다시 대조한 값입니다. 패치로 바뀔 수 있으니 인게임 공연 화면의 확률 표기를 함께 확인하세요.",
+      "en": "The probability and pity figures in this article were re-checked on 30 December 2026 against the 1.0 launch broadcast, Silver Studio's official letter (19 December 2026) and community data. These may change with patches, so please check the probability display on the in-game Performance screen.",
+      "zh-Hant": "本文中的機率與保底數值於 2026-12-30 再次對照 1.0 上市直播、Silver Studio 官方公開信（2026-12-19）與社群整理資料。數值可能隨更新變動，請以遊戲內表演介面的機率標示為準。"
      }
     }
    ]
@@ -194,9 +194,9 @@
         "zh-Hant": "新帳號可直接使用的抽取次數"
        },
        {
-        "ko": "한정 공연 10회, 초보자 공연 20회 수준",
-        "en": "Around 10 Limited Performance and 20 Beginner Performance pulls",
-        "zh-Hant": "限定表演約 10 次、新手表演約 20 次"
+        "ko": "한정 공연 21회, 상설 공연 43회 수준(神ゲー攻略 2026-12-30)",
+        "en": "Around 21 Limited Performance and 43 permanent Performance pulls (Kamigame, 30 Dec 2026)",
+        "zh-Hant": "限定表演約 21 次、常駐表演約 43 次（神ゲー攻略 2026-12-30）"
        }
       ]
      ]
@@ -321,9 +321,9 @@
         "zh-Hant": "5 星 0.8%"
        },
        {
-        "ko": "이월 없음. 누적 200회에 상설 5성 1명 선택",
-        "en": "No carry-over. At 200 pulls you choose one permanent 5-star.",
-        "zh-Hant": "不繼承。累計 200 次可自選一名常駐 5 星。"
+        "ko": "같은 상설 캐릭터 공연으로 이월(상설은 1종). 누적 200회에 상설 5성 1명 선택",
+        "en": "Carries to the next permanent character Performance (there is one). At 200 pulls you choose one permanent 5-star.",
+        "zh-Hant": "繼承至下一個常駐角色表演（常駐僅 1 種）。累計 200 次可自選一名常駐 5 星。"
        }
       ],
       [
@@ -768,9 +768,9 @@
      "type": "list",
      "items": [
       {
-       "ko": "다음 한정 캐릭터의 성능과 공연 일정",
-       "en": "The next limited character's kit and banner schedule",
-       "zh-Hant": "下一位限定角色的性能與表演時程"
+       "ko": "다음 한정 캐릭터(붉은 장미, 2027-01-04 예정)의 성능 평가",
+       "en": "The next limited character's (Red Rose, due 4 January 2027) kit",
+       "zh-Hant": "下一位限定角色（Red Rose，預計 2027-01-04）的性能評價"
       },
       {
        "ko": "천장 횟수가 버전마다 초기화되는지 여부",
@@ -871,32 +871,37 @@
   {
    "label": "공식 정식 출시 FAQ (2026-12-11)",
    "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=246",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
-   "label": "Prydwen — Silver Palace Reroll Guide (2026-12-14)",
+   "label": "Prydwen — Silver Palace Reroll Guide (2026-12-28)",
    "url": "https://www.prydwen.gg/silver-palace/guides/reroll-guide",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
-   "label": "神ゲー攻略 — リセマラ当たりランキング (2026-12-14 갱신)",
+   "label": "神ゲー攻略 — リセマラ当たりランキング (2026-12-30 갱신)",
    "url": "https://kamigame.jp/silverpalace/page/453277237081309764.html",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "SPGG — ガチャ・天井・リセマラ解説 (2026-12-12, 12-14 갱신)",
    "url": "https://silpal.gg/ja/guides/spgg/gacha-pity-reroll/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "IndiaTimes — Silver Palace reroll guide (2026-12-14)",
    "url": "https://www.indiatimes.com/game-guides/silver-palace-reroll-guide-best-5-star-characters-to-target-and-how-the-starter-banner-works/articleshow/136730930.html",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Game Rant — How to Reroll Beginner Banner in Silver Palace (2026-12-14)",
    "url": "https://gamerant.com/silver-palace-how-reroll-beginner-banner-pull/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
+  },
+  {
+   "label": "실버 팰리스 공식 — 실버 스튜디오 서한 (2026-12-19) — 확률·천장 상세",
+   "url": "https://silverpalace.elementagames.com/en-us/newsDetail?id=376",
+   "verified_at": "2026-12-30"
   }
  ]
 }

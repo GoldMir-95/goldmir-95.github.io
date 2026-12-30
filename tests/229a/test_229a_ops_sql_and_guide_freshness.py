@@ -320,10 +320,10 @@ class Test229AGuideFreshness:
 
     def test_freshness_distribution_tokens(self):
         text = read(DOC)
-        # 240-A: 240-A(장비 가이드·new-releases-2027 12-30 갱신) + 234-A + 237-A 로 분포가 10·11·3·4편,
+        # 241-A: 241-A(뽑기·리세마라·노바시티 지도 가이드 12-30 갱신)로 분포가 7·11·3·7편,
         # #407 루트 등재로 sitemap 156 URL 이 됐다.
         for token in (
-            "2026-12-15 10편", "2026-12-16 11편", "2026-12-24 3편", "2026-12-30 4편",
+            "2026-12-15 7편", "2026-12-16 11편", "2026-12-24 3편", "2026-12-30 7편",
             "156 URL", "28편", "lastmod = max(updated_at, sources[].verified_at)",
             "날짜만 올리지 않는다",
         ):
