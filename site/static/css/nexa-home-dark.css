@@ -1119,3 +1119,23 @@ body[data-page="hub"] .nh-tabs [role="tab"] small { display: none; }
   border-radius:999px;border:1px solid rgba(255,209,102,.9);background:rgba(5,8,14,.82);
   color:#FFD166;font-size:12px;font-weight:800;line-height:1.1;white-space:nowrap;
   pointer-events:none}
+
+/* 226-B 홈 1280 CLS 수리: 루틴 스트립 예약 정확화 + 헤더 코드 배지 폭 예약.
+   데스크톱 스트립 실제 점유 = 점프바 padding-bottom 4px + 스트립 44px +
+   상하 margin 16px = 64px인데 기존 예약은 60px이라 삽입 시 #games가 4px
+   밀렸다. 예약값을 실제 점유와 같게 맞춘다(모바일 52px 짝은 190-B 그대로).
+   헤더 리딤 배지는 hidden으로 시작해 hub.js가 늦게 채우며 .nh-nav 전체를
+   왼쪽으로 밀었다. 배지 슬롯 폭(미사용 N 기준)을 처음부터 예약한다. */
+@media (min-width: 641px) {
+  body[data-page="hub"] .nh-home:not(:has(>.nx138-routine)):not(.nx138-nostrip)>.nh-jump {
+    padding-bottom: 64px;
+  }
+}
+@media (min-width: 761px) {
+  body[data-page="hub"] .nh-nav { min-height: 36px; }
+  body[data-page="hub"] .nh-nav-badge { min-width: 78px; justify-content: center; }
+  body[data-page="hub"] .nh-nav-badge[hidden] {
+    display: inline-flex;
+    visibility: hidden;
+  }
+}
