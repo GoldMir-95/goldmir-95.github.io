@@ -43,7 +43,7 @@
   try { state.favs = JSON.parse(localStorage.getItem('nexa:lol-favs') || '[]'); } catch (e) {}
   try { state.recent = JSON.parse(localStorage.getItem('nexa:lol-recent') || '[]'); } catch (e) {}
   var embedded = null;
-  try { embedded = JSON.parse(document.getElementById('lol-data').textContent); } catch (e) { embedded = { champs: [], solo: [], version: '' }; }
+  try { embedded = window.__LOL_DATA__ || JSON.parse(document.getElementById('lol-data').textContent); } catch (e) { embedded = { champs: [], solo: [], version: '' }; }
   var detailById = {}, measuredById = {}, editById = {};
   (embedded.champs || []).forEach(function (c) { detailById[c.id] = c; });
   (embedded.solo || []).forEach(function (s) { measuredById[s.id] = s; });
