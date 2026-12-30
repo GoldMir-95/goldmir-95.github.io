@@ -11,7 +11,7 @@
 2) `data/meta-snapshots/lol-2026-12-26.json` LoL 증바람 기준선 스냅샷
    - `site/extra/lol/index.html#lol-data` 24챔프와 필드 단위로 일치(추측 수치 0).
    - `compute_meta_deltas.py` 가 읽는 스키마(game·as_of·patch·ddragon_version·champs[])와 일관.
-   - `as_of == dataChecked.date(2026-12-15)` 이라 현재 26.24 데이터에서는 건너뛰어
+   - `as_of == dataChecked.date(2026-12-26)` 이라 현재 26.24 데이터에서는 건너뛰어
      LoL 은 계속 baseline_required/new — 패치 27.1 처럼 date 가 바뀌면 직전 기준이 되어 ▲/▼ 계산.
 3) `scripts/build_overlay_bundle.py` 오버레이 번들 3종(`tft`·`lol`·`silver-palace`)
    - 커밋된 번들이 비압축·gzip 모두 < 50KB(51,200 bytes) 이고 빌더 재실행과 바이트 동일.
@@ -307,7 +307,7 @@ class TestLolBaselineSnapshot:
         assert snapshot["game"] == "lol"
         assert snapshot["kind"] == "baseline-snapshot"
         assert snapshot["source"] == "site/extra/lol/index.html#lol-data"
-        assert snapshot["as_of"] == checked["date"] == "2026-12-15"
+        assert snapshot["as_of"] == checked["date"] == "2026-12-26"
         assert snapshot["patch"] == checked["patch"] == "26.24"
         assert snapshot["ddragon_version"] == lol_hub["version"] == "16.24.1"
         assert snapshot["snapshot_date"] == "2026-12-26"

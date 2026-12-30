@@ -331,7 +331,7 @@ def _tft_item(cur: dict, prev: dict | None, cur_rank: int, prev_rank: int | None
     return item
 
 
-def _lol_item(cur: dict, prev: dict | None, cur_rank: int, prev_rank: int | None) -> dict:
+def _lol_item(cur: dict, prev: dict | None, cur_rank: int, prev_rank: int | None, as_of: str | None = None) -> dict:
     item = {
         "id": cur["id"],
         "name": cur["name"],
@@ -355,7 +355,7 @@ def _lol_item(cur: dict, prev: dict | None, cur_rank: int, prev_rank: int | None
             "baseline_required": True,
             "changed": False,
             "changed_fields": [],
-            "note": "이전 LoL 증바람 스냅샷이 저장소에 없습니다(26.24 데이터 기준일 2026-12-15, git 이력 전체 동일) — 추측 비교 대신 new/baseline_required 로 표기",
+            "note": "이전 LoL 증바람 스냅샷이 저장소에 없습니다(26.24 데이터 기준일 %s, git 이력 전체 동일) — 추측 비교 대신 new/baseline_required 로 표기" % (as_of or "미상"),
             "summary": "기준 스냅샷 없음 — 파생 순위 %d위(편집 티어 기준)" % cur_rank,
         })
         return item
@@ -438,6 +438,7 @@ def build_payload(now: datetime | None = None) -> dict:
             c, prev,
             lol_cur_rank[c["id"]],
             lol_prev_rank.get(c["id"]),
+            lol_cur.get("as_of"),
         ))
 
     # --- 패치 식별자 변경 (핫픽스/패치 탐지)

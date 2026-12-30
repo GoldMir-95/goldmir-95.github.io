@@ -158,10 +158,10 @@ class TestMetaDeltaEngine:
         assert b["show"] is True
         assert b["kind"] == "meta_shift"
         assert b["changed_count"] == 11
-        assert b["up"] == 3 and b["down"] == 6 and b["new"] == 0
+        assert b["up"] == 4 and b["down"] == 7 and b["new"] == 0
         assert "19.2b" in b["subline"] and "유지" in b["subline"]
         assert "baseline_required" in b["subline"]
-        assert b["as_of"] == "2026-12-26T15:08:02+09:00"
+        assert b["as_of"] == "2026-12-29T20:30:25+09:00"
         assert b["baseline_as_of"] == "2026-12-26T13:20:08+09:00"
         assert "TFT" in b["headline"]
 
@@ -197,10 +197,10 @@ class TestMetaDeltaEngine:
 
     def test_tft_trend_counts_and_specific_moves(self, deltas):
         items = {i["id"]: i for i in deltas["games"]["tft"]["items"]}
-        assert deltas["games"]["tft"]["trend_counts"] == {"up": 3, "down": 6, "new": 0, "same": 2}
-        assert {k for k, v in items.items() if v["trend"] == "up"} == {"qiyana", "draven", "viego"}
-        assert {k for k, v in items.items() if v["trend"] == "down"} == {"ashe", "jhin", "kayle", "morde", "ahri", "vayne"}
-        assert {k for k, v in items.items() if v["trend"] == "same"} == {"jax", "malzahar"}
+        assert deltas["games"]["tft"]["trend_counts"] == {"up": 4, "down": 7, "new": 0, "same": 0}
+        assert {k for k, v in items.items() if v["trend"] == "up"} == {"qiyana", "draven", "jax", "viego"}
+        assert {k for k, v in items.items() if v["trend"] == "down"} == {"ashe", "jhin", "kayle", "morde", "malzahar", "ahri", "vayne"}
+        assert {k for k, v in items.items() if v["trend"] == "same"} == set()
 
         draven = items["draven"]
         assert draven["tier"] == "S" and draven["tier_before"] == "A"
@@ -210,15 +210,15 @@ class TestMetaDeltaEngine:
 
         morde = items["morde"]
         assert morde["tier"] == "A" and morde["tier_before"] == "S"
-        assert morde["delta_place"] == 0.07 and morde["delta_rank"] == -2
+        assert morde["delta_place"] == 0.08 and morde["delta_rank"] == -3
         assert morde["trend"] == "down"
 
         ahri = items["ahri"]
-        assert ahri["delta_place"] == 0.36 and ahri["trend"] == "down"
+        assert ahri["delta_place"] == 0.25 and ahri["trend"] == "down"
 
-        # 순위는 평균 등수 오름차순 — 1위 ashe(4.17) · qiyana 는 4위→2위
-        assert items["ashe"]["rank"] == 1
-        assert items["qiyana"]["rank"] == 2
+        # 순위는 평균 등수 오름차순 — 1위 qiyana(4.15) · ashe(4.16)는 1위→2위
+        assert items["qiyana"]["rank"] == 1
+        assert items["ashe"]["rank"] == 2
         assert items["qiyana"]["rank_before"] == 4
 
     def test_tft_rank_order_rule(self, deltas):
@@ -267,7 +267,8 @@ class TestMetaDeltaEngine:
         ids = [c["id"] for c in changed]
         assert "draven" in ids and "morde" in ids
         swaps = [c for c in changed if c["tier_before"] != c["tier_after"]]
-        assert {(c["id"], c["tier_before"], c["tier_after"]) for c in swaps} == {("draven", "A", "S"), ("morde", "S", "A")}
+        assert {(c["id"], c["tier_before"], c["tier_after"]) for c in swaps} == {
+            ("jhin", "S", "A"), ("kayle", "S", "A"), ("morde", "S", "A"), ("draven", "A", "S")}
         for c in changed:
             assert c["summary"] and c["changed_fields"]
             assert c["trend"] in {"up", "down", "new", "same"}
@@ -280,8 +281,8 @@ class TestMetaDeltaEngine:
         assert bs["tft"]["snapshot_files"] == ["data/meta-snapshots/tft-2026-12-26T1320.json"]
         assert bs["lol"]["previous_available"] is False
         assert bs["lol"]["baseline_required"] is True
-        assert bs["lol"]["previous_source"] is None and bs["lol"]["snapshot_files"] == []
-        assert "26.24" in bs["lol"]["reason"]
+        assert bs["lol"]["previous_source"] is None and bs["lol"]["snapshot_files"] == ["data/meta-snapshots/lol-2026-12-26.json"]
+        assert "26.24" in bs["lol"]["reason"] and "2026-12-26" in bs["lol"]["reason"]
 
     def test_previous_snapshot_archive_is_honest(self):
         prev = read_json(TFT_PREV)
@@ -345,7 +346,7 @@ class TestLoLSynergyCounterMeta:
         assert synergy["game"] == "lol" and synergy["mode"] == "aram-mayhem"
         assert synergy["patch"] == lol["dataChecked"]["patch"] == "26.24"
         assert synergy["ddragon_version"] == lol["version"] == "16.24.1"
-        assert synergy["data_checked"] == lol["dataChecked"]["date"] == "2026-12-15"
+        assert synergy["data_checked"] == lol["dataChecked"]["date"] == "2026-12-26"
         assert synergy["editorial"] is True
         assert synergy["status"] == "normalized-draft"
         assert [s["id"] for s in synergy["slot_defs"]] == ["ap", "ad", "tank"]

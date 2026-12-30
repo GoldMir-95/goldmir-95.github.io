@@ -440,10 +440,10 @@ def test_silver_palace_pity_and_vitality_calculator_integrity():
     meta = json.loads((ROOT / "data" / "game-data" / "silver-palace" / "meta.json").read_text(encoding="utf-8"))
     assert facts["pity"] == {"limited": 100, "standard": 80, "motive": 80, "beginner": 50, "cost": 160}
     assert facts["vitality"] == {"cap": 240, "recovery_minutes": 6, "free_time_cap": 300}
-    assert meta["game_version"] == "1.0" and meta["checked_at"] == "2026-12-15"
+    assert meta["game_version"] == "1.0" and meta["checked_at"] == "2026-12-28"
 
     html = hub_html("silver-palace")
-    assert "실버 팰리스(Silver Palace) 1.0" in html
+    assert "실버 팰리스 1.0 공략 허브" in html
     # 천장 계산기 select 옵션 == facts.pity (100/80/80/50), 1회 160 결정
     sel = re.search(r'<select id="pity-banner"[^>]*>(.*?)</select>', html, re.S)
     assert sel
@@ -547,10 +547,12 @@ def test_arc_raiders_v2_data_and_schema_integrity():
     assert (len(weapons), len(units), len(maps)) == (26, 26, 7)
     assert len({w["n"] for w in weapons}) == 26 and len({a["n"] for a in units}) == 26 and len({m["n"] for m in maps}) == 7
     req_w = set(schema["$defs"]["weapon"]["required"])
+    props_w = set(schema["$defs"]["weapon"]["properties"])
     req_a = set(schema["$defs"]["arc_unit"]["required"])
+    props_a = set(schema["$defs"]["arc_unit"]["properties"])
     req_m = set(schema["$defs"]["map"]["required"])
     for w in weapons:
-        assert set(w) == req_w, w["n"]             # additionalProperties:false · 모든 필수 키만
+        assert req_w <= set(w) <= props_w, w["n"]   # required ⊆ 키 ⊆ schema 허용 속성(선택 ko 등) · 추 키 0
         assert isinstance(w["range"], (int, float)) or w["range"] is None, w["n"]
         for k in ("dmg", "rpm", "mag", "head"):
             assert isinstance(w[k], str) and re.match(r"\d", w[k]), (w["n"], k, w[k])
@@ -559,7 +561,7 @@ def test_arc_raiders_v2_data_and_schema_integrity():
         assert w["ammo"] in {"light", "medium", "heavy", "energy", "shotgun", "launcher"}
         assert w["pvp"] in {"S", "A", "B", "C", "✗"} and w["pve"] in {"S", "A", "B", "C"}
     for a in units:
-        assert set(a) == req_a, a["n"]
+        assert req_a <= set(a) <= props_a, a["n"]
         assert a["cat"] in {"gs", "fs", "gl", "fl", "gg"} and all(isinstance(a[k], str) and a[k] for k in ("k", "weak", "tip", "drop", "xp"))
     for m in maps:
         assert req_m <= set(m) <= req_m | {"file", "coordinates", "poi"}, m["n"]
@@ -575,7 +577,7 @@ def test_arc_raiders_v2_data_and_schema_integrity():
     # 저장소 검증기(--strict)로 허브 #arc-data 를 v2 스키마에 직접 대조
     run = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "patch_pipeline_check.py"),
-         "--as-of", "2026-12-26 17:30", "--json", "--strict"],
+         "--as-of", "2026-12-29 23:00", "--json", "--strict"],
         capture_output=True, text=True, cwd=str(ROOT),
     )
     assert run.returncode == 0, run.stderr[-500:]
@@ -588,9 +590,9 @@ def test_arc_raiders_v2_data_and_schema_integrity():
     assert {g["id"] for g in am["gaps"]} == {"GAP-ARC-1", "GAP-ARC-2", "GAP-ARC-3"}
     assert report["summary"]["errors"] == 0 and report["summary"]["warnings"] == 0
     arc_game = report["games"]["arc-raiders"]
-    assert arc_game["version"] == arc_game["hub_version"] == "2.11.0"
-    assert arc_game["checked_at"] == arc_game["hub_checked_at"] == "2026-12-22"
-    assert "2.11.0" in hub_html("arc-raiders") and "2026-12-22 기준" in hub_html("arc-raiders")
+    assert arc_game["version"] == arc_game["hub_version"] == "2.12.0"
+    assert arc_game["checked_at"] == arc_game["hub_checked_at"] == "2026-12-29"
+    assert "2.12.0 · 2026-12-29 기준" in hub_html("arc-raiders")
 
 
 # --------------------------------------------------------------------------- #

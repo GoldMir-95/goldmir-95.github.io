@@ -183,9 +183,12 @@ class SpecialCardCopy104A(unittest.TestCase):
         self.assertNotEqual(I18N["hub.lol.mod.solo"]["ko"], "탑 티어 TOP 10")
         self.assertEqual(I18N["hub.lol.mod.augments"]["ko"], "증강 도감 83종")
         self.assertIn("증바람 3택 비교기", I18N["hub.lol.mod.mayhem"]["ko"])
-        # 허브 본문 표기와 일치
+        # 허브 본문 표기와 일치(206-C 이후 증강 도감 수는 정적 small 대신 #lol-data 길이를 JS 가 주입)
         lol = (ROOT / "site" / "extra" / "lol" / "index.html").read_text(encoding="utf-8")
-        self.assertIn("증강 도감 <small id=\"tab-aug-count\">83종", lol)
+        self.assertIn('<button type="button" id="tab-augments" onclick="setTab(\'augments\')">증강 도감</button>', lol)
+        self.assertIn('증강 <b id="kpi-augs">83</b>종', lol)
+        m = re.search(r'<script id="lol-data"[^>]*>(.*?)</script>', lol, re.S)
+        self.assertEqual(len(json.loads(m.group(1))["augments"]), 83)
         self.assertIn("솔로 전 포지션 추천", lol)
 
     def test_maplestory_card_copy(self):
