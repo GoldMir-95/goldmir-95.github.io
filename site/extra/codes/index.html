@@ -870,6 +870,29 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   #co-next:empty{min-height:57px;box-sizing:border-box}
   #chips-active:empty{min-height:44px}
   @media (max-width:640px){#co-next:empty{min-height:89px}}
+
+  /* ===== 228-B codes 퀵 필터·복사 피드백 통일 =====
+     기존 게임 칩(★ 즐겨찾기·전체·5게임)·미사용만·보기 방식 세그먼트·토스트를 그대로 쓰고,
+     델타만 얹는다: ① 769px 이상에서도 퀵 필터/세그먼트/검색/복사/토스트 액션 44px
+     (모바일은 기존 규칙으로 이미 44px) ② 포커스 링 ③ 토스트 하단 세이프에어리어
+     ④ 44px로 커진 툴바만큼 CLS 부트 예약값 상향(모바일은 검색 행이 이미 44px라 불변). */
+  body .co-chip{min-height:44px;align-items:center}
+  body .co-sort button{min-height:44px}
+  body .co-search input{min-height:44px;height:44px}
+  body .co .code-btn{min-height:44px}
+  @media (max-width:640px){body .co .code-btn{min-height:48px}}
+  body .toast-act{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  body .co-return-btn{min-height:44px}
+  body .co .co-foot .used-toggle{min-height:44px}
+  body .co .co-foot .co-expired-btn,body .co .co-restore-btn{min-height:44px;display:inline-flex;align-items:center}
+  body .co-chip:focus-visible,body .co .code-btn:focus-visible,body .toast-act:focus-visible,body .co-return-btn:focus-visible{outline:2px solid var(--nx-prism-ring,#38BDF8);outline-offset:2px}
+  body .co-chips{scroll-padding-inline:8px}
+  body .toast{bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+  .co-sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+  @media (prefers-reduced-motion:reduce){body .toast{transition:none}}
+  html.nx-codes-boot #panel-active .co-toolbar{min-height:132px}
+  @media (max-width:899px){html.nx-codes-boot #panel-active .co-toolbar{min-height:139px}}
+  @media (max-width:640px){html.nx-codes-boot #panel-active .co-toolbar{min-height:115px}}
 </style>
 <noscript><style>html.nx-codes-boot #co-next{min-height:0!important}html.nx-codes-boot #panel-active .co-toolbar{min-height:0!important}html.nx-codes-boot #panel-active .nx-cb{min-height:0!important}</style></noscript>
 </head>
@@ -973,6 +996,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
             <button type="button" data-sort="expiry" aria-pressed="false" title="상태와 무관하게 마감 시각이 가까운 코드부터 보여 줍니다(사용 완료는 아래)">마감 임박순</button>
             <button type="button" data-sort="game" aria-pressed="false" title="게임별로 묶어 게임마다 마감 임박 순으로 보여 줍니다">게임별</button>
           </div>
+          <p class="co-sr-only" id="co-filter-status" role="status" aria-live="polite" aria-atomic="true"></p>
         </div>
         <div class="nx-cb">
           <ul class="co-list" id="co-list"></ul>
@@ -1179,7 +1203,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   <button type="button" class="co-return-btn" id="co-return-close">닫기</button>
 </div>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <!-- 083: 여러 게임 리딤 코드를 내려 보다 한 손으로 최상단(게임 필터·다음 미사용)으로 -->
 <button type="button" class="nx-back-top codes-top" id="co-top" data-codes-top aria-label="맨 위로" title="맨 위로" hidden>
@@ -1238,24 +1262,24 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     autoLabel: "Redeem ↗", manualLabel: "In-game",
     autoTitle: "Opens the official redeem page with the code pre-filled — just press Redeem.",
     manualTitle: "Copies the code and opens the official site — just paste it in game.",
-    autoToast: "Opened with the code filled in — just press Redeem",
-    manualToast: "Code copied — just paste it in game",
+    autoToast: "✓ Opened with the code filled in — just press Redeem",
+    manualToast: "✓ Code copied — just paste it in game",
     usedBtn: "Mark used", undoBtn: "Undo",
     markedToast: "Marked as used", undoneToast: "Reverted to unused"
   } : (UI_LANG.indexOf("zh") === 0 ? {
     autoLabel: "立即兌換 ↗", manualLabel: "遊戲內輸入",
     autoTitle: "開啟已自動填入兌換碼的官方兌換頁 — 只要按確定兌換。",
     manualTitle: "複製兌換碼並開啟官方網站 — 在遊戲內貼上即可。",
-    autoToast: "已自動填入兌換碼 — 只要按確定兌換",
-    manualToast: "已複製兌換碼 — 到遊戲內貼上即可",
+    autoToast: "✓ 已自動填入兌換碼 — 只要按確定兌換",
+    manualToast: "✓ 已複製兌換碼 — 到遊戲內貼上即可",
     usedBtn: "標記已使用", undoBtn: "復原",
     markedToast: "已標記為已使用", undoneToast: "已復原為未使用"
   } : {
     autoLabel: "바로 교환 ↗", manualLabel: "게임 내 입력",
     autoTitle: "공식 교환 페이지에 코드가 자동 입력되어 열려요 · 리딤 확인만 누르세요",
     manualTitle: "코드를 복사하고 공식 사이트를 열어요 · 게임 안에서 붙여넣기만 하세요",
-    autoToast: "코드를 채워 열었어요 · 리딤 확인만 누르세요",
-    manualToast: "코드 복사됨 · 게임에서 붙여넣기만 하세요",
+    autoToast: "✓ 코드를 채워 열었어요 · 리딤 확인만 누르세요",
+    manualToast: "✓ 코드 복사됨 · 게임에서 붙여넣기만 하세요",
     usedBtn: "사용 완료", undoBtn: "되돌리기",
     markedToast: "사용 완료로 표시했어요", undoneToast: "미사용으로 되돌렸어요"
   });
@@ -1756,7 +1780,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
           '<span class="co-badge" data-s="' + c.s + '" data-state="' + esc(st) + '" title="' + esc(stateTitle(st)) + '">' + esc(stateLabel(st)) + '</span>' +
           (expired ? '' : '<span class="dday" data-u="' + urgency + '">' + esc(ddText) + '</span>') +
         '</div>' +
-        '<button type="button" class="code-btn" data-copy="' + esc(c.code) + '" aria-label="' + esc(c.code) + (expired ? ' 복사 (만료된 코드)' : ' 복사') + '">' +
+        '<button type="button" class="code-btn" data-copy="' + esc(c.code) + '" aria-label="' + esc(GAMES[c.g].label + " " + c.code) + (expired ? ' 복사 (만료된 코드)' : ' 복사') + '">' +
           '<span class="mono">' + esc(c.code) + '</span><span class="cp">복사</span>' +
         '</button>' +
         '<p class="co-data">' + esc(c.reward) + '</p>' +
@@ -1816,21 +1840,31 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     /* 079: ‘미사용’ 보조 뱃지 = 활성(만료 제외) 코드 중 아직 사용 완료로 체크하지 않은 수.
        메인 숫자(<small>)는 기존처럼 활성 수라 기존 테스트·표기를 유지합니다. */
     var alive = countExpired ? [] : list.filter(function (c) { return codeState(c) !== "expired"; });
+    function unusedFor(g) {
+      return alive.filter(function (c) { return (g === "all" || c.g === g) && !isUsedId(c); }).length;
+    }
+    /* 228-B: 칩 숫자를 스크린리더에도 뜻으로 — "원신 활성 코드 7개, 미사용 3개" */
+    function chipLabel(g, n) {
+      var name = g === "all" ? "전체 게임" : GAMES[g].label;
+      if (countExpired) return name + " 만료 코드 " + n + "개";
+      return name + " 활성 코드 " + n + "개, 미사용 " + unusedFor(g) + "개";
+    }
     function unusedBadge(g) {
       if (countExpired) return "";
-      var rows = alive.filter(function (c) { return g === "all" || c.g === g; });
-      var unused = rows.filter(function (c) { return !isUsedId(c); }).length;
+      var unused = unusedFor(g);
       /* 141-B: 전부 미사용이어도 배지를 보인다(미사용 0일 때만 숨김) */
       return '<span class="co-chip-unused" data-unused="' + unused + '"' + (unused > 0 ? '' : ' hidden') +
         ' title="활성 코드 중 아직 사용 완료로 체크하지 않은 코드 ' + unused + '개">미사용 ' + unused + '</span>';
     }
     var favN = favGameCount();
     var out = '<button type="button" class="co-chip co-chip--fav" data-fav-filter="1" aria-pressed="' + (state.favsOnly ? "true" : "false") +
-      '" title="MY NEXA에서 ★한 게임만 봅니다">★ 내 즐겨찾기 <small>' + favN + '</small></button>';
-    out += '<button type="button" class="co-chip" data-game="all" aria-pressed="' + (state.game === "all") + '">전체 <small>' + kept.length + '</small>' + unusedBadge("all") + '</button>';
+      '" aria-label="내 즐겨찾기 게임만 보기" title="MY NEXA에서 ★한 게임만 봅니다">★ 내 즐겨찾기 <small>' + favN + '</small></button>';
+    out += '<button type="button" class="co-chip" data-game="all" aria-pressed="' + (state.game === "all") +
+      '" aria-label="' + esc(chipLabel("all", kept.length)) + '">전체 <small>' + kept.length + '</small>' + unusedBadge("all") + '</button>';
     ORDER.forEach(function (g) {
       var n = kept.filter(function (c) { return c.g === g; }).length;
-      out += '<button type="button" class="co-chip" data-game="' + g + '" aria-pressed="' + (state.game === g) + '">' +
+      out += '<button type="button" class="co-chip" data-game="' + g + '" aria-pressed="' + (state.game === g) +
+        '" aria-label="' + esc(chipLabel(g, n)) + '">' +
         esc(GAMES[g].label) + ' <small>' + n + '</small>' + unusedBadge(g) + '</button>';
     });
     return out;
@@ -1850,6 +1884,10 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       var unused = rows.filter(function (c) { return !isUsedId(c); }).length;
       var small = btn.querySelector ? btn.querySelector("small") : null;
       if (small && small.textContent !== String(kept.length)) small.textContent = String(kept.length);
+      if (btn.setAttribute) {
+        btn.setAttribute("aria-label", (g === "all" ? "전체 게임" : GAMES[g].label) +
+          " 활성 코드 " + kept.length + "개, 미사용 " + unused + "개");
+      }
       var badge = btn.querySelector ? btn.querySelector(".co-chip-unused") : null;
       if (badge) {
         badge.setAttribute("data-unused", String(unused));
@@ -2091,6 +2129,51 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     });
   }
 
+  /* 228-B: 퀵 필터 1탭 피드백 — 칩을 다시 그려도 포커스가 body로 떨어지지 않게
+     같은 칩으로 되돌리고, 가로 스크롤 칩 행에서 선택 칩이 보이게 맞추며,
+     결과 개수를 aria-live로 알립니다(토스트는 복사 전용으로 비워 둠). */
+  function scrollChipIntoView(box, btn) {
+    if (!box || !btn || typeof btn.offsetLeft !== "number" || !box.clientWidth) return;
+    var left = btn.offsetLeft, right = left + (btn.offsetWidth || 0);
+    if (left < box.scrollLeft) box.scrollLeft = Math.max(0, left - 8);
+    else if (right > box.scrollLeft + box.clientWidth) box.scrollLeft = right - box.clientWidth + 8;
+  }
+  function restoreChipFocus(boxId, selector) {
+    var box = document.getElementById(boxId);
+    if (!box || !box.querySelector) return;
+    var btn = box.querySelector(selector);
+    if (!btn) return;
+    scrollChipIntoView(box, btn);
+    if (btn.focus) {
+      try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); }
+    }
+  }
+  function scrollPressedChip(boxId) {
+    var box = document.getElementById(boxId);
+    if (!box || !box.querySelector) return;
+    var btn = (state.game !== "all" && box.querySelector('[data-game="' + state.game + '"]')) ||
+      (state.favsOnly && box.querySelector('[data-fav-filter="1"]')) || null;
+    if (btn) scrollChipIntoView(box, btn);
+  }
+  function announceFilter(boxId, prefix) {
+    var el = document.getElementById("co-filter-status");
+    if (!el) return;
+    var t = new Date();
+    var name = state.game === "all" ? "전체 게임" : (GAMES[state.game] ? GAMES[state.game].label : "전체 게임");
+    var msg;
+    if (boxId === "chips-expired") {
+      var dead = liveLists(t).expired.filter(matchesQuery).filter(matchesGame).length;
+      msg = name + " 만료 코드 " + dead + "개";
+    } else {
+      msg = (state.favsOnly ? "내 즐겨찾기 · " : "") + name + " 활성 코드 " + activeCardCount(t) + "개" +
+        (state.unusedOnly ? " · 미사용만" : "");
+    }
+    msg = (prefix || "") + msg;
+    /* 같은 문구를 다시 골라도 스크린리더가 다시 읽도록 비웠다가 넣습니다. */
+    el.textContent = "";
+    window.setTimeout(function () { el.textContent = msg; }, 40);
+  }
+
   /* ---------------------------------------------------------- 필터 바인딩 */
   function bindChips(boxId) {
     var box = document.getElementById(boxId);
@@ -2120,6 +2203,8 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
         syncCodeUrl();
         /* 범위를 바꾸면 목록·KPI·요약·마감 임박을 모두 같은 범위로 다시 그립니다. */
         renderAllScoped();
+        restoreChipFocus(boxId, fav ? '[data-fav-filter="1"]' : '[data-game="' + g + '"]');
+        announceFilter(boxId);
       });
     });
   }
@@ -2140,10 +2225,20 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   function toast(msg) {
     if (toastActTimer) { window.clearTimeout(toastActTimer); toastActTimer = null; }
     toastEl.classList.remove("has-act");
-    toastEl.textContent = msg;
-    toastEl.classList.add("is-on");
+    /* 228-B: 같은 코드를 연달아 복사해도 aria-live가 다시 읽도록 비웠다가 넣고,
+       사라진 토스트 텍스트는 비워 스크린리더·찾기 결과에 남지 않게 합니다. */
+    var show = function () { toastEl.textContent = msg; toastEl.classList.add("is-on"); };
+    if (toastEl.textContent === msg && toastEl.classList.contains("is-on")) {
+      toastEl.textContent = "";
+      window.setTimeout(show, 40);
+    } else show();
     if (toastTimer) window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () { toastEl.classList.remove("is-on"); }, 1900);
+    toastTimer = window.setTimeout(function () {
+      toastEl.classList.remove("is-on");
+      window.setTimeout(function () {
+        if (!toastEl.classList.contains("is-on")) toastEl.textContent = "";
+      }, 220);
+    }, 1900);
   }
   /* 077: 공식 교환 클릭 뒤 하단에 뜨는 1클릭 ‘사용 완료 / 되돌리기’ 토스트 */
   function toastAction(html, ms) {
@@ -2224,7 +2319,9 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     });
   }
 
-  function copyFallback(text) {
+  /* 228-B: 복사 피드백 통일 — 클립보드에 실제로 들어간 뒤에만 버튼 ‘✓ 복사됨’과
+     ‘✓ {코드} 복사했습니다’ 토스트를 함께 띄웁니다. 막히면 플래시를 되돌리고 실패만 알립니다. */
+  function copyFallback(text, btn) {
     var ta = document.createElement("textarea");
     ta.value = text;
     ta.setAttribute("readonly", "");
@@ -2235,17 +2332,20 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     var ok = false;
     try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
     document.body.removeChild(ta);
-    toast(ok ? text + " 복사했습니다" : "복사가 막혔습니다. 코드를 길게 눌러 선택하세요.");
+    if (ok) { toast("✓ " + text + " 복사했습니다"); flashCopied(btn); }
+    else { clearCopied(btn); toast("복사가 막혔습니다. 코드를 길게 눌러 선택하세요."); }
+    return ok;
   }
 
-  function copyText(text) {
+  function copyText(text, btn) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
-        toast(text + " 복사했습니다");
-      }, function () { copyFallback(text); });
+        toast("✓ " + text + " 복사했습니다");
+        flashCopied(btn);
+      }, function () { copyFallback(text, btn); });
       return;
     }
-    copyFallback(text);
+    copyFallback(text, btn);
   }
 
   /* 077: 링크를 여는 클릭 순간 클립보드에도 조용히 복사합니다. 실패해도 링크 이동은 막지 않습니다. */
@@ -2349,6 +2449,14 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 
   /* 079: 복사 버튼/카드 클릭에 깔끔한 시각 피드백 — ‘✓ 복사됨’ 표시 후 1.5초 뒤 ‘복사’로 복귀. */
   var copyFlashMap = (typeof WeakMap !== "undefined") ? new WeakMap() : null;
+  function clearCopied(btn) {
+    if (!btn || !btn.querySelector) return;
+    var prev = copyFlashMap ? copyFlashMap.get(btn) : null;
+    if (prev) { window.clearTimeout(prev); copyFlashMap.delete(btn); }
+    if (btn.classList) btn.classList.remove("is-copied");
+    var cp = btn.querySelector(".cp");
+    if (cp) cp.textContent = "복사";
+  }
   function flashCopied(btn) {
     if (!btn || !btn.querySelector) return;
     var cp = btn.querySelector(".cp");
@@ -2386,8 +2494,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       if (card) btn = card.querySelector(".code-btn[data-copy]");
     }
     if (btn) {
-      copyText(btn.getAttribute("data-copy"));
-      flashCopied(btn);
+      copyText(btn.getAttribute("data-copy"), btn);
       /* 194-B: 복사하면 사용 기록(nexa:codes:used)에 영속 저장 — 홈 미복사 카운트와 같은 기준 */
       var cardEl = btn.closest ? btn.closest(".co[data-id]") : null;
       var copyId = cardEl ? cardEl.getAttribute("data-id") : null;
@@ -2700,6 +2807,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
         writeLS(LS_UNUSED_ONLY, state.unusedOnly ? "1" : "0");
         unusedToggle.setAttribute("aria-pressed", state.unusedOnly ? "true" : "false");
         renderActive(new Date());
+        announceFilter("chips-active");
       });
     }
   }
@@ -2713,7 +2821,11 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       while (node && node !== sortBox && !(node.getAttribute && node.getAttribute("data-sort"))) node = node.parentNode;
       if (!node || node === sortBox || !node.getAttribute) return;
       var mode = node.getAttribute("data-sort");
-      if (mode && mode !== state.sort) setSortMode(mode);
+      if (mode && mode !== state.sort) {
+        setSortMode(mode);
+        announceFilter("chips-active",
+          (mode === "expiry" ? "마감 임박순 · " : mode === "game" ? "게임별 · " : "추천순 · "));
+      }
     });
   }
 
@@ -2749,6 +2861,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   renderMeter(startNow);
   /* 140-D B-3: 첫 렌더 완료 — 초기 높이 예약(nx-codes-boot)을 풀어 필터·검색 0건일 때 빈 공간이 남지 않게 한다. */
   document.documentElement.classList.remove("nx-codes-boot");
+  scrollPressedChip("chips-active"); /* 228-B: 저장된 게임 칩이 가로 스크롤 밖에 숨지 않게 */
   scheduleExpiryTimer(startNow);
   if (state.pendingRedeem && !state.used[state.pendingRedeem.id]) showReturnBanner();
 
