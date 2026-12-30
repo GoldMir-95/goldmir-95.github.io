@@ -254,6 +254,8 @@
   body:has(div[data-component="AnalyticsOptOutToggle"]) .cmp-bar { display: none; }
   @media (max-width: 720px) {
     body:has(button[data-component="AnalyticsOptOutToggle"]) .cmp-bar { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+    /* 225-A: GA 설정 필만큼 바를 올리면 '맨 위로' 버튼과 겹침 — 필이 있을 때는 버튼도 함께 올림 */
+    html[data-nxs-game="arc-raiders"] body.cmp-bar-on:has(button[data-component="AnalyticsOptOutToggle"]) .nx-back-top { bottom: calc(142px + env(safe-area-inset-bottom, 0px)); }
   }
   #cmp-tray:focus { outline: none; }
   #cmp-tray:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
