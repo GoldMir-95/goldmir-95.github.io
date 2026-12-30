@@ -7535,10 +7535,79 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             if PRERENDER_PLACEHOLDER in text:
                 die(f"site/extra/{rel}: 치환되지 않은 {PRERENDER_PLACEHOLDER} 가 남아 있습니다.")
             self.write(rel, text)
+            if rel == "lol/index.html":
+                # 225-A: 빌드 산출물(dist/lol/index.html)만 580KB → ~69KB 로 경량화 —
+                #   인라인 <style> 2블록 · #lol-data JSON · 메인 <script> 를 /assets/ 정적 파일로 분리.
+                #   원본 site/extra/lol/index.html 은 SSOT 로 그대로 두어 #lol-data 를 읽는 소비처를 깨지 않는다.
+                self.externalize_lol_hub()
             count += 1
         if prerender_skipped:
             print(f"[build] 안내: 사전 렌더링 자리표시자 없음(건너뜀): {', '.join(prerender_skipped)}")
         return count
+
+    def externalize_lol_hub(self) -> None:
+        """225-A: dist/lol/index.html 의 인라인 자산을 /assets/ 외부 파일로 분리합니다.
+
+        · <style> 블록(2개) → /assets/css/lol-hub.css?v=<BUILD_ID> (<link> 1개, 순서 유지)
+        · <script id="lol-data" type="application/json"> → /assets/js/lol-data.js (window.__LOL_DATA__=…)
+        · #lol-data 바로 뒤 메인 <script> → /assets/js/lol-hub.js (동기 클래식 스크립트, 실행 순서 유지)
+        원본 HTML 은 손대지 않고 빌드 산출물에서만 분리하므로, source 의 #lol-data 를 정규식으로 읽는
+        감사·테스트 소비처(four_games_integrity_audit · compute_meta_deltas · 123a/149a/154a 등)는 그대로 동작합니다.
+        """
+        path = DIST / "lol" / "index.html"
+        if not path.is_file():
+            return
+        html = path.read_text(encoding="utf-8")
+        base, v = self.base_path, self.build_id
+
+        # 1) <style> 블록 → 외부 CSS. 사이트 공통 스타일시트(nexa-chrome.css 등)가 중간에 끼어 있어
+        #    캐스케이드 순서를 지키려고 첫 블록(lol-hub.css)과 나머지(lol-hub-2.css)를 원래 위치에 각각 링크한다.
+        styles: list[str] = []
+
+        def _take_style(m: re.Match) -> str:
+            styles.append(m.group(1))
+            if len(styles) == 1:
+                return f'<link rel="stylesheet" href="{base}/assets/css/lol-hub.css?v={v}">'
+            if len(styles) == 2:
+                return f'<link rel="stylesheet" href="{base}/assets/css/lol-hub-2.css?v={v}">'
+            return ""
+
+        html, n_styles = re.subn(r"<style>(.*?)</style>", _take_style, html, flags=re.S)
+        if not n_styles:
+            die("site/extra/lol/index.html: 인라인 <style> 블록이 없습니다 — 분리 대상 확인 필요")
+        self.write("assets/css/lol-hub.css", styles[0].strip() + "\n")
+        if n_styles > 1:
+            self.write("assets/css/lol-hub-2.css", "\n".join(x.strip() for x in styles[1:]) + "\n")
+
+        # 2) #lol-data JSON → 외부 JS (window.__LOL_DATA__)
+        m = re.search(r'<script id="lol-data" type="application/json">(.*?)</script>', html, re.S)
+        if not m:
+            die("site/extra/lol/index.html: #lol-data 블록이 없습니다 — 분리 대상 확인 필요")
+        json_text = m.group(1).strip()
+        if not (json_text.startswith("{") and json_text.endswith("}")):
+            die("site/extra/lol/index.html: #lol-data 가 JSON 객체가 아닙니다")
+        self.write("assets/js/lol-data.js", "window.__LOL_DATA__=" + json_text + ";\n")
+        data_tag = f'<script src="{base}/assets/js/lol-data.js?v={v}"></script>'
+        html = html[:m.start()] + data_tag + html[m.end():]
+
+        # 3) #lol-data 바로 뒤 메인 스크립트 → 외부 JS (동기 실행 순서 유지)
+        idx = html.find(data_tag)
+        tail = html[idx + len(data_tag):]
+        m2 = re.match(r"\s*<script>(.*?)</script>", tail, re.S)
+        if not m2:
+            die("site/extra/lol/index.html: #lol-data 뒤 메인 <script> 를 찾지 못했습니다")
+        body = m2.group(1)
+        data_expr = "JSON.parse(document.getElementById('lol-data').textContent)"
+        if data_expr not in body:
+            die("site/extra/lol/index.html: 메인 스크립트에서 #lol-data 파싱 구문을 찾지 못했습니다")
+        body = body.replace(data_expr, "(window.__LOL_DATA__||" + data_expr + ")")
+        self.write("assets/js/lol-hub.js", body.strip() + "\n")
+        hub_tag = f'<script src="{base}/assets/js/lol-hub.js?v={v}"></script>'
+        html = html[:idx + len(data_tag)] + tail[:m2.start()] + hub_tag + tail[m2.end():]
+
+        path.write_text(html, encoding="utf-8")
+        print(f"[build] 안내: /lol/ 인라인 분리 — CSS {len(styles)}블록 · #lol-data {len(json_text):,}자 · 메인 JS {len(body):,}자 "
+              f"→ dist/assets/ (HTML {len(html.encode('utf-8')):,}B)")
 
     def build_search_index(self) -> None:
         path = self.search_index_url()

@@ -239,7 +239,7 @@
     try {
       if (game === "lol") {
         var dataEl = document.getElementById("lol-data");
-        var D = dataEl ? JSON.parse(dataEl.textContent) : null;
+        var D = window.__LOL_DATA__ || (dataEl ? JSON.parse(dataEl.textContent) : null);
         var cmp = document.querySelector(".cmp-card");
         if (D && cmp && !cmp.querySelector(".nx138-favpin")) {
           var favs = lsGet("nexa:lol:roster-fav:v1", []);
@@ -846,7 +846,7 @@
     try {
       if (game === "lol") {
         var dataEl = document.getElementById("lol-data");
-        var D = dataEl ? JSON.parse(dataEl.textContent) : null;
+        var D = window.__LOL_DATA__ || (dataEl ? JSON.parse(dataEl.textContent) : null);
         var flow = document.getElementById("d068-flow");
         if (D && flow && !document.querySelector(".nx140-matchup")) {
           var byId = {}; (D.champs || []).forEach(function (c) { byId[c.id] = c; });
@@ -1161,8 +1161,9 @@
       var version = "", bannerVer = "";
       if (game === "lol") {
         var ld = document.getElementById("lol-data");
-        if (ld) {
-          version = JSON.parse(ld.textContent).version || "";
+        var ldData = window.__LOL_DATA__ || (ld ? JSON.parse(ld.textContent) : null);
+        if (ldData) {
+          version = ldData.version || "";
           bannerVer = version ? ("26.24 (DDragon " + version + ")") : "";
         }
       } else if (game === "tft") {
