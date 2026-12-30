@@ -16,7 +16,8 @@
      SILVERPALACESPB verify · SILVERPALACE1214 12-22 00:59 만료) — 과장·"공식 쿠폰" 표현 0.
   6. 연말 쿠폰 체크리스트: PJ2KEBRAYSRM(2026-12-30 00:00 KST) · 10M1NTRNR(2027-01-01 00:00 KST) ·
      196-A diff 경로·해시·전환 후 39/38·롤백·후속 만료 2건.
-  7. 0건 검색어 모니터링 한계: `/api/events/*` 프런트엔드 호출 0건 실측 · 라우트·파이프라인 문서화.
+  7. 0건 검색어 모니터링 한계: `/api/events/*` 프런트엔드 배선은 205-B 공통 크롬(chrome.js)의
+     pageview·search 2종뿐 — 그 밖의 프런트 파일 0건 · 라우트·파이프라인 문서화.
   8. PII 0 · 금지 과장 표현 0.
 """
 from __future__ import annotations
@@ -540,7 +541,11 @@ def test_zero_result_monitoring_limitation_matches_repo():
     for rel in ("scripts/run_zero_result_curation_pipeline.py", "scripts/curate_zero_results_v2.py",
                 "scripts/audit_zero_query_coverage.py", "docs/194a-day1-7-traffic-playbook.md"):
         assert (ROOT / rel).exists(), rel
-    # 라이브 프런트엔드(site/** · dist/**)에 /api/events 호출 0건 — 이 한계가 실제로 유지되는지 고정
+    # 205-B 배선 이후 현행 상태: 라이브 프런트엔드에서 /api/events 를 쓰는 파일은 공통 크롬
+    # chrome.js(원본 site/static/js · 빌드 사본 dist/assets/js) 하나뿐이다. 이 문서 §8 의
+    # "자동 호출 배선 0건"은 2026-12-29 작성 시점의 기록이고, 이후 205-B 가 진입 pageview 와
+    # 검색 제출 search 2종만 같은 API 로 보내도록 배선했다(입력 중·기타 이벤트는 이 API 로 안 감).
+    allowed_event_files = {"site/static/js/chrome.js", "dist/assets/js/chrome.js"}
     hits = []
     for base in ("site", "dist"):
         b = ROOT / base
@@ -553,15 +558,33 @@ def test_zero_result_monitoring_limitation_matches_repo():
                         hits.append(str(p.relative_to(ROOT)))
                 except OSError:
                     pass
-    assert hits == [], f"frontend /api/events wiring appeared — update doc §8: {hits[:5]}"
-    # nextjs-app/src 에서도 이벤트 라우트 디렉터리 밖 호출 0건
+    unexpected = sorted(set(hits) - allowed_event_files)
+    assert unexpected == [], f"unexpected frontend /api/events wiring appeared: {unexpected[:5]}"
+    assert "site/static/js/chrome.js" in hits, "chrome.js 205-B 이벤트 배선이 사라졌다 — tests/203a §8 정합 필요"
+    # chrome.js 가 이 API 로 보내는 이벤트는 pageview(진입 1회)와 search(제출 시에만 1회) 두 종류뿐
+    chrome = (ROOT / "site/static/js/chrome.js").read_text(encoding="utf-8")
+    assert re.findall(r'postEvent\("([a-z_]+)"', chrome) == ["pageview", "search"]
+    assert chrome.count('postEvent("search"') == 1
+    assert 'return base + "/api/events/" + kind;' in chrome
+    # 전송 전 가드: opt-out·DNT/GPC(eventsAllowed) 를 통과해야만 보내고, 실패는 조용히 무시한다
+    assert "function eventsAllowed()" in chrome
+    assert 'if (!eventsAllowed() || typeof fetch !== "function") return false;' in chrome
+    assert "nexa:analytics:optout" in chrome and "globalPrivacyControl" in chrome and "doNotTrack" in chrome
+    assert "function containsPII(text)" in chrome
+    # nextjs-app/src 에서도 이벤트 라우트 디렉터리 밖 호출은 205-B 프런트 배선 컴포넌트 하나뿐이다
+    # (analytics-events.ts — pageview·search 2종만 호출, 입력 중 전송 없음 · 동의/opt-out 가드).
+    allowed_next_event_files = {"nextjs-app/src/components/analytics-events.ts"}
     nj_hits = []
     events_dir = ROOT / "nextjs-app" / "src" / "app" / "api" / "events"
     for p in (ROOT / "nextjs-app" / "src").rglob("*"):
         if p.is_file() and p.suffix in {".ts", ".tsx", ".js", ".jsx"} and events_dir not in p.parents:
             if "/api/events" in p.read_text(encoding="utf-8", errors="ignore"):
                 nj_hits.append(str(p.relative_to(ROOT)))
-    assert nj_hits == [], f"nextjs-app frontend /api/events wiring appeared — update doc §8: {nj_hits[:5]}"
+    nj_unexpected = sorted(set(nj_hits) - allowed_next_event_files)
+    assert nj_unexpected == [], f"unexpected nextjs-app /api/events wiring appeared: {nj_unexpected[:5]}"
+    events_ts = (ROOT / "nextjs-app" / "src" / "components" / "analytics-events.ts").read_text(encoding="utf-8")
+    nj_endpoints = re.findall(r'postEvent\("(/api/events/[a-z]+)"', events_ts)
+    assert nj_endpoints == ["/api/events/pageview", "/api/events/search"], nj_endpoints
 
 
 # ---------------------------------------------------------------- PII · 금지 표현 전체

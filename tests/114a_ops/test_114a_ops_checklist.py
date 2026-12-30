@@ -352,7 +352,9 @@ def test_sitemap_valid_unique_and_domain():
     assert root.tag == "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset"
     entries = root.findall("s:url", SM_NS)
     locs = [e.find("s:loc", SM_NS).text for e in entries]
-    assert len(locs) == 155
+    # 235-A: 220-A 루트 `/` 색인 기준선이 sitemap 에 들어가 155 → 156 URL.
+    assert len(locs) == 156
+    assert f"{ORIGIN}/" in locs
     assert len(set(locs)) == len(locs), "sitemap 중복 URL"
     assert all(u.startswith(ORIGIN + "/") for u in locs)
     assert all("?" not in u and "#" not in u for u in locs)
@@ -363,7 +365,7 @@ def test_sitemap_valid_unique_and_domain():
     # 대상 파일 존재 + canonical 일치 + noindex 아님
     for e, loc in zip(entries, locs):
         rel = loc[len(ORIGIN) + 1 :]
-        target = DIST / rel / "index.html" if rel.endswith("/") else DIST / rel
+        target = (DIST / "index.html") if rel == "" else (DIST / rel / "index.html" if rel.endswith("/") else DIST / rel)
         assert target.exists(), loc
         html = target.read_text(encoding="utf-8")
         canon = re.search(r'<link[^>]+rel="canonical"[^>]+href="([^"]+)"', html)
