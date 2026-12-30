@@ -546,7 +546,8 @@ def test_ananta_games_data_urls_all_valid():
             unique.add(url)
             if not mir.is_valid_http_url(url):
                 invalid.append((path.name, pointer, url))
-    assert total_refs == 55
+    # 244-A: ananta 허브 사전예약 동기화(공식 카운터 URL·history·editorial 소식)로 참조 57 (고유 21은 그대로)
+    assert total_refs == 57
     assert len(unique) == 21
     # 130-B 수정: Steam 뉴스 API 의 외부 게시물 URL(공백·키릴 문자)을 퍼센트 인코딩해 저장 → 잘못된 URL 0.
     assert invalid == [], invalid
