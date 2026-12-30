@@ -408,10 +408,18 @@ def audit_dist(dist: Path, root: Path, *, min_html_pages: int = DEFAULT_MIN_HTML
     h_partial = 0
     single_lang_pages: list[str] = []
     trio_pages = 0
+    # 238-A: 220-A 루트 포털 `/`(index.html)는 <html lang="ko"> · canonical `/` 이면서 hreflang 은
+    # 언어 허브(/ko/·/en/·/zh-hant/)와 자기 자신(x-default)으로 보내는 단일 포털이다. 언어 허브 3종은
+    # 220-A 대로 x-default=/en/ 인 허브끼리의 대칭 묶음이라(235-A audit_seo_indexing 이 루트→허브 링크를
+    # info 로 기록) 루트에는 H3(자기 언어 hreflang ≠ canonical) · H6(대체 집합 불일치)이 구조적으로 남는다.
+    # 이 둘은 오류로 세지 않고 info(H10)로 정직하게 기록한다. 루트의 H1·H2·H4·H5·H7·H8 검사는 그대로다.
+    root_portal_url = f"{origin}{base}/"
+    h_portal_notes: list[str] = []
     for rel, p in indexable.items():
         h_checked += 1
         pairs = p["hreflang"]
         can = p["canonical"]
+        is_root_portal = rel == "index.html" and can == root_portal_url
         problems: list[tuple[str, str]] = []
         if not pairs:
             problems.append(("H1", "hreflang 대체 링크 없음"))
@@ -429,7 +437,11 @@ def audit_dist(dist: Path, root: Path, *, min_html_pages: int = DEFAULT_MIN_HTML
         if lang not in ALLOWED_HREFLANG:
             add("H7", "error", rel, f"html lang 이 ko/en/zh-Hant 밖: {lang!r}")
         elif hl_map.get(lang) != can:
-            problems.append(("H3", f"자기 언어 hreflang({lang}) 이 canonical 과 다름({hl_map.get(lang)} ≠ {can})"))
+            msg = f"자기 언어 hreflang({lang}) 이 canonical 과 다름({hl_map.get(lang)} ≠ {can})"
+            if is_root_portal:
+                h_portal_notes.append(f"H3 {msg}")
+            else:
+                problems.append(("H3", msg))
         if "x-default" not in hl_map:
             problems.append(("H4", "hreflang x-default 없음"))
         elif hl_map["x-default"] not in set(hl_map.values()):
@@ -457,17 +469,29 @@ def audit_dist(dist: Path, root: Path, *, min_html_pages: int = DEFAULT_MIN_HTML
             if t_map.get(code) != href or target.get("canonical") != href:
                 if target.get("noindex"):
                     continue  # noindex 대상은 상호 선언 검사에서 제외
-                page_reciprocal_bad = True
-                problems.append(("H6", f"hreflang {code} 대상({target_rel})이 이 페이지를 되가리키지 않음"))
+                msg = f"hreflang {code} 대상({target_rel})이 이 페이지를 되가리키지 않음"
+                if is_root_portal:
+                    h_portal_notes.append(f"H6 {msg}")
+                else:
+                    page_reciprocal_bad = True
+                    problems.append(("H6", msg))
             elif dict(pairs) != t_map:
-                page_reciprocal_bad = True
-                problems.append(("H6", f"hreflang 대체 집합이 {target_rel} 와 다름"))
+                msg = f"hreflang 대체 집합이 {target_rel} 와 다름"
+                if is_root_portal:
+                    h_portal_notes.append(f"H6 {msg}")
+                else:
+                    page_reciprocal_bad = True
+                    problems.append(("H6", msg))
         if page_reciprocal_bad:
             h_reciprocal_fail += 1
         if problems:
             h_fail_pages += 1
             for rule, msg in problems:
                 add(rule, "error", rel, f"hreflang: {msg}")
+    if h_portal_notes:
+        add("H10", "info", "index.html",
+            "hreflang: 루트 포털 `/` 예외(220-A 포털 구조 · 오류 아님 · 235-A audit_seo_indexing 과 같은 처리) — "
+            + " / ".join(h_portal_notes))
     check("H", "hreflang 상호 대칭성(색인 가능)", h_checked - h_fail_pages, h_fail_pages)
     if single_lang_pages:
         add("H9", "info", None,

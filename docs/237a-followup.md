@@ -24,6 +24,7 @@
 
 - 함께 정리하면 좋은 것: 위 주석의 "미병합(현재 source)이면 … `#407 병합 후(root_in_sitemap)에는`" 문단을 "허용 0건" 한 줄로 줄인다.
 - 확인 명령: `python3 scripts/build.py --clean && python3 -m pytest tests/151a -q` → 실빌드에서 `errors 0` · `index_missing_static 0` · `description_duplicate 0`.
+- **반영 완료(238-A, 2026-12-30)**: PR #409 병합(`7cec0cbc`, #407 포함) 후 위 2줄 정리를 그대로 반영했다 — `tests/151a` 는 `allow_root_gap = 0` 고정이고 `root_in_sitemap` 분기가 없다(tests/237a 도 함께 정합).
 
 ## 2. 237-A 가 남긴 확인 과제
 

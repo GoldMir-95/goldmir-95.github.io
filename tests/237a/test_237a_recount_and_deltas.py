@@ -356,12 +356,14 @@ class TestQueue1Deltas:
         doc = _read(ROOT / "docs" / "175a-unified-search-and-alerts.md")
         assert "`< 300ms`" in doc and "`< 100ms`" in doc
 
-    def test_151a_allowlist_is_build_conditional(self):
+    def test_151a_allowlist_is_fixed_zero_after_407(self):
+        # 238-A: PR #409 로 #407(235-A)이 병합된 뒤 docs/237a-followup.md §1 의 2줄 정리를 반영했다 —
+        # 빌드 산출물 분기(root_in_sitemap)를 제거하고 허용 목록을 0으로 고정(오류 0건 요구).
         t = _read(T151)
-        assert 'root_in_sitemap = f"<loc>{origin}/</loc>" in sitemap_text' in t
-        assert "allow_root_gap = 1 if not root_in_sitemap else 0" in t
+        assert "allow_root_gap = 0" in t
         assert "allow_root_gap" in t and t.count("allow_root_gap") >= 5
-        # PR #407 파일은 건드리지 않았다 — build.py 에 루트 sitemap 항목이 아직 없는 source 기준
+        assert "root_in_sitemap" not in t
+        assert "allow_root_gap = 1" not in t
         build = _read(ROOT / "scripts" / "build.py")
         assert 'x-default' in build  # 원문 보존 확인용(무수정)
 

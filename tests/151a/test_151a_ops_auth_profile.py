@@ -558,17 +558,11 @@ class TestSeoIndexingCheck(unittest.TestCase):
             # source 에 커밋된 오래된 dist 스냅샷(이 PR 과 무관) — fresh 빌드일 때만 실측 검사
             self.skipTest("dist/ 가 오래된 스냅샷(robots 에 /api/ 차단 없음) — build.py --clean 후 실행")
         report = self.mod.run_check(ROOT, dist, site_origin=None)
-        # 234-A 정합: 220-A 로 루트 `/` 이 index,follow 색인 기준선이 되며 실빌드에 알려진 잔여 2건이 생겼다.
-        #   ① description_duplicate(index.html, ko/index.html) — 루트와 /ko/ 홈이 같은 meta description
-        #   ② indexable_missing_from_sitemap(<origin>/) — 루트 / 는 색인 가능하지만 sitemap.xml(155 URL)에 없다
-        # 237-A 정합: 그 2건은 PR #407(235-A, scripts/build.py)이 루트 description 분리 + 루트 sitemap 등재로 해소한다.
-        # 이 브랜치는 #407 을 merge하지 않으므로(파일 교집합 0), 빌드 산출물이 실제로 루트를 sitemap 에 넣었는지로
-        # 허용 목록을 분기한다 — 미병합(현재 source)이면 루트 관련 2건만 허용, #407 병합 후(root_in_sitemap)에는
-        # 허용 목록이 0건이 되어 오류 0건을 요구한다(사후 제거할 diff 는 docs/237a-followup.md).
+        # 238-A 정리: PR #409 로 #407(235-A, scripts/build.py)이 병합돼 루트 description 분리 + 루트 sitemap
+        # 등재가 끝났다 — 234-A 가 남긴 잔여 2건(description_duplicate · indexable_missing_from_sitemap)이 해소돼
+        # 허용 목록을 0으로 고정한다(docs/237a-followup.md §1 의 2줄 정리 반영 · 분기 없음).
         origin = report["site_origin"].rstrip("/")
-        sitemap_text = (dist / "sitemap.xml").read_text(encoding="utf-8")
-        root_in_sitemap = f"<loc>{origin}/</loc>" in sitemap_text
-        allow_root_gap = 1 if not root_in_sitemap else 0
+        allow_root_gap = 0  # PR #407(235-A) 병합으로 루트 sitemap 누락·description 중복 2건 해소 — 허용 0
         errs = [f for f in report["findings"] if f["severity"] == "error"]
         for f in errs:
             if f["code"] == "indexable_missing_from_sitemap" and allow_root_gap:

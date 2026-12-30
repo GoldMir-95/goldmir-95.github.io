@@ -427,7 +427,15 @@ def test_invalid_inputs_exit_2(mod, tmp_path, capsys):
 
 
 def test_real_repo_dry_run_json_shape(mod, capsys):
-    rc = mod.main(["--dry-run", "--json", "--as-of", "2026-12-27 21:00"])
+    # 238-A: 고정 --as-of "2026-12-27 21:00" 은 데이터 기준일이 갱신되면서(tft 2026-12-29 ·
+    # silver-palace 2026-12-28) 기준일보다 과거가 되어 future(SH4 error)로 실패했다.
+    # 벽시계 의존을 없애기 위해 실저장소 허브 원본의 가장 늦은 기준일을 as-of 로 쓴다 —
+    # 그러면 모든 허브 age ≥ 0 이라 항상 fresh·due_soon·stale 중 하나다.
+    hub_dates = [d for slug in mod.PRIMARY_HUBS
+                 for d in [mod.parse_ymd(mod.hub_checked_at(slug, mod.ROOT)[0])] if d]
+    assert hub_dates, "실저장소 허브 기준일을 읽지 못했습니다"
+    as_of = max(hub_dates).isoformat() + " 21:00"
+    rc = mod.main(["--dry-run", "--json", "--as-of", as_of])
     out = capsys.readouterr().out
     assert rc == 0
     summary = json.loads(out)

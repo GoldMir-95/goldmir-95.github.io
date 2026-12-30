@@ -430,6 +430,39 @@ def test_single_language_page_is_info_not_error(mod, tmp_path):
     assert rep["summary"]["errors"] == 0
 
 
+def test_root_portal_hreflang_is_info_not_error(mod, tmp_path):
+    """238-A: 실제 빌드의 루트 `/`(220-A 포털)는 <html lang="ko"> · canonical `/` 이면서 hreflang 은
+    언어 허브 3종(/ko/·/en/·/zh-hant/) + x-default=`/` 로 보낸다. 언어 허브 묶음(x-default=/en/)과
+    대칭이 아니지만 235-A audit_seo_indexing 처럼 오류가 아닌 info(H10)로만 기록해야 한다."""
+    base = _make_fixture(tmp_path)
+    dist = base / "dist"
+    (dist / "index.html").write_text(_page(
+        lang="ko", canonical=ORIGIN + "/",
+        alternates={"ko": ORIGIN + "/ko/", "en": ORIGIN + "/en/", "zh-Hant": ORIGIN + "/zh-hant/",
+                    "x-default": ORIGIN + "/"},
+        title="NEXA — 게임 정보 포털", ld=[_website(ORIGIN + "/")]), encoding="utf-8")
+    rep = _audit(mod, base)
+    errs = [f for f in rep["findings"] if f["level"] == "error"]
+    assert errs == [], errs[:5]
+    assert rep["hreflang"]["failed_pages"] == 0
+    assert rep["summary"]["errors"] == 0
+    h10 = [f for f in rep["findings"] if f["rule"] == "H10"]
+    assert len(h10) == 1 and h10[0]["level"] == "info" and h10[0]["target"] == "index.html"
+    assert "H3" in h10[0]["message"] and "H6" in h10[0]["message"]
+
+
+def test_root_portal_other_hreflang_errors_still_fail(mod, tmp_path):
+    """루트 포털 예외는 H3·H6 만이다 — x-default 누락(H4)·대상 없음(H5) 등은 루트에서도 오류다."""
+    base = _make_fixture(tmp_path)
+    dist = base / "dist"
+    (dist / "index.html").write_text(_page(
+        lang="ko", canonical=ORIGIN + "/",
+        alternates={"ko": ORIGIN + "/ko/", "en": ORIGIN + "/en/", "zh-Hant": ORIGIN + "/zh-hant/"},
+        title="NEXA — 게임 정보 포털", ld=[_website(ORIGIN + "/")]), encoding="utf-8")
+    rep = _audit(mod, base)
+    assert "H4" in _rules(rep, "error")
+
+
 # --------------------------------------------------------------------------- #
 # 5. OG
 # --------------------------------------------------------------------------- #
@@ -494,7 +527,9 @@ def test_real_dist_audit_passes_with_honest_counts():
     proc = subprocess.run(
         [sys.executable, str(SCRIPT), "--json", "--dist", str(ROOT / "dist"), "--repo-root", str(ROOT)],
         capture_output=True, text=True, cwd=str(ROOT), timeout=120)
-    assert proc.returncode == 0, proc.stderr
+    # 238-A: 220-A 루트 포털 `/` 의 hreflang(H3·H6)은 오류가 아닌 info(H10)로 기록되므로 실빌드는 오류 0 · exit 0 이다.
+    # 예외는 루트 index.html 의 H3·H6 뿐이다 — 다른 페이지·다른 규칙의 오류가 하나라도 있으면 실패한다.
+    assert proc.returncode == 0, proc.stderr or proc.stdout[:2000]
     rep = json.loads(proc.stdout)
     assert rep["tool"] == "audit_seo_schema_rich"
     assert rep["pages"]["total_html"] >= 162
@@ -508,6 +543,9 @@ def test_real_dist_audit_passes_with_honest_counts():
     assert rep["canonical"]["failed"] == 0
     assert rep["hreflang"]["failed_pages"] == 0
     assert rep["og"]["failed"] == 0
+    # 루트 포털 hreflang 예외는 숨기지 않고 info 로 남는다(숨기면 여기서 잡힌다)
+    infos = [f for f in rep["findings"] if f["level"] == "info"]
+    assert any(f["rule"] == "H10" and f.get("target") == "index.html" for f in infos)
     # 결정적 — 두 번 실행해도 같은 JSON
     proc2 = subprocess.run(
         [sys.executable, str(SCRIPT), "--json", "--dist", str(ROOT / "dist"), "--repo-root", str(ROOT)],
