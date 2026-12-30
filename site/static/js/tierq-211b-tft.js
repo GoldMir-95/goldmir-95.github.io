@@ -29,6 +29,7 @@
   var MAX_PER_COMPONENT = 6; /* 기존 b069 보유 재료 도구와 같은 상한 */
   var INV_KEY = "nexa:tft:inv:v1"; /* 기존 b069와 같은 저장 키 — 두 도구가 같은 보유 재료를 본다 */
   var TOP_N = 5;
+  var BUILD_TOP_N = 8; /* 지금 완성 가능 칩 기본 노출 수 — 나머지는 더 보기 토글 */
 
   /* 재료 아이콘: TFT 허브 인라인 itemImages 표의 재료 8종만 옮겼다(Data Dragon 16.24.1 tft-item). */
   var COMPONENT_ICON = {
@@ -329,7 +330,7 @@
         var need = {};
         it.components.forEach(function (k) { need[k] = (need[k] || 0) + 1; });
         var ok = Object.keys(need).every(function (k) { return ((owned || {})[k] || 0) >= need[k]; });
-        if (ok) { seenBuild[id] = 1; boost.craftableBuilds.push({ id: id, name: it.name, decks: it.decks.slice() }); }
+        if (ok) { seenBuild[id] = 1; boost.craftableBuilds.push({ id: id, name: it.name, icon: it.icon || "", decks: it.decks.slice() }); }
       });
     });
     return boost;
@@ -450,6 +451,7 @@
       owned: data ? (opts.owned ? normalizeOwned(opts.owned, data.components)
         : fromHash && ownedTotal(fromHash) > 0 ? fromHash : loadOwned(data.components)) : {},
       showAll: false,
+      showAllBuilds: false,
       openBoards: {},
       contract: validItemsContract(opts.contract) ? opts.contract : null,
       contractState: validItemsContract(opts.contract) ? "ready" : "loading"
@@ -467,13 +469,13 @@
 
     var patch = data.patch && data.patch.currentVersion ? String(data.patch.currentVersion) : "";
     var basis = (patch ? "패치 " + patch + " · " : "") +
-      "메타 덱 " + data.decks.length + "종 · 완성템 " + data.items.length + "종 기준 · 증강 티어 19.1 판단 · 잠정 표시는 확정 집계 전 값";
+      "덱 " + data.decks.length + "종 · 완성템 " + data.items.length + "종 · 증강 티어 19.1 기준";
 
     root.innerHTML =
       '<div class="tq211-head">' +
         '<div class="tq211-head-text">' +
           '<h2 class="tq211-title" id="tq211-title">보유 재료로 갈 수 있는 메타 덱</h2>' +
-          '<p class="tq211-sub">지금 들고 있는 재료를 누르면, 그 재료로 바로 완성되는 아이템이 많은 덱부터 보여줘요. ' +
+          '<p class="tq211-sub">가진 재료를 누르면 완성 가능한 덱부터 보여줘요 · ' +
           esc(basis) + ".</p>" +
         "</div>" +
         '<span class="tq211-head-btns">' +
@@ -511,8 +513,9 @@
       "</div>" +
       '<p class="tq211-summary" data-tq211-summary role="status" aria-live="polite"></p>' +
       '<div class="tq211-results" data-tq211-results></div>' +
-      '<p class="tq211-rule">추천 기준: 덱 유닛 아이템 중 보유 재료를 겹쳐 쓰지 않고 동시에 완성할 수 있는 개수 → ' +
-      "재료 겹침 많은 순(동률이면 그 재료를 많이 쓰는 덱) → 티어 → 평균 등수. 대체템은 개수에서 빼고 따로 표시해요.</p>";
+      '<details class="tq211-rule"><summary>추천 기준</summary>' +
+      "<p>덱 유닛 아이템 중 보유 재료를 겹쳐 쓰지 않고 동시에 완성할 수 있는 개수 → " +
+      "재료 겹침 많은 순(동률이면 그 재료를 많이 쓰는 덱) → 티어 → 평균 등수. 대체템은 개수에서 빼고 따로 표시해요.</p></details>";
 
     var summaryEl = root.querySelector("[data-tq211-summary]");
     var searchEl = root.querySelector("[data-tq212-q]");
@@ -567,7 +570,7 @@
           '<span class="tq211-badge is-strong">지금 완성 ' + row.craftableCount + "/" + row.totalItems + "개</span>" +
           '<span class="tq211-badge">재료 겹침 ' + row.overlap + "/" + row.demandTotal + "개</span>" +
           (row.nextOne.length ? '<span class="tq211-badge">재료 1개 더면 +' + row.nextOne.length + "개</span>" : "") +
-          (row.contractHits ? '<span class="tq211-badge">재료 계약: 선택 재료 쓰는 덱</span>' : "") +
+          (row.contractHits ? '<span class="tq211-badge">선택 재료 쓰는 덱</span>' : "") +
         "</p>" +
         (row.craftable.length
           ? '<p class="tq211-label">바로 만들 수 있어요</p>' + itemListHtml(row.craftable, function (x) {
@@ -596,15 +599,32 @@
       "</li>";
     }
 
+    function buildChipHtml(b) {
+      var ico = b.icon
+        ? '<img src="' + esc(b.icon) + '" alt="" width="28" height="28" loading="lazy" decoding="async" onerror="this.remove()">'
+        : "";
+      return '<li class="tq212-build-chip">' +
+        '<span class="tq212-build-ico" data-l="' + esc(String(b.name).charAt(0)) + '">' + ico + "</span>" +
+        '<span class="tq212-build-text">' +
+          '<span class="tq212-build-name">' + esc(b.name) + "</span>" +
+          (b.decks.length ? '<span class="tq212-build-decks">덱 ' + b.decks.length + "종</span>" : "") +
+        "</span>" +
+        "</li>";
+    }
+
     function renderContractStatus() {
+      statusEl.classList.remove("is-ready");
       if (state.contractState === "ready" && state.contract) {
-        statusEl.textContent = "재료 계약(items.json) 연결됨" +
-          (state.contract.patch_version ? " · 패치 " + state.contract.patch_version : "") +
-          " — 별칭·초성 검색과 덱 추천 보강을 씁니다.";
+        if (state.contract.patch_version) {
+          statusEl.classList.add("is-ready");
+          statusEl.innerHTML = '<span class="tq212-patch">패치 ' + esc(state.contract.patch_version) + "</span>";
+        } else {
+          statusEl.textContent = "";
+        }
       } else if (state.contractState === "loading") {
-        statusEl.textContent = "재료 계약(items.json) 확인 중 — 그동안 이름·초성 검색만 됩니다.";
+        statusEl.textContent = "불러오는 중…";
       } else {
-        statusEl.textContent = "재료 계약(items.json) 미연결 — 이름·초성 검색만 됩니다(별칭 검색은 계약 연결 후).";
+        statusEl.textContent = "별칭 검색 미연결 — 이름·초성 검색만 됩니다.";
       }
     }
     function compNameOf(key) {
@@ -617,7 +637,7 @@
       var rows = state.contract ? searchContract(state.contract, q) : searchPageData(data, q);
       if (!rows.length) {
         hitsEl.innerHTML = '<li class="tq212-hit-none">검색 결과가 없어요.' +
-          (state.contract ? "" : " 별칭(예: 죽검)은 재료 계약 연결 후 됩니다.") + "</li>";
+          (state.contract ? "" : " 별칭 검색은 미연결 상태예요.") + "</li>";
         return;
       }
       hitsEl.innerHTML = rows.map(function (r, idx) {
@@ -668,10 +688,8 @@
         return;
       }
       var rows = rankDecks(data, state.owned, state.contract);
-      var picked = data.components.filter(function (c) { return state.owned[c.k] > 0; })
-        .map(function (c) { return c.n + " " + state.owned[c.k] + "개"; }).join(" · ");
       if (!rows.length) {
-        summaryEl.textContent = "선택: " + picked + " — 겹치는 메타 덱이 없어요.";
+        summaryEl.textContent = "재료 " + total + "개 · 겹치는 덱 없음";
         resultsEl.innerHTML = '<div class="tq211-empty">' +
           "<strong>이 재료와 겹치는 메타 덱이 없어요.</strong>" +
           "<p>다른 재료를 더하거나 초기화한 뒤 다시 골라 보세요.</p>" +
@@ -679,16 +697,27 @@
         return;
       }
       var anyCraft = rows.some(function (r) { return r.craftableCount > 0; });
-      summaryEl.textContent = "선택: " + picked + " — 겹치는 덱 " + rows.length + "종" +
-        (anyCraft ? ", 1순위는 " + rows[0].name + " (지금 완성 " + rows[0].craftableCount + "개)" : ", 아직 바로 완성되는 덱은 없어요") + ".";
+      summaryEl.innerHTML = '<span class="tq211-sum-nums">재료 ' + total + "개 · 겹치는 덱 " + rows.length + "종</span>" +
+        '<span class="tq211-sum-top"><b>1순위</b> ' + esc(rows[0].name) +
+          (anyCraft ? "<em>완성 " + rows[0].craftableCount + "개</em>" : "") + "</span>";
       var shown = state.showAll ? rows : rows.slice(0, TOP_N);
       var boost = contractDeckBoost(state.contract, state.owned);
-      var buildsLine = boost.craftableBuilds.length
-        ? '<p class="tq212-builds">재료 계약 기준 지금 완성 가능: ' +
-          esc(boost.craftableBuilds.map(function (b) {
-            return b.name + (b.decks.length ? "(덱 " + b.decks.length + "종)" : "");
-          }).join(" · ")) + "</p>"
-        : "";
+      var builds = boost.craftableBuilds.slice().sort(function (x, y) {
+        return (y.decks.length - x.decks.length) || String(x.name).localeCompare(String(y.name), "ko");
+      });
+      var buildsLine = "";
+      if (builds.length) {
+        var showAllBuilds = !!state.showAllBuilds;
+        var shownBuilds = showAllBuilds ? builds : builds.slice(0, BUILD_TOP_N);
+        buildsLine = '<section class="tq212-builds" data-tq212-builds aria-label="지금 완성 가능한 아이템">' +
+          '<p class="tq212-builds-head"><b>지금 완성 가능</b><span class="tq212-builds-count">' + builds.length + "종</span></p>" +
+          '<ul class="tq212-build-chips">' + shownBuilds.map(buildChipHtml).join("") + "</ul>" +
+          (builds.length > BUILD_TOP_N
+            ? '<button type="button" class="tq212-builds-more" data-tq212-builds-more aria-expanded="' + showAllBuilds + '">' +
+              (showAllBuilds ? "접기" : "+" + (builds.length - BUILD_TOP_N) + "개 더 보기") + "</button>"
+            : "") +
+          "</section>";
+      }
       resultsEl.innerHTML =
         (anyCraft ? "" : '<p class="tq211-banner">아직 바로 완성되는 아이템은 없어요. 재료 겹침이 많은 덱부터 보여줘요 — ' +
           "각 카드의 “재료 하나만 더 있으면”을 보세요.</p>") +
@@ -731,6 +760,7 @@
       } else if (t.hasAttribute("data-tq211-reset") || t.hasAttribute("data-tq211-reset2")) {
         Object.keys(state.owned).forEach(function (k) { state.owned[k] = 0; });
         state.showAll = false;
+        state.showAllBuilds = false;
         update();
         var first = root.querySelector("[data-tq211-toggle]");
         if (first && t.hasAttribute("data-tq211-reset2")) first.focus();
@@ -739,6 +769,11 @@
         renderResults();
         var more = root.querySelector("[data-tq211-more]");
         if (more) more.focus();
+      } else if (t.hasAttribute("data-tq212-builds-more")) {
+        state.showAllBuilds = !state.showAllBuilds;
+        renderResults();
+        var moreBuilds = root.querySelector("[data-tq212-builds-more]");
+        if (moreBuilds) moreBuilds.focus();
       } else if (t.hasAttribute("data-tq211-share")) {
         writeHash(true);
         var url = typeof global.location !== "undefined" ? global.location.href : "";
@@ -810,6 +845,7 @@
       clear: function () {
         Object.keys(state.owned).forEach(function (k) { state.owned[k] = 0; });
         state.showAll = false;
+        state.showAllBuilds = false;
         update();
       }
     };

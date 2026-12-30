@@ -265,4 +265,73 @@
 .tq212-hit span { font-size: 12px; color: var(--tq211-sub); }
 .tq212-hit em { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 700; color: var(--tq211-accent); }
 .tq212-hit-none { font-size: 13px; color: var(--tq211-sub); padding: 4px 2px; }
-.tq212-builds { margin: 10px 0 0; font-size: 13px; font-weight: 600; }
+.tq212-builds { margin: 10px 0 0; padding: 10px 12px; border: 1px solid var(--tq211-line); border-radius: 12px; background: var(--tq211-surface-2); }
+.tq212-builds-head { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+.tq212-builds-head b { font-size: 13.5px; font-weight: 800; color: var(--tq211-ink); }
+.tq212-builds-count {
+  display: inline-flex; align-items: center; min-height: 22px; padding: 1px 8px; border-radius: 999px;
+  background: var(--tq211-good-soft); color: #04523c; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.tq212-build-chips {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(44px, auto); gap: 6px;
+  margin: 0; padding: 0; list-style: none;
+}
+.tq212-build-chip {
+  display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 44px; padding: 4px 7px 4px 5px;
+  border: 1px solid var(--tq211-line); border-radius: 12px; background: var(--tq211-surface);
+}
+.tq212-build-ico {
+  position: relative; flex: none; display: grid; place-items: center;
+  width: 28px; height: 28px; border-radius: 8px; overflow: hidden;
+  background: #e8ecf5; color: var(--tq211-sub); font-size: 12px; font-weight: 800;
+}
+.tq212-build-ico::before { content: attr(data-l); }
+.tq212-build-ico img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tq212-build-text { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.tq212-build-name {
+  display: block; min-width: 0; font-size: 12px; font-weight: 800; line-height: 1.25;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tq212-build-decks {
+  align-self: flex-start; display: inline-flex; align-items: center; min-height: 17px; padding: 0 5px; border-radius: 999px;
+  background: var(--tq211-accent-soft); color: var(--tq211-accent);
+  font-size: 11.5px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.tq212-builds-more {
+  display: block; width: 100%; min-height: 44px; margin-top: 8px; padding: 6px 12px;
+  border: 1px solid var(--tq211-line-strong); border-radius: 999px;
+  background: var(--tq211-surface); color: var(--tq211-ink); font-size: 13px; font-weight: 800;
+}
+.tq212-builds-more:hover { border-color: var(--tq211-accent); color: var(--tq211-accent); }
+
+/* 2026-12-30 텍스트 다이어트: 상태는 패치 뱃지 하나로, 요약은 숫자 + 1순위 뱃지 */
+.tq212-status.is-ready { display: flex; align-items: center; }
+.tq212-patch {
+  display: inline-flex; align-items: center; min-height: 20px; padding: 0 8px; border-radius: 999px;
+  border: 1px solid var(--tq211-line-strong); background: var(--tq211-surface-2);
+  color: var(--tq211-ink); font-size: 11.5px; font-weight: 800; white-space: nowrap;
+}
+.tq211-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.tq211-sum-nums { font-size: 13px; font-weight: 800; color: var(--tq211-ink); }
+.tq211-sum-top {
+  display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 24px; padding: 2px 9px;
+  border-radius: 999px; background: var(--tq211-accent-soft); color: var(--tq211-accent);
+  font-size: 12px; font-weight: 800; overflow-wrap: anywhere;
+}
+.tq211-sum-top b { font-weight: 800; }
+.tq211-sum-top em { font-style: normal; font-weight: 700; color: var(--tq211-good); white-space: nowrap; }
+.tq211-rule > summary {
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-size: 12px; font-weight: 700; color: var(--tq211-sub); cursor: pointer;
+}
+.tq211-rule > p { margin: 2px 0 0; }
+
+@media (max-width: 900px) {
+  .tq212-build-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  .tq212-builds { padding: 8px; }
+  .tq212-build-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .tq212-build-chip { padding: 3px 6px 3px 4px; gap: 5px; }
+  .tq212-build-name { font-size: 11.5px; }
+}
