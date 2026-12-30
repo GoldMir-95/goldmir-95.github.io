@@ -168,6 +168,19 @@ def adsense_loader_snippet(client: str, host: str | None = None) -> str:
 # GA4 ID 가 설정되어 있어도 로더 스크립트도 수집 요청도 0건이어야 합니다.
 GA4_SCRIPT_URL = "https://www.googletagmanager.com/gtag/js"
 GA4_ID_RE = re.compile(r"G-[A-Z0-9]{4,}")
+# 225-A: Cloudflare Pages 프로덕션 빌드(대시보드 env 없음)에서도 GA4 를 기본으로 켠다.
+# 220-A 실측: Cloudflare Pages 빌드에는 NEXA_ANALYTICS_ENABLED/NEXA_GA4_ID 가 없어 tierq.pages.dev 에
+# GA4 로더가 0건이었다. Cloudflare Pages 는 CF_PAGES=1 · CF_PAGES_BRANCH=<브랜치> 를 자동 제공하므로
+# 프로덕션 브랜치(source)일 때만 기본 측정 ID 를 적용한다(미리보기·로컬·CI·테스트 빌드는 기본 OFF 유지).
+# NEXA_ANALYTICS_ENABLED=false 를 명시하면 꺼지고, NEXA_GA4_ID 가 있으면 그 값을 우선한다.
+PRODUCTION_DEFAULT_GA4_ID = "G-5X58P1V2B0"
+
+
+def is_cloudflare_pages_production() -> bool:
+    """Cloudflare Pages 프로덕션(source 브랜치) 빌드인지 판별합니다(225-A)."""
+    return (os.environ.get("CF_PAGES", "").strip() == "1"
+            and os.environ.get("CF_PAGES_BRANCH", "").strip() == "source")
+
 ANALYTICS_PROD_HOST = origin_hostname(str(_boot_config().get("site_origin") or DEFAULT_ORIGIN))
 # 로컬·테스트로 보는 호스트 이름 접미사 — 운영 호스트가 될 수 없습니다.
 NON_PROD_HOST_SUFFIXES = (".localhost", ".local", ".test", ".example", ".invalid", ".internal")
@@ -1547,6 +1560,11 @@ class Site:
             _an["ga4_id"] = os.environ["NEXA_GA4_ID"].strip()
         if "NEXA_ANALYTICS_ENABLED" in os.environ:
             _an["enabled"] = os.environ["NEXA_ANALYTICS_ENABLED"].strip().lower() in {"1","true","yes"}
+        elif is_cloudflare_pages_production():
+            # 225-A: Cloudflare Pages 프로덕션(source) 빌드는 대시보드 env 없이도 기본 ON.
+            _an["enabled"] = True
+        if _an.get("enabled") is True and not str(_an.get("ga4_id") or "").strip() and is_cloudflare_pages_production():
+            _an["ga4_id"] = PRODUCTION_DEFAULT_GA4_ID
         _vf = self.config.setdefault("verification", {})
         # 빈 env 값은 config.json 의 네이버 소유확인 값을 지우지 않습니다(secret 미설정 빌드 보호).
         _naver_env = os.environ.get("NEXA_NAVER_SITE_VERIFICATION")
