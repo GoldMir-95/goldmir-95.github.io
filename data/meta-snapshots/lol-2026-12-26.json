@@ -2,8 +2,8 @@
   "schema_version": "1.0",
   "game": "lol",
   "kind": "baseline-snapshot",
-  "as_of": "2026-12-15",
-  "as_of_kst": "2026-12-15 (데이터 기준일 · hub dataChecked.date)",
+  "as_of": "2026-12-26",
+  "as_of_kst": "2026-12-26 (데이터 기준일 · hub dataChecked.date — 218-A 기준일 동기화로 12-15→12-26 정정)",
   "snapshot_date": "2026-12-26",
   "patch": "26.24",
   "ddragon_version": "16.24.1",
@@ -13,7 +13,7 @@
     "source_file": "site/extra/lol/index.html#lol-data",
     "source_commit": "7fa6f398cd7eceee0bdc5ee1da67885fb737236d",
     "fields": "champs[].id·name·role·tier + tier_score(편집 티어 S+=3·S=2·A=1) + bestAug→best_augment + augScores[bestAug]→best_augment_score (원본 순서 유지)",
-    "note": "2026-12-26 source(7fa6f39)의 LoL 증바람 허브 #lol-data 24챔프를 그대로 추출한 기준선 스냅샷입니다. as_of 는 데이터 기준일(dataChecked.date 2026-12-15)이라 현재 26.24 데이터로 compute_meta_deltas.py 를 돌리면 같은 as_of 스냅샷은 건너뛰어 LoL 은 계속 baseline_required/new 로 남습니다. 패치 27.1 등 dataChecked.date 가 바뀐 새 데이터가 들어오면 이 스냅샷이 직전 기준이 되어 순위·티어 ▲/▼ 가 자동 계산됩니다. 추측 수치 없음 — 허브에 있는 필드만 옮겼고 평균 등수(avg_place)는 원본에 없어 넣지 않았습니다.",
+    "note": "2026-12-26 source(7fa6f39)의 LoL 증바람 허브 #lol-data 24챔프를 그대로 추출한 기준선 스냅샷입니다. as_of 는 데이터 기준일(dataChecked.date — 추출 당시 2026-12-15 표기, 218-A 에서 2026-12-26 으로 정정)이라 현재 26.24 데이터로 compute_meta_deltas.py 를 돌리면 같은 as_of 스냅샷은 건너뛰어 LoL 은 계속 baseline_required/new 로 남습니다. 패치 27.1 등 dataChecked.date 가 바뀐 새 데이터가 들어오면 이 스냅샷이 직전 기준이 되어 순위·티어 ▲/▼ 가 자동 계산됩니다. 추측 수치 없음 — 허브에 있는 필드만 옮겼고 평균 등수(avg_place)는 원본에 없어 넣지 않았습니다.",
     "verified_at": "2026-12-26"
   },
   "champs": [
