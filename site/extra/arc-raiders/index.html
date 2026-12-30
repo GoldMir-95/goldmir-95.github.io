@@ -236,7 +236,24 @@
   .cmp-bar-names b { color: var(--gold-2); }
   .cmp-bar button { flex: none; min-height: 44px; min-width: 44px; padding: 8px 16px; border: 0; border-radius: 999px; background: linear-gradient(160deg, #ffc38c, var(--gold)); color: #241204; font-size: 13px; font-weight: 800; cursor: pointer; }
   .cmp-bar button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  /* 225-A: 바 표시/숨김 때 푸터가 88px 밀려 CLS(390 0.104)가 났음 — 하단 여백을 상시 예약해 시프트 제거 */
+  #view-weapons { padding-bottom: 88px; }
   body.cmp-bar-on #view-weapons { padding-bottom: 88px; }
+  /* 225-A: 겹침 0 — 모바일에서는 바가 뜰 때 '맨 위로' 버튼을 바 위로 올림(360~700px에서 우측 버튼과 겹침) */
+  @media (max-width: 720px) {
+    html[data-nxs-game="arc-raiders"] body.cmp-bar-on .nx-back-top { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+  }
+  /* 225-A: 겹침 0 — 1041px+ 2컬럼(본문 + 우측 레일 340 + 간격 20)에서는 바를 본문 컬럼 중앙에 맞춤 */
+  @media (min-width: 1041px) {
+    .cmp-bar { left: calc(50% - 180px); }
+  }
+  /* 225-A: 겹침 0 — 바가 뜰 때 푸터 마지막 행(정보 제보 등)이 바 뒤로 갇히지 않게 하단 여백 */
+  html[data-nxs-game="arc-raiders"] body.cmp-bar-on .foot { padding-bottom: 96px; }
+  /* 225-A: GA 동의 배너·설정 필(운영 호스트에만 뜸)과 겹침 방지 — 배너 중엔 바 숨김, 필은 바를 위로 */
+  body:has(#nx-consent) .cmp-bar { display: none; }
+  @media (max-width: 720px) {
+    body:has(#nx-consent-open) .cmp-bar { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  }
   #cmp-tray:focus { outline: none; }
   #cmp-tray:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 
@@ -586,6 +603,9 @@
   /* 181-B: prerender 카드 content-visibility 추정 높이(320px)와 실제가 달라 스크롤 중
      아래가 밀린다 — 이 페이지에서는 처음부터 실제 높이로 렌더 */
   .prerender-summary { content-visibility: visible; }
+  /* 225-A: nexa-chrome.css(뒤에 로드)의 `.prerender-summary { content-visibility: auto; contain-intrinsic-size: auto 320px }` 가
+     181-B 규칙을 덮어써 스크롤 시 실높이(490px)로 커지며 CLS 0.11(390)이 났다 — 특이도로 181-B 의도를 지킨다 */
+  html[data-nxs-game="arc-raiders"] .prerender-summary { content-visibility: visible; contain-intrinsic-size: none; }
   /* 177-B CLS: 콘텐츠가 길어지며 스크롤바가 생길 때 전체가 가로로 밀리는 것 방지 */
   html { scrollbar-gutter: stable; }
   .preset-bar .lb { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: var(--text-3); }
