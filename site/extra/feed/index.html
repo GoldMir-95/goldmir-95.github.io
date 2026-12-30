@@ -925,6 +925,8 @@ html[data-nxs-game="feed"] .fd-groups.is-compact .fd.is-expanded .fd-foot .hub {
   #chips-type{min-height:52px}
   #rail-fav{min-height:44px}
 }
+/* 237-C 최소 수리: 즐겨찾기 없는 초기 페인트에서 빈 내 게임 카드가 보였다 접히며(.of-empty 주입) 생기는 0.056 시프트 차단 */
+html[data-nxs-game="feed"]:not(.nx-of-favs) #of-top .of-mygames:has(#of-fav-row:empty){display:none}
 </style>
 <script>/* 235-B: 첫 페인트 전에 즐겨찾기(nexa:favs:v1)를 읽어 내 게임 카드 슬롯을 최종 상태로 예약한다
   (공통 규약 html.nx-of-favs, nexa-oneflow.css). 즐겨찾기가 없으면 접힌 상태가 최종이라 아무것도 붙이지 않는다. */
