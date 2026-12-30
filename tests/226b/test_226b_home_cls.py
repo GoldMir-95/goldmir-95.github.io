@@ -15,8 +15,10 @@ def read(rel):
 
 def test_226b_strip_reserve_matches_occupied_height():
     css = read("site/static/css/nexa-home-dark.css")
-    # 데스크톱: 점프바 padding-bottom 4 + 스트립 44 + margin 16 = 64
-    assert "padding-bottom: 64px" in css
+    # 데스크톱: 점프바 padding-bottom 4 + 스트립 margin-top 8 + 높이 44 = 56
+    # (아래 margin은 #games margin-top과 붕괴) + nostrip 해제 조건 없음
+    assert "padding-bottom: 56px" in css
+    assert '.nh-home:not(:has(>.nx138-routine))>.nh-jump' in css
     assert "@media (min-width: 641px)" in css
     # 모바일 예약 짝(190-B) 불변
     assert "padding-bottom: 52px" in css
