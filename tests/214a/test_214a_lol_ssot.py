@@ -523,7 +523,8 @@ class SyncSearchDataTests(unittest.TestCase):
 
     def test_tft_items_json_added_without_breaking_195a_contract(self):
         # 214-A: tft/items.json 복사 추가 — 기존 195-A 계약(필수 6 · 선택 2 · manifest.files 8) 은 그대로 유지
-        self.assertIn('EXTRA_SEARCH_DATA_FILES = ["tft/items.json"]', self.text)
+        # 225-A 정합: 218-A에서 ARC 82항목(games/arc-raiders/loadout-compare-v2.json)도 extra 에 추가됨
+        self.assertIn('EXTRA_SEARCH_DATA_FILES = ["tft/items.json", "games/arc-raiders/loadout-compare-v2.json"]', self.text)
         self.assertIn("copyExtraSearchFile", self.text)
         files = re.findall(r'file:\s*"([^"]+)"', self.text)
         self.assertEqual(len(files), 8, files)  # SEARCH_DATA_FILES 는 8개 그대로
@@ -544,9 +545,11 @@ class SyncSearchDataTests(unittest.TestCase):
             self.assertTrue(manifest["ok"], manifest["errors"])
             self.assertEqual(len(manifest["files"]), 8)
             extra = [f["file"] for f in manifest.get("extra_files") or []]
-            self.assertEqual(extra, ["tft/items.json"])
+            # 225-A 정합: 218-A의 ARC 항목이 extra 에 추가되어 2건
+            self.assertEqual(extra, ["tft/items.json", "games/arc-raiders/loadout-compare-v2.json"])
             self.assertTrue((td / "tft" / "items.json").is_file())
             self.assertEqual((td / "tft" / "items.json").read_bytes(), (ROOT / "data" / "tft" / "items.json").read_bytes())
+            self.assertTrue((td / "games" / "arc-raiders" / "loadout-compare-v2.json").is_file())
 
 
 if __name__ == "__main__":
