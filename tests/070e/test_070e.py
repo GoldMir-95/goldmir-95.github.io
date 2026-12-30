@@ -1,7 +1,15 @@
 #!/usr/bin/env python3
-"""070-E 메이플/STS2/실버 UI/UX 보완 + 실버 쿠폰 만료 강등 완전성 검증."""
-import pathlib, re, subprocess, sys, tempfile
+"""070-E 메이플/STS2/실버 UI/UX 보완 + 실버 쿠폰 만료 강등 완전성 검증.
+
+228-A 정합: 197-B 이후 실버 페이지에서 쿠폰 코드(SILVERPALACE1214)·칩·요약이 빠지고 가이드 문구도
+쿠폰 없는 현재 마크업 문구로 바뀌어, 노드 하네스의 mock 문구/기대값을 현재 페이지 기준으로 맞췄다
+(강등 경계·is-expired·멱등 계약 자체는 그대로).
+"""
+import os, pathlib, re, shutil, subprocess, sys, tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+# 228-A: node 가 PATH 에 없어도 로컬 검증이 되게 후보를 물린다(CI 에는 node 가 있다).
+NODE = (os.environ.get("NEXA_NODE") or shutil.which("node")
+        or next((p for p in ("/workspace/tools/node/bin/node",) if pathlib.Path(p).is_file()), "node"))
 fails = []
 def chk(cond, msg):
     print(("PASS " if cond else "FAIL ") + msg)
@@ -45,8 +53,8 @@ function card(){ const c=new El(); c.attrs["data-coupon-expiry"]="2026-12-22T00:
 const cards=[card(),card()];
 const chip=new El("쿠폰 SILVERPALACE1214");
 const li=new El(); const liNote=new El("12/22까지"); li.kids={"[data-coupon-summary-note]":liNote};
-const g1=new El("활성 쿠폰과 우편 보상"); g1.attrs["data-coupon-guide"]="start";
-const g2=new El("마감 임박한 쿠폰부터"); g2.attrs["data-coupon-guide"]="tenmin";
+const g1=new El("우편 보상을 먼저 받고 시작하면 초반 재화가 넉넉해집니다."); g1.attrs["data-coupon-guide"]="start";
+const g2=new El("우편·출석·이벤트 보상부터 확인하세요."); g2.attrs["data-coupon-guide"]="tenmin";
 const rail=new El(); rail.attrs["aria-label"]="4인 파티 · 활성 쿠폰 · 일일 초기화";
 const faq=new El(); const faqBody=new El("12월 22일 00:59까지입니다.");
 faq.kids={"[data-coupon-faq-body]":faqBody};
@@ -63,23 +71,23 @@ const EXP=Date.parse("2026-12-22T00:59+09:00");
 let out=[];
 out.push(["before-next", applyCouponExpiry(EXP-4.5*3600000)===EXP]);
 out.push(["before-pill", cards[0]._.pill.textContent.includes("마감까지 4시간 30분 남음")]);
-out.push(["before-guides-active", !g1.classList.contains("is-expired") && g1.textContent.includes("활성 쿠폰")]);
+out.push(["before-guides-active", !g1.classList.contains("is-expired") && g1.textContent==="우편 보상을 먼저 받고 시작하면 초반 재화가 넉넉해집니다."]);
 out.push(["at-boundary", applyCouponExpiry(EXP)===null]);
 out.push(["expired-cards", cards.every(c=>c.classList.contains("is-expired") && c._.btn.disabled)]);
-out.push(["expired-guide-start", g1.classList.contains("is-expired") && g1.textContent.includes("만료되어 더 이상")]);
-out.push(["expired-guide-tenmin", g2.classList.contains("is-expired") && g2.textContent.includes("만료됐습니다")]);
+out.push(["expired-guide-start", g1.classList.contains("is-expired") && g1.textContent==="우편 보상을 먼저 받고 시작하면 초반 재화가 넉넉해집니다." && !g1.textContent.includes("쿠폰")]);
+out.push(["expired-guide-tenmin", g2.classList.contains("is-expired") && g2.textContent==="우편·출석·이벤트 보상부터 확인하세요." && !g2.textContent.includes("쿠폰")]);
 out.push(["expired-rail", rail.attrs["aria-label"].includes("만료 쿠폰")]);
 out.push(["expired-faq", faq.classList.contains("is-expired") && faqBody.textContent.includes("이미 만료됐습니다")]);
 applyCouponExpiry(EXP+60000); applyCouponExpiry(EXP+120000);
 out.push(["idempotent-faq", (faqBody.textContent.match(/이미 만료/g)||[]).length===1]);
-out.push(["idempotent-chip", chip.textContent==="쿠폰 SILVERPALACE1214 (만료)"]);
+out.push(["idempotent-chip", chip.textContent==="쿠폰 (만료) SILVERPALACE1214"]);
 let bad=out.filter(x=>!x[1]);
 console.log(out.map(x=>(x[1]?"PASS ":"FAIL ")+x[0]).join("\n"));
 process.exit(bad.length?1:0);
 """
 with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
     f.write(harness); path = f.name
-r = subprocess.run(["node", path], capture_output=True, text=True)
+r = subprocess.run([NODE, path], capture_output=True, text=True)
 print(r.stdout, r.stderr)
 chk(r.returncode == 0, "node 쿠폰 강등 전 표면 경계·멱등")
 
@@ -95,9 +103,17 @@ process.exit(ok?0:1);
 """
 with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
     f.write(h2); path = f.name
-r = subprocess.run(["node", path], capture_output=True, text=True)
+r = subprocess.run([NODE, path], capture_output=True, text=True)
 print(r.stdout, r.stderr)
 chk(r.returncode == 0, "node 버닝 상태 D-1/진행 중/종료")
 
 print(f"\n{'FAILED '+str(len(fails)) if fails else 'ALL PASS'}")
-sys.exit(1 if fails else 0)
+
+
+def test_070e_checks_all_pass():
+    """pytest 수집용 — 스크립트를 직접 실행할 때와 같은 검사를 그대로 단언한다."""
+    assert not fails, f"070-E 실패 {len(fails)}건: {fails}"
+
+
+if __name__ == "__main__":
+    sys.exit(1 if fails else 0)

@@ -681,6 +681,84 @@ export function buildSilverPalaceCharacterItems(
   return items;
 }
 
+/**
+ * 228-A — 한국 게이머 줄임말 별칭(LoL 챔피언). 정식명(title·aliases)과 별개로 커뮤니티에서
+ * 실제로 치는 짧은 이름만 둔다. 초성(예 ㅂㅊ → 블츠)은 buildUnifiedIndex 가 alias 에서
+ * initials 로 자동 파생하므로 따로 적지 않는다.
+ * · ARC 무기 '케틀'(weapon:kettle, 218-A 고정 1위)·카타(초성 ㅋㅌ → 218-A 상위 2)와 겹치는
+ *   '케틀'(Caitlyn)·'카타'(Katarina), 정식명과 정규화가 같은 '리신'(Lee Sin)·'신짜오'·'탐켄치'는 뺐다.
+ * · 여기 없는 챔피언은 기존 별칭(id·영문명·한글명·태그)만 그대로 쓴다.
+ */
+export const LOL_CHAMPION_KO_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  Aatrox: ["아트"],
+  Akali: ["아칼"],
+  Anivia: ["애니비"],
+  Aphelios: ["아펠"],
+  AurelionSol: ["아우솔"],
+  Azir: ["아지"],
+  Belveth: ["벨베"],
+  Blitzcrank: ["블츠"],
+  Briar: ["브리"],
+  Cassiopeia: ["카시"],
+  Chogath: ["초가"],
+  Corki: ["코르"],
+  Darius: ["다리"],
+  Elise: ["엘리"],
+  Ezreal: ["이즈"],
+  Fiddlesticks: ["피들"],
+  Fiora: ["피오"],
+  Gangplank: ["갱플"],
+  Graves: ["그브"],
+  Hecarim: ["헤카"],
+  Heimerdinger: ["하이머"],
+  Illaoi: ["일라"],
+  Irelia: ["이렐"],
+  JarvanIV: ["자르반"],
+  Kalista: ["칼리"],
+  Kassadin: ["카사"],
+  Khazix: ["카직"],
+  Kindred: ["킨드"],
+  KogMaw: ["코그"],
+  KSante: ["크산"],
+  Leblanc: ["르블"],
+  Lissandra: ["리산"],
+  Malphite: ["말파"],
+  Malzahar: ["말자"],
+  MasterYi: ["마이"],
+  Milio: ["밀리"],
+  MissFortune: ["미포"],
+  Mordekaiser: ["모데"],
+  Morgana: ["모르"],
+  Naafiri: ["나피"],
+  Nasus: ["나서"],
+  Nautilus: ["노틸"],
+  Nidalee: ["니달"],
+  Olaf: ["올라"],
+  Pantheon: ["판테"],
+  Rammus: ["람머"],
+  RekSai: ["렉사"],
+  Renekton: ["레넥"],
+  Samira: ["사미"],
+  Sejuani: ["세주"],
+  Seraphine: ["세라"],
+  Skarner: ["스카"],
+  Syndra: ["신드"],
+  TahmKench: ["탐켄"],
+  Taliyah: ["탈리"],
+  Thresh: ["쓰레"],
+  Tristana: ["트리스"],
+  Trundle: ["트런"],
+  Tryndamere: ["트린"],
+  TwistedFate: ["트페"],
+  Udyr: ["우디"],
+  Urgot: ["우르"],
+  Velkoz: ["벨코"],
+  Viktor: ["빅토"],
+  Vladimir: ["블라디"],
+  Volibear: ["볼베"],
+  Xerath: ["제라"],
+};
+
 /** LoL 챔피언 173명 → 통합 검색 아이템. */
 export function buildLolChampionItems(
   champions: readonly Record<string, unknown>[],
@@ -694,7 +772,9 @@ export function buildLolChampionItems(
     const titleEn = asString(c.title);
     const tags = asStringArray(c.tags);
     const subtitle = clip(joinParts([titleEn, tags.join(" / ")]));
-    const aliases = [id, id.toLowerCase(), titleEn, name, ...tags].filter(Boolean);
+    /* 228-A: 한국 게이머 줄임말 별칭(LOL_CHAMPION_KO_ALIASES)을 기존 별칭 뒤에 붙인다. */
+    const koAliases = LOL_CHAMPION_KO_ALIASES[id] ?? [];
+    const aliases = [id, id.toLowerCase(), titleEn, name, ...tags, ...koAliases].filter(Boolean);
     items.push({
       id: `lol:champion:${id}`,
       game: "lol",
