@@ -798,7 +798,11 @@ section[data-seo-related]{contain-intrinsic-size:auto 488px}
     if(_f&&_f.length){var _row=document.getElementById('of-fav-row');
     if(_row){_row.innerHTML='<span aria-hidden="true"></span>';
     var _card=_row.closest('.of-mygames');if(_card)_card.classList.add('e230-reserve');}
-    var _today=document.querySelector('.of-today');if(_today)_today.classList.add('e230-fav');}}catch(e){}</script>
+    var _today=document.querySelector('.of-today');if(_today)_today.classList.add('e230-fav');}
+    else{/* 233-B: 즐겨찾기 없으면 본문 JS가 .of-empty를 넣으며 카드가 접혀
+       390에서 58px 이동(CLS 0.086) — 최종 상태와 같은 표식을 페인트 전에 넣어 접힌 채로 그림 */
+    var _row2=document.getElementById('of-fav-row');
+    if(_row2)_row2.innerHTML='<p class="of-empty" aria-hidden="true"></p>';}}catch(e){}</script>
 
     <!-- ===================== 일정 목록 ===================== -->
     <section class="nx-panel" id="panel-list" role="tabpanel" aria-labelledby="tab-list" data-sub="list">
