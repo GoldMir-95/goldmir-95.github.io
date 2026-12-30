@@ -1156,6 +1156,16 @@
     /* GA 설정 필만큼 바가 올라간 경우 푸터 마지막 행(스킬·추출 포함)도 바 뒤에 갇히지 않게 */
     html[data-nxs-game="arc-raiders"] body.cmp-bar-on:has(button[data-component="AnalyticsOptOutToggle"]) .foot{padding-bottom:152px}
   }
+  /* 231-C: 데스크톱(>=960px) 첫 무기 행 폴드(<780px) 진입을 위한 상단 2열 정렬 · 44px 터치 유지 */
+  @media(min-width:960px){
+    html[data-nxs-game="arc-raiders"] .arc-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:center}
+    html[data-nxs-game="arc-raiders"] .arc-intro h1{grid-column:1;margin-top:4px}
+    html[data-nxs-game="arc-raiders"] .arc-intro .nx-lede{grid-column:1;max-width:none;margin:2px 0 4px}
+    html[data-nxs-game="arc-raiders"] .arc-intro .arc-share228{grid-column:2;grid-row:1/span 2;flex-direction:column;align-items:flex-end;gap:4px;margin:0}
+    html[data-nxs-game="arc-raiders"] .arc-intro .nx-intro-more{grid-column:1/-1;margin-top:2px}
+    html[data-nxs-game="arc-raiders"] .arc-intro .quick-entry{grid-column:1/-1;margin:2px 0 4px}
+    html[data-nxs-game="arc-raiders"] .own-miss-fold:not([open]){flex:0 0 auto;margin-left:auto}
+  }
   /* 228-B: 스킬 트리·추출 가이드 아코디언 모바일(390px) 세로 여백 압축 — 터치 44px는 유지 */
   @media(max-width:430px){
     .arc-share228{gap:6px;margin:0 0 6px}
