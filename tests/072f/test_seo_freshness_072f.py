@@ -96,9 +96,12 @@ with tempfile.TemporaryDirectory() as tmp:
           and mod.CATEGORY_LABELS.get("hub-updated"))
     check("hub-updated fingerprint stable",
           mod.fingerprint(warns) == mod.fingerprint(list(reversed(warns))))
-    # 실제 데이터는 첫 예약 실행(12-22) 시점에 경고가 없어야 함
-    check("real apps.json no hub-updated warning at 2026-12-22",
-          mod.hub_updated_warnings(now) == [])
+    # 실제 데이터(현재 날짜 기준): 갱신일이 미래이거나 누락된 허브가 없어야 함
+    # (오래된 허브의 stale 경고는 데이터 노후에 따라 정상 발생하므로 제외)
+    today = datetime.now(KST)
+    check("real apps.json no future/missing hub-updated warning today",
+          all(w["key"].split(":")[2] not in ("missing", "future")
+              for w in mod.hub_updated_warnings(today)))
 
 for slug in ("calendar", "feed", "my", "lol", "codes"):
     src = (ROOT / f"site/extra/{slug}/index.html").read_text(encoding="utf-8")
