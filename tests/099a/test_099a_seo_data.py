@@ -326,7 +326,8 @@ def check_maplestory(data: dict, faq: list) -> None:
         check(f"{cid}: 허브 함수 {fn}()", f"function {fn}(" in hub)
     check(f"{cid}: 허브 상위 12종 slice(0, 12)", "slice(0, 12)" in hub)
     check(f"{cid}: 허브 최대 인원 보정 Math.min(p, b.max)", "Math.min(p, b.max)" in hub)
-    check(f"{cid}: 허브 파티 선택 1·2·4·6", "[[1, '솔플'], [2, '2인'], [4, '4인'], [6, '6인']]" in hub)
+    # 225-A 정합: 220-B에서 파티 칩을 1~6인 동적 생성(var opts)으로 바꿈 — 하드코딩 배열 문자열 대신 실제 코드 확인
+    check(f"{cid}: 허브 파티 선택 1~6인(솔플 표기)", "var opts = [1, 2, 3, 4, 5, 6];" in hub and "(n === 1 ? ' (솔플)' : '')" in hub)
     check(f"{cid}: 허브 localStorage 키 nexa:maple:boss", data["local_storage_keys"] == ["nexa:maple:boss"]
           and "'nexa:maple:boss'" in hub)
     check(f"{cid}: 허브 규칙 문구(하드 진 힐라 2인 1인 5,000만)",
@@ -475,7 +476,8 @@ def check_lol(data: dict, faq: list) -> None:
     for fn in data["hub_functions"]:
         check(f"{cid}: 허브 함수 {fn}()", f"function {fn}(" in hub)
     check(f"{cid}: 허브 해시 형식 cmp-", "cmp-" in hub and data["hash_format"].startswith("#tab-mayhem/cmp-"))
-    check(f"{cid}: 허브 탭 표기 '증강 도감' 83종", 'tab-aug-count">83종' in hub)
+    # 225-A 정합: 탭 버튼은 '증강 도감' 글자만, 83종 표시는 섹션 헤더 #aug-count 로 옮겨짐(현재 HTML 실측)
+    check(f"{cid}: 허브 탭 표기 '증강 도감' · 증강 83종", '>증강 도감</button>' in hub and 'aug-count">83종' in hub)
     check(f"{cid}: 허브 83종·패치 26.24 표기", "83종 · 패치 26.24" in hub)
     check(f"{cid}: 허브는 localStorage 테마 키만 (nexa:lol:theme)",
           data["local_storage_keys"] == ["nexa:lol:theme"] and "'nexa:lol:theme'" in hub)
