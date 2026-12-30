@@ -255,15 +255,6 @@
   },
   "open_questions": [
     {
-      "id": "crossplay",
-      "label": {
-        "ko": "크로스플레이·크로스세이브",
-        "en": "Crossplay / cross-save",
-        "zh-Hant": "跨平台連線／存檔"
-      },
-      "status": "unconfirmed"
-    },
-    {
       "id": "system_requirements",
       "label": {
         "ko": "최소·권장 사양",
@@ -278,15 +269,6 @@
         "ko": "설치 용량",
         "en": "Install size",
         "zh-Hant": "安裝容量"
-      },
-      "status": "unconfirmed"
-    },
-    {
-      "id": "voice_languages",
-      "label": {
-        "ko": "음성·자막 지원 언어",
-        "en": "Voice and text languages",
-        "zh-Hant": "語音與字幕語言"
       },
       "status": "unconfirmed"
     },
@@ -366,6 +348,28 @@
       "source_url": "https://prtimes.jp/main/html/rd/p/000000668.000071247.html",
       "source_label": "PR TIMES 2026-08-26",
       "verified_at": "2026-12-03"
+    },
+    {
+      "id": "crossplay",
+      "label": {
+        "ko": "크로스 플랫폼 멀티플레이(Steam 기능 표시) · 크로스세이브는 미발표",
+        "en": "Cross-Platform Multiplayer listed on Steam · cross-save not announced",
+        "zh-Hant": "Steam 標示跨平台多人 · 跨平台存檔尚未公布"
+      },
+      "source_url": "https://store.steampowered.com/app/4814120/",
+      "source_label": "Steam — app 4814120",
+      "verified_at": "2026-12-30"
+    },
+    {
+      "id": "voice_languages",
+      "label": {
+        "ko": "지원 언어 16종 · 전체 음성: 영어·일본어·중국어 간체·한국어 (Steam)",
+        "en": "16 supported languages · full audio: English, Japanese, Simplified Chinese, Korean (Steam)",
+        "zh-Hant": "支援 16 種語言 · 完整語音：英文、日文、簡體中文、韓文（Steam）"
+      },
+      "source_url": "https://store.steampowered.com/app/4814120/",
+      "source_label": "Steam — app 4814120",
+      "verified_at": "2026-12-30"
     },
     {
       "id": "prereg",

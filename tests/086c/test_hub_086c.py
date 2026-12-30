@@ -117,9 +117,10 @@ check("ananta home.json: tools 3개(characters·calculator·map)",
 ov = ananta_home["panels"][0]
 status_secs = [s for s in ov.get("sections", []) if s.get("kind") == "status"]
 rows = status_secs[0]["rows"] if status_secs else []
-check("ananta home.json: overview 카드 4장 + '아직 확인되지 않은 항목' 7행",
+check("ananta home.json: overview 카드 4장 + '출시 전 확인 상태' 7행(245-A: 크로스플레이·지원 언어 ok)",
       len(ov.get("cards", [])) == 4 and len(rows) == 7
-      and all(r.get("kind") in ("wait", "mute") for r in rows)
+      and all(r.get("kind") in ("wait", "mute", "ok") for r in rows)
+      and sum(1 for r in rows if r.get("kind") == "ok") == 2
       and all(r.get("item", {}).get(lang) and r.get("value", {}).get(lang)
               for r in rows for lang in ("ko", "en", "zh-Hant")))
 labels = [r["item"]["ko"] for r in rows]
