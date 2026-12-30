@@ -14,10 +14,10 @@
 
 ## 1. 가이드 신선도 TOP 10 핵심 요약 — 전체 표는 `docs/228a-guide-lastmod-priority.md` §4
 
-- **전체 우선순위표(오래된 23편 + 12-24 3편 + 12-30 갱신 2편)와 가이드별 출처 재확인 순서는 228-A 문서에 있다.** 이 문서는 그 표를 복사하지 않고 TOP 10만 요약한다.
-- 기준: 새 빌드 `dist/sitemap.xml` 실측 **155 URL** · 가이드 글 URL **84**(가이드 28편 × 3언어 `ko`/`en`/`zh-hant`) + `/guides/` 목록 3.
-- `lastmod = max(updated_at, sources[].verified_at)` (`scripts/build.py::guide_updated`, 220-A) — 12-24 이후 갱신된 가이드는 **2편**(234-A: `gta-6-release-map-characters-guide` 공식 출처 재확인 · 237-A: `silver-palace-district-exploration-guide` tooltip.gg 재집계 → 2026-12-30).
-- 분포: **2026-12-15 12편 · 2026-12-16 11편 · 2026-12-24 3편 · 2026-12-30 2편** → 오래된 23편(12-15·12-16)이 출처 재확인 1순위.
+- **전체 우선순위표(오래된 21편 + 12-24 3편 + 12-30 갱신 4편)와 가이드별 출처 재확인 순서는 228-A 문서에 있다.** 이 문서는 그 표를 복사하지 않고 TOP 10만 요약한다.
+- 기준: 새 빌드 `dist/sitemap.xml` 실측 **156 URL** · 가이드 글 URL **84**(가이드 28편 × 3언어 `ko`/`en`/`zh-hant`) + `/guides/` 목록 3.
+- `lastmod = max(updated_at, sources[].verified_at)` (`scripts/build.py::guide_updated`, 220-A) — 12-24 이후 갱신된 가이드는 **4편**(240-A: `silver-palace-equipment-build-guide` Prydwen·Game8 대조 · 234-A: `gta-6-release-map-characters-guide` · 237-A: `silver-palace-district-exploration-guide` · 240-A: `new-releases-2027` 공식 출처 재확인 → 모두 2026-12-30).
+- 분포: **2026-12-15 10편 · 2026-12-16 11편 · 2026-12-24 3편 · 2026-12-30 4편** → 오래된 21편(12-15·12-16)이 출처 재확인 1순위.
 - 우선순위 규칙: ① lastmod 오름차순 ② 같은 날짜면 출처 확인일(`verified_at`) 오래된 편 먼저 ③ 출처 수 많은 편 먼저 ④ slug 사전순.
 - 재확인 절차(228-A 문서 §3): 출처를 **실제로 열어** 수치·날짜가 지금도 맞는지 확인한 날만 `verified_at`·`updated_at` 을 갱신한다. **날짜만 올리지 않는다.**
 
@@ -25,19 +25,19 @@
 
 | 순위 | slug | 제목(ko) | lastmod | 출처 수 | 첫 재확인 출처(공식 우선) |
 |---:|---|---|---|---:|---|
-| 1 | `silver-palace-equipment-build-guide` | 실버 팰리스 장비 세팅 | 2026-12-15 | 12 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
-| 2 | `new-releases-2027` | 2027년 신작 셋 비교 | 2026-12-15 | 8 | PR TIMES 2026-08-26 — 아난타 일정 — https://prtimes.jp/main/html/rd/p/000000668.000071247.html |
-| 3 | `silver-palace-gacha-pity-system-guide` | 실버 팰리스 뽑기·천장 구조 | 2026-12-15 | 7 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
-| 4 | `silver-palace-reroll-banner-guide` | 실버 팰리스 리세마라 방법 | 2026-12-15 | 7 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
-| 5 | `ananta-beginner-guide` | 아난타 초보자 가이드 | 2026-12-15 | 5 | anantagame.com — 공식 사이트 — https://www.anantagame.com/ |
-| 6 | `silver-palace-launch-platform-checklist` | 실버 팰리스 출시·플랫폼 정리 | 2026-12-15 | 5 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
-| 7 | `silver-palace-world-detective-combat` | 실버 팰리스 세계관·전투 시스템 | 2026-12-15 | 5 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
-| 8 | `ananta-characters-explained` | 아난타 캐릭터 정리 | 2026-12-15 | 4 | anantagame.com — 캐릭터 탭 — https://www.anantagame.com/ |
-| 9 | `ananta-preregistration-guide` | 아난타 사전예약 현황 | 2026-12-15 | 4 | PR TIMES 2026-08-26 — 1,700만·110개국 — https://prtimes.jp/main/html/rd/p/000000668.000071247.html |
-| 10 | `silver-palace-team-attributes-stamina` | 실버 팰리스 속성·파티·활력 기초 | 2026-12-15 | 4 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
+| 1 | `silver-palace-gacha-pity-system-guide` | 실버 팰리스 뽑기·천장 구조 | 2026-12-15 | 7 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
+| 2 | `silver-palace-reroll-banner-guide` | 실버 팰리스 리세마라 방법 | 2026-12-15 | 7 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
+| 3 | `ananta-beginner-guide` | 아난타 초보자 가이드 | 2026-12-15 | 5 | anantagame.com — 공식 사이트 — https://www.anantagame.com/ |
+| 4 | `silver-palace-launch-platform-checklist` | 실버 팰리스 출시·플랫폼 정리 | 2026-12-15 | 5 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
+| 5 | `silver-palace-world-detective-combat` | 실버 팰리스 세계관·전투 시스템 | 2026-12-15 | 5 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
+| 6 | `ananta-characters-explained` | 아난타 캐릭터 정리 | 2026-12-15 | 4 | anantagame.com — 캐릭터 탭 — https://www.anantagame.com/ |
+| 7 | `ananta-preregistration-guide` | 아난타 사전예약 현황 | 2026-12-15 | 4 | PR TIMES 2026-08-26 — 1,700만·110개국 — https://prtimes.jp/main/html/rd/p/000000668.000071247.html |
+| 8 | `silver-palace-team-attributes-stamina` | 실버 팰리스 속성·파티·활력 기초 | 2026-12-15 | 4 | 실버 팰리스 공식 사이트 (한국어) — https://silverpalace.elementagames.com/ko-kr/ |
+| 9 | `ananta-combat-damage-basics` | 아난타 전투 수치 기초 | 2026-12-15 | 2 | anantagame.com — 공식 사이트 — https://www.anantagame.com/ |
+| 10 | `ananta-nova-city-map-guide` | 아난타 노바시티 지도 | 2026-12-15 | 2 | PR TIMES 2026-08-26 — 총샤오 최초 공개 — https://prtimes.jp/main/html/rd/p/000000668.000071247.html |
 
-- TOP 10 은 모두 lastmod **2026-12-15** 다(234-A `gta-6-release-map-characters-guide` · 237-A `silver-palace-district-exploration-guide` 가 12-30 재확인으로 이 표에서 빠졌다). 11~23순위(12-15 2편 + 12-16 11편)는 228-A 문서 표를 본다.
-- 12-24 3편(`genshin-starrail-wuwa-stamina-routine-guide` · `maplestory-weekly-boss-crystal-guide` · `lol-aram-mayhem-augment-guide`)은 24~26순위, 12-30 재확인 2편(`gta-6-release-map-characters-guide` 27순위 · 237-A `silver-palace-district-exploration-guide` 28순위, lastmod 2026-12-30)은 맨 뒤로 밀렸다.
+- TOP 10 은 모두 lastmod **2026-12-15** 다(12-16·12-24·12-30 재확인 편이 뒤로 밀렸다). 11~21순위(12-16 11편)는 228-A 문서 표를 본다.
+- 12-24 3편(`genshin-starrail-wuwa-stamina-routine-guide` · `maplestory-weekly-boss-crystal-guide` · `lol-aram-mayhem-augment-guide`)은 22~24순위, 12-30 재확인 4편(`silver-palace-equipment-build-guide` 25순위 · 234-A `gta-6-release-map-characters-guide` 26순위 · 237-A `silver-palace-district-exploration-guide` 27순위 · `new-releases-2027` 28순위, lastmod 2026-12-30)은 맨 뒤로 밀렸다.
 - 228-A 문서의 공식 출처 판정·가이드별 재확인 순서는 **병합 전 PR #400 기준**이다. 이 문서의 TOP 10 표는 같은 데이터(`data/guides/*.json`)로 독립 계산해 일치를 확인했다.
 
 ---

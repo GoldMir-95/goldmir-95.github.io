@@ -6,7 +6,7 @@
 > 2026-12-31 재요청을 전제로 한 실행 체크리스트다. 이 문서는 계획·대조 기록이며
 > `scripts/**`·`data/**`·`dist/**` 수정은 없다(빌드 산출물은 대조 후 원복).
 
-> **238-A 보정(2026-12-30)**: PR `#407`(235-A, `080b24b`) 병합으로 루트 `/` 등재 완료 · **156 URL** — 아래 §1·§2 의 "루트 `/` sitemap 미수록 · 155 URL" 문구는 이 줄로 대체한다(실측: 2026-12-30 `tierq.pages.dev/sitemap.xml` 156 URL · 루트 `/` 포함).
+> **240-A 정리(2026-12-30)**: PR `#407`(235-A, `080b24b`)로 루트 `/` 가 sitemap 에 등재됐다 — **156 URL · 루트 `/` 수록 완료**. 아래 §1·§2 의 구 표기(`루트 미수록`·`155 URL`)를 이 값으로 일괄 정리했다(실측: 2026-12-30 `tierq.pages.dev/sitemap.xml` 156 URL · 루트 `/` 포함).
 
 ## 1. 핵심 10 URL 우선순위 (재요청 순서)
 
@@ -16,7 +16,7 @@
 | 순위 | URL | 이유 | 재요청 전 확인 |
 |---|---|---|---|
 | 1 | `/ko/` | 한국어 홈, 내부 링크 허브. 지난 재시도가 여기서 막혔다 | canonical 자기 자신, 색인 가능(robots meta) |
-| 2 | `/` | 루트 진입점. 단 **sitemap 미수록**(§2)이라 요청 전 수록 여부 결정 필요 | canonical `https://tierq.pages.dev/` 자기 자신 확인됨 |
+| 2 | `/` | 루트 진입점 — `#407`(235-A·`080b24b`)로 **sitemap 등재 완료**(§2) | canonical `https://tierq.pages.dev/` 자기 자신 확인됨 |
 | 3 | `/lol/` | 솔로랭크 통계 — 매일 재방문 이유가 가장 강한 페이지 | 챔피언 표 실데이터 렌더, 빈칸 0 |
 | 4 | `/tft/` | 덱 티어 — 패치마다 검색 수요 반복 | 최신 패치 표기·날짜 |
 | 5 | `/codes/` | 쿠폰 — 검색 의도가 가장 명확하고 만료로 재방문 발생 | 만료 코드 표기 정확성 |
@@ -34,13 +34,13 @@
 `python3 scripts/build.py --clean` 후 `dist/sitemap.xml` 파싱 대조, 이후 `dist/` 원복
 (`git checkout -- dist && git clean -fd dist`, 커밋에 dist 없음).
 
-- 전체 `<url>` **155개**, 전 항목 `lastmod` 있음, `xhtml:link` hreflang alternate 556개.
+- 전체 `<url>` **156개**(루트 `/` 포함), 전 항목 `lastmod` 있음, `xhtml:link` hreflang alternate 560개.
 - `dist/robots.txt`에 `Sitemap: https://tierq.pages.dev/sitemap.xml` 선언 있음.
 - 핵심 10 URL 대조:
 
 | URL | sitemap 수록 | 비고 |
 |---|---|---|
-| `/` | **미수록** | `dist/index.html` 존재, canonical 자기 자신(`https://tierq.pages.dev/`)인데 sitemap에 없음 |
+| `/` | 수록 | `#407`(235-A·`080b24b`)로 등재 — `dist/index.html` 존재, canonical 자기 자신(`https://tierq.pages.dev/`), lastmod = 허브 갱신일 |
 | `/ko/` | 수록 | |
 | `/tft/` | 수록 | |
 | `/lol/` | 수록 | |
@@ -51,15 +51,14 @@
 | `/codes/` | 수록 | |
 | `/calendar/` | 수록 | |
 
-**결정 필요(235-B 범위 밖, scripts 담당)**: 루트 `/`를 sitemap에 넣을지, 아니면
-`/ko/`를 대표 홈으로 보고 루트는 색인 요청만 할지. canonical이 자기 자신을 가리키는
-이상 sitemap 수록이 일관적이다. 수록 전까지는 GSC에서 `/`를 직접 요청해야 발견된다.
+**결정 완료(235-A·`#407`, `080b24b`)**: 루트 `/` 를 sitemap 에 등재하고 `data/seo-related.json` `root.description` 으로 `/ko/` 와 설명을 분리했다(156 URL).
+GSC에서 `/` 를 직접 요청하면 sitemap 등재와 함께 발견된다.
 
 GSC 사이트맵 상태가 "가져올 수 없음"으로 남아 있으면 재요청 전에:
 1. `https://tierq.pages.dev/sitemap.xml` 직접 열어 200·XML 파싱 오류 없는지 확인
-   (232-A 엣지 실측: Googlebot UA로 200, 155개 — `docs/232a-sitemap-edge-and-ops-sql.md`).
+   (232-A 엣지 실측: Googlebot UA로 200, 156개 — `docs/232a-sitemap-edge-and-ops-sql.md`).
 2. GSC 사이트맵 메뉴에서 삭제 후 재제출(같은 URL 재제출은 상태 갱신 트리거가 된다).
-3. 제출 후 "성공·발견된 페이지 155"로 바뀌는지 24~48시간 관찰. 안 바뀌면
+3. 제출 후 "성공·발견된 페이지 156"로 바뀌는지 24~48시간 관찰. 안 바뀌면
    도메인 속성 vs URL 접두사 속성 불일치(www/비www, http/https)를 먼저 의심한다.
 
 ## 3. 유입 → 도구 → 공유 → 재방문 실측 전환 체크리스트

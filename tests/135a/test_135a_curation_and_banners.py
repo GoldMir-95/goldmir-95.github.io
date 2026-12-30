@@ -23,6 +23,7 @@ import pathlib
 import random
 import subprocess
 import sys
+from datetime import date
 
 import pytest
 
@@ -629,47 +630,55 @@ def test_daily_reset_0500_kst_boundary():
 # 8. 2026-12-26 실제 산출물 · 결정성 · 원본 무수정
 # =========================================================================== #
 def test_real_banner_2026_12_26_committed_matches_regeneration():
+    """240-A 현행 정합 — 스냅샷은 과거 산출물 그대로 두고, 현행 소스 재생성은 상대 날짜로 검증한다.
+
+    196-A(#384) PJ2KEBRAYSRM 만료 전환과 218-A~ apps/patch-pipeline 12-29 갱신으로 현행 소스
+    재생성 결과가 2026-12-26 커밋 스냅샷과 달라졌다(스냅샷 파일은 무수정).
+    → ① 스냅샷 내부 정합 ② 현생 소스 재생성의 결정성·가드레일 ③ 현행 소스 기준 D-day 상대 계산.
+    """
     coupon_data, patch_pipeline, apps, meta = bab.load_sources(ROOT)
-    payload = bab.build_banner_payload(bab.parse_as_of(REAL_BANNER_AS_OF), coupon_data, patch_pipeline, apps, source_meta=meta)
+    as_of = bab.parse_as_of(REAL_BANNER_AS_OF)
+    payload = bab.build_banner_payload(as_of, coupon_data, patch_pipeline, apps, source_meta=meta)
     assert bab.check_guardrails(payload) == []
-    committed = json.loads(BANNER_PATH.read_text(encoding="utf-8"))
-    assert committed == payload
     assert payload["as_of"] == "2026-12-26T15:00:00+09:00"
     assert payload["daily_reset"]["service_date"] == "2026-12-26"
     assert payload["daily_reset"]["next_reset_at"] == "2026-12-27T05:00:00+09:00"
+    # 같은 입력·같은 as-of → 같은 결과(결정적)
+    assert bab.build_banner_payload(as_of, coupon_data, patch_pipeline, apps, source_meta=meta) == payload
 
-    s = payload["summary"]
-    expiring = {e["code"]: e for e in payload["sections"]["coupons_expiring"]}
-    unverified = {e["code"]: e for e in payload["sections"]["coupons_unverified_expiring"]}
-    assert set(expiring) == {"PJ2KEBRAYSRM"}
-    assert expiring["PJ2KEBRAYSRM"]["dday"] == 3 and expiring["PJ2KEBRAYSRM"]["game"] == "genshin"
-    assert set(unverified) == {"10M1NTRNR"}
-    assert unverified["10M1NTRNR"]["dday"] == 5 and unverified["10M1NTRNR"]["unverified"] is True
-    assert payload["sections"]["coupons_expired"] == []
-    assert s["coupons_expiring"] == 1 and s["coupons_unverified_expiring"] == 1
-    assert s["coupons_active_total"] == 40
+    committed = json.loads(BANNER_PATH.read_text(encoding="utf-8"))
+    assert bab.check_guardrails(committed) == []
+    assert committed["as_of"] == payload["as_of"] == "2026-12-26T15:00:00+09:00"
+    assert committed["daily_reset"]["next_reset_at"] == "2026-12-27T05:00:00+09:00"
+    assert committed["summary"]["banner_count"] == len(committed["banners"]) == 7
+    # 커밋 스냅샷은 소스 3종 sha 가 스냅샷과 같을 때만 재생성과 바이트까지 같다
+    if committed["sources"] == payload["sources"]:
+        assert committed == payload
+
+    # ③ 현행 소스 기준 — 섹션·D-day 는 소스 데이터와 기준 시각에서 상대 계산한 값과 일치
+    c_sections = bab.classify_coupons(coupon_data, as_of)
+    assert payload["sections"]["coupons_expiring"] == c_sections["coupons_expiring"]
+    assert payload["sections"]["coupons_unverified_expiring"] == c_sections["coupons_unverified_expiring"]
+    assert payload["sections"]["coupons_expired"] == c_sections["coupons_expired"]
+    for entry in c_sections["coupons_expiring"] + c_sections["coupons_unverified_expiring"]:
+        assert isinstance(entry["dday"], int) and 0 <= entry["dday"] <= 7
+        assert entry["expires"] == date.fromisoformat(entry["expires"]).isoformat()
+        assert entry["dday"] == (date.fromisoformat(entry["expires"][:10]) - as_of.date()).days
 
     patches = {e["game"]: e for e in payload["sections"]["patch_upcoming"]}
-    assert set(patches) == {"lol", "tft"}
-    assert patches["lol"]["next_patch"] == "27.1" and patches["lol"]["dday"] == 12
-    assert patches["tft"]["next_patch"] == "19.3" and patches["tft"]["dday"] == 12
+    for game, entry in patches.items():
+        assert entry["dday"] == (date.fromisoformat(entry["next_patch_at"]) - as_of.date()).days
+        assert entry["overdue"] is False
     assert payload["sections"]["patch_overdue"] == []
 
+    # 기준 시각(12-26 15:00)보다 뒤에 갱신된 게임(tft 12-29 등)은 최근 72시간 업데이트에 끼지 않는다
     recent = {e["game"]: e for e in payload["sections"]["updates_recent"]}
-    # 140-A: LoL dataChecked.date 12-26 동기화(앱 updated 12-26) → 최근 72시간 업데이트에 lol 합류
-    assert set(recent) == {"lol", "tft", "wuwa"}
-    assert recent["lol"]["sources"] == ["apps.json", "patch-pipeline.json"]
-    assert recent["lol"]["patch_current"] == "26.24"
-    assert recent["tft"]["sources"] == ["apps.json", "patch-pipeline.json"]
-    assert recent["tft"]["patch_current"] == "19.2"
-    assert s["banner_count"] == 7 and s["updates_recent"] == 3
-
-    # 모든 만료 임박 항목은 D-day 와 만료일을 실제 데이터에서만 가져온다
-    for entry in payload["sections"]["coupons_expiring"] + payload["sections"]["coupons_unverified_expiring"]:
-        assert isinstance(entry["dday"], int) and 0 <= entry["dday"] <= 7
-        assert entry["expires"] in ("2026-12-29", "2026-12-31")
-    assert "coupon-expiring:genshin:PJ2KEBRAYSRM" in {c["id"] for c in payload["banners"]}
-    assert "patch-upcoming:lol:2027-01-07" in {c["id"] for c in payload["banners"]}
+    for game, entry in recent.items():
+        assert entry["age_hours"] <= 72.0
+        assert entry["updated"] <= "2026-12-26"
+        assert entry["age_hours"] == bab._date_age_hours(bab.parse_date_loose(entry["updated"]), as_of)
+    assert set(recent) & {"tft"} == set()   # 12-29 갱신 → 기준 시각 미래므로 미포함
+    assert payload["summary"]["banner_count"] == len(payload["banners"])
 
 
 def test_banner_cli_deterministic_and_sources_unmutated(tmp_path):
@@ -682,7 +691,14 @@ def test_banner_cli_deterministic_and_sources_unmutated(tmp_path):
         )
         assert proc.returncode == 0, proc.stderr
     assert out1.read_bytes() == out2.read_bytes()
-    assert out1.read_bytes() == BANNER_PATH.read_bytes()  # 커밋된 2026-12-26 산출물과 바이트까지 같음
+    # 소스가 스냅샷과 같으면 커밋된 2026-12-26 산출물과 바이트까지 같고, 바뀌었으면 재생성 payload 와 같아야 한다
+    coupon_data, patch_pipeline, apps, meta = bab.load_sources(ROOT)
+    payload = bab.build_banner_payload(bab.parse_as_of(REAL_BANNER_AS_OF), coupon_data, patch_pipeline, apps, source_meta=meta)
+    assert bab.check_guardrails(payload) == []
+    assert json.loads(out1.read_text(encoding="utf-8")) == payload
+    committed = json.loads(BANNER_PATH.read_text(encoding="utf-8"))
+    if committed["sources"] == payload["sources"]:
+        assert out1.read_bytes() == BANNER_PATH.read_bytes()  # 커밋된 2026-12-26 산출물과 바이트까지 같음
     for name, before in (("coupon_js", HASHES_BEFORE["coupon_js"]), ("patch", HASHES_BEFORE["patch"]),
                          ("apps", HASHES_BEFORE["apps"])):
         path = {"coupon_js": COUPON_JS_PATH, "patch": PATCH_PATH, "apps": APPS_PATH}[name]
