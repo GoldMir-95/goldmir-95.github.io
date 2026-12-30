@@ -230,6 +230,15 @@
   html:not([data-theme="light"]) .chip.preset[aria-pressed="true"] { box-shadow: inset 0 -2px 0 #ffb37a; }
   .cmp-note { margin-top: 7px; font-size: 11.5px; line-height: 1.55; color: var(--text-3); }
   .est { font-size: 11.5px; color: var(--text-3); border: 1px dashed var(--line-2); border-radius: 4px; padding: 0 4px; }
+  /* next-C: 비교 고정 바 — 트레이가 화면 밖일 때만 하단에 담은 무기·이동 버튼 표시 */
+  .cmp-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: flex; align-items: center; gap: 10px; width: min(560px, calc(100vw - 24px)); padding: 8px 8px 8px 14px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel); color: var(--text); box-shadow: 0 12px 32px rgba(0, 0, 0, .28); }
+  .cmp-bar-names { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 700; }
+  .cmp-bar-names b { color: var(--gold-2); }
+  .cmp-bar button { flex: none; min-height: 44px; min-width: 44px; padding: 8px 16px; border: 0; border-radius: 999px; background: linear-gradient(160deg, #ffc38c, var(--gold)); color: #241204; font-size: 13px; font-weight: 800; cursor: pointer; }
+  .cmp-bar button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  body.cmp-bar-on #view-weapons { padding-bottom: 88px; }
+  #cmp-tray:focus { outline: none; }
+  #cmp-tray:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 
   /* ------------------------------------------------ 표 아래 각주 */
   .note { margin: 0; padding: 9px 12px; border-radius: 10px; border: 1px dashed var(--line-2); font-size: 11.5px; line-height: 1.6; color: var(--text-3); }
@@ -1229,7 +1238,7 @@
           </div>
         </details>
         <div class="f-active" id="f-active" hidden></div> <!-- 069-C 활성 필터 요약 -->
-        <div class="cmp-tray is-empty" id="cmp-tray">
+        <div class="cmp-tray is-empty" id="cmp-tray" tabindex="-1">
           <div class="cmp-head">
             <strong>무기 비교</strong>
             <span class="count-note" id="cmp-help">오른쪽 ＋ 비교 버튼으로 최대 3정까지 담습니다<span class="kbd-only"> · 키보드: 행에서 Tab → ＋ 비교 버튼 → Enter·Space (검색창 Enter로는 담기지 않습니다)</span></span>
@@ -1239,6 +1248,10 @@
           <p class="cmp-empty" id="cmp-empty">행 오른쪽 ＋비교로 최대 3정까지 나란히 봅니다.</p>
           <div id="cmp-body"></div>
           <p class="sr-only" id="cmp-live" role="status" aria-live="polite"></p>
+        </div>
+        <div class="cmp-bar" id="cmp-bar" role="region" aria-label="담은 무기 비교 바로가기" hidden>
+          <span class="cmp-bar-names" id="cmp-bar-names"></span>
+          <button type="button" onclick="goCmpTray()">비교 보기</button>
         </div>
         <div class="wthead" id="wthead" aria-hidden="true"> <!-- 071-C 카드 보기에서 숨김 -->
           <span class="rk">#</span>
@@ -2248,11 +2261,32 @@
     }).join('');
   }
 
+  /* next-C: 비교 고정 바 — 목록을 스크롤해 트레이가 안 보일 때 담은 무기와 이동 버튼을 하단에 유지 */
+  var cmpTrayVisible = typeof IntersectionObserver !== 'undefined';
+  function pickedWeapons() {
+    return state.cmp.map(function (n) { return W.filter(function (w) { return w.n === n; })[0]; }).filter(Boolean);
+  }
+  function renderCmpBar(picked) {
+    var bar = document.getElementById('cmp-bar');
+    if (!bar) return;
+    bar.hidden = !(picked.length && !cmpTrayVisible);
+    var names = document.getElementById('cmp-bar-names');
+    if (names) names.innerHTML = '<b>비교 ' + picked.length + '/3</b> · ' + picked.map(function (w) { return esc(wLabel(w)); }).join(' · ');
+    if (document.body && document.body.classList) document.body.classList.toggle('cmp-bar-on', !!picked.length);
+  }
+  function goCmpTray() {
+    var tray = document.getElementById('cmp-tray');
+    if (!tray) return;
+    var reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (tray.scrollIntoView) tray.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    if (tray.focus) { try { tray.focus({ preventScroll: true }); } catch (e) { tray.focus(); } }
+  }
   function renderCmp() {
     var body = document.getElementById('cmp-body');
     var empty = document.getElementById('cmp-empty');
     var clear = document.getElementById('cmp-clear');
-    var picked = state.cmp.map(function (n) { return W.filter(function (w) { return w.n === n; })[0]; }).filter(Boolean);
+    var picked = pickedWeapons();
+    renderCmpBar(picked); /* next-C */
     clear.hidden = !picked.length;
     /* 065-C: 빈 트레이는 한 줄로, 개수·복사 버튼 표시 */
     var tray = document.getElementById('cmp-tray');
@@ -3096,6 +3130,13 @@
       if (uri) el.innerHTML = '<img src="' + uri + '" alt="" width="48" height="26" loading="lazy" decoding="async">';
     });
   });
+  if (typeof IntersectionObserver !== 'undefined') { /* next-C: 트레이가 보이면 고정 바 숨김 */
+    var cmpTrayEl = document.getElementById('cmp-tray');
+    if (cmpTrayEl) new IntersectionObserver(function (es) {
+      cmpTrayVisible = !!(es[0] && es[0].isIntersecting);
+      renderCmpBar(pickedWeapons());
+    }).observe(cmpTrayEl);
+  }
   loadCmp(); /* 065-C */
   loadOwned(); /* 069-C */
   loadRecent(); renderRecent(); /* 070-C */
@@ -3150,7 +3191,7 @@
   window.addEventListener('hashchange', function () { routeHash(true); });
 
   window.setRange = setRange; window.setClass = setClass; window.setAmmo = setAmmo; window.setArmor = setArmor; window.setSort = setSort;
-  window.toggleCmp = toggleCmp; window.clearCmp = clearCmp; window.copyCmp = copyCmp; window.setPreset = setPreset; window.resetFilters = resetFilters; window.planWith = planWith;
+  window.toggleCmp = toggleCmp; window.clearCmp = clearCmp; window.copyCmp = copyCmp; window.goCmpTray = goCmpTray; /* next-C */ window.setPreset = setPreset; window.resetFilters = resetFilters; window.planWith = planWith;
   window.openDetail = openDetail; window.closeModal = closeModal;
   window.setTab = setTab; window.toggleTheme = toggleTheme;
   window.onPlan = onPlan; window.resetPlan = resetPlan; window.applyBeginner = applyBeginner; window.applyPreset = applyPreset;

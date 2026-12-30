@@ -1543,6 +1543,8 @@
           <div class="deck-chipscroll">
             <div class="chips" id="tier-filters" role="group" aria-label="티어 필터"></div>
             <div class="chips" id="tempo-filters" role="group" aria-label="운영 방식 필터"></div>
+            <!-- next-a: 즐겨찾기만 보기 — 선반 바로가기와 달리 표에서 모아 정렬·비교 -->
+            <button type="button" class="chip" id="deck-fav-only" aria-pressed="false" onclick="toggleDeckFavOnly()">★ 즐겨찾기만<small>0</small></button>
             <label class="tft-trait-sel"><span>특성</span><select id="trait-select" aria-label="특성 필터" onchange="setDeckTrait(this.value)"></select></label>
           </div>
         </div>
@@ -5172,6 +5174,7 @@
     tempo: '전체',
     q: '',
     sort: 'tier',
+    favOnly: false, /* next-a: ★ 즐겨찾기만 보기 */
     compare: [],
     itemComp: '전체',
     itemQ: '',
@@ -5280,7 +5283,10 @@
   function deckNum(v) { var n = parseFloat(v); return isNaN(n) ? 0 : n; }
   function decks() {
     var q = String(state.q || '').trim().toLowerCase();
+    /* next-a: 즐겨찾기 id는 기존 069-B 저장본 재사용(새 데이터 없음) */
+    var favIds = state.favOnly ? b069Ids(B069_FAV_KEY) : null;
     var list = D.decks.filter(function (d) {
+      if (favIds && favIds.indexOf(d.id) < 0) return false;
       if (state.trait !== '전체' && d.traits.indexOf(state.trait) < 0) return false;
       if (state.tier !== '전체' && d.tier !== state.tier) return false;
       if (state.tempo !== '전체' && d.tempo !== state.tempo) return false;
@@ -5308,7 +5314,7 @@
   }
   function deckFiltersActive() {
     return state.trait !== '전체' || state.tier !== '전체' || state.tempo !== '전체'
-      || !!String(state.q || '').trim() || state.sort !== 'tier';
+      || !!String(state.q || '').trim() || state.sort !== 'tier' || state.favOnly;
   }
   function chipHtml(label, count, pressed, attr, val) {
     return '<button type="button" class="chip" aria-pressed="' + pressed + '" ' + attr + '="' + esc(val) + '">'
@@ -5364,9 +5370,20 @@
   }
   function setDeckQ(v) { state.q = v; renderDecks(); }
   function setDeckSort(v) { state.sort = v; renderDecks(); }
+  /* next-a: ★ 즐겨찾기만 보기 토글 — 개수·눌림 상태는 저장본과 항상 동기화 */
+  function syncDeckFavChip() {
+    var b = document.getElementById('deck-fav-only');
+    if (!b) return;
+    b.setAttribute('aria-pressed', state.favOnly ? 'true' : 'false');
+    b.innerHTML = '★ 즐겨찾기만<small>' + b069Ids(B069_FAV_KEY).length + '</small>';
+  }
+  function toggleDeckFavOnly() {
+    state.favOnly = !state.favOnly;
+    syncDeckFavChip(); renderDecks();
+  }
   function resetDeckFilters() {
     state.trait = '전체'; state.tier = '전체'; state.tempo = '전체';
-    state.q = ''; state.sort = 'tier';
+    state.q = ''; state.sort = 'tier'; state.favOnly = false; syncDeckFavChip();
     var q = document.getElementById('deck-q'); if (q) q.value = '';
     var sel = document.getElementById('deck-sort'); if (sel) sel.value = 'tier';
     renderTraits(); renderDeckToolbar(); renderDecks();
@@ -5585,7 +5602,10 @@
     var list = decks();
     updateDeckMeta(list.length);
     if (!list.length) {
-      box.innerHTML = '<p class="empty">조건에 맞는 덱이 없습니다. '
+      var favEmpty = state.favOnly && !b069Ids(B069_FAV_KEY).length;
+      box.innerHTML = '<p class="empty">' + (favEmpty
+          ? '즐겨찾기한 덱이 아직 없어요. 덱 상세를 열고 ☆ 즐겨찾기를 누르면 여기에 모입니다. '
+          : '조건에 맞는 덱이 없습니다. ')
         + '<button type="button" class="deck-reset" onclick="resetDeckFilters()">필터 초기화</button></p>';
       return;
     }
@@ -6289,7 +6309,8 @@
   function b069IsFav(id){ return b069Ids(B069_FAV_KEY).indexOf(id)!==-1; }
   function b069ToggleFav(id){ var fav=b069Ids(B069_FAV_KEY);
     fav=b069IsFav(id)?fav.filter(function(x){return x!==id;}):[id].concat(fav).slice(0,11);
-    b069Write(B069_FAV_KEY,fav); b069RenderShelf(); return b069IsFav(id); }
+    b069Write(B069_FAV_KEY,fav); b069RenderShelf(); syncDeckFavChip();
+    if(state.favOnly) renderDecks(); return b069IsFav(id); }
   function b069RenderShelf(){ var box=document.getElementById('b069-deck-shelf'); if(!box) return;
     var fav=b069Ids(B069_FAV_KEY), rec=b069Ids(B069_REC_KEY).filter(function(id){return fav.indexOf(id)===-1;});
     if(!fav.length&&!rec.length){ box.innerHTML='<b>★ 즐겨찾기·최근 본 덱</b><span class="b069-note">덱 상세를 열면 여기에 바로가기가 쌓입니다. 상세에서 ★를 누르면 고정돼요.</span>'; return; }
@@ -6896,6 +6917,7 @@
   window.toggleDeckExpand = toggleDeckExpand;
   window.setDeckSort = setDeckSort;
   window.resetDeckFilters = resetDeckFilters;
+  window.toggleDeckFavOnly = toggleDeckFavOnly; /* next-a */
   window.toggleCompare = toggleCompare;
   window.clearCompare = clearCompare;
   window.resetCalc = resetCalc;
@@ -6952,7 +6974,7 @@
   b071RenderUnits(); b071RenderComp(); /* 071-B */
   b072RenderPivot(); b072RenderAug(); /* 072-B */
   b073RenderStyle(); /* 073-B */
-  b069RenderShelf(); b069RenderInv(); /* 202-B: 보유 재료·추천 덱 초기 렌더 누락 수리 */
+  b069RenderShelf(); b069RenderInv(); syncDeckFavChip(); /* next-a */ /* 202-B: 보유 재료·추천 덱 초기 렌더 누락 수리 */
   m1aRenderMatrix(); /* M1-A */
 
   m1aApplyHash(); /* M1-A: 기존 #deck-<id>·#tab-<탭> 호환 + 공유 파라미터 */

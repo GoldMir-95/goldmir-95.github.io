@@ -652,6 +652,12 @@
 .cal-tools .nx102b-adv{margin:0;border:none;padding:0}
 .cal-tools .nx102b-adv[open]{padding-bottom:8px}
 .dday,.gtag,.ttag{white-space:nowrap;word-break:keep-all;flex-shrink:0}
+/* next-b: 일정 복사 버튼 — 44px 터치 타깃, 모바일에서 캘린더 추가와 나란히 줄바꿈 */
+.ev .ev-copy{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border-radius:10px;font:inherit;font-size:12px;cursor:pointer}
+.ev .ev-gcal{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.ev .ev-copy:focus-visible{outline:2px solid var(--gold,#c9a227);outline-offset:2px}
+.cal-copy-note{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:700px){.ev-act{flex-wrap:wrap;gap:6px}}
 </style>
 </head>
 <body>
@@ -789,6 +795,7 @@
         </div>
         </details>
         </div>
+        <span class="cal-copy-note" id="cal-copy-note" role="status" aria-live="polite"></span>
         <div id="upcoming"></div>
         <noscript>
           <div class="nx-cb" style="padding-top:0">
@@ -1751,6 +1758,65 @@
     return line + '</div>';
   }
 
+  /* next-b: 일정 복사 — 카드 내용을 그대로 텍스트로 복사해 메신저·메모에 붙여넣기.
+     기존 데이터(게임·제목·KST 날짜·메모·출처)만 쓰고, 연도를 항상 적어 연말/연초 경계에서도 헷갈리지 않게 합니다. */
+  function fullDateLabel(str) {
+    var d = toDate(str), p = kstParts(d);
+    return p.year + "년 " + Number(p.month) + "월 " + Number(p.day) + "일(" + weekdayLabel(d) + ")" +
+      (hasTime(str) ? " " + p.hour + ":" + p.minute + " KST" : " (시각 미공지)");
+  }
+  function copyTextFor(ev) {
+    var when = fullDateLabel(ev.start);
+    if (ev.end) {
+      when += " ~ " + (isMultiDay(ev) ? fullDateLabel(ev.end)
+        : (hasTime(ev.end) ? hmStr(ev.end) + " KST" : "같은 날"));
+    }
+    var lines = ["[" + (GAMES[ev.g] ? GAMES[ev.g].label : ev.g) + "] " + ev.title, when];
+    if (ev.note) lines.push(ev.note);
+    if (ev.src) lines.push("출처: " + ev.src);
+    try { lines.push(window.location.href.split("#")[0]); } catch (e) {}
+    return lines.join("\n");
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyEvent(ev, btn) {
+    var text = copyTextFor(ev);
+    var done = function (ok) {
+      var note = document.getElementById("cal-copy-note");
+      if (note) note.textContent = ok ? "일정을 복사했습니다: " + ev.title : "복사에 실패했습니다. 브라우저 권한을 확인해 주세요.";
+      if (btn) {
+        var prev = btn.textContent;
+        btn.textContent = ok ? "복사됨" : "복사 실패";
+        window.setTimeout(function () { if (btn.isConnected) btn.textContent = prev; }, 1600);
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); },
+        function () { done(fallbackCopy(text)); });
+    } else {
+      done(fallbackCopy(text));
+    }
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    var btn = t && t.closest ? t.closest("[data-copy-id]") : null;
+    if (!btn) return;
+    var id = btn.getAttribute("data-copy-id");
+    for (var i = 0; i < EVENTS.length; i++) {
+      if (EVENTS[i].id === id) { copyEvent(EVENTS[i], btn); return; }
+    }
+  });
+
   function eventRow(ev, past) {
     /* 085-B: 카드 위계 정리 — 게임·구분 2배지 + 상태/카운트다운 텍스트 + 제목 + 메타(확인·출처) + 캘린더 추가 + */
     var live = !past && isRunning(ev);
@@ -1795,7 +1861,8 @@
           '<div class="ev-info">' + freshBadge + freshAct + srcLink + '</div>' +
         '</div>' +
         '<div class="ev-act">' +
-          (past ? '' : '<a class="mini-btn ev-gcal" data-gcal="1" href="' + esc(googleLink(ev)) + '" target="_blank" rel="noopener nofollow" aria-label="구글 캘린더에 추가 + · ' + esc(ev.title) + '">캘린더 추가 +</a>') +
+          (past ? '' : '<a class="mini-btn ev-gcal" data-gcal="1" href="' + esc(googleLink(ev)) + '" target="_blank" rel="noopener nofollow" aria-label="구글 캘린더에 추가 + · ' + esc(ev.title) + '">캘린더 추가 +</a>' +
+            '<button type="button" class="mini-btn ev-copy" data-copy-id="' + esc(ev.id) + '" aria-label="일정 복사 · ' + esc(ev.title) + '">일정 복사</button>') +
         '</div>' +
       '</li>';
   }
