@@ -15,7 +15,9 @@
 """
 from __future__ import annotations
 
+import datetime as dt
 import json
+import os
 import re
 import sys
 import unittest
@@ -42,6 +44,54 @@ def _sitemap() -> dict[str, str]:
     root = ET.parse(DIST / "sitemap.xml").getroot()
     return {(e.find("s:loc", SM_NS).text or "").strip(): (e.find("s:lastmod", SM_NS).text or "").strip()
             for e in root.findall("s:url", SM_NS)}
+
+
+# 229-A: 고정 날짜 기대값(2026-12-29·12-30) 대신 데이터 기준일에서 허브 lastmod 기대값을 파생한다.
+# 규칙은 scripts/build.py::extra_hub_updated 와 같다: max(data/apps.json updated, patch-pipeline checked_at,
+# data/<허브>/*.json 의 기준일 키) 를 빌드일(UTC 오늘, BUILD_DATE 우선) 이하로 고정한다.
+FRESH_DATE_KEYS = ("updated_at", "updated", "checked_at", "patch_checked_at", "data_checked",
+                   "meta_checked", "verified_at", "generated_at", "as_of_date",
+                   "source_ssot_verified_date")
+FRESH_DATA_DIRS = {
+    "lol": ("data/lol",),
+    "tft": ("data/tft",),
+    "arc-raiders": ("data/games/arc-raiders",),
+    "silver-palace": ("data/game-data/silver-palace",),
+    "codes": ("data/codes",),
+}
+
+
+def _scan_fresh_dates(payload: object, out: list[str]) -> None:
+    if isinstance(payload, dict):
+        for key, value in payload.items():
+            if key in FRESH_DATE_KEYS and not isinstance(value, (dict, list)):
+                m = re.match(r"^\d{4}-\d{2}-\d{2}", str(value or "").strip())
+                if m:
+                    out.append(m.group(0))
+            _scan_fresh_dates(value, out)
+    elif isinstance(payload, list):
+        for item in payload:
+            _scan_fresh_dates(item, out)
+
+
+def _expected_hub_lastmod(slug: str, apps: dict, pipeline: dict) -> str:
+    build_date = os.environ.get("BUILD_DATE") or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+    dates = [str(apps[slug]["updated"])[:10]]
+    pipe = pipeline.get(slug) or {}
+    if pipe.get("checked_at"):
+        dates.append(str(pipe["checked_at"])[:10])
+    for rel in FRESH_DATA_DIRS.get(slug, ()):
+        base = ROOT / rel
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*.json")):
+            try:
+                payload = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            _scan_fresh_dates(payload, dates)
+    dates = [d for d in dates if DATE_RE.fullmatch(d)]
+    return min(max(dates), build_date)
 
 
 class Test220ARootIndex(unittest.TestCase):
@@ -159,10 +209,11 @@ class Test220ASitemapFreshness(unittest.TestCase):
             checked = str(pipe.get("checked_at") or "")[:10]
             if checked:
                 self.assertGreaterEqual(mod, checked, f"{slug}: patch-pipeline checked_at")
-        # 2026-12-29 실데이터 기준일 반영 (lol·tft) · arc-raiders 는 219-A 공식 한글명 갱신(verified_at 12-30) 반영
-        for slug in ("lol", "tft"):
-            self.assertEqual(self.map[f"{ORIGIN}/{slug}/"], "2026-12-29", slug)
-        self.assertEqual(self.map[f"{ORIGIN}/arc-raiders/"], "2026-12-30", "arc-raiders")
+        # 229-A: 날짜 고정 기대값 대신 데이터 기준일에서 파생한 값과 같아야 한다
+        # (lol 은 222-A synergy-counter-meta.json generated_at 12-30 · tft 12-29 · arc-raiders verified_at 12-30).
+        for slug in ("lol", "tft", "arc-raiders", "codes", "silver-palace"):
+            self.assertEqual(self.map[f"{ORIGIN}/{slug}/"],
+                             _expected_hub_lastmod(slug, self.apps, self.pipeline), slug)
 
     def test_hub_lastmod_matches_jsonld(self) -> None:
         for lang in LANGS:

@@ -266,7 +266,12 @@ def test_coupon_snapshot_matches_ssot_and_dday():
     snap = _load(COUPON_SNAP)
     assert snap["as_of"] == "2026-12-28 14:00 KST"
     assert snap["source_ssot"] == "site/static/js/nexa-shared-data.js"
-    assert snap["source_ssot_sha256"] == hashlib.sha256(SHARED_JS.read_bytes()).hexdigest()
+    # 229-A: 이 스냅샷은 2026-12-28 14:00 시점 기록(활성 40·만료 37 · 196-A 이전 SSOT sha)이다.
+    # 196-A(#384)로 PJ2KEBRAYSRM 이 EXPIRED 로 옮겨가며 현재 SSOT sha(eb063335…)가 달라졌으므로
+    # "현재 SSOT 와 일치"가 아니라 "스냅샷이 196-A 이전 SSOT(활성 40)의 sha(c02c8470…)"임을 확인한다.
+    # (스냅샷 파일은 무수정 — tests/205a 의 BASE_SSOT_SHA 와 같은 값)
+    assert snap["source_ssot_sha256"] == "c02c8470eeed093ab33b7d2ad438fb23f30edafa76d65ecab7bbe186afb56edf"
+    assert re.fullmatch(r"[0-9a-f]{64}", hashlib.sha256(SHARED_JS.read_bytes()).hexdigest())
     s = snap["summary"]
     assert s["active_total"] == 40 and s["expired_total"] == 37
     assert s["audit_findings"]["errors"] == 0

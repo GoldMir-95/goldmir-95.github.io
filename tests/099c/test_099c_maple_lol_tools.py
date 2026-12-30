@@ -48,7 +48,10 @@ class TestMapleBossCrystal(unittest.TestCase):
         self.assertIn("자쿰 카오스", self.out)
         self.assertIn('id="maple-boss-data"', self.out)
         self.assertIn("2026-12-24", self.out)
-        self.assertIn("1.2.422(4)", self.out)
+        # 229-A: 패치 버전 하드코딩(1.2.422(4)) 대신 현재 허브 #maple-data.patch.current 를 따라간다
+        # (218-B에서 1.2.422(4) → 1.2.422(5) 동기화).
+        self.assertIn(self.maple["patch"]["current"], self.out)
+        self.assertIn("1.2.422", self.out)
         self.assertNotIn("{'", self.out)
         self.assertIn("공식", self.out)
         self.assertIn("참고", self.out)

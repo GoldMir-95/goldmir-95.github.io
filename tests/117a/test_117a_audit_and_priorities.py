@@ -8,7 +8,7 @@
   1) 스크립트 단위(합성 fixture) — U1 미검증 · U2 판정 갈림 · U3 공식 출처 부재 · U4 보도/커뮤니티 단독 ·
      U5 D-7 경계(D-7 포함 · D-8 제외 · D-0 · 시각 경과) · U6 중복 · U7 만료 잔존 · U8 만료 목록 상태 ·
      U9 출처 누락 · U10 상태 불일치 · U11 날짜 불일치
-  2) 실제 저장소 SSOT(`site/static/js/nexa-shared-data.js`) 실행 결과(2026-12-25 17:00 KST)와
+  2) 실제 저장소 SSOT(`site/static/js/nexa-shared-data.js`) 실행 결과(2026-12-30 16:00 KST · 229-A 현행화)와
      문서 `<!-- 117A-AUDIT -->` 스냅샷 완전 일치
   3) 문서 필수 섹션 · 미수집 한계 표기 · 10M1NTRNR 미검증 유지 · TOP 20 행 수(20행·순위 1~20) ·
      게임 3종 분포 · `<!-- 117A-PRIORITY -->` 스냅샷 일치
@@ -31,7 +31,7 @@ import unverified_code_audit as ua  # noqa: E402
 SCRIPT = ROOT / "scripts" / "unverified_code_audit.py"
 DOC = ROOT / "docs" / "117a-patch-sync-unverified-audit-and-priorities.md"
 KST = timezone(timedelta(hours=9))
-AS_OF = "2026-12-25 17:00"
+AS_OF = "2026-12-30 16:00"  # 229-A: 196-A(#384) PJ2KEBRAYSRM 만료 전환(활성 40→39)에 맞춰 기준 시각 현행화
 GAMES = {"LoL 증바람", "포켓몬 챔피언스", "명조"}
 
 
@@ -205,7 +205,7 @@ def test_cli_json_md_and_strict(tmp_path):
                          capture_output=True, text=True, cwd=str(ROOT))
     assert out.returncode == 0, out.stderr
     parsed = json.loads(out.stdout)
-    assert parsed["as_of"] == "2026-12-25 17:00 KST" and parsed["summary"]["errors"] == 0
+    assert parsed["as_of"] == f"{AS_OF} KST" and parsed["summary"]["errors"] == 0
 
     md = subprocess.run([sys.executable, str(SCRIPT), "--as-of", AS_OF, "--md"],
                         capture_output=True, text=True, cwd=str(ROOT))
@@ -232,16 +232,18 @@ def test_cli_json_md_and_strict(tmp_path):
 # --------------------------------------------------------------------------- #
 # 2) 실제 저장소 SSOT 실행
 # --------------------------------------------------------------------------- #
-def test_real_shared_data_as_of_2026_12_25():
+def test_real_shared_data_as_of_2026_12_30():
     data_ = ua.load_shared_data()
     rep = ua.audit(data_, ua.parse_as_of(AS_OF))
-    assert rep["as_of"] == "2026-12-25 17:00 KST"
+    assert rep["as_of"] == "2026-12-30 16:00 KST"
     ds = rep["dataset"]
-    assert ds["active_total"] == 40 and ds["expired_total"] == 37
+    # 229-A 현행화: 196-A(#384) PJ2KEBRAYSRM 만료 전환 → 활성 39 / 만료 38 · 공식 확인 14
+    assert ds["active_total"] == 39 and ds["expired_total"] == 38
     st = ds["active_by_state"]
     assert (st["official_active"], st["user_reported_success"], st["unverified"],
-            st["verifying_split"], st["expired_overdue"]) == (15, 1, 18, 6, 0), st
-    assert rep["summary"] == {"errors": 0, "warnings": 48, "info": 2}, rep["summary"]
+            st["verifying_split"], st["expired_overdue"]) == (14, 1, 18, 6, 0), st
+    # D-1 이라는 D-3 이하 경계 → U5 가 info 가 아니라 warn(1) 이되어 warnings 49 · info 0
+    assert rep["summary"] == {"errors": 0, "warnings": 49, "info": 0}, rep["summary"]
     assert len(rep["lists"]["unverified"]) == 18
     assert len(rep["lists"]["verifying_split"]) == 6
     assert rep["lists"]["official_source_missing"] == []
@@ -250,10 +252,9 @@ def test_real_shared_data_as_of_2026_12_25():
     assert rep["lists"]["status_mismatches"] == []
 
     exp = {r["code"]: r for r in rep["lists"]["expiring_d7"]}
-    assert set(exp) == {"PJ2KEBRAYSRM", "10M1NTRNR"}, exp.keys()
-    assert (exp["PJ2KEBRAYSRM"]["dday"], exp["PJ2KEBRAYSRM"]["s"]) == (4, "official")
+    assert set(exp) == {"10M1NTRNR"}, exp.keys()
     p = exp["10M1NTRNR"]
-    assert (p["g"], p["dday"], p["s"], p["source_kind"], p["urgent"]) == ("pokemon", 6, "reported", "event", False)
+    assert (p["g"], p["dday"], p["s"], p["source_kind"], p["urgent"]) == ("pokemon", 1, "reported", "event", True)
 
     ten = [r for r in rep["lists"]["unverified"] if r["code"] == "10M1NTRNR"]
     assert len(ten) == 1 and ten[0]["source_kind"] == "event"
@@ -372,9 +373,9 @@ def test_doc_snapshots_match():
 def test_doc_audit_section_matches_numbers():
     doc = _doc()
     sec = doc.split("### 3.3 현재 SSOT 실행 결과", 1)[1].split("### 3.4", 1)[0]
-    for needle in ("활성 **40** / 만료 기록 **37**", "공식 확인 **15**", "미검증(제보만) **18**",
-                   "만료 확인 중 **6**", "**error 0**", "warn **48**", "info **2**",
-                   "PJ2KEBRAYSRM", "**D-4**", "10M1NTRNR", "**D-6**"):
+    for needle in ("활성 **39** / 만료 기록 **38**", "공식 확인 **14**", "미검증(제보만) **18**",
+                   "만료 확인 중 **6**", "**error 0**", "warn **49**", "info **0**",
+                   "PJ2KEBRAYSRM", "10M1NTRNR", "**D-1**"):
         assert needle in sec, needle
 
 
