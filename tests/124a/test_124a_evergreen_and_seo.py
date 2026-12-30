@@ -9,7 +9,7 @@
      related_tools·internal_links(실제 빌드 대상·앵커 실재)·source_refs(공식 출처 포함)·unverified 한계
   2) 초안이 빌드에 연결되지 않음 — data/guides/·dist/ 사이트맵·가이드 페이지에 없음
   3) docs/124a-evergreen-v2-and-seo-indexing-checklist.md — 체크리스트 항목·측정값·slug 수록
-  4) config.json — 필수 키·3언어·민감값 미기재(GA4/네이버 값은 배포 시크릿 주입)·소유확인 HTML 파일
+  4) config.json — 필수 키·3언어·민감값 미기재(GA4 는 배포 시크릿 주입 · 네이버 소유확인은 210-A 공개 값)·소유확인 HTML 파일
   5) dist/sitemap.xml·robots.txt 정합성 — 중복 0·published 전용·canonical/noindex/hreflang/JSON-LD
 (4~5는 dist/ 빌드 산출물이 있을 때만 실행하며, 없으면 skip)
 """
@@ -416,7 +416,8 @@ def test_config_json_schema_and_no_secrets():
         "verification",
     ):
         assert key in cfg, f"config.json 필수 키 누락: {key}"
-    assert cfg["site_name"] == "NEXA"
+    # 208-A/210-A: 플랫폼 브랜드가 NEXA → TIERQ 로 개명됐다(config.json site_name 단일 소스)
+    assert cfg["site_name"] == "TIERQ"
     assert cfg["site_origin"].startswith("https://") and not cfg["site_origin"].endswith("/")
     assert cfg["base_path"] == ""
     assert "@" in cfg["contact_email"]
@@ -439,7 +440,10 @@ def test_config_json_schema_and_no_secrets():
 
     verification = cfg["verification"]
     assert verification.get("google") == ""
-    assert verification.get("naver") == ""
+    # 210-A: 네이버 서치어드바이저 소유확인 값은 tierq.pages.dev 용 공개 값(40자 hex)이 config.json 에
+    # 들어 있다 — 소유확인 메타는 공개되는 값이라 시크릿이 아니고, 기본 빌드에도 그대로 출력된다.
+    naver_v = verification.get("naver", "")
+    assert naver_v == "" or re.fullmatch(r"[0-9a-f]{40}", naver_v), "naver 소유확인 값 형식(40자 hex)"
     assert verification.get("bing") == ""
     assert re.fullmatch(r"google[0-9a-f]+", verification.get("google_html_file", "")), "google_html_file 형식"
     # 공개해도 되는 AdSense 게시자 ID 만 존재
@@ -467,11 +471,23 @@ def test_config_matches_build_artifacts():
     ads = (DIST / "ads.txt").read_text(encoding="utf-8")
     pub_id = cfg["adsense"]["client"].replace("ca-", "")
     assert pub_id in ads
-    # 기본 빌드에는 GA4 로더·네이버 소유확인 메타가 없다(시크릿 주입은 source 배포 빌드에서만)
+    # 기본 빌드에는 GA4 로더가 없다(시크릿 주입은 source 배포 빌드에서만).
+    # 210-A: 네이버 소유확인 메타는 config.json verification.naver 에 공개 값이 있어 기본 빌드에도
+    # 포함된다(리디렉트 스텁 4개·소유확인 HTML 파일은 제외). 값이 비어 있으면 메타가 없어야 하고,
+    # 값이 있으면 메타 content 가 그 값과 같아야 한다 — 다른 값·임의 주입은 계속 금지.
+    naver_token = cfg["verification"].get("naver", "")
+    if naver_token:
+        root_html = (DIST / "index.html").read_text(encoding="utf-8", errors="replace")
+        assert f'<meta name="naver-site-verification" content="{naver_token}">' in root_html, \
+            "기본 빌드 루트에 네이버 소유확인 메타 누락"
     for path in DIST.rglob("*.html"):
         text = path.read_text(encoding="utf-8", errors="replace")
         assert "googletagmanager" not in text, f"기본 빌드에 GA4 로더가 있습니다: {path}"
-        assert "naver-site-verification" not in text, f"기본 빌드에 네이버 소유확인 메타가 있습니다: {path}"
+        if naver_token:
+            for content in re.findall(r'<meta name="naver-site-verification" content="([^"]*)"', text):
+                assert content == naver_token, f"네이버 소유확인 메타 값이 config 와 다릅니다: {path} ({content!r})"
+        else:
+            assert "naver-site-verification" not in text, f"기본 빌드에 네이버 소유확인 메타가 있습니다: {path}"
         assert "__NEXA_ANALYTICS_CONFIGURED__" not in text, f"기본 빌드에 분석 설정 자리표시자가 있습니다: {path}"
 
 
