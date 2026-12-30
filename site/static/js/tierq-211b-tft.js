@@ -355,6 +355,42 @@
     return normalizeOwned(owned, components);
   }
 
+  /* 228-B: 1클릭 공유 — #396 메이플·명조 규격([TIERQ 게임] 3줄 요약 + 고정 URL).
+     개인 선택 해시는 주소창에만 남기고 공유문 URL은 고정한다. */
+  var SHARE_URL = "https://tierq.pages.dev/tft/";
+  function buildShareText(data, owned, rows) {
+    var patch = data && data.patch && data.patch.currentVersion ? String(data.patch.currentVersion) : "";
+    var names = ((data && data.components) || []).filter(function (c) { return (owned || {})[c.k] > 0; })
+      .map(function (c) { return c.n + (owned[c.k] > 1 ? "×" + owned[c.k] : ""); });
+    var total = ownedTotal(owned || {});
+    var line1 = "[TIERQ TFT] " + (patch ? "패치 " + patch + " · " : "") +
+      (total ? "재료 " + total + "개: " + names.join(", ")
+             : "메타 덱 " + ((data && data.decks) || []).length + "종");
+    var top = rows && rows.length ? rows[0] : null;
+    var line2 = top
+      ? "1순위 " + top.name + (top.tier ? " (" + top.tier + ")" : "") +
+        " · 완성 " + top.craftableCount + "/" + top.totalItems + "개 · 겹치는 덱 " + rows.length + "종"
+      : "완성템 " + ((data && data.items) || []).length + "종 · 증강 티어 19.1 기준";
+    return line1 + "\n" + line2 + "\n" + SHARE_URL;
+  }
+  function legacyCopy228(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function copyShare228(text, done, fail) {
+    var fallback = function () { legacyCopy228(text) ? done() : fail(); };
+    if (global.navigator && global.navigator.clipboard && global.navigator.clipboard.writeText) {
+      global.navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }
+
   /* ---------------- DOM 렌더 ---------------- */
 
   function esc(s) {
@@ -468,18 +504,21 @@
     }
 
     var patch = data.patch && data.patch.currentVersion ? String(data.patch.currentVersion) : "";
-    var basis = (patch ? "패치 " + patch + " · " : "") +
-      "덱 " + data.decks.length + "종 · 완성템 " + data.items.length + "종 · 증강 티어 19.1 기준";
+    /* 228-B 문구 다이어트: 긴 기준 문장 → 패치 뱃지 + 칩 */
+    var basisChips = (patch ? '<span class="tq228-patch">패치 ' + esc(patch) + "</span>" : "") +
+      '<span class="tq228-chip">덱 ' + data.decks.length + "종</span>" +
+      '<span class="tq228-chip">완성템 ' + data.items.length + "종</span>" +
+      '<span class="tq228-chip">증강 티어 19.1 기준</span>';
 
     root.innerHTML =
       '<div class="tq211-head">' +
         '<div class="tq211-head-text">' +
           '<h2 class="tq211-title" id="tq211-title">보유 재료로 갈 수 있는 메타 덱</h2>' +
-          '<p class="tq211-sub">가진 재료를 누르면 완성 가능한 덱부터 보여줘요 · ' +
-          esc(basis) + ".</p>" +
+          '<p class="tq211-sub tq228-sub">' + basisChips + "</p>" +
         "</div>" +
         '<span class="tq211-head-btns">' +
-          '<button type="button" class="tq211-reset" data-tq211-share>선택 공유</button>' +
+          '<button type="button" class="tq211-reset tq228-share" data-tq211-share ' +
+            'aria-label="선택 공유 — 3줄 요약 복사">선택 공유</button>' +
           '<button type="button" class="tq211-reset" data-tq211-reset>초기화</button>' +
         "</span>" +
       "</div>" +
@@ -514,8 +553,9 @@
       '<p class="tq211-summary" data-tq211-summary role="status" aria-live="polite"></p>' +
       '<div class="tq211-results" data-tq211-results></div>' +
       '<details class="tq211-rule"><summary>추천 기준</summary>' +
-      "<p>덱 유닛 아이템 중 보유 재료를 겹쳐 쓰지 않고 동시에 완성할 수 있는 개수 → " +
-      "재료 겹침 많은 순(동률이면 그 재료를 많이 쓰는 덱) → 티어 → 평균 등수. 대체템은 개수에서 빼고 따로 표시해요.</p></details>";
+      "<p>보유 재료를 겹쳐 쓰지 않고 동시에 완성할 수 있는 개수 → 재료 겹침 → 티어 → 평균 등수. " +
+      "대체템은 개수에서 빼고 따로 표시해요.</p></details>" +
+      '<div class="tq228-toast" data-tq228-toast role="status" aria-live="polite"></div>';
 
     var summaryEl = root.querySelector("[data-tq211-summary]");
     var searchEl = root.querySelector("[data-tq212-q]");
@@ -523,6 +563,15 @@
     var statusEl = root.querySelector("[data-tq212-status]");
     var resultsEl = root.querySelector("[data-tq211-results]");
     var resetBtn = root.querySelector("[data-tq211-reset]");
+    var toastEl = root.querySelector("[data-tq228-toast]");
+    var toastTimer = null;
+    function showToast228(msg) {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2400);
+    }
 
     function syncChips() {
       data.components.forEach(function (c) {
@@ -564,35 +613,44 @@
           (row.tier ? '<span class="tq211-tier tq211-tier-' + esc(row.tier.replace("+", "plus").toLowerCase()) + '">' +
             esc(row.tier) + "</span>" : "") +
           '<div class="tq211-card-name"><strong>' + esc(row.name) + "</strong>" +
-            '<small>' + esc([d.tempo, d.carry ? "캐리 " + d.carry : ""].concat(stats).filter(Boolean).join(" · ")) + "</small></div>" +
+            '<small class="tq228-meta">' + [d.tempo, d.carry ? "캐리 " + d.carry : ""].concat(stats).filter(Boolean)
+              .map(function (m) { return '<span class="tq228-chip">' + esc(m) + "</span>"; }).join("") + "</small></div>" +
         "</div>" +
         '<p class="tq211-evidence">' +
           '<span class="tq211-badge is-strong">지금 완성 ' + row.craftableCount + "/" + row.totalItems + "개</span>" +
           '<span class="tq211-badge">재료 겹침 ' + row.overlap + "/" + row.demandTotal + "개</span>" +
-          (row.nextOne.length ? '<span class="tq211-badge">재료 1개 더면 +' + row.nextOne.length + "개</span>" : "") +
-          (row.contractHits ? '<span class="tq211-badge">선택 재료 쓰는 덱</span>' : "") +
+          (row.nextOne.length ? '<span class="tq211-badge">재료 1개 더면 +' + row.nextOne.length + "</span>" : "") +
+          (row.contractHits ? '<span class="tq211-badge">선택 재료 덱</span>' : "") +
         "</p>" +
+        /* 228-B: 라벨 문단 → 아이콘 칩 한 줄(✓ 완성 / +1재료 / 대체 / 부족) */
         (row.craftable.length
-          ? '<p class="tq211-label">바로 만들 수 있어요</p>' + itemListHtml(row.craftable, function (x) {
+          ? '<div class="tq228-row"><span class="tq228-tag is-good">✓ 완성</span>' +
+            itemListHtml(row.craftable, function (x) {
               return "<b>" + esc(x.item) + "</b><span>" + esc(x.unit) + "</span>";
-            })
-          : '<p class="tq211-none">아직 바로 완성되는 아이템은 없어요.</p>') +
+            }) + "</div>"
+          : "") +
         (row.nextOne.length
-          ? '<p class="tq211-label">재료 하나만 더 있으면</p>' + itemListHtml(row.nextOne.slice(0, 3), function (x) {
-              return "<b>" + esc(x.item) + "</b><span>" + esc(x.unit) + " · " + esc(x.missingName) + " 필요</span>";
-            }) + (row.nextOne.length > 3 ? '<p class="tq211-more-note">외 ' + (row.nextOne.length - 3) + "개</p>" : "")
+          ? '<div class="tq228-row"><span class="tq228-tag">+1재료</span>' +
+            itemListHtml(row.nextOne.slice(0, 3), function (x) {
+              return "<b>" + esc(x.item) + "</b><span>" + esc(x.unit) + " · " + esc(x.missingName) + "</span>";
+            }) + (row.nextOne.length > 3
+              ? '<span class="tq228-chip">외 ' + (row.nextOne.length - 3) + "개</span>" : "") + "</div>"
           : "") +
         (row.altReady.length
-          ? '<p class="tq211-alt">남은 재료로 되는 대체템: ' +
-            esc(row.altReady.map(function (x) { return x.unit + " " + x.item; }).join(" · ")) + "</p>"
+          ? '<div class="tq228-row"><span class="tq228-tag">대체</span>' +
+            itemListHtml(row.altReady, function (x) {
+              return "<b>" + esc(x.item) + "</b><span>" + esc(x.unit) + "</span>";
+            }) + "</div>"
           : "") +
         (row.missing.length
-          ? '<p class="tq211-missing">덱 완성까지 부족: ' +
-            esc(row.missing.slice(0, 4).map(function (m) { return m.name + " " + m.n + "개"; }).join(" · ")) +
-            (row.missing.length > 4 ? " 외 " + (row.missing.length - 4) + "종" : "") + "</p>"
-          : '<p class="tq211-missing is-done">이 덱 아이템 재료가 전부 모였어요.</p>') +
+          ? '<div class="tq228-row"><span class="tq228-tag is-warn">부족</span>' +
+            itemListHtml(row.missing.slice(0, 4), function (m) {
+              return "<b>" + esc(m.name) + "</b><span>" + m.n + "개</span>";
+            }) + (row.missing.length > 4
+              ? '<span class="tq228-chip">외 ' + (row.missing.length - 4) + "종</span>" : "") + "</div>"
+          : '<p class="tq211-missing is-done">✓ 재료 전부 모임</p>') +
         '<details class="tq211-guide" data-tq211-guide="' + esc(row.id) + '"' + (open ? " open" : "") + ">" +
-          "<summary>전환 가이드 · 배치 보기</summary>" +
+          "<summary>전환 가이드 · 배치</summary>" +
           '<div class="tq211-guide-body">' + guide + "</div>" +
         "</details>" +
         '<button type="button" class="tq211-open" data-tq211-open="' + esc(row.id) + '">덱 상세 보기</button>' +
@@ -681,10 +739,10 @@
     function renderResults() {
       var total = ownedTotal(state.owned);
       if (!total) {
-        summaryEl.textContent = "재료를 눌러 보세요. 같은 재료가 2개면 + 로 개수를 맞춰 주세요.";
+        summaryEl.textContent = "재료를 눌러 보세요 · 2개 이상은 + 로 개수 맞추기";
         resultsEl.innerHTML = '<div class="tq211-empty">' +
-          "<strong>아직 선택한 재료가 없어요.</strong>" +
-          "<p>예: 곡궁과 연습용 장갑을 누르면 최후의 속삭임을 바로 만들 수 있는 덱부터 올라와요.</p></div>";
+          "<strong>선택한 재료 없음</strong>" +
+          "<p>예: 곡궁 + 연습용 장갑 → 최후의 속삭임 완성 덱부터</p></div>";
         return;
       }
       var rows = rankDecks(data, state.owned, state.contract);
@@ -719,8 +777,7 @@
           "</section>";
       }
       resultsEl.innerHTML =
-        (anyCraft ? "" : '<p class="tq211-banner">아직 바로 완성되는 아이템은 없어요. 재료 겹침이 많은 덱부터 보여줘요 — ' +
-          "각 카드의 “재료 하나만 더 있으면”을 보세요.</p>") +
+        (anyCraft ? "" : '<p class="tq211-banner">바로 완성되는 아이템 없음 · 겹침 많은 덱부터 — 카드의 +1재료 칩 확인</p>') +
         buildsLine +
         '<ol class="tq211-list">' + shown.map(cardHtml).join("") + "</ol>" +
         (rows.length > TOP_N
@@ -775,15 +832,12 @@
         var moreBuilds = root.querySelector("[data-tq212-builds-more]");
         if (moreBuilds) moreBuilds.focus();
       } else if (t.hasAttribute("data-tq211-share")) {
-        writeHash(true);
-        var url = typeof global.location !== "undefined" ? global.location.href : "";
-        if (global.navigator && global.navigator.clipboard && url) {
-          global.navigator.clipboard.writeText(url).then(function () {
-            summaryEl.textContent = "선택한 재료가 담긴 링크를 복사했어요.";
-          }, function () { summaryEl.textContent = "주소창 링크에 선택한 재료가 담겼어요."; });
-        } else {
-          summaryEl.textContent = "주소창 링크에 선택한 재료가 담겼어요.";
-        }
+        writeHash(true); /* 선택은 주소창 해시에만 남기고 공유문은 고정 URL 규격 */
+        var shareRows = ownedTotal(state.owned) ? rankDecks(data, state.owned, state.contract) : [];
+        var shareText = buildShareText(data, state.owned, shareRows);
+        copyShare228(shareText,
+          function () { showToast228("공유 요약을 복사했어요."); },
+          function () { showToast228("복사하지 못했어요. " + shareText); });
       } else if (t.getAttribute("data-tq212-hit") != null) {
         var hit = (hitsEl._rows || [])[parseInt(t.getAttribute("data-tq212-hit"), 10)];
         if (hit) {
@@ -860,6 +914,8 @@
     searchContract: searchContract,
     searchPageData: searchPageData,
     contractDeckBoost: contractDeckBoost,
+    buildShareText: buildShareText,
+    SHARE_URL: SHARE_URL,
     encodeOwnedHash: encodeOwnedHash,
     decodeOwnedHash: decodeOwnedHash,
     choseongOf: choseongOf,

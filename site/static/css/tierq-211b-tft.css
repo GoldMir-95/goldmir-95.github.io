@@ -335,3 +335,44 @@
   .tq212-build-chip { padding: 3px 6px 3px 4px; gap: 5px; }
   .tq212-build-name { font-size: 11.5px; }
 }
+
+/* 228-B: 1클릭 공유 토스트(aria-live) + 카드 문구 다이어트 칩 — 390/1280 스캔성 */
+.tq228-share { min-width: 44px; min-height: 44px; }
+.tq228-toast {
+  position: fixed; left: 50%; bottom: 22px; z-index: 200;
+  max-width: min(92vw, 520px); padding: 10px 16px; border-radius: 999px;
+  background: #172033; color: #ffffff; font-size: 13px; font-weight: 700;
+  text-align: center; overflow-wrap: anywhere; white-space: pre-line;
+  opacity: 0; pointer-events: none; transform: translate(-50%, 8px);
+  transition: opacity .18s ease, transform .18s ease;
+}
+.tq228-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.tq228-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.tq228-patch {
+  display: inline-flex; align-items: center; min-height: 22px; padding: 1px 9px;
+  border-radius: 999px; background: var(--tq211-accent); color: #ffffff;
+  font-size: 11.5px; font-weight: 800; white-space: nowrap;
+}
+.tq228-chip {
+  display: inline-flex; align-items: center; min-height: 22px; padding: 1px 8px;
+  border: 1px solid var(--tq211-line); border-radius: 999px;
+  background: var(--tq211-surface-2); color: var(--tq211-sub);
+  font-size: 11.5px; font-weight: 700; white-space: nowrap;
+}
+.tq228-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.tq228-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; }
+.tq228-tag {
+  flex: none; display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px;
+  border-radius: 7px; background: var(--tq211-accent-soft); color: var(--tq211-accent);
+  font-size: 11.5px; font-weight: 800; white-space: nowrap;
+}
+.tq228-tag.is-good { background: var(--tq211-good-soft); color: #04523c; }
+.tq228-tag.is-warn { background: var(--tq211-warn-soft); color: var(--tq211-warn-ink); }
+@media (max-width: 480px) {
+  .tq228-toast { bottom: 14px; font-size: 12.5px; }
+  .tq211-card-head { flex-wrap: wrap; }
+  .tq228-row .tq211-items li { padding: 4px 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tq228-toast { transition: none; }
+}
