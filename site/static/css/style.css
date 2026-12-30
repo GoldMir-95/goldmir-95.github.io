@@ -920,6 +920,21 @@ body[data-page="guides"] .section { padding-top: 1rem; }
 }
 .guide-section + .guide-section { border-top: 1px solid var(--border); margin-top: 2rem; padding-top: 2rem; }
 .guide-section h2 { font-size: 1.16rem; margin-bottom: 0.8rem; scroll-margin-top: 130px; letter-spacing: -0.02em; }
+/* night-0330: 섹션 앵커 복사 링크 — 모바일에서도 보이게 옅게 상시 표시,
+   제목이 길면 함께 줄바꿈돼 390px 가로 넘침 없음 */
+.guide-anchor {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 2rem; min-height: 2rem; margin-left: 0.3rem; padding: 0 0.35rem;
+  border-radius: 999px; color: var(--accent); font-size: 0.85em; font-weight: 800;
+  text-decoration: none; opacity: 0.45; vertical-align: middle; max-width: 100%;
+  box-sizing: border-box; white-space: nowrap;
+}
+.guide-anchor:hover, .guide-anchor:focus-visible { opacity: 1; background: var(--accent-soft, #e8f0fe); }
+.guide-anchor:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.guide-anchor.is-copied {
+  opacity: 1; background: var(--accent-soft, #e8f0fe);
+  font-size: 0.72rem; letter-spacing: 0;
+}
 .guide-tag { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.72rem; color: var(--muted-2); }
 .note-block {
   border-left: 3px solid var(--accent); background: var(--accent-soft);
