@@ -2,7 +2,7 @@
  "slug": "ananta-nova-city-map-guide",
  "game": "ananta",
  "published_at": "2026-12-15",
- "updated_at": "2026-12-15",
+ "updated_at": "2026-12-30",
  "tags": [
   "map",
   "world",
@@ -30,9 +30,9 @@
     {
      "type": "p",
      "text": {
-      "ko": "아난타의 무대는 도시입니다. 본편의 중심은 노바시티(Nova City)이고, 2026년 8월 26일 스토리 트레일러에서 두 번째 주요 도시 총샤오(重霄)가 처음 공개됐습니다. 총샤오에는 용치 마을(Longqi Village)이 속해 있고, 잉롱이 이곳과 연결된 인물로 소개됩니다.",
-      "en": "ANANTA is set in cities. Nova City is the centre of the main story, and a second major city, Chongxiao (重霄), was first shown in the story trailer of August 26, 2026. Longqi Village sits inside Chongxiao, and Yinglong is introduced as a figure tied to it.",
-      "zh-Hant": "《無限大》以城市為舞台。本篇核心為 Nova City，第二座主要城市「重霄」於 2026 年 8 月 26 日故事預告中首次公開。重霄境內有龍栖村，Yinglong 為與之相關的人物。"
+      "ko": "아난타의 무대는 도시입니다. 본편의 중심은 노바시티(Nova City)이고, 2026년 8월 26일 스토리 트레일러에서 두 번째 주요 도시 총샤오(重霄 · 공식 영문 표기 Lingyun, 한국어 표기 능운)가 처음 공개됐습니다. 총샤오에는 용서촌(Longqi Village)이 속해 있고, 잉롱이 이곳과 연결된 인물로 소개됩니다.",
+      "en": "ANANTA is set in cities. Nova City is the centre of the main story, and a second major city, Chongxiao (重霄, written Lingyun on the English official site), was first shown in the story trailer of August 26, 2026. Longqi Village sits inside Chongxiao, and Yinglong is introduced as a figure tied to it.",
+      "zh-Hant": "《無限大》以城市為舞台。本篇核心為 Nova City，第二座主要城市「重霄」（英文官方站作 Lingyun）於 2026 年 8 月 26 日故事預告中首次公開。重霄境內有龍栖村，Yinglong 為與之相關的人物。"
      }
     },
     {
@@ -80,12 +80,80 @@
         "zh-Hant": "Nova City"
        },
        {
-        "ko": "다운타운",
+        "ko": "다운타운(성중구)",
         "en": "Downtown",
         "zh-Hant": "Downtown"
        },
        {
-        "ko": "공식 지역 카드에서 확인",
+        "ko": "공식 지역 카드 확인",
+        "en": "Confirmed on an official location card",
+        "zh-Hant": "官方地區卡片確認"
+       }
+      ],
+      [
+       {
+        "ko": "총샤오",
+        "en": "Chongxiao",
+        "zh-Hant": "重霄"
+       },
+       {
+        "ko": "미란호",
+        "en": "Weilan Lake",
+        "zh-Hant": "Weilan Lake"
+       },
+       {
+        "ko": "공식 지역 카드 확인",
+        "en": "Confirmed on an official location card",
+        "zh-Hant": "官方地區卡片確認"
+       }
+      ],
+      [
+       {
+        "ko": "총샤오",
+        "en": "Chongxiao",
+        "zh-Hant": "重霄"
+       },
+       {
+        "ko": "명포구",
+        "en": "Mingpu District",
+        "zh-Hant": "Mingpu District"
+       },
+       {
+        "ko": "공식 지역 카드 확인",
+        "en": "Confirmed on an official location card",
+        "zh-Hant": "官方地區卡片確認"
+       }
+      ],
+      [
+       {
+        "ko": "총샤오",
+        "en": "Chongxiao",
+        "zh-Hant": "重霄"
+       },
+       {
+        "ko": "용서촌",
+        "en": "Longqi Village",
+        "zh-Hant": "Longqi Village"
+       },
+       {
+        "ko": "공식 지역 카드 확인",
+        "en": "Confirmed on an official location card",
+        "zh-Hant": "官方地區卡片確認"
+       }
+      ],
+      [
+       {
+        "ko": "도시 미표기",
+        "en": "City not stated",
+        "zh-Hant": "城市未標明"
+       },
+       {
+        "ko": "석속구",
+        "en": "Veluxity Zone",
+        "zh-Hant": "Veluxity Zone"
+       },
+       {
+        "ko": "공식 지역 카드 확인",
         "en": "Confirmed on an official location card",
         "zh-Hant": "官方地區卡片確認"
        }
@@ -140,32 +208,15 @@
         "en": "Reported only",
         "zh-Hant": "僅媒體報導"
        }
-      ],
-      [
-       {
-        "ko": "총샤오",
-        "en": "Chongxiao",
-        "zh-Hant": "重霄"
-       },
-       {
-        "ko": "용치 마을",
-        "en": "Longqi Village",
-        "zh-Hant": "龍栖村"
-       },
-       {
-        "ko": "공식 트레일러·지역 소개에서 확인",
-        "en": "Confirmed in the official trailer and location notes",
-        "zh-Hant": "官方預告與地區介紹確認"
-       }
       ]
      ]
     },
     {
      "type": "p",
      "text": {
-      "ko": "다운타운과 용치 마을 외의 구역은 보도 단계입니다. 이름이 그럴듯하게 돌고 있어도 공식 자료에서 확인되기 전에는 확정으로 쓰지 않습니다.",
-      "en": "Outside Downtown and Longqi Village, the districts are at the reporting stage. However plausible a name sounds in circulation, it is not written as fact before it appears in official material.",
-      "zh-Hant": "除 Downtown 與龍栖村外，其餘區域仍屬報導階段。即使名稱流傳得再合理，在官方資料確認前均不視為既定事實。"
+      "ko": "다운타운·미란호·명포구·용서촌·석속구는 공식 지역 카드에서 확인됩니다(2026-12-30). 주거·금융·유흥 구역은 여전히 보도 단계라, 이름이 그럴듯하게 돌고 있어도 공식 자료에서 확인되기 전에는 확정으로 쓰지 않습니다.",
+      "en": "Downtown, Weilan Lake, Mingpu District, Longqi Village and the Veluxity Zone are confirmed on official location cards (30 December 2026). The residential, financial and nightlife districts are still at the reporting stage; however plausible a name sounds in circulation, it is not written as fact before it appears in official material.",
+      "zh-Hant": "Downtown、Weilan Lake、Mingpu District、Longqi Village 與 Veluxity Zone 已由官方地區卡片確認（2026-12-30）。住宅區、金融區、夜生活區仍屬報導階段，即使名稱流傳得再合理，在官方資料確認前均不視為既定事實。"
      }
     }
    ]
@@ -235,9 +286,9 @@
        "zh-Hant": "NCCA — Richie 所屬的機構，其性質尚未說明。"
       },
       {
-       "ko": "Lingyun — 잉롱이 21대 디렉터로 있는 조직.",
-       "en": "Lingyun — the body whose 21st director is Yinglong.",
-       "zh-Hant": "Lingyun — Yinglong 擔任第 21 任總監的組織。"
+       "ko": "Lingyun(능운) — 미란호·명포구가 속한 지역. 잉롱이 21대 국장(공식 영문 표기 'Lingyun's 21st Director')을 맡고 있습니다.",
+       "en": "Lingyun — the region that holds Weilan Lake and Mingpu District; its 21st Director is Yinglong.",
+       "zh-Hant": "Lingyun — 包含 Weilan Lake 與 Mingpu District 的地區，第 21 任總監為 Yinglong。"
       }
      ]
     }
@@ -293,9 +344,9 @@
     {
      "type": "p",
      "text": {
-      "ko": "아난타의 공식 지역 카드는 장소와 인물을 한 명씩 붙여 소개합니다. 노바시티 다운타운 카드에는 빅터가, 총샤오 용치 마을 카드에는 무술 인물 티에샨이 함께 나옵니다. 지역 소식이 인물과 묶여 들어오는 구조라, 새 구역이 공개될 때는 그 구역의 인물이 함께 드러나는 경우가 많습니다.",
-      "en": "ANANTA's official location cards introduce a place with one figure attached. Victor appears on the Nova City Downtown card, and the martial-arts figure Tie Shan on the Longqi Village card in Chongxiao. Because district news arrives tied to a person, a new district is often revealed together with someone who lives there.",
-      "zh-Hant": "《無限大》的官方地區卡片會將地點與一位人物一同介紹：Nova City 的 Downtown 卡片中介紹 Victor，重霄龍栖村卡片中介紹武術人物 Tie Shan。區域資訊常與人物綁定出現，因此新區域公開時，往往也會同時揭露該地的人物。"
+      "ko": "아난타의 공식 지역 카드는 장소와 인물을 한 명씩 붙여 소개합니다(2026-12-30 공식 사이트 기준). 노바시티 다운타운 카드에는 리키가, 용서촌 카드에는 잉롱이, 명포구 카드에는 시야가, 석속구 카드에는 세이머가, 미란호 카드에는 캡틴이 함께 나옵니다. 지역 소식이 인물과 묶여 들어오는 구조라, 새 구역이 공개될 때는 그 구역의 인물이 함께 드러나는 경우가 많습니다.",
+      "en": "ANANTA's official location cards introduce a place with one figure attached. As of 30 December 2026, the Nova City Downtown card shows Richie, the Longqi Village card Yinglong, the Mingpu District card Shi Ye, the Veluxity Zone card Seymour and the Weilan Lake card the Captain. Because district news arrives tied to a person, a new district is often revealed together with someone who lives there.",
+      "zh-Hant": "《無限大》的官方地區卡片會將地點與一位人物一同介紹（2026-12-30 官方網站為準）：Nova City 的 Downtown 卡片為 Richie，Longqi Village 卡片為 Yinglong，Mingpu District 卡片為 Shi Ye，Veluxity Zone 卡片為 Seymour，Weilan Lake 卡片為 Captain。區域資訊常與人物綁定出現，因此新區域公開時，往往也會同時揭露該地的人物。"
      }
     },
     {
@@ -304,6 +355,14 @@
       "ko": "그래서 이 사이트에서는 구역과 인물을 따로 기록하되, 같은 출처에서 나왔는지 표시해 둡니다. 지도에서 새 지역을 보게 되면 캐릭터 DB의 'NPC' 항목도 함께 확인해 보세요.",
       "en": "That is why districts and people are recorded separately here, with a note of whether they share one source. When a new district appears on the map, check the NPC entries in the character database as well.",
       "zh-Hant": "因此本站將區域與人物分開記錄，並標示是否出自同一來源。若地圖上出現新區域，也請一併查看角色資料庫中的 NPC 條目。"
+     }
+    },
+    {
+     "type": "note",
+     "text": {
+      "ko": "이 글은 2026년 12월 15일에 쓴 뒤 2026년 12월 30일 공식 사이트(anantagame.com)와 PR TIMES 보도자료를 다시 열어 공식 지역 카드 5곳과 카드에 붙은 인물을 대조해 고쳤습니다.",
+      "en": "Written on 15 December 2026; on 30 December 2026 we reopened the official site (anantagame.com) and the PR TIMES release and corrected the five official location cards and the figures attached to them.",
+      "zh-Hant": "本文寫於 2026-12-15；2026-12-30 重新開啟官方網站（anantagame.com）與 PR TIMES 新聞稿，對照修正了五張官方地區卡片及其搭配人物。"
      }
     }
    ]
@@ -329,9 +388,9 @@
     "zh-Hant": "區域名稱的來源是？"
    },
    "a": {
-    "ko": "다운타운은 공식 지역 카드에서 확인되고, 주거·금융·유흥 구역은 보도에만 나온 이름입니다. 그래서 상태를 나눠 표시합니다.",
-    "en": "Downtown is confirmed on an official location card; the residential, financial and nightlife names appear only in press reports. That is why their status is shown separately.",
-    "zh-Hant": "Downtown 由官方地區卡片確認；住宅區、金融區、夜生活區僅見於報導，因此分開標示狀態。"
+    "ko": "다운타운·미란호·명포구·용서촌·석속구는 공식 지역 카드에서 확인되고, 주거·금융·유흥 구역은 보도에만 나온 이름입니다. 그래서 상태를 나눠 표시합니다.",
+    "en": "Downtown, Weilan Lake, Mingpu District, Longqi Village and the Veluxity Zone are confirmed on official location cards; the residential, financial and nightlife names appear only in press reports. That is why their status is shown separately.",
+    "zh-Hant": "Downtown、Weilan Lake、Mingpu District、Longqi Village 與 Veluxity Zone 由官方地區卡片確認；住宅區、金融區、夜生活區僅見於報導，因此分開標示狀態。"
    }
   }
  ],
@@ -339,12 +398,12 @@
   {
    "label": "PR TIMES 2026-08-26 — 총샤오 최초 공개",
    "url": "https://prtimes.jp/main/html/rd/p/000000668.000071247.html",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "anantagame.com — 공식 사이트",
    "url": "https://www.anantagame.com/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   }
  ]
 }

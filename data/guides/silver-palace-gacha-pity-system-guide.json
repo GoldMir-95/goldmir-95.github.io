@@ -2,7 +2,7 @@
  "slug": "silver-palace-gacha-pity-system-guide",
  "game": null,
  "published_at": "2026-12-15",
- "updated_at": "2026-12-15",
+ "updated_at": "2026-12-30",
  "tags": [
   "silver-palace",
   "gacha",
@@ -74,9 +74,9 @@
         "zh-Hant": "審判彈"
        },
        {
-        "ko": "픽업 5성 100회 확정 (80회에 5성 1명 보장)",
-        "en": "Featured 5-star within 100 (a 5-star is guaranteed at 80)",
-        "zh-Hant": "UP 5 星 100 抽保底（80 抽先保 5 星）"
+        "ko": "픽업 5성 100회 확정 (66회째부터 확률 상승, 99회째 30%)",
+        "en": "Featured 5-star guaranteed within 100 (rate rises from pull 66, 30 percent at 99)",
+        "zh-Hant": "UP 5 星 100 抽保底（第 66 抽起機率提升，第 99 抽 30%）"
        },
        {
         "ko": "최대 16,000",
@@ -327,17 +327,17 @@
     {
      "type": "p",
      "text": {
-      "ko": "정리하면 이렇습니다. 80회째에 5성이 확정되지만 그게 픽업이 아닐 수 있고, 100회째에는 반드시 픽업이 나옵니다. 그래서 '한 캐릭터를 확정으로 갖는다'의 최악값은 100회입니다. 상시 5성이 먼저 나와도 100회 카운터는 줄지 않습니다.",
-      "en": "The shape of it: a 5-star is forced at 80 pulls but may not be the featured one, and at 100 the featured unit is certain. So the worst case for locking in one character is 100 pulls, and an early standard 5-star never reduces that counter.",
-      "zh-Hant": "整理如下：第 80 抽必出 5 星，但不一定是 UP；第 100 抽一定是 UP。因此「保證拿到一名角色」的最壞情況是 100 抽，中途出常駐 5 星也不會減少 100 抽的計數。"
+      "ko": "정리하면 이렇습니다. 한정 캐릭터 공연에는 80회 5성 확정이 따로 없고, 100회 안에 픽업 5성이 확정됩니다(공식 2026-12-19 안내). 픽업 5성의 기본 확률 0.4%는 66회째부터 매 회차 오르기 시작해 99회째에 30%가 됩니다. 그래서 '한 캐릭터를 확정으로 갖는다'의 최악값은 100회입니다. 상시 5성이 먼저 나와도 100회 카운터는 줄지 않습니다.",
+      "en": "The shape of it: the limited character banner has no separate 80-pull 5-star guarantee; the featured 5-star is guaranteed within 100 pulls (official notice, 19 December 2026). The 0.4 percent base rate for the featured unit climbs from pull 66 and reaches 30 percent on pull 99. So the worst case for locking in one character is 100 pulls, and an early standard 5-star never reduces that counter.",
+      "zh-Hant": "整理如下：限定角色公演沒有另外的 80 抽 5 星保底，100 抽內必得 UP 5 星（官方 2026-12-19 說明）。UP 5 星的基礎機率 0.4% 自第 66 抽起逐抽提升，第 99 抽達 30%。因此「保證拿到一名角色」的最壞情況是 100 抽，中途出常駐 5 星也不會減少 100 抽的計數。"
      }
     },
     {
      "type": "note",
      "text": {
-      "ko": "확률은 공식 공연 화면의 '상세 보기'와 커뮤니티 정리(Prydwen·Game8·SPGG)를 대조한 값입니다. 확률 표기는 패치로 바뀔 수 있으니 인게임 상세 보기가 우선입니다.",
-      "en": "Rates were cross-checked between the in-game View Details panel and community records (Prydwen, Game8, SPGG). The in-game panel takes precedence if a patch changes anything.",
-      "zh-Hant": "機率已與遊戲內「詳細資訊」及社群整理（Prydwen、Game8、SPGG）交叉核對。若改版調整，以遊戲內詳細資訊為準。"
+      "ko": "확률은 공식 공연 화면의 '상세 보기', 실버 스튜디오 공식 서한(2026-12-19), 커뮤니티 정리(Prydwen·Game8·SPGG·AllThingsHow)를 2026-12-30 다시 대조한 값입니다. 확률 표기는 패치로 바뀔 수 있으니 인게임 상세 보기가 우선입니다.",
+      "en": "Rates were re-checked on 30 December 2026 against the in-game View Details panel, Silver Studio's official letter (19 December 2026) and community records (Prydwen, Game8, SPGG, AllThingsHow). The in-game panel takes precedence if a patch changes anything.",
+      "zh-Hant": "機率於 2026-12-30 再次對照遊戲內「詳細資訊」、Silver Studio 官方公開信（2026-12-19）及社群整理（Prydwen、Game8、SPGG、AllThingsHow）。若改版調整，以遊戲內詳細資訊為準。"
      }
     }
    ]
@@ -380,9 +380,9 @@
      "rows": [
       [
        {
-        "ko": "한정 캐릭터 (80 5성 · 100 픽업)",
-        "en": "Limited character (80 for a 5-star, 100 for the featured)",
-        "zh-Hant": "限定角色（80 抽 5 星、100 抽 UP）"
+        "ko": "한정 캐릭터 (100 픽업 확정)",
+        "en": "Limited character (featured guaranteed by 100)",
+        "zh-Hant": "限定角色（100 抽必得 UP）"
        },
        {
         "ko": "픽업 캐릭터를 얻었을 때만",
@@ -469,9 +469,9 @@
      "type": "list",
      "items": [
       {
-       "ko": "천장 표기는 인게임 공연 화면에 '5성 캐릭터까지 남은 횟수'로 나옵니다. 100과 80이 따로 표시되므로, 남은 숫자를 보고 판단하면 됩니다.",
-       "en": "The banner screen shows the remaining pulls to a 5-star directly, and the 80 and 100 lines appear separately, so you can judge from the number on screen.",
-       "zh-Hant": "公演畫面會直接顯示「距離 5 星角色剩餘次數」，80 與 100 分別標示，看數字判斷即可。"
+       "ko": "공연 화면에는 '5성 캐릭터까지 남은 횟수'가 표시되고, '상세 보기'에 전체 확률과 확정 규칙이 나옵니다. 한정 캐릭터 공연은 100회가 곧 픽업 5성 확정이라 이 숫자 하나만 보고 판단하면 됩니다.",
+       "en": "The banner screen shows the remaining pulls until a 5-star character, and View Details lists the full rates and rules. On a limited character banner the 100-pull count is the featured guarantee itself, so judge by that one number.",
+       "zh-Hant": "公演畫面會顯示「距離 5 星角色剩餘次數」，詳細資訊列出完整機率與規則。限定角色公演的 100 抽就是 UP 5 星保底，看這一個數字即可。"
       },
       {
        "ko": "다음 한정 캐릭터가 바뀌어도 누적 횟수는 이어집니다. 그래서 '이번엔 못 뽑았으니 다음에 마저 채운다'가 실제로 통하는 구조입니다.",
@@ -482,6 +482,11 @@
        "ko": "버전 업데이트로 카운터가 초기화되는지는 아직 공식 공지가 없습니다. 큰 업데이트 전에는 남은 횟수를 캡처해 두면 안전합니다.",
        "en": "Whether a major version resets the counters has not been announced. Before a big update, screenshotting your remaining count is a cheap safeguard.",
        "zh-Hant": "大版本是否會重置計數尚無官方公告。大更新前先截圖剩餘次數比較保險。"
+      },
+      {
+       "ko": "2026-12-19 공식 서한에 따르면, 한정 캐릭터·모티브 공연에서 다음 사이클의 확정 카운터가 각각 90·70으로 잘못 설정되던 문제가 수정됐고 이월 규칙은 그대로입니다. 보상으로 판별·추리·시뮬레이션 탄환 각 10개가 2027-01-25 05:59(UTC+8)까지 우편으로 지급됩니다.",
+       "en": "According to the official letter of 19 December 2026, a bug that set the next-cycle guarantee counter to 90 (limited character) and 70 (limited Motive) was fixed, and the carry-over rules are unchanged. Compensation of 10 Judgement, 10 Deduction and 10 Simulation Shots is sent by mail until 25 January 2027, 05:59 (UTC+8).",
+       "zh-Hant": "依 2026-12-19 官方公開信，限定角色與限定 Motif 公演下一個週期的保底計數被誤設為 90 與 70 的問題已修正，繼承規則不變。補償為審判彈、推理彈、模擬彈各 10 個，發送至 2027-01-25 05:59（UTC+8）。"
       }
      ]
     }
@@ -858,9 +863,9 @@
     "zh-Hant": "保底是幾抽？"
    },
    "a": {
-    "ko": "한정 캐릭터 100회(80회에 5성 1명 보장), 한정 모티브 80회, 상시 공연 80회, 초보자 공연 50회입니다.",
-    "en": "100 for a limited character (with a 5-star guaranteed at 80), 80 for a limited Motive, 80 for standard banners and 50 for the beginner banner.",
-    "zh-Hant": "限定角色 100 抽（80 抽先保 5 星）、限定 Motif 80 抽、常駐公演 80 抽、新手公演 50 抽。"
+    "ko": "한정 캐릭터 100회(100회째 픽업 5성 확정, 66회째부터 확률 상승), 한정 모티브 80회, 상시 공연 80회, 초보자 공연 50회입니다.",
+    "en": "100 for a limited character (the featured 5-star is guaranteed at 100, with the rate rising from pull 66), 80 for a limited Motive, 80 for standard banners and 50 for the beginner banner.",
+    "zh-Hant": "限定角色 100 抽（第 100 抽必得 UP 5 星，第 66 抽起機率提升）、限定 Motif 80 抽、常駐公演 80 抽、新手公演 50 抽。"
    }
   },
   {
@@ -921,32 +926,37 @@
   {
    "label": "공식 정식 출시 FAQ (2026-12-11)",
    "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=246",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
-   "label": "Prydwen.gg 뽑기 가이드 (2026-12-14 갱신)",
+   "label": "Prydwen.gg 뽑기 가이드 (2026-12-28 갱신)",
    "url": "https://www.prydwen.gg/silver-palace/guides/gacha-guide",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
-   "label": "Game8 뽑기 시스템 정리 — 확률·천장",
+   "label": "Game8 뽑기 시스템 정리 — 확률·천장 (2026-12-19 갱신)",
    "url": "https://game8.co/games/Silver-Palace/archives/642523",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "GAMES.GG 뽑기 구조 — 탄환별 천장과 비용",
    "url": "https://games.gg/silver-palace/guides/silver-palace-gacha-system/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "SPGG 천장·탄환·가격 정리",
    "url": "https://silpal.gg/en/guides/spgg/gacha-pity-reroll/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "AllThingsHow — 5개 카운터와 4성 확률",
    "url": "https://allthings.how/silver-palace-gacha-guide-pity-shots-and-carry-over-on-every-banner/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
+  },
+  {
+   "label": "실버 팰리스 공식 — 실버 스튜디오 서한 (2026-12-19) — 확률·천장 상세",
+   "url": "https://silverpalace.elementagames.com/en-us/newsDetail?id=376",
+   "verified_at": "2026-12-30"
   }
  ]
 }

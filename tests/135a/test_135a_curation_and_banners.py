@@ -12,7 +12,9 @@
   5) 118-A 합성 표본 분류가 129-A 와 같은 결론(17 already_covered + 3 new_guide_draft) · top20 상한
   6) 배너 — 쿠폰 D-day 경계(D-8/D-7/D-1/D-0/만료) · 미검증 분리 · 만료일 미정 제외(거짓 만료일 금지)
   7) 배너 — 예정 패치 D-day · null 일정 미생성 · 72시간 업데이트 경계 · 05:00 KST 일일 초기화 메타
-  8) 2026-12-26 실제 산출물(data/generated/home-alerts-banner.json) 일치 · 결정성 · 원본 무수정
+  8) 2026-12-26 스냅샷 동결 검증(data/generated/home-alerts-banner.json 무수정 · sha256 고정) · 결정성 · 원본 무수정
+  9) 현행일(now KST) source 기준 독립 검증 — 배너 생성·가드레일·쿠폰/패치 D-day 경계(-8/-7/0/+1)·
+     만료 섹션 분리·72시간 업데이트 (2026-12-26 스냅샷과 분리, 241-A)
 """
 from __future__ import annotations
 
@@ -24,6 +26,7 @@ import random
 import subprocess
 import sys
 from datetime import date
+import datetime as dt
 
 import pytest
 
@@ -439,6 +442,7 @@ def test_sample_report_and_policy_files_exist():
 # 6. 배너 — 쿠폰 D-day 경계 · 미검증/만료 분리
 # =========================================================================== #
 BANNER_AS_OF = bab.parse_as_of("2026-12-26 15:00")
+KST = bab.KST
 
 
 def _code(g, code, *, expireDate=None, expireAt=None, s="official", verify=False, report=None):
@@ -627,58 +631,230 @@ def test_daily_reset_0500_kst_boundary():
 
 
 # =========================================================================== #
-# 8. 2026-12-26 실제 산출물 · 결정성 · 원본 무수정
+# 8. 2026-12-26 과거 산출물 동결(스냅샷) · 현행일(now KST) source 배너 가드레일
 # =========================================================================== #
-def test_real_banner_2026_12_26_committed_matches_regeneration():
-    """240-A 현행 정합 — 스냅샷은 과거 산출물 그대로 두고, 현행 소스 재생성은 상대 날짜로 검증한다.
+# 2026-12-26 커밋 스냅샷은 그대로 동결한다(무수정). 그 스냅샷의 sha256 이 바뀌면 과거
+# 산출물을 고친 것이므로 실패한다. 현행 source 검증은 §9 의 현행일 테스트가 독립으로 맡는다.
+FROZEN_BANNER_SHA256 = "ea3c9540bda78df719144b37b986d0251a1574dd44089b1cbb0e70257d825439"
+FROZEN_BANNER_AS_OF = "2026-12-26T15:00:00+09:00"
 
-    196-A(#384) PJ2KEBRAYSRM 만료 전환과 218-A~ apps/patch-pipeline 12-29 갱신으로 현행 소스
-    재생성 결과가 2026-12-26 커밋 스냅샷과 달라졌다(스냅샷 파일은 무수정).
-    → ① 스냅샷 내부 정합 ② 현생 소스 재생성의 결정성·가드레일 ③ 현행 소스 기준 D-day 상대 계산.
-    """
-    coupon_data, patch_pipeline, apps, meta = bab.load_sources(ROOT)
-    as_of = bab.parse_as_of(REAL_BANNER_AS_OF)
-    payload = bab.build_banner_payload(as_of, coupon_data, patch_pipeline, apps, source_meta=meta)
-    assert bab.check_guardrails(payload) == []
-    assert payload["as_of"] == "2026-12-26T15:00:00+09:00"
-    assert payload["daily_reset"]["service_date"] == "2026-12-26"
-    assert payload["daily_reset"]["next_reset_at"] == "2026-12-27T05:00:00+09:00"
-    # 같은 입력·같은 as-of → 같은 결과(결정적)
-    assert bab.build_banner_payload(as_of, coupon_data, patch_pipeline, apps, source_meta=meta) == payload
 
+def test_frozen_snapshot_2026_12_26_artifact_invariants():
+    """과거 산출물 동결 검증 — data/generated/home-alerts-banner.json (as_of 2026-12-26 15:00) 무수정."""
+    assert sha(BANNER_PATH) == FROZEN_BANNER_SHA256, "2026-12-26 스냅샷 파일이 바뀌었다(동결 위반)"
     committed = json.loads(BANNER_PATH.read_text(encoding="utf-8"))
     assert bab.check_guardrails(committed) == []
-    assert committed["as_of"] == payload["as_of"] == "2026-12-26T15:00:00+09:00"
+    assert committed["as_of"] == FROZEN_BANNER_AS_OF
+    assert committed["daily_reset"]["service_date"] == "2026-12-26"
     assert committed["daily_reset"]["next_reset_at"] == "2026-12-27T05:00:00+09:00"
+    assert committed["sources"]["coupons"]["sha256"] == "c02c8470eeed093ab33b7d2ad438fb23f30edafa76d65ecab7bbe186afb56edf"
+    # 스냅샷 시점(12-26 15:00) 기준 D-day·만료 분리가 내부적으로 맞다
+    snap = bab.parse_as_of(REAL_BANNER_AS_OF)
+    sec = committed["sections"]
     assert committed["summary"]["banner_count"] == len(committed["banners"]) == 7
-    # 커밋 스냅샷은 소스 3종 sha 가 스냅샷과 같을 때만 재생성과 바이트까지 같다
+    assert len(sec["coupons_expiring"]) == 1 and len(sec["coupons_unverified_expiring"]) == 1
+    assert [e["code"] for e in sec["coupons_expiring"]] == ["PJ2KEBRAYSRM"]
+    assert [e["code"] for e in sec["coupons_unverified_expiring"]] == ["10M1NTRNR"]
+    for name in ("coupons_expiring", "coupons_unverified_expiring"):
+        for e in sec[name]:
+            assert 0 <= e["dday"] <= 7
+            assert e["dday"] == (date.fromisoformat(e["expires"][:10]) - snap.date()).days
+    for e in sec["coupons_expired"]:
+        assert e["dday"] < 0 or "expired" in (e.get("flags") or [])
+    assert sec["patch_overdue"] == []
+    for e in sec["patch_upcoming"]:
+        assert e["dday"] == (date.fromisoformat(e["next_patch_at"]) - snap.date()).days
+    # 스냅샷 카드 ↔ 섹션 수 일치(140-B 소비 계약 포함: 쿠폰 카드는 code, 이동 카드는 href)
+    assert committed["summary"]["coupons_expiring"] == len(sec["coupons_expiring"])
+    assert committed["summary"]["coupons_unverified_expiring"] == len(sec["coupons_unverified_expiring"])
+    assert committed["summary"]["patch_upcoming"] == len(sec["patch_upcoming"])
+    assert committed["summary"]["updates_recent"] == len(sec["updates_recent"])
+    assert sum(1 for c in committed["banners"] if c["type"].startswith("coupon")) == 2
+    assert sum(1 for c in committed["banners"] if c["type"] == "patch_upcoming") == 2
+    assert sum(1 for c in committed["banners"] if c["type"] == "update_recent") == 3
+
+
+def test_frozen_snapshot_2026_12_26_matches_regeneration_only_when_sources_unchanged():
+    """스냅샷은 소스 3종 sha 가 스냅샷과 같을 때만 현행 재생성과 바이트까지 같다(다르면 동결 유지가 정상)."""
+    committed = json.loads(BANNER_PATH.read_text(encoding="utf-8"))
+    coupon_data, patch_pipeline, apps, meta = bab.load_sources(ROOT)
+    payload = bab.build_banner_payload(bab.parse_as_of(REAL_BANNER_AS_OF), coupon_data,
+                                       patch_pipeline, apps, source_meta=meta)
+    assert bab.check_guardrails(payload) == []
+    assert payload["as_of"] == FROZEN_BANNER_AS_OF
     if committed["sources"] == payload["sources"]:
         assert committed == payload
+    else:
+        # 현행 소스가 스냅샷과 다르면 스냅샷은 과거 산출물 그대로 남는다(무수정 동결)
+        assert committed["sources"] != payload["sources"]
+        assert sha(BANNER_PATH) == FROZEN_BANNER_SHA256
 
-    # ③ 현행 소스 기준 — 섹션·D-day 는 소스 데이터와 기준 시각에서 상대 계산한 값과 일치
-    c_sections = bab.classify_coupons(coupon_data, as_of)
-    assert payload["sections"]["coupons_expiring"] == c_sections["coupons_expiring"]
-    assert payload["sections"]["coupons_unverified_expiring"] == c_sections["coupons_unverified_expiring"]
-    assert payload["sections"]["coupons_expired"] == c_sections["coupons_expired"]
-    for entry in c_sections["coupons_expiring"] + c_sections["coupons_unverified_expiring"]:
-        assert isinstance(entry["dday"], int) and 0 <= entry["dday"] <= 7
-        assert entry["expires"] == date.fromisoformat(entry["expires"]).isoformat()
-        assert entry["dday"] == (date.fromisoformat(entry["expires"][:10]) - as_of.date()).days
 
-    patches = {e["game"]: e for e in payload["sections"]["patch_upcoming"]}
-    for game, entry in patches.items():
-        assert entry["dday"] == (date.fromisoformat(entry["next_patch_at"]) - as_of.date()).days
-        assert entry["overdue"] is False
-    assert payload["sections"]["patch_overdue"] == []
+# =========================================================================== #
+# 9. 현행일(now KST) source 기준 — 배너 생성·만료·D-day 가드레일 독립 검증
+# =========================================================================== #
+def _now_kst() -> dt.datetime:
+    return dt.datetime.now(KST).replace(microsecond=0)
 
-    # 기준 시각(12-26 15:00)보다 뒤에 갱신된 게임(tft 12-29 등)은 최근 72시간 업데이트에 끼지 않는다
-    recent = {e["game"]: e for e in payload["sections"]["updates_recent"]}
-    for game, entry in recent.items():
-        assert entry["age_hours"] <= 72.0
-        assert entry["updated"] <= "2026-12-26"
-        assert entry["age_hours"] == bab._date_age_hours(bab.parse_date_loose(entry["updated"]), as_of)
-    assert set(recent) & {"tft"} == set()   # 12-29 갱신 → 기준 시각 미래므로 미포함
-    assert payload["summary"]["banner_count"] == len(payload["banners"])
+
+def _current_sources():
+    coupon_data, patch_pipeline, apps, meta = bab.load_sources(ROOT)
+    return coupon_data, patch_pipeline, apps, meta
+
+
+def test_current_day_banner_build_passes_guardrails_and_is_deterministic():
+    """현행일(now KST) 기준으로 배너를 만들면 가드레일 위반 0 · 결정적 · 요약↔섹션↔카드 정합."""
+    coupon_data, patch_pipeline, apps, meta = _current_sources()
+    now = _now_kst()
+    payload = bab.build_banner_payload(now, coupon_data, patch_pipeline, apps, source_meta=meta)
+    assert bab.check_guardrails(payload) == []
+    again = bab.build_banner_payload(now, coupon_data, patch_pipeline, apps, source_meta=meta)
+    assert payload == again
+    assert payload["as_of"] == bab.kst_iso(now)
+    assert payload["daily_reset"]["service_date"] == bab.service_day(now)["service_date"]
+    assert payload["daily_reset"]["next_reset_at"] == bab.service_day(now)["next_reset_at"]
+    sec = payload["sections"]
+    s = payload["summary"]
+    assert s["banner_count"] == len(payload["banners"])
+    assert s["coupons_expiring"] == len(sec["coupons_expiring"])
+    assert s["coupons_unverified_expiring"] == len(sec["coupons_unverified_expiring"])
+    assert s["coupons_expired"] == len(sec["coupons_expired"])
+    assert s["patch_upcoming"] == len(sec["patch_upcoming"])
+    assert s["patch_overdue"] == len(sec["patch_overdue"])
+    assert s["updates_recent"] == len(sec["updates_recent"])
+    assert s["coupons_expiring_today_d0"] == sum(1 for e in sec["coupons_expiring"] if e["dday"] == 0)
+    assert len(payload["banners"]) == (
+        len(sec["coupons_expiring"]) + len(sec["coupons_unverified_expiring"])
+        + len(sec["patch_upcoming"]) + len(sec["updates_recent"])
+    )
+    # 카드 우선순위 정렬(D-day 오름차순, None 은 뒤)
+    keys = [(c["priority"], c["dday"] if c["dday"] is not None else 10 ** 6, c["id"]) for c in payload["banners"]]
+    assert keys == sorted(keys)
+
+
+def test_current_day_coupon_dday_is_relative_to_today_and_expired_are_split():
+    """현행일 기준 — 임박(공식/미검증)은 0<=D-day<=7 이고 날짜 차이와 일치, 지난 코드는 만료 섹션 밖으로."""
+    coupon_data, patch_pipeline, apps, meta = _current_sources()
+    now = _now_kst()
+    today = now.astimezone(KST).date()
+    sections = bab.classify_coupons(coupon_data, now)
+    expiring = {e["code"]: e for e in sections["coupons_expiring"]}
+    unverified = {e["code"]: e for e in sections["coupons_unverified_expiring"]}
+    expired = {e["code"]: e for e in sections["coupons_expired"]}
+    assert bab.check_guardrails(bab.build_banner_payload(now, coupon_data, patch_pipeline, apps, source_meta=meta)) == []
+    for name, bucket in (("expiring", expiring), ("unverified", unverified)):
+        for code, e in bucket.items():
+            assert isinstance(e["dday"], int) and 0 <= e["dday"] <= 7, (name, code, e["dday"])
+            assert e["expires"], (name, code)
+            expires_day = date.fromisoformat(e["expires"][:10])
+            assert e["dday"] == (expires_day - today).days, (name, code)
+            assert expires_day >= today, (name, code)
+    for code, e in expired.items():
+        assert e["dday"] < 0 or "expired" in (e.get("flags") or []), code
+        assert "expired" in (e.get("flags") or []), code
+    # 같은 코드가 두 섹션에 동시에 있지 않다
+    assert not (set(expiring) & set(unverified))
+    assert not (set(expiring) & set(expired))
+    assert not (set(unverified) & set(expired))
+    # 만료 버킷(EXPIRED)의 코드는 활성 섹션에 나오지 않는다
+    dead = {c.get("code") for c in (coupon_data.get("expired") or []) if isinstance(c, dict)}
+    assert dead & (set(expiring) | set(unverified)) == set()
+    # 만료일이 없는 활성 코드는 어떤 섹션에도 넣지 않는다(거짓 만료일 0)
+    listed = set(expiring) | set(unverified) | set(expired)
+    for code in coupon_data.get("active") or []:
+        if not (code.get("expireAt") or code.get("expireDate") or code.get("ends")):
+            assert code.get("code") not in listed, code.get("code")
+    # 활성 코드의 만료일이 오늘보다 과거면 임박 섹션(공식/미검증)에는 있을 수 없다
+    for c in coupon_data.get("active") or []:
+        raw = c.get("expireAt") or c.get("expireDate")
+        if raw and date.fromisoformat(str(raw)[:10]) < today:
+            assert c.get("code") not in expiring and c.get("code") not in unverified, c.get("code")
+
+
+@pytest.mark.parametrize("offset_days,expect", [
+    (-8, "absent"),   # D-8: 창 밖 → 어떤 섹션에도 없음
+    (-7, "urgent"),   # D-7: 창 경계 포함
+    (0, "urgent"),    # D-0: 오늘 마감 포함
+    (1, "expired"),   # 만료 다음 날 → 만료 섹션
+])
+def test_current_day_date_only_expiry_boundaries(offset_days, expect):
+    """현행 활성 코드의 날짜 만료(D-day 경계 -8/-7/0/+1)를 현행일 기준으로 독립 검증한다."""
+    coupon_data, _, _, _ = _current_sources()
+    date_only = [c for c in (coupon_data.get("active") or [])
+                 if c.get("expireDate") and not c.get("expireAt") and c.get("s")]
+    if not date_only:
+        pytest.skip("날짜 만료 활성 코드가 없다")
+    for c in date_only:
+        expiry = date.fromisoformat(str(c["expireDate"])[:10])
+        as_of = dt.datetime(expiry.year, expiry.month, expiry.day, 12, 0, tzinfo=KST) + dt.timedelta(days=offset_days)
+        sections = bab.classify_coupons(coupon_data, as_of)
+        where = {e["code"]: name for name in ("coupons_expiring", "coupons_unverified_expiring", "coupons_expired")
+                 for e in sections[name]}
+        entry = {e["code"]: e for name in ("coupons_expiring", "coupons_unverified_expiring", "coupons_expired")
+                 for e in sections[name]}.get(c["code"])
+        if expect == "absent":
+            assert c["code"] not in where, (c["code"], offset_days, where.get(c["code"]))
+        elif expect == "expired":
+            assert where.get(c["code"]) == "coupons_expired", (c["code"], offset_days)
+            assert entry["dday"] < 0
+        else:
+            assert where.get(c["code"]) in ("coupons_expiring", "coupons_unverified_expiring"), (c["code"], offset_days)
+            assert entry["dday"] == -offset_days
+            official = where[c["code"]] == "coupons_expiring"
+            assert official == (c.get("s") == "official" and not c.get("verify")), c["code"]
+        payload = bab.build_banner_payload(as_of, coupon_data, {}, {})
+        assert bab.check_guardrails(payload) == [], (c["code"], offset_days)
+
+
+def test_current_day_patch_dday_relative_and_null_skipped():
+    """현행일 기준 — 예정 패치는 0~30일이면 patch_upcoming, 지났으면 patch_overdue, null 은 미생성."""
+    coupon_data, patch_pipeline, apps, _ = _current_sources()
+    now = _now_kst()
+    today = now.astimezone(KST).date()
+    result = bab.classify_patches(patch_pipeline, apps, now)
+    upcoming = {e["game"]: e for e in result["patch_upcoming"]}
+    overdue = {e["game"]: e for e in result["patch_overdue"]}
+    games = patch_pipeline.get("games") or {}
+    for slug, meta in games.items():
+        nxt = bab.parse_date_loose(meta.get("next_patch_at"))
+        if nxt is None:
+            assert slug not in upcoming and slug not in overdue, slug
+            continue
+        dday = (nxt - today).days
+        if dday < 0:
+            assert slug in overdue and overdue[slug]["dday"] == dday and overdue[slug]["overdue"] is True
+            assert slug not in upcoming
+        elif dday <= 30:
+            assert slug in upcoming and upcoming[slug]["dday"] == dday and upcoming[slug]["overdue"] is False
+            assert slug not in overdue
+        else:
+            assert slug not in upcoming and slug not in overdue
+    assert [e["dday"] for e in result["patch_upcoming"]] == sorted(e["dday"] for e in result["patch_upcoming"])
+
+
+def test_current_day_recent_updates_within_72h_only():
+    """현행일 기준 — 최근 72시간 업데이트는 0<=age<=72 이고 기준일보다 미래 날짜를 끌어오지 않는다."""
+    _, patch_pipeline, apps, _ = _current_sources()
+    now = _now_kst()
+    recent = bab.classify_patches(patch_pipeline, apps, now)["updates_recent"]
+    for e in recent:
+        assert 0.0 <= e["age_hours"] <= 72.0, e
+        assert e["updated"] <= now.astimezone(KST).date().isoformat(), e
+        raw = bab._date_age_hours(bab.parse_date_loose(e["updated"]), now)
+        assert round(raw, 1) == e["age_hours"], e
+        assert isinstance(e["sources"], list) and e["sources"], e
+        assert e["href"] == f"/{e['game']}/", e
+    # 병합 항목은 같은 허브가 두 번 나오지 않는다
+    assert len({e["game"] for e in recent}) == len(recent)
+    # 72시간 밖(3일 초과) 날짜의 apps.json·checked_at 은 최근 업데이트가 아니다
+    for slug, meta in (apps.get("apps") or {}).items():
+        updated = bab.parse_date_loose(meta.get("updated"))
+        if updated is not None and bab._date_age_hours(updated, now) > 72.0:
+            assert slug not in {e["game"] for e in recent if "apps.json" in e["sources"]}, slug
+    for slug, meta in (patch_pipeline.get("games") or {}).items():
+        checked = bab.parse_date_loose(meta.get("checked_at"))
+        if checked is not None and bab._date_age_hours(checked, now) > 72.0:
+            assert slug not in {e["game"] for e in recent if "patch-pipeline.json" in e["sources"]}, slug
 
 
 def test_banner_cli_deterministic_and_sources_unmutated(tmp_path):

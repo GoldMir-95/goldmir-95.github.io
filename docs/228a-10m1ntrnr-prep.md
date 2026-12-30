@@ -3,6 +3,7 @@
 > 기준: `origin/source` `d23ff07da07a15d85d22b45595b738290b58cedc` · 점검 2026-12-30 KST(감사 `--as-of` 16:00 기준).
 > **이번 브랜치에서 `site/static/js/nexa-shared-data.js` 는 수정하지 않았고, `patch-205a-expire-10m1ntrnr-2027-01-01.diff` 도 적용하지 않았습니다.**
 > (아래 수치는 읽기·시뮬레이션(임시 사본)으로 실측한 것이며, 실제 전환은 2027-01-01 00:00 KST 이후 담당 트랙이 합니다.)
+> **241-A 드라이런 리허설(2026-12-30 23:01 KST)**: `sha256sum site/static/js/nexa-shared-data.js` = `eb063335101b8ec4516c4b3890aaa60f69a3bed3e0e4ae34fb082efa04acfb4b` 일치 · `git apply --check data/codes/patch-205a-expire-10m1ntrnr-2027-01-01.diff` rc 0(적용 안 함) · SSOT 무수정 확인.
 
 ## 1. 지금 상태 (실측 2026-12-30 16:00 KST)
 
