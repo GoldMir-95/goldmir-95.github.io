@@ -8,8 +8,8 @@
   2. PR #346(193-A) 별칭 120개(36행) 1:1 일치 — 기존 별칭 순서 유지, 비별칭 필드 무변경(base source 대비
      스냅샷 해시), TSV 가 저장소에 있으면 36행 × 13열 완전 일치까지 재검증
   3. 통합검색(unified-search.ts) 규칙 이식 적중 검증 — 비번 · 암호 · 패스워드 · 콘도르 보스 등
-  4. PJ2KEBRAYSRM 만료 전환 패치(2026-12-30 00:00 KST 이후 적용용) — 현재 SSOT 미적용 확인,
-     임시 사본 git apply → coupon_audit 시뮬레이션(패치 전 error 1 R3 → 패치 후 error 0 · 활성 39/만료 38)
+  4. PJ2KEBRAYSRM 만료 전환 패치(196-A diff·2026-12-30 00:00 KST 적용분) — 219-A 기준선의 현재 SSOT(eb063335)는
+     패치 적용 후 상태(ACTIVE 제외 · EXPIRED 최상단 · 12-30 00:00 error 0 · 활성 39/만료 38), diff 는 역적용→재적용 왕복으로 검증
   5. 문서 필수 사실 확인 — docs/196a-missions-json-aliases-sync.md · data/codes/patch-196a-*.md
 """
 from __future__ import annotations
@@ -298,41 +298,53 @@ def _audit(data_path: pathlib.Path | None, as_of: str, strict: bool = False) -> 
     return subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT, timeout=120)
 
 
-def test_current_ssot_still_active_until_2026_12_29():
-    """패치는 아직 적용하지 않는다 — 12-29 23:59 까지 활성 유지, 12-30 00:00 에 R3 error 로 잡혀야 한다."""
-    assert _sha_bytes(SSOT_JS.read_bytes()) == BASE_SSOT_SHA, "SSOT 가 기준(12-28 21:06)과 다름 — 패치 문서 재검토 필요"
+def test_current_ssot_expired_after_2026_12_30_midnight():
+    """#384(2026-12-30 00:00 KST)에서 PJ2KEBRAYSRM 이 ACTIVE→EXPIRED 로 전환됐다 — SSOT eb063335 · ACTIVE 제외 · 12-30 00:00 error 0 · 39/38."""
+    assert _sha_bytes(SSOT_JS.read_bytes()) == PATCHED_SSOT_SHA, "SSOT 가 196-A 패치 적용본(eb063335)과 다름 — 만료 전환 재검토 필요"
     js = SSOT_JS.read_text(encoding="utf-8")
     active_block = js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
     expired_block = js.split("var EXPIRED = [", 1)[1].split("];", 1)[0]
-    assert '"code": "PJ2KEBRAYSRM"' in active_block
-    assert '"code": "PJ2KEBRAYSRM"' not in expired_block
-    assert _audit(None, "2026-12-29 23:59", strict=True).returncode == 0
-    r = _audit(None, "2026-12-30 00:00")
+    assert '"code": "PJ2KEBRAYSRM"' not in active_block
+    dead_lines = [ln for ln in expired_block.splitlines() if '"code": "PJ2KEBRAYSRM"' in ln]
+    assert len(dead_lines) == 1
+    dead = dead_lines[0]
+    assert '"s": "dead"' in dead
+    assert '"expireDate": "2026-12-29"' in dead and '"ends": "2026-12-29"' in dead
+    assert '"reward": "원석 60 · 모험가의 경험 5"' in dead
+    assert '"src": "https://genshin.hoyoverse.com/ko/gift?code=PJ2KEBRAYSRM"' in dead
+    assert "2026-12-30 00:00 KST 만료 처리" in dead
+    # 2026-12-30 00:00 KST → error 0 · 활성 39 / 만료 38 · strict exit 0 (12-29 23:59 도 error 0)
+    r = _audit(None, "2026-12-30 00:00", strict=True)
+    assert r.returncode == 0, r.stdout
     report = json.loads(r.stdout)
-    assert report["summary"]["errors"] == 1
-    err = [f for f in report["findings"] if f.get("level") == "error"]
-    assert len(err) == 1 and err[0]["rule"] == "R3" and "PJ2KEBRAYSRM" in err[0]["message"]
+    assert report["summary"]["errors"] == 0
+    assert report["dataset"]["active_total"] == 39 and report["dataset"]["expired_total"] == 38
+    assert not any(f.get("rule") == "R3" and "PJ2KEBRAYSRM" in str(f.get("message", "")) for f in report["findings"])
+    assert _audit(None, "2026-12-29 23:59", strict=True).returncode == 0
 
 
 def test_coupon_patch_diff_applies_and_audits_clean_after_expiry(tmp_path):
+    """196-A diff 는 무수정 — 현재 SSOT(eb063335)에서 역적용하면 기준본(c02c8470), 다시 적용하면 적용본으로 돌아온다."""
     assert PATCH_DIFF.exists() and PATCH_DOC.exists()
     diff_bytes = PATCH_DIFF.read_bytes()
     assert _sha_bytes(diff_bytes) == PATCH_DIFF_SHA
-    assert _sha_bytes(SSOT_JS.read_bytes()) == BASE_SSOT_SHA
+    assert _sha_bytes(SSOT_JS.read_bytes()) == PATCHED_SSOT_SHA
 
-    # 임시 사본에 패치 적용(저장소 site/** 무수정)
+    # 임시 사본에서 역적용(기준본 복원) → 다시 적용(저장소 site/** 무수정)
     target_dir = tmp_path / "site" / "static" / "js"
     target_dir.mkdir(parents=True)
     shutil.copyfile(SSOT_JS, target_dir / "nexa-shared-data.js")
-    apply = subprocess.run(
-        ["git", "apply", str(PATCH_DIFF)], cwd=tmp_path, capture_output=True, text=True
-    )
+    subprocess.run(["git", "init", "-q", "."], cwd=tmp_path, check=True)
+    rev = subprocess.run(["git", "apply", "--reverse", str(PATCH_DIFF)], cwd=tmp_path, capture_output=True, text=True)
+    assert rev.returncode == 0, f"git apply --reverse 실패: {rev.stderr}"
+    copy = target_dir / "nexa-shared-data.js"
+    assert _sha_bytes(copy.read_bytes()) == BASE_SSOT_SHA
+    apply = subprocess.run(["git", "apply", str(PATCH_DIFF)], cwd=tmp_path, capture_output=True, text=True)
     assert apply.returncode == 0, f"git apply 실패: {apply.stderr}"
-    patched = target_dir / "nexa-shared-data.js"
-    assert _sha_bytes(patched.read_bytes()) == PATCHED_SSOT_SHA
+    assert _sha_bytes(copy.read_bytes()) == PATCHED_SSOT_SHA
 
     # 패치 결과 구조: ACTIVE 에서 빠지고 EXPIRED 에 s=dead 로 들어옴(만료일·보상·src 유지)
-    patched_js = patched.read_text(encoding="utf-8")
+    patched_js = copy.read_text(encoding="utf-8")
     active_block = patched_js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
     expired_block = patched_js.split("var EXPIRED = [", 1)[1].split("];", 1)[0]
     assert '"code": "PJ2KEBRAYSRM"' not in active_block
@@ -345,16 +357,16 @@ def test_coupon_patch_diff_applies_and_audits_clean_after_expiry(tmp_path):
     assert '"src": "https://genshin.hoyoverse.com/ko/gift?code=PJ2KEBRAYSRM"' in dead
     assert "2026-12-30 00:00 KST 만료 처리" in dead
 
-    # 시뮬레이션: 패치 후 2026-12-30 00:00 KST → error 0 · 활성 39 / 만료 38 · strict exit 0
-    r = _audit(patched, "2026-12-30 00:00")
+    # 시뮬레이션: 2026-12-30 00:00 KST → error 0 · 활성 39 / 만료 38 · strict exit 0
+    r = _audit(copy, "2026-12-30 00:00")
     report = json.loads(r.stdout)
     assert report["summary"]["errors"] == 0, [f for f in report["findings"] if f.get("level") == "error"]
     assert report["dataset"]["active_total"] == 39
     assert report["dataset"]["expired_total"] == 38
     assert not any(f.get("rule") == "R3" and "PJ2KEBRAYSRM" in str(f.get("message", "")) for f in report["findings"])
-    assert _audit(patched, "2026-12-30 00:00", strict=True).returncode == 0
-    # 패치 후에도 12-29 23:59 은 error 0
-    r2 = json.loads(_audit(patched, "2026-12-29 23:59").stdout)
+    assert _audit(copy, "2026-12-30 00:00", strict=True).returncode == 0
+    # 패치 후 12-29 23:59 은 error 0
+    r2 = json.loads(_audit(copy, "2026-12-29 23:59").stdout)
     assert r2["summary"]["errors"] == 0
 
     # diff 는 정확히 2줄 변경(ACTIVE 1줄 제거 + EXPIRED 1줄 추가)

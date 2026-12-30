@@ -215,8 +215,8 @@ def check_maplestory(data: dict, faq: list) -> None:
     meta = data["data_meta"]
     check(f"{cid}: data_meta 허브 일치",
           meta["boss_total"] == 56 and meta["weekly_count"] == 54 and meta["monthly_count"] == 2
-          and meta["patch_current"] == ms["patch"]["current"] == "1.2.422(4)"
-          and meta["patch_current_since"] == ms["patch"]["since"] == "2026-12-22"
+          and meta["patch_current"] == ms["patch"]["current"] == "1.2.422(5)"
+          and meta["patch_current_since"] == ms["patch"]["since"] == "2026-12-26"
           and meta["hub_data_basis"] == ms["patch"]["dataBasis"] == "1.2.421"
           and meta["hub_checked"] == ms["patch"]["checked"] == "2026-12-23"
           and meta["weekly_counted_top"] == 12 and meta["party_options"] == [1, 2, 4, 6])
@@ -244,9 +244,9 @@ def check_maplestory(data: dict, faq: list) -> None:
     check(f"{cid}: 캐릭터당 판매 12개 제한 삭제·차액 판매 삭제 official:true",
           facts["character_weekly_sale_limit_12_removed"]["official"] is True
           and facts["price_difference_sale_removed"]["official"] is True)
-    check(f"{cid}: 처치 12종 제한 official:false · 12",
+    check(f"{cid}: 처치 12종 제한 official:true · 12 (공식 가이드 Articles/458)",
           facts["weekly_clear_limit_per_character_12"]["value"] == 12
-          and facts["weekly_clear_limit_per_character_12"]["official"] is False)
+          and facts["weekly_clear_limit_per_character_12"]["official"] is True)
     check(f"{cid}: 익스트림 림보·발드릭스 추가(1.2.420) official:true",
           facts["extreme_limbo_valderix_added_2026_10_22"]["official"] is True
           and facts["extreme_limbo_valderix_added_2026_10_22"]["sources"] == ["https://maplestory.nexon.com/news/update/815"])
@@ -505,9 +505,11 @@ def check_coupon(coupon: dict) -> None:
           and coupon.get("checked_at_kst") == "2026-12-24 12:00 KST")
     snap = coupon["shared_data_snapshot"]
     # 101-A: 099-A 스냅샷(12-21 활성 37) 이후 스타레일 STARRAILZZZERO 공식 코드 1건, 119-A 에서 미검증 2건(원신 IVYY41SS212I·스타레일 5A5VAMGNBAV3)이 추가돼 활성 40
-    check("쿠폰: 공용 스냅샷 12-21 16:00 · 활성 37(099-A) → 101-A·119-A 추가로 40 · 만료 37 · 5게임",
+    # 218-A Q4(#384): PJ2KEBRAYSRM(원신) 2026-12-30 00:00 KST 만료 전환 → 활성 39 · 만료 38
+    check("쿠폰: 공용 스냅샷 12-21 16:00 · 활성 37(099-A) → 101-A·119-A 추가 40 → 218-A Q4 만료 전환 39 · 만료 38 · 5게임",
           snap["verified_date"] == vd == "2026-12-21" and snap["verified_at"] == va == "2026-12-21 16:00 KST"
-          and snap["active_total"] == 37 and len(active) == 40 and snap["expired_total"] == len(expired) == 37
+          and snap["active_total"] == 37 and snap["expired_total"] == 37
+          and len(active) == 39 and len(expired) == 38
           and snap["code_games"] == ["silver", "genshin", "wuwa", "starrail", "pokemon"]
           and snap["not_modified_by_this_pr"] is True
           and sum(1 for c in active if c["code"] == "STARRAILZZZERO") == 1)
@@ -535,6 +537,8 @@ def check_coupon(coupon: dict) -> None:
     added = Counter(c["g"] for c in active if c["code"] == "STARRAILZZZERO" and c["s"] == "official")
     # 119-A에서 추가된 미검증 코드 2건도 099-A 기록과 비교할 때 뺀다
     added_rep = Counter(c["g"] for c in active if c["code"] in ("IVYY41SS212I", "5A5VAMGNBAV3") and c["s"] == "reported")
+    # 218-A Q4(#384)에서 만료된 official 1건(원신 PJ2KEBRAYSRM)은 099-A 감사 기록과 비교할 때 뺀다
+    expired_off = Counter(c["g"] for c in expired if c["code"] == "PJ2KEBRAYSRM" and c["s"] == "dead")
     pairs = [("silver-palace", "silver"), ("genshin", "genshin"), ("wuwa", "wuwa"),
              ("starrail", "starrail"), ("pokemon", "pokemon")]
     total_off = total_rep = 0
@@ -544,16 +548,19 @@ def check_coupon(coupon: dict) -> None:
         total_off += off[key] - added[key]
         total_rep += rep
         live_off = off[key] - added[key]
-        check(f"쿠폰: {slug} 공식 {live_off}·제보 {rep} 099-A 감사 기록과 일치(101-A·119-A 추가분 제외)",
-              g["active_official"] == live_off and g["reported_active"] == rep)
-    check("쿠폰: 099-A 기록 공식 14건(8+1+5)·제보 23건 합 37 (현재 공식 15·활성 40 — 101-A STARRAILZZZERO · 119-A 2건)",
-          total_off == 14 and total_rep == 23 and total_off + total_rep == 37
-          and sum(off.values()) == 15 and sum(by.values()) == 40)
+        doc_off = g["active_official"] - expired_off[key]
+        check(f"쿠폰: {slug} 공식 {live_off}·제보 {rep} 099-A 감사 기록과 일치(101-A·119-A 추가분·#384 만료분 제외)",
+              doc_off == live_off and g["reported_active"] == rep)
+    check("쿠폰: 099-A 기록 공식 14건(8+1+5)·제보 23건 합 37 (현재 공식 14·활성 39 — 101-A STARRAILZZZERO · 119-A 2건 · #384 PJ2KEBRAYSRM 만료)",
+          total_off == 13 and total_rep == 23 and total_off + total_rep == 36
+          and sum(off.values()) == 14 and sum(by.values()) == 39)
 
     gen = gmap["genshin"]
-    check("쿠폰: 원신 PJ2KEBRAYSRM 2026-12-29 D-5 임박",
+    # 099-A 기록 스냅샷(12-24)은 D-5 를 그대로 보존하되, 현재 공용 데이터(#384 만료 전환)에서는 EXPIRED 로 옮겨졌다
+    check("쿠폰: 원신 PJ2KEBRAYSRM 2026-12-29 D-5 기록 · #384 만료 전환(EXPIRED · dead)",
           gen["near_expiry"] == [{"code": "PJ2KEBRAYSRM", "expire": "2026-12-29", "d_day": "D-5", "status": "official"}]
-          and any(c["code"] == "PJ2KEBRAYSRM" and c["ends"] == "2026-12-29" and c["s"] == "official" for c in active))
+          and any(c["code"] == "PJ2KEBRAYSRM" and c["ends"] == "2026-12-29" and c["s"] == "dead" for c in expired)
+          and not any(c["code"] == "PJ2KEBRAYSRM" for c in active))
     pk = gmap["pokemon"]
     check("쿠폰: 포켓몬 10M1NTRNR 2026-12-31 D-7 임박(제보)",
           pk["near_expiry"] == [{"code": "10M1NTRNR", "expire": "2026-12-31", "d_day": "D-7", "status": "reported"}]

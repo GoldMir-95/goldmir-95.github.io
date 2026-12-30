@@ -111,6 +111,16 @@ def _copy_ssot(root: Path) -> Path:
     return dest
 
 
+def _copy_base_ssot(root: Path) -> Path:
+    """219-A: 현재 SSOT(196-A 적용본 eb063335)에서 196-A diff 를 역적용해 기준본(c02c8470)을 복원한다."""
+    dest = _copy_ssot(root)
+    subprocess.run(["git", "init", "-q", "."], cwd=root, check=True)
+    res = subprocess.run(["git", "apply", "--reverse", str(DIFF_196A)], cwd=root, capture_output=True, text=True)
+    assert res.returncode == 0, res.stderr
+    assert _sha_bytes(dest.read_bytes()) == BASE_SSOT_SHA
+    return dest
+
+
 def _errors(report: dict) -> list[dict]:
     return [f for f in report["findings"] if f.get("level") == "error"]
 
@@ -191,24 +201,32 @@ def test_patch_205a_exists_sha_and_clean_apply(tmp_path):
 
 
 # --------------------------------------------------------------------------- 6. 시뮬레이션
-def test_simulation_current_ssot_has_two_errors_at_2027_01_01():
-    cur_sha = _sha_bytes(SSOT_JS.read_bytes())
-    if cur_sha != BASE_SSOT_SHA:
-        pytest.skip(f"SSOT 가 기준(196-A 적용 전) sha 와 다름: {cur_sha}")
+def test_simulation_current_ssot_has_one_error_at_2027_01_01(tmp_path):
+    """219-A: 현재 SSOT(196-A 적용본 eb063335) → 2027-01-01 00:00 error 1(R3 10M1NTRNR) · 39/38.
+    역적용 기준본(c02c8470) → error 2(R3 PJ2KEBRAYSRM + R3 10M1NTRNR) · 40/37."""
+    assert _sha_bytes(SSOT_JS.read_bytes()) == PATCHED_196_ONLY_SHA
     r = _audit(None, "2027-01-01 00:00")
     report = json.loads(r.stdout)
     errs = _errors(report)
-    assert report["summary"]["errors"] == 2, [f["message"] for f in errs]
-    msgs = " ".join(f["message"] for f in errs)
-    assert CODE_PJ2 in msgs and CODE_10M in msgs
-    assert report["dataset"]["active_total"] == 40 and report["dataset"]["expired_total"] == 37
+    assert report["summary"]["errors"] == 1, [f["message"] for f in errs]
+    assert len(errs) == 1 and errs[0]["rule"] == "R3" and CODE_10M in errs[0]["message"]
+    assert report["dataset"]["active_total"] == 39 and report["dataset"]["expired_total"] == 38
     assert _audit(None, "2027-01-01 00:00", strict=True).returncode == 2
     # 만료 전(12-29 23:59) 현재 상태는 error 0
     assert _audit(None, "2026-12-29 23:59", strict=True).returncode == 0
 
+    base = _copy_base_ssot(tmp_path / "base")
+    report2 = json.loads(_audit(base, "2027-01-01 00:00").stdout)
+    errs2 = _errors(report2)
+    assert len(errs2) == 2
+    msgs = " ".join(f["message"] for f in errs2)
+    assert CODE_PJ2 in msgs and CODE_10M in msgs
+    assert report2["dataset"]["active_total"] == 40 and report2["dataset"]["expired_total"] == 37
+    assert _audit(base, "2027-01-01 00:00", strict=True).returncode == 2
+
 
 def test_simulation_205a_only_leaves_only_pj2_error(tmp_path):
-    patched = _copy_ssot(tmp_path)
+    patched = _copy_base_ssot(tmp_path)
     assert _apply_diff(DIFF_205A, tmp_path).returncode == 0
     assert _sha_bytes(patched.read_bytes()) == PATCHED_205_ONLY_SHA
 
@@ -228,12 +246,11 @@ def test_simulation_205a_only_leaves_only_pj2_error(tmp_path):
 
 
 def test_simulation_196a_and_205a_both_orders_zero_errors(tmp_path):
-    # 196-A 는 오늘 기준 여전히 유효·적용 대기
     assert DIFF_196A.exists() and _sha_bytes(DIFF_196A.read_bytes()) == DIFF_196A_SHA
 
     for order in ("196a-then-205a", "205a-then-196a"):
         root = tmp_path / order
-        patched = _copy_ssot(root)
+        patched = _copy_base_ssot(root)
         diffs = [DIFF_196A, DIFF_205A] if order == "196a-then-205a" else [DIFF_205A, DIFF_196A]
         for d in diffs:
             res = _apply_diff(d, root)
@@ -249,15 +266,12 @@ def test_simulation_196a_and_205a_both_orders_zero_errors(tmp_path):
             r = json.loads(_audit(patched, when).stdout)
             assert r["summary"]["errors"] == 0, when
 
-    # 196-A 만 적용한 상태: 12-30 00:00 error 0(39/38) · 2027-01-01 00:00 error 1(R3 10M1NTRNR)
-    only196_root = tmp_path / "only196"
-    only196 = _copy_ssot(only196_root)
-    assert _apply_diff(DIFF_196A, only196_root).returncode == 0
-    assert _sha_bytes(only196.read_bytes()) == PATCHED_196_ONLY_SHA
-    r1230 = json.loads(_audit(only196, "2026-12-30 00:00").stdout)
+    # 196-A 만 적용한 현재 SSOT: 12-30 00:00 error 0(39/38) · 2027-01-01 00:00 error 1(R3 10M1NTRNR)
+    assert _sha_bytes(SSOT_JS.read_bytes()) == PATCHED_196_ONLY_SHA
+    r1230 = json.loads(_audit(None, "2026-12-30 00:00").stdout)
     assert r1230["summary"]["errors"] == 0
     assert r1230["dataset"]["active_total"] == 39 and r1230["dataset"]["expired_total"] == 38
-    r0701 = json.loads(_audit(only196, "2027-01-01 00:00").stdout)
+    r0701 = json.loads(_audit(None, "2027-01-01 00:00").stdout)
     errs = _errors(r0701)
     assert len(errs) == 1 and errs[0]["rule"] == "R3" and CODE_10M in errs[0]["message"]
 

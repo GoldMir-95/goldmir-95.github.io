@@ -355,12 +355,12 @@ def test_wuwa_waveplate_and_convene_integrity():
 def test_maplestory_boss_crystal_and_starforce_integrity():
     maple = hub_json("maplestory", "maple-data")
     patch = maple["patch"]
-    assert patch == {"current": "1.2.422(4)", "since": "2026-12-22", "dataBasis": "1.2.421",
+    assert patch == {"current": "1.2.422(5)", "since": "2026-12-26", "dataBasis": "1.2.421",
                      "checked": "2026-12-23", "source": "https://maplestory.nexon.com/News/Notice/150701"}
 
     boss, faq = load_block("maplestory-boss-crystal-calculator")
     meta = boss["data_meta"]
-    assert meta["patch_current"] == "1.2.422(4)" and meta["patch_current_since"] == "2026-12-22"
+    assert meta["patch_current"] == "1.2.422(5)" and meta["patch_current_since"] == "2026-12-26"
     assert meta["hub_data_basis"] == "1.2.421" and meta["hub_checked"] == "2026-12-23"
     assert (meta["boss_total"], meta["weekly_count"], meta["monthly_count"]) == (56, 54, 2)
     assert meta["weekly_counted_top"] == 12 and meta["party_options"] == [1, 2, 4, 6]
@@ -393,7 +393,7 @@ def test_maplestory_boss_crystal_and_starforce_integrity():
 
     sf, sfaq = load_block("maplestory-starforce-calculator")
     sm = sf["data_meta"]
-    assert sm["patch_current"] == "1.2.422(4)" and sm["patch_current_since"] == "2026-12-22"
+    assert sm["patch_current"] == "1.2.422(5)" and sm["patch_current_since"] == "2026-12-26"
     assert sm["hub_data_basis"] == "1.2.421" and sm["hub_checked"] == "2026-12-23"
     assert sm["equipment_levels"] == [140, 150, 160, 200, 250] and sm["max_star_general"] == 30
     assert sm["default_state"] == {"lv": 160, "from": 17, "to": 22, "disc": 0, "starCatch": True,

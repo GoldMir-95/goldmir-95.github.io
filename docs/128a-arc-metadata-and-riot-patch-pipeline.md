@@ -23,7 +23,7 @@
 ### 2.1 현재 구조 (실측, `1e2b9de7`)
 
 - **`data/games/arc-raiders/` 디렉터리는 없습니다.** `data/games/` 에는 `ananta`·`dednet`·`gta-6`·`palworld-mobile` 4개만 있고, 아크 레이더스 실데이터는 `site/extra/arc-raiders/index.html` 의 인라인 `<script id="arc-data" type="application/json">` 블록 하나에 있습니다(`weapons`·`arc`·`maps` 3개 배열).
-- HTML 기준 문구는 **`2.11.0 · 2026-12-22 기준`** (Store Update 2.11.0, 12-22 공식 뉴스)입니다.
+- HTML 기준 문구는 **`2.12.0 · 2026-12-29 기준`** (Store Update 2.12.0, 12-29 공식 뉴스)입니다.
 
 | 컬렉션 | 건수 | 필드 | 비고 |
 |---|---|---|---|
@@ -54,8 +54,8 @@
 ### 3.1 현재 구조 (실측)
 
 - **`data/games/lol/`·`data/games/tft/` 디렉터리는 없습니다.** 두 게임 데이터도 허브 인라인 JSON 한 곳에 있습니다.
-  - LoL: `site/extra/lol/index.html` `#lol-data` → `version: "16.24.1"` · `cdn: https://ddragon.leagueoflegends.com/cdn/16.24.1` · `dataChecked.patch: "26.24"` · `dataChecked.date: "2026-12-15"` · 증강 83종(`patch: 26.24`) · 챔피언 24명. HTML 문구 "KR · 2026-12-15 확인".
-  - TFT: `site/extra/tft/index.html` `#tft-data` → `patch: {currentVersion: "19.2", sampleVersion: "19.2", since: "2026-12-15", checked: "2026-12-20"}` · 덱 11종 · 아이템 36종 · 증강 20종 · `augFit` 5항목. HTML 문구 "KR · 2026-12-20 확인".
+  - LoL: `site/extra/lol/index.html` `#lol-data` → `version: "16.24.1"` · `cdn: https://ddragon.leagueoflegends.com/cdn/16.24.1` · `dataChecked.patch: "26.24"` · `dataChecked.date: "2026-12-26"` · 증강 83종(`patch: 26.24`) · 챔피언 24명. HTML 문구 "KR · 2026-12-26 확인".
+  - TFT: `site/extra/tft/index.html` `#tft-data` → `patch: {currentVersion: "19.2", sampleVersion: "19.2", since: "2026-12-15", checked: "2026-12-29"}` · 덱 11종 · 아이템 36종 · 증강 20종 · `augFit` 4항목. HTML 문구 "2026-12-29 확인".
 
 ### 3.2 패치 파이프라인 레지스트리 — `data/patch-pipeline.json` (신규)
 
@@ -63,9 +63,9 @@
 
 | 게임 | `version` | `ddragon_version` | `checked_at` | `next_patch_at` | `source_url` | `stale_after_days` |
 |---|---|---|---|---|---|---|
-| LoL 증바람 | `26.24` | `16.24.1` | `2026-12-15` | `2027-01-07` (27.1) | <https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/> | 14 |
-| TFT | `19.2` | — | `2026-12-20` | `2027-01-07` (19.3) | <https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/> | 14 |
-| 아크 레이더스 | `2.11.0` | — | `2026-12-22` | `null` (일정 미공개) | <https://arcraiders.com/news/store-update-2-11-0> | 14 |
+| LoL 증바람 | `26.24` | `16.24.1` | `2026-12-26` | `2027-01-07` (27.1) | <https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/> | 14 |
+| TFT | `19.2` | — | `2026-12-29` | `2027-01-07` (19.3) | <https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/> | 14 |
+| 아크 레이더스 | `2.12.0` | — | `2026-12-29` | `null` (일정 미공개) | <https://arcraiders.com/news/store-update-2-12-0> | 14 |
 
 - **LoL 27.1**: Riot 2027 패치 일정상 2027-01-06(PT) → KST **2027-01-07** 적용 예상. 27.1 ARAM: Mayhem 업데이트는 예고만 있고 패치 노트는 미공개(수치 미확인).
 - **TFT 19.3**: 19.2 패치 노트가 12-18 미드패치(19.2b: 애니·잭스 너프) 뒤 "다음 패치는 1월 6일(PT)" → KST **2027-01-07** 예상. 참고로 캘린더 `t-next` 는 PT 기준 `2027-01-06` start 로 임시 표기돼 있는데("한국 서버 적용일 공식 미공지") 이 차이는 레지스트리 `next_patch_note` 에 남겼습니다.
@@ -86,7 +86,7 @@
 
 **아크 레이더스**
 1. `https://arcraiders.com/news` 최신 공지에서 버전·날짜를 확인한다(정기 패치 외 Store Update·Live Update 포함).
-2. 허브 `<title>`·`description`·"2.11.0 · 2026-12-22 기준" 문구를 새 버전·날짜로 고친다.
+2. 허브 `<title>`·`description`·"2.12.0 · 2026-12-29 기준" 문구를 새 버전·날짜로 고친다.
 3. `data/patch-pipeline.json` 의 `version`·`checked_at`·`source_url` 을 바꾸고, 다음 패치 일정이 공개됐을 때만 `next_patch_at` 을 채운다(공개 전 `null` 유지).
 4. `data/apps.json` `apps.arc-raiders.updated` 를 허브 기준일과 맞춘다.
 5. `python3 scripts/patch_pipeline_check.py --strict` 와 `pytest tests/128a/ tests/123a/` 통과(무기·맵 변경 시 v2 스키마 검증 ARC1 포함).
@@ -110,14 +110,15 @@
 
 ### 3.5 `data/apps.json` ↔ 허브 기준일 불일치
 
-| 게임 | `apps.json` `updated` | 허브 기준일 | 판정 | 권장 정리안 |
+| 게임 | `apps.json` `updated` | 허브 기준일 | 판정 | 비고 |
 |---|---|---|---|---|
-| lol | `2026-12-20` | `2026-12-15` (`dataChecked.date`) | **불일치** | 123-A 가 보류한 `dataChecked.date` 재확인 갱신과 함께 같은 날짜로 맞춘다 |
-| tft | `2026-12-20` | `2026-12-20` (`patch.checked`) | 일치 | — |
-| arc-raiders | `2026-12-20` | `2026-12-22` ("2.11.0 · 2026-12-22 기준") | **불일치** | `apps.arc-raiders.updated` 를 허브 기준일 `2026-12-22` 로 맞춘다 |
+| lol | `2026-12-26` | `2026-12-26` (`dataChecked.date`) | 일치 | — |
+| tft | `2026-12-29` | `2026-12-29` (`patch.checked`) | 일치 | 219-A 에서 `12-26 → 12-29` 동기화 |
+| arc-raiders | `2026-12-29` | `2026-12-29` ("2.12.0 · 2026-12-29 기준") | 일치 | 219-A 에서 `12-22 → 12-29` 동기화 |
 | pokemon (참고) | `2026-12-15` | `2026-12-15` (`meta.official` 날짜) | 일치 | 파이프라인 3게임 밖이지만 같은 비교 대상으로 함께 검사 |
+| silver-palace (참고) | `2026-12-28` | `2026-12-28` (`meta.json`) | 일치 | 191-B 등재 |
 
-- `data/apps.json` 은 여러 PR(#129 등)이 건드릴 수 있어 이번 PR에서 수정하지 않았고, 체커가 `APP1`(불일치)·`APP2`(누락) 경고로 검출합니다.
+- 219-A 에서 `data/apps.json` 의 tft·arc-raiders `updated` 와 `data/patch-pipeline.json` 의 tft `checked_at` 을 2026-12-29 로 동기화해 `APP1`·`PM2` 가 0건이 됐습니다. 체커는 `APP1`(불일치)·`APP2`(누락) 경고로 계속 검출합니다.
 
 ## 4. 자동 점검 — `scripts/patch_pipeline_check.py`
 
@@ -158,23 +159,24 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
 | APP1 | `apps_updated_mismatch` | `data/apps.json <slug>.updated` ≠ 허브 기준일 | warn | lol·arc-raiders 2건 |
 | APP2 | `apps_updated_missing` | `apps.json updated` 누락·형식 오류 | warn | — |
 
-### 4.3 현재 실행 결과 (`--as-of "2026-12-26 04:40"`)
+### 4.3 현재 실행 결과 (`--as-of "2026-12-30 01:25"`)
 
-- **error 0 · warn 0 · info 5** (`--strict` exit 0) — 140-A에서 실버 팰리스 등재(PM6 info +1)·LoL 기준일 2026-12-26 동기화 뒤 스냅샷 재생성
+- **error 0 · warn 0 · info 5** (`--strict` exit 0) — 219-A 에서 TFT `checked_at`(patch-pipeline.json)과 tft·arc-raiders `updated`(apps.json)를 2026-12-29 로 동기화한 기준선(PM2 TFT·APP1 2건 해소)
 - 128-A 작성 시점 warn 9 = TFT `augFit` 교차 참조 누락 7건(XR1) + `data/apps.json` 기준일 불일치 2건(APP1: lol·arc-raiders) → 130-B에서 모두 정리(§3.4·§3.5)
+- 218차 통합 시점의 기준선(error 1 PM2 TFT · warn 2 APP1 tft·arc-raiders)은 219-A 동기화 후 **error 0 · warn 0** 으로 비었습니다
 - info 5 = 아크 공백 3건(ARC2 Dolabra · ARC5 스킬 미보유 · ARC6 맵 POI/좌표 없음) + 다음 패치 일정 미공개 2건(PM6 아크 레이더스·실버 팰리스)
-- 경과 일수: LoL 11일 · TFT 6일 · 아크 4일(임계 14일, 모두 stale 아님). 다음 패치: LoL·TFT D-12(2027-01-07), 아크 미공개(null).
-- 2027-01-02 기준으로 돌리면 LoL 만 stale(18일), 2027-01-08 기준이면 세 게임 모두 stale + LoL·TFT `patch_overdue`(PM5)가 잡힙니다(테스트로 고정).
+- 경과 일수(2026-12-30 기준): LoL 4일 · TFT 1일 · 아크 1일 · 실버 2일(임계 14일, 모두 stale 아님). 다음 패치: LoL·TFT D-8(2027-01-07), 아크 미공개(null).
+- 2027-01-08 기준이면 LoL·TFT 는 다음 패치일이 지나 `patch_overdue`(PM5), 2027-01-10 기준이면 LoL 만 stale(15일)·TFT·아크·실버는 임계 안입니다(테스트로 고정).
 
 ### 4.4 기계 판독용 스냅샷
 
-`python3 scripts/patch_pipeline_check.py --as-of "2026-12-29 22:40" --json` 출력 그대로입니다(218차 통합: #385 가 ARC 허브를 2.12.0/12-29 로 올려 기준선이 **error 1**(PM2 TFT) · **warn 2**(APP1 tft·arc-raiders) · info 5 로 바뀌었습니다). `tests/128a` 가 이 블록과 현재 데이터 실행 결과의 완전 일치를 검사합니다.
+`python3 scripts/patch_pipeline_check.py --as-of "2026-12-30 01:25" --json` 출력 그대로입니다(219-A 기준선: **error 0 · warn 0 · info 5**). `tests/128a` 가 이 블록과 현재 데이터 실행 결과의 완전 일치를 검사합니다.
 
 <!-- 128A-PIPELINE -->
 ```json
 {
-  "as_of": "2026-12-29 22:40 KST",
-  "as_of_date": "2026-12-29",
+  "as_of": "2026-12-30 01:25 KST",
+  "as_of_date": "2026-12-30",
   "registry": "data/patch-pipeline.json",
   "schema": "data/schemas/arc-raiders-v2.schema.json",
   "games": {
@@ -184,12 +186,12 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "hub_version": "26.24",
       "checked_at": "2026-12-26",
       "hub_checked_at": "2026-12-26",
-      "checked_age_days": 3,
+      "checked_age_days": 4,
       "stale_after_days": 14,
       "stale": false,
       "next_patch": "27.1",
       "next_patch_at": "2027-01-07",
-      "days_to_next_patch": 9,
+      "days_to_next_patch": 8,
       "overdue": false,
       "next_patch_unpublished": false,
       "source_url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/",
@@ -201,19 +203,19 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "label": "TFT",
       "version": "19.2",
       "hub_version": "19.2",
-      "checked_at": "2026-12-26",
+      "checked_at": "2026-12-29",
       "hub_checked_at": "2026-12-29",
-      "checked_age_days": 3,
+      "checked_age_days": 1,
       "stale_after_days": 14,
       "stale": false,
       "next_patch": "19.3",
       "next_patch_at": "2027-01-07",
-      "days_to_next_patch": 9,
+      "days_to_next_patch": 8,
       "overdue": false,
       "next_patch_unpublished": false,
       "source_url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
-      "apps_updated": "2026-12-26",
-      "apps_matches_hub_date": false
+      "apps_updated": "2026-12-29",
+      "apps_matches_hub_date": true
     },
     "arc-raiders": {
       "label": "아크 레이더스",
@@ -221,7 +223,7 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "hub_version": "2.12.0",
       "checked_at": "2026-12-29",
       "hub_checked_at": "2026-12-29",
-      "checked_age_days": 0,
+      "checked_age_days": 1,
       "stale_after_days": 14,
       "stale": false,
       "next_patch": null,
@@ -230,8 +232,8 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "overdue": false,
       "next_patch_unpublished": true,
       "source_url": "https://arcraiders.com/news/store-update-2-12-0",
-      "apps_updated": "2026-12-22",
-      "apps_matches_hub_date": false
+      "apps_updated": "2026-12-29",
+      "apps_matches_hub_date": true
     },
     "silver-palace": {
       "label": "실버 팰리스",
@@ -239,7 +241,7 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "hub_version": "1.0",
       "checked_at": "2026-12-28",
       "hub_checked_at": "2026-12-28",
-      "checked_age_days": 1,
+      "checked_age_days": 2,
       "stale_after_days": 14,
       "stale": false,
       "next_patch": null,
@@ -259,14 +261,14 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "match": true
     },
     "tft": {
-      "apps_updated": "2026-12-26",
+      "apps_updated": "2026-12-29",
       "hub_basis_date": "2026-12-29",
-      "match": false
+      "match": true
     },
     "arc-raiders": {
-      "apps_updated": "2026-12-22",
+      "apps_updated": "2026-12-29",
       "hub_basis_date": "2026-12-29",
-      "match": false
+      "match": true
     },
     "pokemon": {
       "apps_updated": "2026-12-15",
@@ -327,18 +329,11 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
     ]
   },
   "summary": {
-    "errors": 1,
-    "warnings": 2,
+    "errors": 0,
+    "warnings": 0,
     "info": 5
   },
   "findings": [
-    {
-      "rule": "PM2",
-      "level": "error",
-      "message": "TFT: 허브 기준일 2026-12-29 ≠ 레지스트리 2026-12-26",
-      "game": "tft",
-      "item": "checked_at"
-    },
     {
       "rule": "PM6",
       "level": "info",
@@ -373,20 +368,6 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
       "message": "맵 좌표·POI 데이터 없음(maps[] 는 n·ko·rounds·dur·img·alt·tip 만 보유) — v2 maps[].poi·coordinates 로 정의",
       "game": "arc-raiders",
       "item": "maps[].poi"
-    },
-    {
-      "rule": "APP1",
-      "level": "warn",
-      "message": "TFT: data/apps.json tft.updated 2026-12-26 ≠ 허브 기준일 2026-12-29",
-      "game": "tft",
-      "item": "updated"
-    },
-    {
-      "rule": "APP1",
-      "level": "warn",
-      "message": "아크 레이더스: data/apps.json arc-raiders.updated 2026-12-22 ≠ 허브 기준일 2026-12-29",
-      "game": "arc-raiders",
-      "item": "updated"
     }
   ]
 }
@@ -427,4 +408,4 @@ python3 scripts/patch_pipeline_check.py --as-of "2026-12-26 04:40" --strict # er
 - **아크 스킬 트리·맵 POI/좌표 수집** — 위키 Skills(`https://arcraiders.wiki/wiki/Skills`)·공식 지도 등 출처 확인 후 v2 스키마의 `skills[]`·`maps[].poi`/`coordinates` 로만 추가합니다. 확인 전에는 수치·좌표를 만들지 않습니다.
 - **아크 다음 패치 일정** — 공식 뉴스에서 공지가 확인될 때까지 `next_patch_at: null` 유지. 공지가 나오면 `data/patch-pipeline.json` 만 채우면 됩니다.
 - **캘린더 `t-next` 표기 차이** — TFT 다음 패치는 PT 기준 2027-01-06(캘린더 `t-next` start) / KST 2027-01-07(레지스트리)로 표기가 갈립니다. 캘린더는 이번 PR에서 수정하지 않았고, 한국 적용일이 공식 발표되면 둘을 함께 맞춥니다.
-- **한계**: 확인 시각 2026-12-26 04:40 KST 까지의 저장소 데이터와 123-A 가 확인한 공식 패치 일정(27.1·19.3 = KST 2027-01-07, 2.11.0 = 2026-12-22)을 기준으로 합니다. 이후 새 패치·일정 발표가 있으면 `data/patch-pipeline.json` 과 허브 기준일을 갱신하고 `--as-of` 를 바꿔 다시 돌려야 합니다.
+- **한계**: 128-A 확인 시각 2026-12-26 04:40 KST 의 저장소 데이터와 123-A 가 확인한 공식 패치 일정(27.1·19.3 = KST 2027-01-07)을 기준으로 하며, 218차 통합·219-A 에서 ARC 2.12.0(2026-12-29)·TFT 2026-12-29 기준으로 스냅샷을 갱신했습니다. 이후 새 패치·일정 발표가 있으면 `data/patch-pipeline.json` 과 허브 기준일을 갱신하고 `--as-of` 를 바꿔 다시 돌려야 합니다.
