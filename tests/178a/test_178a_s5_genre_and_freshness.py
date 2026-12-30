@@ -375,7 +375,9 @@ def test_real_dist_videogame_nodes(real_report):
     assert all(n["json_path"] == "@graph[0]" for n in nodes if n["scope"] == "top")
     assert all(n["json_path"].endswith(".about") for n in nodes if n["scope"] == "nested")
     assert all(n["lang"] in LANGS for n in nodes)
-    assert all(n["url"] and n["url"].startswith("https://goldmir-95.github.io/") for n in nodes)
+    # 237-A: 기본 빌드 origin 은 config.json site_origin = https://tierq.pages.dev (220-A Cloudflare Pages 전환).
+    # (스크립트의 DEFAULT_ORIGIN 은 178-A 당시 goldmir-95.github.io 로 남아 있으므로 기대값은 기본 빌드 실측 origin 으로 고정한다.)
+    assert all(n["url"] and n["url"].startswith("https://tierq.pages.dev/") for n in nodes)
     assert all(n["name"] for n in nodes)
 
     top_games = {n["game"] for n in nodes if n["scope"] == "top"}

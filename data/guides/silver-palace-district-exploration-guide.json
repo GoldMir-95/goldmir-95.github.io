@@ -2,7 +2,7 @@
  "slug": "silver-palace-district-exploration-guide",
  "game": null,
  "published_at": "2026-12-15",
- "updated_at": "2026-12-15",
+ "updated_at": "2026-12-30",
  "tags": [
   "silver-palace",
   "exploration",
@@ -17,15 +17,15 @@
   "zh-Hant": "《白銀之城》希爾維尼亞探索"
  },
  "summary": {
-  "ko": "실버니아 12개 구역과 하수도에는 상자·퍼즐·전투·유실물·수집품을 합쳐 1,044개 지점이 있고, 전부 정리하면 리액터 결정 7,045개가 나옵니다. 요령은 세 가지입니다. 첫날은 이동 거점만 열고, 결정이 많이 나오는 구역부터 한 곳씩 비우고, 상자는 눈높이가 아니라 머리 위와 지하까지 확인하는 것. 퍼즐 8종의 푸는 법과 상자 종류별 특징, 하루 20분 동선까지 정리했습니다.",
-  "en": "Silvernia's 12 districts and its sewers hold 1,044 points across chests, puzzles, fights, lost packages and collectibles, worth 7,045 Reactor Crystals when cleared. Three habits do most of the work: open travel points on day one, empty districts one at a time starting with the richest, and check above and below eye level for chests. This guide covers all eight puzzle types, what each chest kind looks like, and a 20-minute daily route.",
-  "zh-Hant": "希爾維尼亞 12 個區域與地下水道共有 1,044 個點位（寶箱、謎題、戰鬥、遺失包裹、收藏品），全部清完可得 7,045 反應爐結晶。訣竅有三：第一天只開傳送點、從結晶最多的區域開始逐區清空、找寶箱要往上看也往下看。文中整理了 8 種謎題解法、各類寶箱特徵與每日 20 分鐘路線。"
+  "ko": "실버니아 12개 구역과 하수도에는 상자·퍼즐·전투·유실물·수집품을 합쳐 1,037개 지점이 있고, 전부 정리하면 리액터 결정 7,145개가 나옵니다. 요령은 세 가지입니다. 첫날은 이동 거점만 열고, 결정이 많이 나오는 구역부터 한 곳씩 비우고, 상자는 눈높이가 아니라 머리 위와 지하까지 확인하는 것. 퍼즐 8종의 푸는 법과 상자 종류별 특징, 하루 20분 동선까지 정리했습니다.",
+  "en": "Silvernia's 12 districts and its sewers hold 1,037 points across chests, puzzles, fights, lost packages and collectibles, worth 7,145 Reactor Crystals when cleared. Three habits do most of the work: open travel points on day one, empty districts one at a time starting with the richest, and check above and below eye level for chests. This guide covers all eight puzzle types, what each chest kind looks like, and a 20-minute daily route.",
+  "zh-Hant": "希爾維尼亞 12 個區域與地下水道共有 1,037 個點位（寶箱、謎題、戰鬥、遺失包裹、收藏品），全部清完可得 7,145 反應爐結晶。訣竅有三：第一天只開傳送點、從結晶最多的區域開始逐區清空、找寶箱要往上看也往下看。文中整理了 8 種謎題解法、各類寶箱特徵與每日 20 分鐘路線。"
  },
  "sections": [
   {
    "id": "what-exploration-pays",
    "title": {
-    "ko": "탐험으로 나오는 것 — 결정 7,045개",
+    "ko": "탐험으로 나오는 것 — 결정 7,145개",
     "en": "What exploration actually pays",
     "zh-Hant": "探索到底給什麼"
    },
@@ -33,9 +33,9 @@
     {
      "type": "p",
      "text": {
-      "ko": "실버니아는 12개 구역과 하수도로 나뉘고, 지도 기준으로 상자·퍼즐·전투·의뢰·유실물·수집품을 합쳐 1,044개 지점이 있습니다. 상자와 퍼즐, 전투, 의뢰에서 6,545개, 유실물을 배달하고 받는 보상으로 500개, 합계 리액터 결정 7,045개입니다. 10연차 한 번이 1,600개이니 도시 하나를 다 훑으면 뽑기 네 번 반이 나오는 셈입니다.",
-      "en": "Silvernia splits into 12 districts and the sewers, and one map's count puts 1,044 points there across chests, puzzles, fights, commissions, lost packages and collectibles. Chests, puzzles, fights and commissions pay 6,545 Reactor Crystals, handing in lost packages pays 500 more, for 7,045 in total. A ten-pull costs 1,600, so clearing the city is worth about four and a half ten-pulls.",
-      "zh-Hant": "希爾維尼亞分為 12 個區域與地下水道，依某份地圖統計總共 1,044 個點位（寶箱、謎題、戰鬥、委託、遺失包裹、收藏品）。寶箱、謎題、戰鬥、委託給 6,545 顆結晶，交付遺失包裹再給 500 顆，合計 7,045 顆。十抽需 1,600 顆，等於把城市清完約有四點五次十抽。"
+      "ko": "실버니아는 12개 구역과 하수도로 나뉘고, 지도 기준으로 상자·퍼즐·전투·의뢰·유실물·수집품을 합쳐 1,037개 지점이 있습니다. 상자와 퍼즐, 전투, 의뢰에서 6,645개, 유실물을 배달하고 받는 보상으로 500개, 합계 리액터 결정 7,145개입니다. 10연차 한 번이 1,600개이니 도시 하나를 다 훑으면 뽑기 네 번 반이 나오는 셈입니다.",
+      "en": "Silvernia splits into 12 districts and the sewers, and one map's count puts 1,037 points there across chests, puzzles, fights, commissions, lost packages and collectibles. Chests, puzzles, fights and commissions pay 6,645 Reactor Crystals, handing in lost packages pays 500 more, for 7,145 in total. A ten-pull costs 1,600, so clearing the city is worth about four and a half ten-pulls.",
+      "zh-Hant": "希爾維尼亞分為 12 個區域與地下水道，依某份地圖統計總共 1,037 個點位（寶箱、謎題、戰鬥、委託、遺失包裹、收藏品）。寶箱、謎題、戰鬥、委託給 6,645 顆結晶，交付遺失包裹再給 500 顆，合計 7,145 顆。十抽需 1,600 顆，等於把城市清完約有四點五次十抽。"
      }
     },
     {
@@ -79,11 +79,23 @@
         "en": "Central Toroid",
         "zh-Hant": "中央環"
        },
-       "600",
+       "630",
        "44",
        "20",
        "7",
        "15"
+      ],
+      [
+       {
+        "ko": "노스 처치 쿼터",
+        "en": "North Church Quarter",
+        "zh-Hant": "北教堂區"
+       },
+       "575",
+       "43",
+       "16",
+       "8",
+       "18"
       ],
       [
        {
@@ -103,23 +115,11 @@
         "en": "Felix",
         "zh-Hant": "Felix"
        },
-       "560",
-       "38",
+       "550",
+       "36",
        "15",
        "9",
        "15"
-      ],
-      [
-       {
-        "ko": "노스 처치 쿼터",
-        "en": "North Church Quarter",
-        "zh-Hant": "北教堂區"
-       },
-       "545",
-       "43",
-       "16",
-       "8",
-       "18"
       ],
       [
        {
@@ -128,10 +128,22 @@
         "zh-Hant": "草原"
        },
        "545",
-       "38",
+       "37",
        "13",
        "6",
        "11"
+      ],
+      [
+       {
+        "ko": "사우스 처치 쿼터",
+        "en": "South Church Quarter",
+        "zh-Hant": "南教堂區"
+       },
+       "510",
+       "42",
+       "14",
+       "5",
+       "12"
       ],
       [
        {
@@ -139,10 +151,10 @@
         "en": "Bridgehead",
         "zh-Hant": "橋頭"
        },
-       "505",
+       "495",
        "32",
-       "13",
-       "6",
+       "12",
+       "5",
        "8"
       ],
       [
@@ -152,22 +164,10 @@
         "zh-Hant": "河畔"
        },
        "495",
-       "38",
+       "37",
        "13",
        "4",
        "16"
-      ],
-      [
-       {
-        "ko": "사우스 처치 쿼터",
-        "en": "South Church Quarter",
-        "zh-Hant": "南教堂區"
-       },
-       "480",
-       "42",
-       "14",
-       "5",
-       "12"
       ],
       [
        {
@@ -183,13 +183,25 @@
       ],
       [
        {
+        "ko": "센티널",
+        "en": "Sentinel",
+        "zh-Hant": "哨兵"
+       },
+       "385",
+       "28",
+       "10",
+       "3",
+       "10"
+      ],
+      [
+       {
         "ko": "UMI 지부",
         "en": "UMI Branch Quarter",
         "zh-Hant": "UMI 分部"
        },
        "365",
        "27",
-       "10",
+       "12",
        "6",
        "10"
       ],
@@ -203,18 +215,6 @@
        "24",
        "10",
        "4",
-       "10"
-      ],
-      [
-       {
-        "ko": "센티널",
-        "en": "Sentinel",
-        "zh-Hant": "哨兵"
-       },
-       "355",
-       "28",
-       "9",
-       "3",
        "10"
       ],
       [
@@ -234,9 +234,9 @@
     {
      "type": "note",
      "text": {
-      "ko": "위 수치는 2026-12-14 확인된 지도 데이터 기준이고, 구역별 결정 합계 6,545개에 유실물 배달 보상 500개를 더해 7,045개가 됩니다. 지도마다 집계 기준이 달라서 전체 지점 수는 사이트에 따라 1,000~2,300개로 다르게 표시됩니다. 게임 안 탐험도 패널의 구역별 퍼센트가 실제 기준입니다.",
-      "en": "These figures come from map data checked on 14 December 2026; the districts sum to 6,545 Crystals and lost-package hand-ins add 500 for 7,045. Counting conventions differ between maps, which is why other sites list between 1,000 and 2,300 total points. In game, the per-district percentage in the exploration panel is the real measure.",
-      "zh-Hant": "以上為 2026-12-14 確認的地圖資料，各區結晶合計 6,545，加上遺失包裹交付獎勵 500，共 7,045。各網站統計標準不同，總點位會在 1,000～2,300 之間變動；遊戲內探索面板的各區百分比才是實際基準。"
+      "ko": "위 수치는 2026-12-30 확인된 지도 데이터 기준이고, 구역별 결정 합계 6,645개에 유실물 배달 보상 500개를 더해 7,145개가 됩니다. 지도마다 집계 기준이 달라서 전체 지점 수는 사이트에 따라 1,000~2,300개로 다르게 표시됩니다. 게임 안 탐험도 패널의 구역별 퍼센트가 실제 기준입니다.",
+      "en": "These figures come from map data checked on 30 December 2026; the districts sum to 6,645 Crystals and lost-package hand-ins add 500 for 7,145. Counting conventions differ between maps, which is why other sites list between 1,000 and 2,300 total points. In game, the per-district percentage in the exploration panel is the real measure.",
+      "zh-Hant": "以上為 2026-12-30 確認的地圖資料，各區結晶合計 6,645，加上遺失包裹交付獎勵 500，共 7,145。各網站統計標準不同，總點位會在 1,000～2,300 之間變動；遊戲內探索面板的各區百分比才是實際基準。"
      }
     }
    ]
@@ -258,9 +258,9 @@
        "zh-Hant": "第一天只開移動點：路過就登錄升降梯、環路、Strandean 水道與 Cognito Pin，之後每趟都更短。順路的東西就撿，但不要特地繞路。"
       },
       {
-       "ko": "그다음은 결정이 많이 나오는 구역부터 한 곳씩 완전히 비웁니다. 센트럴 토로이드(600) → 퍼스트 크라운(570) → 펠릭스(560) → 노스 처치 쿼터·메도우(545) 순입니다. 초반 배너가 열려 있을 때 뽑기를 더 일찍 당길 수 있습니다.",
-       "en": "Then empty districts one at a time, richest first: Central Toroid (600), First Crown (570), Felix (560), then North Church Quarter and Meadow (545). That pulls your gacha earlier while the first banners are still running.",
-       "zh-Hant": "接著從結晶最多的區域開始，一區一區清空：中央環（600）→ 第一王冠（570）→ Felix（560）→ 北教堂區、草原（545）。這樣能在首波卡池期間更早累積抽數。"
+       "ko": "그다음은 결정이 많이 나오는 구역부터 한 곳씩 완전히 비웁니다. 센트럴 토로이드(630) → 노스 처치 쿼터(575) → 퍼스트 크라운(570) → 펠릭스(550) → 메도우(545) 순입니다. 초반 배너가 열려 있을 때 뽑기를 더 일찍 당길 수 있습니다.",
+       "en": "Then empty districts one at a time, richest first: Central Toroid (630), North Church Quarter (575), First Crown (570), then Felix (550) and Meadow (545). That pulls your gacha earlier while the first banners are still running.",
+       "zh-Hant": "接著從結晶最多的區域開始，一區一區清空：中央環（630）→ 北教堂區（575）→ 第一王冠（570）→ Felix（550）→ 草原（545）。這樣能在首波卡池期間更早累積抽數。"
       },
       {
        "ko": "스토리가 보내 준 구역은 그날 바로 훑으세요. 이미 그 자리에 있고, 거리 모양이 머리에 남아 있을 때가 가장 빠릅니다.",
@@ -273,9 +273,9 @@
        "zh-Hant": "地下水道單區結晶最多（780），但 59 個寶箱、21 個謎題、15 個 Cognito Pin 像迷宮一樣交纏。先把傳送點全開再進去，否則同一條路要走四次。"
       },
       {
-       "ko": "부티크·센티널·UMI 지부는 355~365개로 가장 적습니다. 뽑기 급하지 않다면 마지막에 남겨 두고, 이벤트나 일일 동선에서 지나갈 때 조금씩 처리해도 됩니다.",
-       "en": "Boutique, Sentinel and UMI Branch Quarter are the poorest at 355 to 365. If you are not short on pulls, leave them last and chip away when dailies or events take you past them.",
-       "zh-Hant": "精品區、哨兵、UMI 分部最少，只有 355～365。不急著抽的話可以留到最後，日常或活動路過時慢慢處理。"
+       "ko": "부티크·UMI 지부·센티널은 355~385개로 가장 적습니다. 뽑기 급하지 않다면 마지막에 남겨 두고, 이벤트나 일일 동선에서 지나갈 때 조금씩 처리해도 됩니다.",
+       "en": "Boutique, UMI Branch Quarter and Sentinel are the poorest at 355 to 385. If you are not short on pulls, leave them last and chip away when dailies or events take you past them.",
+       "zh-Hant": "精品區、UMI 分部、哨兵最少，只有 355～385。不急著抽的話可以留到最後，日常或活動路過時慢慢處理。"
       }
      ]
     }
@@ -410,11 +410,11 @@
         "en": "Safe",
         "zh-Hant": "保險箱"
        },
-       "35",
+       "34",
        {
-        "ko": "그냥 열리는 금고 35개와, 네 자리 암호를 넣어야 하는 퍼즐 금고 31개가 따로 있습니다.",
-        "en": "Thirty-five open on their own; a separate 31 are puzzles that want a four-digit code.",
-        "zh-Hant": "35 個可直接打開，另有 31 個需要四位數密碼的謎題保險箱。"
+        "ko": "그냥 열리는 금고 34개와, 네 자리 암호를 넣어야 하는 퍼즐 금고 31개가 따로 있습니다.",
+        "en": "Thirty-four open on their own; a separate 31 are puzzles that want a four-digit code.",
+        "zh-Hant": "34 個可直接打開，另有 31 個需要四位數密碼的謎題保險箱。"
        },
        {
         "ko": "암호는 주변 쪽지·간판에 적혀 있습니다.",
@@ -499,9 +499,9 @@
     {
      "type": "p",
      "text": {
-      "ko": "도시에 퍼즐이 180개 있고, 전부 합치면 리액터 결정 1,490개입니다. 금고 암호 퍼즐만 빼고 전부 실버-키네시스로 물건을 집고 옮겨서 풉니다. 집기는 잡고 있으면 끌어오고, 놓으면 밀어냅니다.",
-      "en": "The city holds 180 puzzles worth 1,490 Reactor Crystals in total. Every one except the code safes is solved with Silver-Kinesis, which pulls an object while you hold and pushes it when you release.",
-      "zh-Hant": "城中共有 180 個謎題，合計 1,490 顆結晶。除了密碼保險箱以外，全部都用 Silver-Kinesis 抓取與移動物件來解：按住會拉近、放開會推開。"
+      "ko": "도시에 퍼즐이 182개 있고, 전부 합치면 리액터 결정 1,490개입니다. 금고 암호 퍼즐만 빼고 전부 실버-키네시스로 물건을 집고 옮겨서 풉니다. 집기는 잡고 있으면 끌어오고, 놓으면 밀어냅니다.",
+      "en": "The city holds 182 puzzles worth 1,490 Reactor Crystals in total. Every one except the code safes is solved with Silver-Kinesis, which pulls an object while you hold and pushes it when you release.",
+      "zh-Hant": "城中共有 182 個謎題，合計 1,490 顆結晶。除了密碼保險箱以外，全部都用 Silver-Kinesis 抓取與移動物件來解：按住會拉近、放開會推開。"
      }
     },
     {
@@ -589,7 +589,7 @@
         "en": "Mislocked Electric Gate Override",
         "zh-Hant": "電動門解鎖"
        },
-       "24",
+       "26",
        {
         "ko": "닫힌 전기 게이트와 옆의 빈 받침대.",
         "en": "A shut electric gate with an empty base beside it.",
@@ -944,9 +944,9 @@
     {
      "type": "note",
      "text": {
-      "ko": "이 글은 2026년 12월 15일 확인한 지도·게임 데이터 정리와 1.0 인게임 표기를 대조해 썼습니다. 패치로 지점이 추가되면 수정일과 함께 갱신합니다.",
-      "en": "This guide cross-checks map and game-data records with 1.0 in-game labels as of 15 December 2026, and will be updated with a new date when patches add points.",
-      "zh-Hant": "本文對照了 2026-12-15 確認的地圖與遊戲資料整理及 1.0 遊戲內標示，改版新增點位後會連同更新日期修訂。"
+      "ko": "이 글은 2026년 12월 30일 확인한 지도·게임 데이터 정리와 1.0 인게임 표기를 대조해 썼습니다. 패치로 지점이 추가되면 수정일과 함께 갱신합니다.",
+      "en": "This guide cross-checks map and game-data records with 1.0 in-game labels as of 30 December 2026, and will be updated with a new date when patches add points.",
+      "zh-Hant": "本文對照了 2026-12-30 確認的地圖與遊戲資料整理及 1.0 遊戲內標示，改版新增點位後會連同更新日期修訂。"
      }
     }
    ]
@@ -960,9 +960,9 @@
     "zh-Hant": "探索希爾維尼亞能拿多少結晶？"
    },
    "a": {
-    "ko": "합계 7,045개입니다. 상자·퍼즐·전투·의뢰에서 6,545개, 유실물을 배달해 받는 10단계 보상이 500개입니다. 10연차 1,600개 기준으로 네 번 반이 넘습니다.",
-    "en": "7,045 in total: 6,545 from chests, puzzles, fights and commissions, plus 500 from the 10-step lost-package ladder. At 1,600 a ten-pull, that is over four and a half ten-pulls.",
-    "zh-Hant": "合計 7,045 顆：寶箱、謎題、戰鬥、委託給 6,545 顆，遺失包裹 10 階段獎勵給 500 顆。以十抽 1,600 顆計算，超過四次半十抽。"
+    "ko": "합계 7,145개입니다. 상자·퍼즐·전투·의뢰에서 6,645개, 유실물을 배달해 받는 10단계 보상이 500개입니다. 10연차 1,600개 기준으로 네 번 반이 넘습니다.",
+    "en": "7,145 in total: 6,645 from chests, puzzles, fights and commissions, plus 500 from the 10-step lost-package ladder. At 1,600 a ten-pull, that is over four and a half ten-pulls.",
+    "zh-Hant": "合計 7,145 顆：寶箱、謎題、戰鬥、委託給 6,645 顆，遺失包裹 10 階段獎勵給 500 顆。以十抽 1,600 顆計算，超過四次半十抽。"
    }
   },
   {
@@ -972,9 +972,9 @@
     "zh-Hant": "該先清哪一區？"
    },
    "a": {
-    "ko": "첫날은 이동 거점만 열고, 그다음 결정이 많은 센트럴 토로이드(600) → 퍼스트 크라운(570) → 펠릭스(560) 순으로 한 구역씩 완전히 비우세요. 스토리가 보내 준 구역은 그날 처리하는 것이 가장 빠릅니다.",
-    "en": "Open travel points on day one, then empty districts one at a time richest first: Central Toroid (600), First Crown (570), Felix (560). A district the story sends you to is best done that same day.",
-    "zh-Hant": "第一天只開移動點，之後依結晶多寡逐區清空：中央環（600）→ 第一王冠（570）→ Felix（560）。主線帶你去的區域，當天處理最快。"
+    "ko": "첫날은 이동 거점만 열고, 그다음 결정이 많은 센트럴 토로이드(630) → 노스 처치 쿼터(575) → 퍼스트 크라운(570) → 펠릭스(550) 순으로 한 구역씩 완전히 비우세요. 스토리가 보내 준 구역은 그날 처리하는 것이 가장 빠릅니다.",
+    "en": "Open travel points on day one, then empty districts one at a time richest first: Central Toroid (630), North Church Quarter (575), First Crown (570), Felix (550). A district the story sends you to is best done that same day.",
+    "zh-Hant": "第一天只開移動點，之後依結晶多寡逐區清空：中央環（630）→ 北教堂區（575）→ 第一王冠（570）→ Felix（550）。主線帶你去的區域，當天處理最快。"
    }
   },
   {
@@ -1030,17 +1030,17 @@
   {
    "label": "Tooltip.gg 구역별 탐험 가이드 (2026-12-14 확인)",
    "url": "https://tooltip.gg/silver-palace/map/districts/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Tooltip.gg 퍼즐 8종 해법",
    "url": "https://tooltip.gg/silver-palace/puzzles/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Tooltip.gg 상자 종류별 위치",
    "url": "https://tooltip.gg/silver-palace/map/chests/",
-   "verified_at": "2026-12-15"
+   "verified_at": "2026-12-30"
   },
   {
    "label": "Game8 일일 과제 가이드 — 도시 순찰 스텝",

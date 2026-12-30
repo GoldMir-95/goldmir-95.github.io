@@ -21,6 +21,7 @@
 - 원본: `data/game-data/silver-palace/missions.json` sha256 `57438cf2f44a3e5096f76764ff467d9bc706a823e064422139fd9eed96b0f506` (193-A 감사 문서의 대상 해시와 동일)
 - 반영 후 sha256: `70ce3277e757f64bedb95a45e26ece1da951f240db68944eead29a658f2310af`
 - 반영 출처: PR #346(193-A) `docs/193a-missions-aliases-patch.tsv` (sha256 `bf00f77a98e5ccf0d93f2872139872e0daf68745478aacf92c1be0d1d0460f5d` · 36행 × 13열) — `git show` 로 읽어 그대로 반영
+  - 237-A(2026-12-30) `silver-palace-district-exploration-guide` 수치 재집계로 같은 TSV·스냅샷 사본 sha256 이 `aca6ba75be513e9cbf6bd8d6cc673b526f705afd1d53867185f20ca5d5f0dd66` 로 갱신됨 — 별칭 120개·36행·13열 그대로, 4행(`safe-code-index`·`silvernia-district-index`·`chest-types`·`puzzle-types`)의 비별칭 필드만 tooltip.gg 최신 수치(1,037곳·7,145개·퍼즐 182곳·일반 금고 34곳·전력 게이트 해제 26곳)로 동기. `tests/196a/expected_193a_aliases.json` 의 해당 4행 `non_alias_sha256` 도 함께 갱신(원 196-A 스냅샷 해시는 196-A 문서 §1 기록으로 남김)
 - 별칭 총수: 620 → **740** (120개 추가)
 - **수정 파일은 이 JSON 1개뿐** (`site/**`·`scripts/build.py`·`nextjs-app/**` 무수정). 별칭 외 필드는 1글자도 바꾸지 않았습니다.
 

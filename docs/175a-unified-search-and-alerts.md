@@ -94,7 +94,7 @@
   specifier 를 변수(`NODE_FS_PROMISES`·`NODE_PATH`)로 두고 `/* webpackIgnore: true */ /* turbopackIgnore: true */` 를 붙여
   클라이언트 번들이 `node:` 모듈을 정적으로 끌어오지 않게 했다(서버 런타임에서만 실제로 호출).
 - `getUnifiedSearchIndex()` 는 파일 크기·mtime 서명으로 색인을 캐시하고 데이터가 바뀌면 다시 만든다(`resetUnifiedSearchCacheForTests()`).
-- 성능(기준 데이터 273건 · Node 22): 검색 1회 **0.06~2ms**, 콜드 색인 로드 포함 첫 응답 **~15~35ms** (≤ 0.1초 계약).
+- 성능(237-A 기준 · 11소스 902항목 · Node 22 실측): 웜 검색 1회 **0.4~3ms** — 웜 응답 `took_ms` **`< 100ms`** 계약 유지. 캐시 리셋 직후 콜드 첫 호출(11소스 JSON 로드 + 색인 구축 포함)은 실측 **~85ms** 로 웜과 분리해 **`< 300ms`** 기준을 둔다(`tests/175a` 하네스: 콜드 `< 300ms` · 웜 `after cold < 100ms` · 웜<콜드 확인).
 
 ---
 
