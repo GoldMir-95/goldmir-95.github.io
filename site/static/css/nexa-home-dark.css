@@ -1085,11 +1085,12 @@ body[data-page="hub"] { font-size: 15px; line-height: 1.55; }
 }
 
 /* 190-B 모바일 첫화면 압축: 점프바·루틴·섹션헤드·탭 여백만 줄임(44px 터치 유지).
-   루틴 예약(132b padding-bottom:60px)과 실제 루틴(8+44+8) 짝을 52px(4+44+4)로
-   함께 줄여 주입 시 CLS 0 유지. */
+   226-C 실측 보정: 스트립 실제 점유(위 margin 4 + 44 + 게임 섹션 margin-top 8 = 56)에서
+   스트립이 있을 때 점프바 padding-bottom(0)을 뺀 48px이 정확하다. 기존 52px은 #games를
+   4px 밀어 390 CLS 0.00385를 남겼다. 데스크톱(641px+)은 파일 끝 226-C 블록에서 56px. */
 @media (max-width: 640px) {
   body[data-page="hub"] .nh-jump { padding: 6px 12px 0; }
-  body[data-page="hub"] .nh-home:not(:has(>.nx138-routine)):not(.nx138-nostrip)>.nh-jump { padding-bottom: 52px; }
+  body[data-page="hub"] .nh-home:not(:has(>.nx138-routine)):not(.nx138-nostrip)>.nh-jump { padding-bottom: 48px; }
   body[data-page="hub"] .nx138-routine { margin: 4px auto; }
   body[data-page="hub"] .nh-sec { padding-top: 6px; }
   body[data-page="hub"] .nh-sec-head { min-height: 26px; margin-bottom: 4px; }
@@ -1119,3 +1120,20 @@ body[data-page="hub"] .nh-tabs [role="tab"] small { display: none; }
   border-radius:999px;border:1px solid rgba(255,209,102,.9);background:rgba(5,8,14,.82);
   color:#FFD166;font-size:12px;font-weight:800;line-height:1.1;white-space:nowrap;
   pointer-events:none}
+
+/* 226-C 홈 1280 CLS 수리(실측 기반):
+   1) 루틴 스트립 예약 높이 정확화 — 스트립이 없을 때 점프바 padding-bottom 60px이면
+      #games가 174px, 스트립 주입 뒤에는 170px(점프바 pb 4 + 스트립 mt 8 + 높이 44 +
+      게임 섹션 mt 12)에서 시작해 4px 밀렸다. 예약을 56px로 맞추면 0. (모바일은 190-B 블록 48px)
+   2) 헤더 리딤 '미사용 N' 배지(197-B)는 hidden으로 시작해 hub.js가 늦게 채우며 .nh-nav
+      왼쪽을 86px 밀었다(1280 CLS 0.05546의 대부분). style.css 전역 [hidden]{display:none!important}
+      때문에 display만 바꿔서는 부족하고 !important가 필요하다(172b 핀드 예약과 같은 방식).
+      배지 폭은 상태별 78px('미사용 14')~105px('모두 사용 완료')로 변하므로 min-width 108px
+      고정 슬롯을 처음부터 잡아 모든 상태에서 .nh-nav 폭이 변하지 않게 한다. */
+@media (min-width: 641px) {
+  body[data-page="hub"] .nh-home:not(:has(>.nx138-routine)):not(.nx138-nostrip)>.nh-jump { padding-bottom: 56px; }
+}
+@media (min-width: 761px) {
+  body[data-page="hub"] .nh-nav-badge { box-sizing: border-box; min-width: 108px; justify-content: center; }
+  body[data-page="hub"] .nh-nav .nh-nav-badge[hidden] { display: inline-flex !important; visibility: hidden; }
+}
