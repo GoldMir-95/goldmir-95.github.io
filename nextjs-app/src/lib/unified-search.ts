@@ -13,6 +13,7 @@
  *   · TFT 메타 덱         data/tft/meta.json                            decks[]
  *   · TFT 아이템          data/tft/items.json                            components[](재료 8) · items[](완성템 36) — 212-A
  *   · ARC Raiders 82항목  data/games/arc-raiders/loadout-compare-v2.json  weapons 26 · catalogs.shields 3 · augments 10 · parts 10 · arc_enemies 26 · maps 7 — 218-A
+ *   · 메이플 보스·직업     data/maplestory/maple-data.json              bosses 56 · jobs 15 (허브 #maple-data 추출) — 232-A
  *   · 쿠폰                data/generated/home-alerts-banner.json         sections.coupons_*
  *   · 도구 15종           data/tool-pages.json                          tools[] (status=published)
  *
@@ -35,8 +36,8 @@ export const UNIFIED_DEFAULT_LIMIT = 20;
 export const UNIFIED_MAX_LIMIT = 50;
 
 // ============================================================================ 게임 · 타입
-/** 아이템의 주 게임 버킷 6종. */
-export const UNIFIED_GAMES = ["lol", "tft", "silver-palace", "arc-raiders", "codes", "tools"] as const;
+/** 아이템의 주 게임 버킷 7종. */
+export const UNIFIED_GAMES = ["lol", "tft", "silver-palace", "arc-raiders", "maplestory", "codes", "tools"] as const;
 export type UnifiedGame = (typeof UNIFIED_GAMES)[number];
 
 export const UNIFIED_TYPES = [
@@ -49,6 +50,7 @@ export const UNIFIED_TYPES = [
   "coupon",
   "tool",
   "arc",
+  "maple",
 ] as const;
 export type UnifiedType = (typeof UNIFIED_TYPES)[number];
 
@@ -73,6 +75,7 @@ export const UNIFIED_GAME_LABELS: Record<UnifiedGame, string> = {
   tft: "전략적 팀 전투",
   "silver-palace": "실버 팰리스",
   "arc-raiders": "ARC 레이더스",
+  maplestory: "메이플스토리",
   codes: "쿠폰",
   tools: "도구",
 };
@@ -87,6 +90,7 @@ export const UNIFIED_TYPE_LABELS: Record<UnifiedType, string> = {
   coupon: "쿠폰",
   tool: "도구",
   arc: "ARC 레이더스",
+  maple: "메이플스토리",
 };
 
 export function isUnifiedGameFilter(value: unknown): value is string {
@@ -523,6 +527,11 @@ export interface UnifiedDatasets {
   /** 같은 파일 ko_audit.resolved[] — maps[].ko 구 한글명(from) 별칭 */
   arcRaidersResolvedMaps: Record<string, unknown>[];
   arcRaidersPatch: string | null;
+  /** data/maplestory/maple-data.json → bosses[] (56행 · 허브 #maple-data 추출) — 232-A */
+  maplestoryBosses: Record<string, unknown>[];
+  /** 같은 파일 jobs[] (15직업) */
+  maplestoryJobs: Record<string, unknown>[];
+  maplestoryPatch: string | null;
 }
 
 export const UNIFIED_DATA_FILES = {
@@ -536,6 +545,7 @@ export const UNIFIED_DATA_FILES = {
   coupons: "generated/home-alerts-banner.json",
   tools: "tool-pages.json",
   arcRaiders: "games/arc-raiders/loadout-compare-v2.json",
+  maplestory: "maplestory/maple-data.json",
 } as const;
 
 export type UnifiedSourceKey =
@@ -548,7 +558,8 @@ export type UnifiedSourceKey =
   | "tft-items"
   | "coupons"
   | "tools"
-  | "arc-raiders";
+  | "arc-raiders"
+  | "maplestory";
 
 export interface UnifiedSourceStatus {
   key: UnifiedSourceKey;
@@ -931,6 +942,20 @@ function tftInitialAliases(node: Record<string, unknown>): string[] {
 }
 
 /**
+ * 232-A — TFT 아이템 한국 게이머 약어 보충(완성템 id 기준).
+ * data/tft/items.json 의 aliases·search 에 이미 있는 약어(구인수·인피·쇼진·워모그·가갑·죽검·태불망·보건·도장 …)는
+ * 다시 적지 않고, items.json 에 없어 2단계 접두로만 잡히거나 빠져 있던 약어만 여기서 보충한다.
+ * · 무한(무한의 대검) · 구인(구인수의 격노검) · 워모(워모그의 갑옷) · 레드(붉은 덩굴정령) · 데스캡(라바돈의 죽음모자)
+ */
+export const TFT_ITEM_KO_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  DA_InfinityEdge: ["무한"],
+  DA_GuinsoosRageblade: ["구인"],
+  DA_WarmogsArmor: ["워모"],
+  DA_RedBuff: ["레드"],
+  DA_RabadonsDeathcap: ["데스캡"],
+};
+
+/**
  * TFT 아이템(data/tft/items.json components[](8)·items[](36), 211-A SSOT) → 통합 검색 아이템.
  *   · 재료 8종  — href /tft/#tab-items/matrix (조합표에서 이 재료가 행·열로 보인다)
  *   · 완성템 36 — href /tft/#item-<hub_key> (허브 기존 딥링크 — 해당 조합을 계산기에 담아 연다)
@@ -965,7 +990,7 @@ export function buildTftItemSearchItems(
       title: name,
       subtitle,
       aliases: tftItemAliases(
-        [key, slug, id, ...asStringArray(c.aliases), ...asStringArray(c.search), ...tftInitialAliases(c)],
+        [key, slug, id, ...asStringArray(c.aliases), ...asStringArray(c.search), ...tftInitialAliases(c), ...(TFT_ITEM_KO_ALIASES[id] ?? [])],
         name,
       ),
       href: "/tft/#tab-items/matrix",
@@ -988,7 +1013,7 @@ export function buildTftItemSearchItems(
       title: name,
       subtitle,
       aliases: tftItemAliases(
-        [hubKey, id, ...asStringArray(it.aliases), ...asStringArray(it.search), ...tftInitialAliases(it)],
+        [hubKey, id, ...asStringArray(it.aliases), ...asStringArray(it.search), ...tftInitialAliases(it), ...(TFT_ITEM_KO_ALIASES[id] ?? [])],
         name,
       ),
       href: hubKey ? `/tft/#item-${encodeURIComponent(hubKey)}` : "/tft/#tab-items/list",
@@ -1216,6 +1241,137 @@ export function buildArcRaidersItems(
   return out;
 }
 
+/** 메이플스토리 난이도 → ASCII 키(별칭·메타용). */
+const MAPLESTORY_DIFFICULTY_KEYS: Readonly<Record<string, string>> = {
+  노멀: "normal",
+  하드: "hard",
+  카오스: "chaos",
+  이지: "easy",
+  익스트림: "extreme",
+};
+
+const MAPLESTORY_GAME_LABEL = "메이플스토리";
+
+/**
+ * 232-A — 한국 게이머 줄임말 별칭(메이플스토리 보스). 키는 `<보스명>|<난이도>`(허브 #maple-data.bosses 56행 기준).
+ * 실제로 편입된 보스 행에만 매핑하고, 없는 보스는 만들지 않는다.
+ * · 카벨 = 카오스 벨룸 · 카쿰 = 카오스 자쿰 · 카파풀 = 카오스 파풀라투스 · 하매 = 하드 매그너스
+ * · 가엔슬 = 가디언 엔젤 슬라임 · 스데 = 하드 스우+데미안 파티 · 루윌 = 하드 루시드+윌 파티(두 보스 기신)
+ * · 검마 = 하드 검은 마법사 · 익검마 = 익스트림 검은 마법사 · 세렌 = 선택받은 세렌 · 칼로스 = 감시자 칼로스
+ * · 카링처럼 제목 자체가 짧은 이름인 보스는 적지 않는다(초성·접둤는 엔진이 자동 파생).
+ */
+export const MAPLESTORY_BOSS_KO_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  "벨룸|카오스": ["카벨"],
+  "자쿰|카오스": ["카쿰"],
+  "파풀라투스|카오스": ["카파풀"],
+  "매그너스|하드": ["하매"],
+  "가디언 엔젤 슬라임|노멀": ["가엔슬"],
+  "가디언 엔젤 슬라임|카오스": ["가엔슬", "카가엔슬"],
+  "스우|하드": ["스데"],
+  "데미안|하드": ["스데"],
+  "루시드|하드": ["루윌", "하루윌"],
+  "윌|하드": ["루윌", "하루윌"],
+  "선택받은 세렌|노멀": ["세렌"],
+  "선택받은 세렌|하드": ["세렌"],
+  "선택받은 세렌|익스트림": ["세렌"],
+  "감시자 칼로스|이지": ["칼로스"],
+  "감시자 칼로스|노멀": ["칼로스"],
+  "감시자 칼로스|카오스": ["칼로스"],
+  "감시자 칼로스|익스트림": ["칼로스"],
+  "검은 마법사|하드": ["검마"],
+  "검은 마법사|익스트림": ["익검마"],
+};
+
+/** 232-A — 메이플 직업 줄임말 별칭. 키는 허브 #maple-data.jobs[].id(15직업). */
+export const MAPLESTORY_JOB_KO_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  "f/p": ["불독"],
+  "i/l": ["썬콜"],
+  dk: ["닼나"],
+  pala: ["팔라"],
+  bm: ["보마"],
+  pf: ["패파"],
+  nl: ["나로"],
+  shad: ["섀도"],
+  db: ["듀블"],
+  cannon: ["캐논"],
+};
+
+/**
+ * 메이플스토리 보스 56행 · 직업 15행(data/maplestory/maple-data.json — 허브 #maple-data 추출) → 통합 검색 아이템. 232-A.
+ *   · 보스 56행 title=보스명 · subtitle "메이플스토리 · 보스 · <난이도> · Lv.<lv>" · href /maplestory/#tab-boss · id maplestory:boss:<보스명>-<난이도>
+ *   · 직업 15행 title=직업명 · subtitle "메이플스토리 · 직업 · <계열> · <주스탯>" · href /maplestory/#tab-jobs · id maplestory:job:<id 슬러그>
+ *   · 같은 보스의 난이도 행은 별도 아이템이다(결정석 값·파티 인원이 난이도별로 다르므로 56행 그대로 색인).
+ *   · game="maplestory" · type="maple" · hub="maplestory" · meta.cat=boss|job · meta.patch=허브 #maple-data.patch.current
+ */
+export function buildMaplestoryItems(
+  bosses: readonly Record<string, unknown>[],
+  jobs: readonly Record<string, unknown>[],
+  patch: string | null = null,
+): UnifiedItem[] {
+  const out: UnifiedItem[] = [];
+  for (const b of bosses) {
+    const name = asString(b.n);
+    const difficulty = asString(b.d);
+    if (!name || !difficulty) continue;
+    const diffKey = MAPLESTORY_DIFFICULTY_KEYS[difficulty] ?? arcSlug(difficulty);
+    const lv = asNumber(b.lv);
+    const crystal = asNumber(b.v);
+    const maxParty = asNumber(b.max);
+    const cyc = asString(b.cyc);
+    const koAliases = MAPLESTORY_BOSS_KO_ALIASES[`${name}|${difficulty}`] ?? [];
+    const aliases = [
+      `${difficulty} ${name}`,
+      difficulty,
+      diffKey,
+      cyc === "month" ? "월간" : "",
+      ...koAliases,
+    ].filter(Boolean);
+    out.push({
+      id: `maplestory:boss:${name}-${difficulty}`,
+      game: "maplestory",
+      type: "maple",
+      title: name,
+      subtitle: clip(joinParts([MAPLESTORY_GAME_LABEL, "보스", difficulty, lv !== null ? `Lv.${lv}` : ""])),
+      aliases,
+      href: "/maplestory/#tab-boss",
+      hub: "maplestory",
+      meta: {
+        cat: "boss",
+        difficulty,
+        difficulty_key: diffKey,
+        lv,
+        crystal,
+        max_party: maxParty,
+        cycle: cyc || null,
+        patch: patch || null,
+      },
+    });
+  }
+  for (const j of jobs) {
+    const jobId = asString(j.id);
+    const name = asString(j.n);
+    if (!jobId || !name) continue;
+    const slug = jobId.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "job";
+    const cls = asString(j.cls);
+    const clsId = asString(j.clsId);
+    const stat = asString(j.stat);
+    const koAliases = MAPLESTORY_JOB_KO_ALIASES[jobId] ?? [];
+    const aliases = [jobId, cls, clsId, stat, ...koAliases].filter(Boolean);
+    out.push({
+      id: `maplestory:job:${slug}`,
+      game: "maplestory",
+      type: "maple",
+      title: name,
+      subtitle: clip(joinParts([MAPLESTORY_GAME_LABEL, "직업", cls, stat])),
+      aliases,
+      href: "/maplestory/#tab-jobs",
+      hub: "maplestory",
+      meta: { cat: "job", job_id: jobId, class: cls || null, class_key: clsId || null, patch: patch || null },
+    });
+  }
+  return out;
+}
+
 /** 데이터셋 전체 → 통합 검색 아이템(결정론 순서). */
 export function unifiedDatasetsToItems(datasets: UnifiedDatasets): UnifiedItem[] {
   return [
@@ -1239,6 +1395,7 @@ export function unifiedDatasetsToItems(datasets: UnifiedDatasets): UnifiedItem[]
       datasets.arcRaidersResolvedMaps,
       datasets.arcRaidersPatch,
     ),
+    ...buildMaplestoryItems(datasets.maplestoryBosses, datasets.maplestoryJobs, datasets.maplestoryPatch),
     ...buildCouponItems(datasets.coupons),
     ...buildToolItems(datasets.tools),
   ];
@@ -1269,6 +1426,9 @@ export function emptyUnifiedDatasets(): UnifiedDatasets {
     arcRaidersMaps: [],
     arcRaidersResolvedMaps: [],
     arcRaidersPatch: null,
+    maplestoryBosses: [],
+    maplestoryJobs: [],
+    maplestoryPatch: null,
   };
 }
 
@@ -1612,6 +1772,30 @@ export async function loadUnifiedDatasets(
         read,
         count,
         read.status === "missing" ? "data/games/arc-raiders/loadout-compare-v2.json 미수록 — 빈 배열 폴백" : undefined,
+      ),
+    );
+  }
+
+  // 10) 메이플스토리 보스 56 · 직업 15 — data/maplestory/maple-data.json (허브 #maple-data 추출, 232-A)
+  {
+    const rel = UNIFIED_DATA_FILES.maplestory;
+    const read = await readSource("maplestory", rel);
+    const root = read.status === "ok" ? asRecord(read.value) : null;
+    const bosses = root ? asRecordArray(root.bosses) : [];
+    const jobs = root ? asRecordArray(root.jobs) : [];
+    if (read.status === "ok" && root && Array.isArray(root.bosses) && Array.isArray(root.jobs)) {
+      datasets.maplestoryBosses = bosses;
+      datasets.maplestoryJobs = jobs;
+      datasets.maplestoryPatch = asString(asRecord(root.patch)?.current) || null;
+    }
+    const count = bosses.length + jobs.length;
+    sources.push(
+      sourceStatus(
+        "maplestory",
+        rel,
+        read,
+        count,
+        read.status === "missing" ? "data/maplestory/maple-data.json 미수록 — 빈 배열 폴백" : undefined,
       ),
     );
   }

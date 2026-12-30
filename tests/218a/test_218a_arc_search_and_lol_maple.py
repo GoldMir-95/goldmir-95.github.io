@@ -67,11 +67,13 @@ class StaticContractTests(unittest.TestCase):
         cls.sync = read(SYNC_SCRIPT)
 
     def test_decisions_registered(self):
-        self.assertEqual(ts_array(self.unified, "UNIFIED_GAMES"), ["lol", "tft", "silver-palace", "arc-raiders", "codes", "tools"])
+        self.assertEqual(ts_array(self.unified, "UNIFIED_GAMES"), ["lol", "tft", "silver-palace", "arc-raiders", "maplestory", "codes", "tools"])
         self.assertEqual(ts_array(self.unified, "UNIFIED_TYPES"),
-                         ["champion", "duo", "deck", "item", "mission", "character", "coupon", "tool", "arc"])
+                         ["champion", "duo", "deck", "item", "mission", "character", "coupon", "tool", "arc", "maple"])
         self.assertIn('"arc-raiders": "ARC 레이더스"', self.unified)
         self.assertIn('arc: "ARC 레이더스"', self.unified)
+        self.assertIn('maplestory: "메이플스토리"', self.unified)
+        self.assertIn('maple: "메이플스토리"', self.unified)
         self.assertIn('arcRaiders: "games/arc-raiders/loadout-compare-v2.json"', self.unified)
         self.assertIn('| "arc-raiders"', self.unified)
         self.assertIn('readSource("arc-raiders"', self.unified)
@@ -100,11 +102,13 @@ function ids(r) { return r.results.map((h) => h.id); }
 u.resetUnifiedSearchCacheForTests();
 const loaded = await u.getUnifiedSearchIndex({ dataDir: DATA });
 const m = Object.fromEntries(loaded.sources.map((s) => [s.key, s]));
-ok("item_count 831", loaded.item_count === 831, loaded.item_count);
-ok("sources 10", loaded.sources.length === 10, loaded.sources.length);
-ok("10/10 ok", loaded.sources.every((s) => s.status === "ok"), loaded.sources.map((s) => `${s.key}:${s.status}`));
+ok("item_count 902 (232-A 메이플 71 편입)", loaded.item_count === 902, loaded.item_count);
+ok("sources 11", loaded.sources.length === 11, loaded.sources.length);
+ok("11/11 ok", loaded.sources.every((s) => s.status === "ok"), loaded.sources.map((s) => `${s.key}:${s.status}`));
 ok("arc-raiders ok 82", m["arc-raiders"].status === "ok" && m["arc-raiders"].count === 82, m["arc-raiders"]);
 ok("arc-raiders file", m["arc-raiders"].file === "data/games/arc-raiders/loadout-compare-v2.json", m["arc-raiders"].file);
+ok("maplestory ok 71", m["maplestory"].status === "ok" && m["maplestory"].count === 71, m["maplestory"]);
+ok("maplestory file", m["maplestory"].file === "data/maplestory/maple-data.json", m["maplestory"].file);
 ok("기존 9소스 회귀 없음", m["lol-champions"].count === 173 && m["lol-duos"].count === 432 && m["tft-items"].count === 44 && m["tools"].count === 15, { c: m["lol-champions"].count, d: m["lol-duos"].count, i: m["tft-items"].count, t: m["tools"].count });
 
 const arc = loaded.items.filter((i) => i.type === "arc");
@@ -116,7 +120,7 @@ ok("arc ids arc-raiders:<cat>:<slug>", arc.every((i) => i.id.startsWith("arc-rai
 ok("arc game/type/hub", arc.every((i) => i.game === "arc-raiders" && i.type === "arc" && i.hub === "arc-raiders"), arc[0]);
 ok("arc href tabs", arc.every((i) => i.href === "/arc-raiders/#tab-weapons" || i.href === "/arc-raiders/#tab-maps"), Array.from(new Set(arc.map((i) => i.href))));
 const allIds = new Set(loaded.items.map((i) => i.id));
-ok("ids unique 831", allIds.size === loaded.items.length, loaded.items.length - allIds.size);
+ok("ids unique 902", allIds.size === loaded.items.length, loaded.items.length - allIds.size);
 ok("arc 한글명 중복 0", new Set(arc.map((i) => i.title)).size === 82, new Set(arc.map((i) => i.title)).size);
 ok("arc 82건 제목 모두 채움", arc.every((i) => typeof i.title === "string" && i.title.length > 0));
 

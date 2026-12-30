@@ -92,11 +92,12 @@ class StaticContractTests(unittest.TestCase):
     def test_unified_types_and_labels_are_one_to_one_with_tft_item(self):
         types = ts_array(self.unified, "UNIFIED_TYPES")
         labels = ts_string_record(self.unified, "UNIFIED_TYPE_LABELS")
-        self.assertEqual(types, ["champion", "duo", "deck", "item", "mission", "character", "coupon", "tool", "arc"])
+        self.assertEqual(types, ["champion", "duo", "deck", "item", "mission", "character", "coupon", "tool", "arc", "maple"])
         self.assertEqual(set(labels), set(types))
         self.assertEqual(labels["item"], "TFT 아이템")
         self.assertEqual(labels["deck"], "TFT 메타 덱")
         self.assertEqual(labels["arc"], "ARC 레이더스")
+        self.assertEqual(labels["maple"], "메이플스토리")
         for key in types:
             self.assertTrue(labels[key].strip(), f"{key} 라벨이 비었습니다")
 
@@ -122,9 +123,9 @@ class StaticContractTests(unittest.TestCase):
             'ok("200 X-Search-Items 705", out.headers["X-Search-Items"] === "705"',
         ):
             self.assertNotIn(stale, self.t175)
-        self.assertIn("const EXPECTED_SOURCES = (HAS_TFT_ITEMS ? 9 : 8) + (HAS_ARC_RAIDERS ? 1 : 0);", self.t195)
-        self.assertIn("const EXPECTED_SOURCES = (HAS_TFT_ITEMS ? 9 : 8) + (HAS_ARC_RAIDERS ? 1 : 0);", self.t201)
-        self.assertIn('const EXPECTED_MISSING = ["lol-duos"].concat(HAS_TFT_ITEMS ? ["tft-items"] : [], HAS_ARC_RAIDERS ? ["arc-raiders"] : []);', self.t201)
+        self.assertIn("const EXPECTED_SOURCES = (HAS_TFT_ITEMS ? 9 : 8) + (HAS_ARC_RAIDERS ? 1 : 0) + (HAS_MAPLESTORY ? 1 : 0);", self.t195)
+        self.assertIn("const EXPECTED_SOURCES = (HAS_TFT_ITEMS ? 9 : 8) + (HAS_ARC_RAIDERS ? 1 : 0) + (HAS_MAPLESTORY ? 1 : 0);", self.t201)
+        self.assertIn('const EXPECTED_MISSING = ["lol-duos"]\n  .concat(HAS_TFT_ITEMS ? ["tft-items"] : [], HAS_ARC_RAIDERS ? ["arc-raiders"] : [], HAS_MAPLESTORY ? ["maplestory"] : []);', self.t201)
         for stale in (
             'ok("sources 8", loaded.sources.length === 8',
             'ok("D explicit empty → 8/8 missing"',
@@ -153,13 +154,14 @@ const generated = path.join(TMP, "vercel", "nextjs-app", ".generated-search-data
 process.chdir(path.join(TMP, "vercel"));
 delete process.env.NEXA_DATA_DIR;
 
-// (b) 번들 미등록 — 195a 하네스와 같은 경로: 생성 디렉터리에 tft/items.json · arc-raiders 가 없어 정직한 missing
+// (b) 번들 미등록 — 195a 하네스와 같은 경로: 생성 디렉터리에 tft/items.json · arc-raiders · maplestory 가 없어 정직한 missing
 u.resetUnifiedSearchCacheForTests();
 let fsOnly = await u.getUnifiedSearchIndex();
 const fsItems = fsOnly.sources.find((s) => s.key === "tft-items");
 const fsArc = fsOnly.sources.find((s) => s.key === "arc-raiders");
-ok("fs-only 705 (tft-items·arc-raiders missing)", fsOnly.item_count === 705 && fsOnly.sources.length === 10, fsOnly.item_count);
-ok("fs-only 8/10 ok · tft-items·arc-raiders missing", fsOnly.sources.filter((s) => s.status === "ok").length === 8 && fsItems.status === "missing" && fsItems.count === 0 && fsArc.status === "missing" && fsArc.count === 0, fsItems);
+const fsMaple = fsOnly.sources.find((s) => s.key === "maplestory");
+ok("fs-only 705 (tft-items·arc-raiders·maplestory missing)", fsOnly.item_count === 705 && fsOnly.sources.length === 11, fsOnly.item_count);
+ok("fs-only 8/11 ok · tft-items·arc-raiders·maplestory missing", fsOnly.sources.filter((s) => s.status === "ok").length === 8 && fsItems.status === "missing" && fsItems.count === 0 && fsArc.status === "missing" && fsArc.count === 0 && fsMaple.status === "missing" && fsMaple.count === 0, fsItems);
 ok("fs-only did not read data/tft/items.json", !(await fs.stat(path.join(generated, "tft", "items.json")).then(() => true).catch(() => false)));
 
 // (a) 프로덕션 route 와 같은 번들 등록 — 파일 단위 폴백으로 tft-items 만 번들에서 채운다
@@ -174,15 +176,17 @@ u.registerBundledUnifiedRawFiles({
   "coupons": await readJson("generated/home-alerts-banner.json"),
   "tools": await readJson("tool-pages.json"),
   "arc-raiders": await readJson("games/arc-raiders/loadout-compare-v2.json"),
+  "maplestory": await readJson("maplestory/maple-data.json"),
 });
 u.resetUnifiedSearchCacheForTests();
 const bundled = await u.getUnifiedSearchIndex();
 const bItems = bundled.sources.find((s) => s.key === "tft-items");
-ok("bundled fallback 831", bundled.item_count === 831, bundled.item_count);
-ok("bundled fallback sources 10", bundled.sources.length === 10, bundled.sources.length);
-ok("bundled fallback 10/10 ok", bundled.sources.filter((s) => s.status === "ok").length === 10, bundled.sources.map((s) => `${s.key}:${s.status}`));
+ok("bundled fallback 902", bundled.item_count === 902, bundled.item_count);
+ok("bundled fallback sources 11", bundled.sources.length === 11, bundled.sources.length);
+ok("bundled fallback 11/11 ok", bundled.sources.filter((s) => s.status === "ok").length === 11, bundled.sources.map((s) => `${s.key}:${s.status}`));
 ok("bundled tft-items ok 44", bItems.status === "ok" && bItems.count === 44, bItems);
 ok("bundled arc-raiders ok 82", bundled.sources.find((s) => s.key === "arc-raiders").count === 82, bundled.sources.find((s) => s.key === "arc-raiders"));
+ok("bundled maplestory ok 71", bundled.sources.find((s) => s.key === "maplestory").count === 71, bundled.sources.find((s) => s.key === "maplestory"));
 ok("bundled data_dir = generated", bundled.data_dir === generated, bundled.data_dir);
 let r = u.searchUnifiedIndex(bundled.index, "죽검");
 ok("죽검 top tft:item", r.results[0] && String(r.results[0].id).startsWith("tft:item:"), r.results[0] && r.results[0].id);
@@ -190,7 +194,7 @@ r = u.searchUnifiedIndex(bundled.index, "ㅈㅇㅇㄱ");
 ok("ㅈㅇㅇㄱ top tft:item", r.results[0] && String(r.results[0].id).startsWith("tft:item:") && r.results[0].type === "item", r.results[0] && r.results[0].id);
 const byType = {};
 for (const it of bundled.items) byType[it.type] = (byType[it.type] || 0) + 1;
-ok("bundled byType item 44 · champion 173 · duo 432 · arc 82", byType.item === 44 && byType.champion === 173 && byType.duo === 432 && byType.arc === 82, byType);
+ok("bundled byType item 44 · champion 173 · duo 432 · arc 82 · maple 71", byType.item === 44 && byType.champion === 173 && byType.duo === 432 && byType.arc === 82 && byType.maple === 71, byType);
 
 console.log(`SUMMARY ${checks - failures}/${checks} passed failures=${failures}`);
 process.exit(failures === 0 ? 0 : 1);

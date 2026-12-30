@@ -134,9 +134,9 @@ const smap = (l) => Object.fromEntries(l.sources.map((s) => [s.key, s]));
 // -------------------------------------------------------------------------- A) 실데이터(명시 경로)
 u.resetUnifiedSearchCacheForTests();
 let loaded = await u.getUnifiedSearchIndex({ dataDir: DATA });
-ok("A item_count 831 (218-A ARC 82 편입)", loaded.item_count === 831, loaded.item_count);
-ok("A sources 10", loaded.sources.length === 10, loaded.sources.length);
-ok("A 10/10 ok", loaded.sources.every((s) => s.status === "ok"), loaded.sources.map((s) => `${s.key}:${s.status}`));
+ok("A item_count 902 (218-A ARC 82 · 232-A 메이플 71 편입)", loaded.item_count === 902, loaded.item_count);
+ok("A sources 11", loaded.sources.length === 11, loaded.sources.length);
+ok("A 11/11 ok", loaded.sources.every((s) => s.status === "ok"), loaded.sources.map((s) => `${s.key}:${s.status}`));
 const m = smap(loaded);
 const EXPECT_OK = {
   "silver-palace-missions": 52,
@@ -149,10 +149,12 @@ const EXPECT_OK = {
   "coupons": 2,
   "tools": 15,
   "arc-raiders": 82,
+  "maplestory": 71,
 };
 for (const [k, n] of Object.entries(EXPECT_OK)) ok(`A ${k} ok ${n}`, m[k] && m[k].status === "ok" && m[k].count === n, m[k]);
-ok("A 기존 705건 무회귀", loaded.items.filter((i) => i.type !== "item" && i.type !== "arc").length === 705, loaded.items.filter((i) => i.type !== "item" && i.type !== "arc").length);
+ok("A 기존 705건 무회귀", loaded.items.filter((i) => i.type !== "item" && i.type !== "arc" && i.type !== "maple").length === 705, loaded.items.filter((i) => i.type !== "item" && i.type !== "arc" && i.type !== "maple").length);
 ok("A ARC 82건", loaded.items.filter((i) => i.type === "arc").length === 82, loaded.items.filter((i) => i.type === "arc").length);
+ok("A 메이플 71건", loaded.items.filter((i) => i.type === "maple").length === 71, loaded.items.filter((i) => i.type === "maple").length);
 ok("A 모든 ARC 아이템 arc-raiders:<cat>:<slug>", loaded.items.filter((i) => i.type === "arc").every((i) => i.id.startsWith("arc-raiders:") && i.game === "arc-raiders" && i.hub === "arc-raiders"), loaded.items.filter((i) => i.type === "arc").slice(0, 3).map((i) => i.id));
 ok("A 신규 아이템 44건", loaded.items.filter((i) => i.type === "item").length === 44, loaded.items.filter((i) => i.type === "item").length);
 ok("A 모든 아이템 tft:item:<id>", loaded.items.filter((i) => i.type === "item").every((i) => i.id.startsWith("tft:item:") && i.game === "tft" && i.hub === "tft"));
@@ -211,6 +213,7 @@ for (const rel of [
   "generated/home-alerts-banner.json",
   "tool-pages.json",
   "games/arc-raiders/loadout-compare-v2.json",
+  "maplestory/maple-data.json",
 ]) {
   const out = path.join(gen, rel);
   await fs.mkdir(path.dirname(out), { recursive: true });
@@ -220,10 +223,11 @@ process.chdir(vercelRoot);
 u.resetUnifiedSearchCacheForTests();
 let v = await u.getUnifiedSearchIndex();
 const vm = smap(v);
-ok("B vercel item_count 831", v.item_count === 831, v.item_count);
-ok("B vercel 10/10 ok", v.sources.length === 10 && v.sources.every((s) => s.status === "ok"), v.sources.map((s) => `${s.key}:${s.status}`));
+ok("B vercel item_count 902", v.item_count === 902, v.item_count);
+ok("B vercel 11/11 ok", v.sources.length === 11 && v.sources.every((s) => s.status === "ok"), v.sources.map((s) => `${s.key}:${s.status}`));
 ok("B vercel tft-items 44", vm["tft-items"].status === "ok" && vm["tft-items"].count === 44, vm["tft-items"]);
 ok("B vercel arc-raiders 82", vm["arc-raiders"].status === "ok" && vm["arc-raiders"].count === 82, vm["arc-raiders"]);
+ok("B vercel maplestory 71", vm["maplestory"].status === "ok" && vm["maplestory"].count === 71, vm["maplestory"]);
 ok("B vercel data_dir bundled", v.data_dir === "<bundled>" || String(v.data_dir).endsWith(".generated-search-data"), v.data_dir);
 r = u.searchUnifiedIndex(v.index, "죽검");
 ok("B vercel 죽검 → 죽음의 검", r.results[0] && r.results[0].id === "tft:item:DA_Deathblade", r.results[0]);
@@ -249,9 +253,10 @@ u.resetUnifiedSearchCacheForTests();
 let ni = await u.getUnifiedSearchIndex({ dataDir: noItems });
 const nm = smap(ni);
 ok("C 미수록 item_count 705", ni.item_count === 705, ni.item_count);
-ok("C 미수록 sources 10", ni.sources.length === 10, ni.sources.length);
+ok("C 미수록 sources 11", ni.sources.length === 11, ni.sources.length);
 ok("C 미수록 tft-items missing 0", nm["tft-items"].status === "missing" && nm["tft-items"].count === 0, nm["tft-items"]);
 ok("C 미수록 arc-raiders missing 0", nm["arc-raiders"].status === "missing" && nm["arc-raiders"].count === 0, nm["arc-raiders"]);
+ok("C 미수록 maplestory missing 0", nm["maplestory"].status === "missing" && nm["maplestory"].count === 0, nm["maplestory"]);
 ok("C 미수록 나머지 8 ok", ni.sources.filter((s) => s.status === "ok").length === 8, ni.sources.map((s) => s.status));
 
 // -------------------------------------------------------------------------- D) 깨진 items.json → invalid (빌더 0건 폴백)
