@@ -610,11 +610,12 @@ class TestSilverPalaceDistrictTimeClues:
 
     def test_time_slot_totals(self, district_clues):
         slots = {s["id"]: s for s in district_clues["time_slots"]}
-        assert slots["day"]["districts"] == ["central-toroid", "first-crown"]
-        assert slots["dusk"]["districts"] == ["felix", "north-church"]
+        # 237-A(2026-12-30) tooltip.gg 재집계: central 630 · north-church 575(2위) · first-crown 570 · felix 550 · meadow 545
+        assert slots["day"]["districts"] == ["central-toroid", "north-church"]
+        assert slots["dusk"]["districts"] == ["first-crown", "felix"]
         assert slots["night"]["districts"] == ["meadow"]
-        assert slots["day"]["crystals"] == 1170 and slots["dusk"]["crystals"] == 1105 and slots["night"]["crystals"] == 545
-        assert sum(s["crystals"] for s in slots.values()) == 600 + 570 + 560 + 545 + 545
+        assert slots["day"]["crystals"] == 1205 and slots["dusk"]["crystals"] == 1120 and slots["night"]["crystals"] == 545
+        assert sum(s["crystals"] for s in slots.values()) == 630 + 575 + 570 + 550 + 545
         assert slots["day"]["route_bucket"] == "long" and slots["dusk"]["route_bucket"] == "mid" and slots["night"]["route_bucket"] == "short"
 
     def test_times_unverified_honesty(self, district_clues):

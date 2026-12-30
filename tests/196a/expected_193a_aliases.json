@@ -4,7 +4,7 @@
   "base_commit": "870a7dadf58d3035704d613a2ed3777e74f6f070",
   "base_path": "data/game-data/silver-palace/missions.json",
   "tsv_source": "PR #346 (docs/193a-missions-aliases-patch.tsv)",
-  "tsv_sha256": "bf00f77a98e5ccf0d93f2872139872e0daf68745478aacf92c1be0d1d0460f5d",
+  "tsv_sha256": "aca6ba75be513e9cbf6bd8d6cc673b526f705afd1d53867185f20ca5d5f0dd66",
   "total_rows": 52,
   "patched_rows": 36,
   "added_aliases": 120,
@@ -144,7 +144,7 @@
     "safe-code-index": {
       "base_alias_count": 7,
       "base_aliases_sha256": "b4d6036c247cadc6fd3d03df9086365ca3df4a7026dc38cf6fae0e51c3a754e2",
-      "non_alias_sha256": "4b0a4d40f912cc57f01945cf2714218832987cdeeffb77c11a4f316b407a8869",
+      "non_alias_sha256": "421c50ff5e4cfb588474b69cdcae9e09473ca49fdfcc08659c7318814c9bfc91",
       "added": [
         "비번",
         "암호",
@@ -156,7 +156,7 @@
     "puzzle-types": {
       "base_alias_count": 25,
       "base_aliases_sha256": "787c971acfd088a823febe896c45bf52bfca76d5bca8427f73b9505c6677a4e2",
-      "non_alias_sha256": "c459b0a894ed5c52160cb25a4925b8fdb30610cf10709070c650d5b2b9dccf3a",
+      "non_alias_sha256": "9a69229104bbbd12fb8839da5955c09a351bc242c07d85ebc1b2b79acac973ff",
       "added": [
         "미로",
         "볼타셀",
@@ -416,7 +416,7 @@
     "silvernia-district-index": {
       "base_alias_count": 8,
       "base_aliases_sha256": "d3293d391bef3fc657f40c157147534fa715d46f4d3c76cfb40a4d499cc6b4c5",
-      "non_alias_sha256": "074b8cb93db516618a187ffadf525a325065472a84a5074a053bb6892b881f2b",
+      "non_alias_sha256": "d5affb28b73ac0d4f7e845c6128fc0df8455c4f0cb866b98df1c72624d8716c6",
       "added": [
         "퍼스트 크라운",
         "펠릭스",
@@ -435,7 +435,7 @@
     "chest-types": {
       "base_alias_count": 8,
       "base_aliases_sha256": "a4392f5d0fd605d3668eca547f633bd3cb21fd4ae123eac4f620db007d83b9c3",
-      "non_alias_sha256": "26fa3594f7116d6c945fd5806b3ba2a994277b7e85f48f17e1ee350f49f1c511",
+      "non_alias_sha256": "4549e1937dfba8841c6167fe91a7aaa0397bdaebd4fbb7457fbd2c08788f113c",
       "added": [
         "회화",
         "축음기",
@@ -478,5 +478,6 @@
         "간판"
       ]
     }
-  }
+  },
+  "recount_237a_note": "237-A(2026-12-30): tooltip.gg 최신 수치 재집계로 missions.json 4행(safe-code-index·silvernia-district-index·chest-types·puzzle-types)의 비별칭 필드와 193-A TSV 를 동기 갱신 — 별칭 120개·base_alias_count·top_meta 는 무변경"
 }

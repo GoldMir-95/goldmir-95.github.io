@@ -2,10 +2,10 @@
   "schema_version": "1.0",
   "game": "silver-palace",
   "game_version": "1.0",
-  "generated_at": "2026-12-26T18:40:00+09:00",
+  "generated_at": "2026-12-30T19:36:06+09:00",
   "status": "partial",
   "scope": "실버니아 결정 수 상위 5대 구역 × 시간대 3종(낮/황혼/심야)",
-  "note": "5대 구역(센트럴 토로이드·퍼스트 크라운·펠릭스·노스 처치 쿼터·메도우)의 결정·상자·퍼즐·전투·유실물 수치는 silver-palace-district-exploration-guide 의 구역 표(2026-12-14 지도 집계)와 missions.json#silvernia-district-index 를 그대로 씁니다. 게임 내 낮/황혼/심야 시간대별 등장 단서는 저장소·공개 자료에서 확인되지 않아 모든 구역 times.*.status=\"unverified\" 이고, 시간대 배정은 전술 맵이 이미 쓰던 \"결정 수 순위 상대 동선(긴 동선/보통/짧게 마무리)\"을 낮/황혼/심야에 대응시킨 NEXA 표기입니다(게임 내 시간 제한 아님). 확인된 유일한 게임 내 시각 조건은 missions.json#the-dead-scene 의 \"17:00 이후\" 이며 time_condition_missions 에 적었습니다.",
+  "note": "5대 구역(센트럴 토로이드·노스 처치 쿼터·퍼스트 크라운·펠릭스·메도우)의 결정·상자·퍼즐·전투·유실물 수치는 silver-palace-district-exploration-guide 의 구역 표(2026-12-30 지도 집계)와 missions.json#silvernia-district-index 를 그대로 씁니다. 게임 내 낮/황혼/심야 시간대별 등장 단서는 저장소·공개 자료에서 확인되지 않아 모든 구역 times.*.status=\"unverified\" 이고, 시간대 배정은 전술 맵이 이미 쓰던 \"결정 수 순위 상대 동선(긴 동선/보통/짧게 마무리)\"을 낮/황혼/심야에 대응시킨 NEXA 표기입니다(게임 내 시간 제한 아님). 확인된 유일한 게임 내 시각 조건은 missions.json#the-dead-scene 의 \"17:00 이후\" 이며 time_condition_missions 에 적었습니다.",
   "sources": {
     "missions": "data/game-data/silver-palace/missions.json (52행 · verified_at 2026-12-15)",
     "facts": "data/game-data/silver-palace/facts.json",
@@ -23,13 +23,13 @@
       "route_label": "긴 동선",
       "districts": [
         "central-toroid",
-        "first-crown"
+        "north-church"
       ],
-      "crystals": 1170,
-      "chests": 90,
-      "puzzles": 33,
-      "fights": 16,
-      "lost_packages": 25,
+      "crystals": 1205,
+      "chests": 87,
+      "puzzles": 36,
+      "fights": 15,
+      "lost_packages": 33,
       "in_game_time_gate": {
         "status": "unverified",
         "note": "이 시간대에만 열리는 게임 내 등장 단서·제한은 확인 자료 없음"
@@ -43,14 +43,14 @@
       "route_bucket": "mid",
       "route_label": "보통",
       "districts": [
-        "felix",
-        "north-church"
+        "first-crown",
+        "felix"
       ],
-      "crystals": 1105,
-      "chests": 81,
-      "puzzles": 31,
-      "fights": 17,
-      "lost_packages": 33,
+      "crystals": 1120,
+      "chests": 82,
+      "puzzles": 28,
+      "fights": 18,
+      "lost_packages": 25,
       "in_game_time_gate": {
         "status": "unverified",
         "note": "이 시간대에만 열리는 게임 내 등장 단서·제한은 확인 자료 없음"
@@ -67,7 +67,7 @@
         "meadow"
       ],
       "crystals": 545,
-      "chests": 38,
+      "chests": 37,
       "puzzles": 13,
       "fights": 6,
       "lost_packages": 11,
@@ -98,7 +98,7 @@
       "name": "센트럴 토로이드",
       "name_en": "Central Toroid",
       "rank": 1,
-      "crystals": 600,
+      "crystals": 630,
       "chests": 44,
       "puzzles": 20,
       "fights": 7,
@@ -141,15 +141,104 @@
         },
         {
           "type": "puzzle",
-          "text": "퍼즐 20개 · 전투 7곳 · 유실물 15개 (지도 집계 2026-12-14 기준).",
+          "text": "퍼즐 20개 · 전투 7곳 · 유실물 15개 (지도 집계 2026-12-30 기준).",
           "status": "verified",
           "source": "data/guides/silver-palace-district-exploration-guide.json (구역 표)"
         },
         {
           "type": "bottleneck",
-          "text": "결정 600개로 12구역 중 1위 — 민첩하게 비우라는 병목 경고 대상 구역.",
+          "text": "결정 630개로 12구역 중 1위 — 민첩하게 비우라는 병목 경고 대상 구역.",
           "status": "verified",
           "source": "missions.json#silvernia-district-index · 허브 5대 구역 전술 맵"
+        }
+      ],
+      "times": {
+        "day": {
+          "slot": "day",
+          "label": "낮",
+          "icon": "☀️",
+          "is_default_slot": true,
+          "status": "unverified",
+          "in_game_clue": null,
+          "note": "게임 내 낮 시간대에만 등장하는 단서는 공개 자료에서 확인되지 않았습니다(status: unverified). 이 구역의 기본 표시 시간대는 '결정 수 순위 상대 동선' 기준입니다."
+        },
+        "dusk": {
+          "slot": "dusk",
+          "label": "황혼",
+          "icon": "🌇",
+          "is_default_slot": false,
+          "status": "unverified",
+          "in_game_clue": null,
+          "note": "게임 내 황혼 시간대에만 등장하는 단서는 공개 자료에서 확인되지 않았습니다(status: unverified)."
+        },
+        "night": {
+          "slot": "night",
+          "label": "심야",
+          "icon": "🌙",
+          "is_default_slot": false,
+          "status": "unverified",
+          "in_game_clue": null,
+          "note": "게임 내 심야 시간대에만 등장하는 단서는 공개 자료에서 확인되지 않았습니다(status: unverified)."
+        }
+      }
+    },
+    {
+      "id": "north-church",
+      "name": "노스 처치 쿼터",
+      "name_en": "North Church Quarter",
+      "rank": 2,
+      "crystals": 575,
+      "chests": 43,
+      "puzzles": 16,
+      "fights": 8,
+      "lost_packages": 18,
+      "bucket": "long",
+      "bucket_label": "긴 동선",
+      "time_slot": "day",
+      "time_slot_label": "낮",
+      "time_assignment": {
+        "basis": "relative-route-order",
+        "in_game_time_limit": false,
+        "source": "site/extra/silver-palace/index.html (.card-note: \"시간대 구분은 결정 수 순위의 상대 동선 기준이며 게임 내 시간 제한이 아닙니다\") · 후속 149-B 시간대 필터 사양",
+        "note": "결정 수 상위 5구역을 2/2/1 묶음으로 긴 동선·보통·짧게 마무리에 대응시킨 NEXA 표기이며, 게임 안의 낮/황혼/심야 제한이 아닙니다."
+      },
+      "bottleneck_missions": [
+        {
+          "slug": "lockbox-north-church",
+          "category": "자물쇠",
+          "title": "도전자의 금고 — 북부 교회구 4곳 (1748·2513·3748·4726)",
+          "next_action": "금고 옆 메모를 먼저 읽으세요. 묘역은 비석 뒷면, 보관실은 주문 기록, 주방은 스튜 레시피가 단서입니다.",
+          "tip": "도전자의 금고는 하나에 리액터 크리스탈 20개로 일반 금고(10개)의 두 배입니다. 북부 교회구는 코드 금고가 4곳으로 가장 많은 구역 중 하나입니다.",
+          "location_or_requirement": "노스 처치 쿼터(성당 북쪽) · 4자리 다이얼 · 도전자의 금고 4곳",
+          "status": "verified",
+          "verified_at": "2026-12-15",
+          "source": "data/game-data/silver-palace/missions.json#lockbox-north-church"
+        }
+      ],
+      "district_clues": [
+        {
+          "type": "lockbox",
+          "text": "북부 교회구(노스 처치 쿼터) 도전자의 금고 4곳 — 1748·2513·3748·4726. 묘역은 비석 뒷면, 보관실은 주문 기록, 주방은 스튜 레시피가 단서입니다. 도전자의 금고는 리액터 크리스탈 20개로 일반(10개)의 두 배입니다.",
+          "status": "verified",
+          "source": "missions.json#lockbox-north-church"
+        },
+        {
+          "type": "lost-package",
+          "text": "유실물 148개 중 노스 처치 18개로 가장 많습니다.",
+          "status": "verified",
+          "source": "data/guides/silver-palace-district-exploration-guide.json (유실물 행)"
+        },
+        {
+          "type": "puzzle",
+          "text": "폐허 복원 퍼즐 7개가 노스·사우스 처치 쿼터에 몰려 있습니다.",
+          "status": "verified",
+          "source": "data/guides/silver-palace-district-exploration-guide.json (폐허 복원 행)"
+        },
+        {
+          "type": "chest",
+          "text": "상자 43 · 퍼즐 16 · 전투 8 · 유실물 18 · 결정 575개(2위)입니다.",
+          "status": "verified",
+          "source": "data/guides/silver-palace-district-exploration-guide.json (구역 표)"
         }
       ],
       "times": {
@@ -186,16 +275,16 @@
       "id": "first-crown",
       "name": "퍼스트 크라운",
       "name_en": "First Crown",
-      "rank": 2,
+      "rank": 3,
       "crystals": 570,
       "chests": 46,
       "puzzles": 13,
       "fights": 9,
       "lost_packages": 10,
-      "bucket": "long",
-      "bucket_label": "긴 동선",
-      "time_slot": "day",
-      "time_slot_label": "낮",
+      "bucket": "mid",
+      "bucket_label": "보통",
+      "time_slot": "dusk",
+      "time_slot_label": "황혼",
       "time_assignment": {
         "basis": "relative-route-order",
         "in_game_time_limit": false,
@@ -246,19 +335,19 @@
           "slot": "day",
           "label": "낮",
           "icon": "☀️",
-          "is_default_slot": true,
+          "is_default_slot": false,
           "status": "unverified",
           "in_game_clue": null,
-          "note": "게임 내 낮 시간대에만 등장하는 단서는 공개 자료에서 확인되지 않았습니다(status: unverified). 이 구역의 기본 표시 시간대는 '결정 수 순위 상대 동선' 기준입니다."
+          "note": "게임 내 낮 시간대에만 등장하는 단서는 공개 자료에서 확인되지 않았습니다(status: unverified)."
         },
         "dusk": {
           "slot": "dusk",
           "label": "황혼",
           "icon": "🌇",
-          "is_default_slot": false,
+          "is_default_slot": true,
           "status": "unverified",
           "in_game_clue": null,
-          "note": "게임 내 황혼 시간대에만 등장하는 단서는 공개 자료에서 확인되지 않았습니다(status: unverified)."
+          "note": "게임 내 황혼 시간대에만 등장하는 단서는 공개 자료에서 확인되지 않았습니다(status: unverified). 이 구역의 기본 표시 시간대는 '결정 수 순위 상대 동선' 기준입니다."
         },
         "night": {
           "slot": "night",
@@ -275,9 +364,9 @@
       "id": "felix",
       "name": "펠릭스",
       "name_en": "Felix",
-      "rank": 3,
-      "crystals": 560,
-      "chests": 38,
+      "rank": 4,
+      "crystals": 550,
+      "chests": 36,
       "puzzles": 15,
       "fights": 9,
       "lost_packages": 15,
@@ -313,96 +402,7 @@
         },
         {
           "type": "chest",
-          "text": "상자 38 · 퍼즐 15 · 전투 9 · 유실물 15 · 결정 560개(3위)입니다.",
-          "status": "verified",
-          "source": "data/guides/silver-palace-district-exploration-guide.json (구역 표)"
-        }
-      ],
-      "times": {
-        "day": {
-          "slot": "day",
-          "label": "낮",
-          "icon": "☀️",
-          "is_default_slot": false,
-          "status": "unverified",
-          "in_game_clue": null,
-          "note": "게임 내 낮 시간대에만 등장하는 단서는 공개 자료에서 확인되지 않았습니다(status: unverified)."
-        },
-        "dusk": {
-          "slot": "dusk",
-          "label": "황혼",
-          "icon": "🌇",
-          "is_default_slot": true,
-          "status": "unverified",
-          "in_game_clue": null,
-          "note": "게임 내 황혼 시간대에만 등장하는 단서는 공개 자료에서 확인되지 않았습니다(status: unverified). 이 구역의 기본 표시 시간대는 '결정 수 순위 상대 동선' 기준입니다."
-        },
-        "night": {
-          "slot": "night",
-          "label": "심야",
-          "icon": "🌙",
-          "is_default_slot": false,
-          "status": "unverified",
-          "in_game_clue": null,
-          "note": "게임 내 심야 시간대에만 등장하는 단서는 공개 자료에서 확인되지 않았습니다(status: unverified)."
-        }
-      }
-    },
-    {
-      "id": "north-church",
-      "name": "노스 처치 쿼터",
-      "name_en": "North Church Quarter",
-      "rank": 4,
-      "crystals": 545,
-      "chests": 43,
-      "puzzles": 16,
-      "fights": 8,
-      "lost_packages": 18,
-      "bucket": "mid",
-      "bucket_label": "보통",
-      "time_slot": "dusk",
-      "time_slot_label": "황혼",
-      "time_assignment": {
-        "basis": "relative-route-order",
-        "in_game_time_limit": false,
-        "source": "site/extra/silver-palace/index.html (.card-note: \"시간대 구분은 결정 수 순위의 상대 동선 기준이며 게임 내 시간 제한이 아닙니다\") · 후속 149-B 시간대 필터 사양",
-        "note": "결정 수 상위 5구역을 2/2/1 묶음으로 긴 동선·보통·짧게 마무리에 대응시킨 NEXA 표기이며, 게임 안의 낮/황혼/심야 제한이 아닙니다."
-      },
-      "bottleneck_missions": [
-        {
-          "slug": "lockbox-north-church",
-          "category": "자물쇠",
-          "title": "도전자의 금고 — 북부 교회구 4곳 (1748·2513·3748·4726)",
-          "next_action": "금고 옆 메모를 먼저 읽으세요. 묘역은 비석 뒷면, 보관실은 주문 기록, 주방은 스튜 레시피가 단서입니다.",
-          "tip": "도전자의 금고는 하나에 리액터 크리스탈 20개로 일반 금고(10개)의 두 배입니다. 북부 교회구는 코드 금고가 4곳으로 가장 많은 구역 중 하나입니다.",
-          "location_or_requirement": "노스 처치 쿼터(성당 북쪽) · 4자리 다이얼 · 도전자의 금고 4곳",
-          "status": "verified",
-          "verified_at": "2026-12-15",
-          "source": "data/game-data/silver-palace/missions.json#lockbox-north-church"
-        }
-      ],
-      "district_clues": [
-        {
-          "type": "lockbox",
-          "text": "북부 교회구(노스 처치 쿼터) 도전자의 금고 4곳 — 1748·2513·3748·4726. 묘역은 비석 뒷면, 보관실은 주문 기록, 주방은 스튜 레시피가 단서입니다. 도전자의 금고는 리액터 크리스탈 20개로 일반(10개)의 두 배입니다.",
-          "status": "verified",
-          "source": "missions.json#lockbox-north-church"
-        },
-        {
-          "type": "lost-package",
-          "text": "유실물 148개 중 노스 처치 18개로 가장 많습니다.",
-          "status": "verified",
-          "source": "data/guides/silver-palace-district-exploration-guide.json (유실물 행)"
-        },
-        {
-          "type": "puzzle",
-          "text": "폐허 복원 퍼즐 7개가 노스·사우스 처치 쿼터에 몰려 있습니다.",
-          "status": "verified",
-          "source": "data/guides/silver-palace-district-exploration-guide.json (폐허 복원 행)"
-        },
-        {
-          "type": "chest",
-          "text": "상자 43 · 퍼즐 16 · 전투 8 · 유실물 18 · 결정 545개(4위)입니다.",
+          "text": "상자 36 · 퍼즐 15 · 전투 9 · 유실물 15 · 결정 550개(4위)입니다.",
           "status": "verified",
           "source": "data/guides/silver-palace-district-exploration-guide.json (구역 표)"
         }
@@ -443,7 +443,7 @@
       "name_en": "Meadow",
       "rank": 5,
       "crystals": 545,
-      "chests": 38,
+      "chests": 37,
       "puzzles": 13,
       "fights": 6,
       "lost_packages": 11,
@@ -479,7 +479,7 @@
         },
         {
           "type": "chest",
-          "text": "상자 38 · 퍼즐 13 · 전투 6 · 유실물 11 · 결정 545개(노스 처치 쿼터와 공동 4위)입니다.",
+          "text": "상자 37 · 퍼즐 13 · 전투 6 · 유실물 11 · 결정 545개(5위)입니다.",
           "status": "verified",
           "source": "data/guides/silver-palace-district-exploration-guide.json (구역 표)"
         }
@@ -521,43 +521,43 @@
       "category": "자물쇠",
       "title": "금고 코드 전 구역 색인 — 13개 구역 31곳",
       "next_action": "구역 이름으로 찾아 코드를 넣으세요. 코드가 있는 금고는 전부 고정 번호입니다.",
-      "tip": "코드가 있는 금고는 31곳, 일반 금고는 35곳입니다. 코드 금고가 리액터 크리스탈을 두 배로 주니 크리스탈이 급하면 코드 금고부터 도세요.",
+      "tip": "코드가 있는 금고는 31곳, 일반 금고는 34곳입니다. 코드 금고가 리액터 크리스탈을 두 배로 주니 크리스탈이 급하면 코드 금고부터 도세요.",
       "location_or_requirement": "실버니아 전역 · 리버사이드·북부/남부 교회구·브리지헤드·메도우·펠릭스·UMI 지부·부티크·퍼스트 크라운·중앙 토로이드·센티널·금융가·하수도",
       "status": "verified",
-      "verified_at": "2026-12-15",
+      "verified_at": "2026-12-30",
       "source": "data/game-data/silver-palace/missions.json#safe-code-index"
     },
     {
       "slug": "silvernia-district-index",
       "category": "단서",
-      "title": "실버니아 12구역 결정 순위 — 1,044곳·7,045개",
-      "next_action": "결정이 많은 구역부터 한 곳씩 완전히 비우세요. 센트럴 토로이드 600 → 퍼스트 크라운 570 → 펠릭스 560 순입니다.",
+      "title": "실버니아 12구역 결정 순위 — 1,037곳·7,145개",
+      "next_action": "결정이 많은 구역부터 한 곳씩 완전히 비우세요. 센트럴 토로이드 630 → 노스 처치 쿼터 575 → 퍼스트 크라운 570 순입니다.",
       "tip": "지도 사이트마다 전체 지점 수가 1,000~2,300개로 다르게 표시됩니다. 인게임 탐험도 패널의 구역별 퍼센트가 실제 기준입니다.",
-      "location_or_requirement": "실버니아 12개 구역 + 하수도 · 상자·퍼즐·전투·의뢰 6,545개 + 유실물 500개",
+      "location_or_requirement": "실버니아 12개 구역 + 하수도 · 상자·퍼즐·전투·의뢰 6,645개 + 유실물 500개",
       "status": "verified",
-      "verified_at": "2026-12-15",
+      "verified_at": "2026-12-30",
       "source": "data/game-data/silver-palace/missions.json#silvernia-district-index"
     },
     {
       "slug": "chest-types",
       "category": "단서",
-      "title": "상자·우편함·유실물 — 종류별 1,044곳",
+      "title": "상자·우편함·유실물 — 종류별 1,037곳",
       "next_action": "호화 상자는 지도에서 이름으로 필터해 따로 돌고, 축제 상자는 머리 위를 올려다보세요.",
       "tip": "회화 21·축음기 16은 지도에는 표시되지만 100% 집계에는 들어가지 않습니다. 100%는 핀·상자·우편함·유실물·도시 과제·거리 소문입니다.",
-      "location_or_requirement": "실버니아 전역 · 일반 193 · 고급 125 · 호화 34 · 우편함 64 · 축제 30 · 금고 35 · 유실물 148 · 핀 35",
+      "location_or_requirement": "실버니아 전역 · 일반 193 · 고급 125 · 호화 34 · 우편함 64 · 축제 30 · 금고 34 · 유실물 148 · 핀 35",
       "status": "verified",
-      "verified_at": "2026-12-15",
+      "verified_at": "2026-12-30",
       "source": "data/game-data/silver-palace/missions.json#chest-types"
     },
     {
       "slug": "puzzle-types",
       "category": "자물쇠",
-      "title": "퍼즐 8종 기믹 — 180곳·리액터 크리스탈 1,490개",
+      "title": "퍼즐 8종 기믹 — 182곳·리액터 크리스탈 1,490개",
       "next_action": "퍼즐 종류를 먼저 알아보세요. 금고를 뺀 모든 퍼즐은 실버-키네시스로 조작합니다.",
       "tip": "잡고 있는 동안 당기고, 놓으면 밀리는 조작입니다. 패스트 트래블을 먼저 열고 구역 하나씩 도는 편이 동선이 짧습니다.",
-      "location_or_requirement": "실버니아 13개 구역 · 퍼즐 180곳 · 리액터 크리스탈 1,490개",
+      "location_or_requirement": "실버니아 13개 구역 · 퍼즐 182곳 · 리액터 크리스탈 1,490개",
       "status": "verified",
-      "verified_at": "2026-12-15",
+      "verified_at": "2026-12-30",
       "source": "data/game-data/silver-palace/missions.json#puzzle-types"
     },
     {

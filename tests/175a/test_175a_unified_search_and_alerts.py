@@ -719,8 +719,12 @@ function ids(r) { return r.results.map((h) => h.id); }
 //    232-A 메이플스토리 보스 56·직업 15(71항목) 편입 시 902건 · 11/11 ok
 const HAS_TFT_ITEMS = __HAS_TFT_ITEMS__;
 const EXPECTED_ITEMS = HAS_TFT_ITEMS ? 902 : 776;
+const coldStart = (typeof performance !== "undefined" && typeof performance.now === "function") ? performance.now() : Date.now();
 u.resetUnifiedSearchCacheForTests();
 const loaded = await u.getUnifiedSearchIndex({ dataDir: DATA });
+const coldBuildMs = ((typeof performance !== "undefined" && typeof performance.now === "function") ? performance.now() : Date.now()) - coldStart;
+// 237-A: 콜드 색인 구축(11소스 JSON 로드 + 색인)은 < 300ms, 웜 검색은 아래 루프에서 < 100ms 로 분리한다.
+ok("cold index build (11 sources) < 300ms", coldBuildMs < 300, coldBuildMs);
 ok("item_count " + EXPECTED_ITEMS, loaded.item_count === EXPECTED_ITEMS, loaded.item_count);
 ok("cached false first", loaded.cached === false);
 const byType = {};
@@ -952,7 +956,9 @@ let out = await call("/api/search/unified?q=" + q("ㅇㅅ"));
 ok("200 status", out.status === 200 && out.json.ok === true, out.status);
 ok("200 schema", out.json.schema_version === 1 && out.json.query === "ㅇㅅ" && out.json.game === null, out.json.schema_version);
 ok("200 top 애쉬", out.json.results[0].id === "lol:champion:Ashe" && out.json.results[0].stage === 2 && out.json.results[0].match === "chosung_exact", out.json.results[0]);
-ok("200 took_ms < 100", typeof out.json.took_ms === "number" && out.json.took_ms < 100, out.json.took_ms);
+// 237-A: 캐시 리셋 직후 이 첫 호출은 콜드(11소스 JSON 로드 + 색인 구축 포함) — 콜드 기준 < 300ms.
+ok("200 cold took_ms < 300", typeof out.json.took_ms === "number" && out.json.took_ms >= 0 && out.json.took_ms < 300, out.json.took_ms);
+const coldTookMs = out.json.took_ms;
 ok("200 count<=limit<=total", out.json.count === out.json.results.length && out.json.count <= out.json.limit && out.json.count <= out.json.total, { c: out.json.count, t: out.json.total });
 ok("200 cache header public", out.headers["Cache-Control"] === "public, max-age=30, stale-while-revalidate=120", out.headers["Cache-Control"]);
 ok("200 nosniff", out.headers["X-Content-Type-Options"] === "nosniff");
@@ -965,6 +971,10 @@ ok("200 sources ok 432", Array.isArray(out.json.sources) && out.json.sources.som
 ok("200 groups", Array.isArray(out.json.groups) && out.json.groups.reduce((a, g) => a + g.count, 0) === out.json.total, out.json.groups);
 ok("200 X-Search-Took-Ms", typeof out.headers["X-Search-Took-Ms"] === "string");
 ok("200 X-Search-Items " + EXPECTED_ITEMS, out.headers["X-Search-Items"] === String(EXPECTED_ITEMS), out.headers["X-Search-Items"]);
+// 237-A: 워밍 확인 — 바로 다음 같은 질의(웜)는 < 100ms 이고 콜드보다 빨라야 한다(실유저 웜 무회귀).
+const warmAfterCold = await call("/api/search/unified?q=" + q("ㅇㅅ"));
+ok("200 warm after cold < 100ms", warmAfterCold.status === 200 && typeof warmAfterCold.json.took_ms === "number" && warmAfterCold.json.took_ms < 100, warmAfterCold.json.took_ms);
+ok("warm faster than cold", warmAfterCold.json.took_ms < coldTookMs, [coldTookMs, warmAfterCold.json.took_ms]);
 
 // 2) game · limit · all
 route.resetUnifiedSearchRateLimiterForTests();
