@@ -320,8 +320,9 @@ class Test229AGuideFreshness:
 
     def test_freshness_distribution_tokens(self):
         text = read(DOC)
+        # 234-A: gta-6-release-map-characters-guide 공식 출처 재확인(2026-12-30)으로 분포가 13·11·3·1편으로 바뀌었다.
         for token in (
-            "2026-12-15 14편", "2026-12-16 11편", "2026-12-24 3편",
+            "2026-12-15 13편", "2026-12-16 11편", "2026-12-24 3편", "2026-12-30 1편",
             "155 URL", "28편", "lastmod = max(updated_at, sources[].verified_at)",
             "날짜만 올리지 않는다",
         ):

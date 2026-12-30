@@ -487,7 +487,9 @@ class TestHubCtrAudit:
         assert snap_lol_desc_cnt == 160 and snap_lol_desc.endswith("…")
         snap_tft_title, snap_tft_title_cnt = self.current_rows[("tft", "<title>")]
         assert snap_tft_title_cnt == 47 and snap_tft_title.count("19.2") == 2
-        assert "버전 2.11.0 · 티어 2.9.0 기준" in visible_text("arc-raiders")
+        # 234-A: ARC 허브가 2.12.0(12-29)으로 갱신(217-A·219-A)되며 본문 기준 문구가 2.11.0 → 2.12.0 으로 바뀌었다.
+        # 194-A 감사 문서(docs/194a-hub-ctr-audit.md)는 2026-12-28 스냅샷으로 그대로 두고, 라이브 본문 기준만 현행 값으로 맞춘다.
+        assert "버전 2.12.0 · 티어 2.9.0 기준" in visible_text("arc-raiders")
         # 현재 빌드 결과: 만료 쿠폰/잘림/중복 19.2 해소 확인
         assert "SILVERPALACE1214" not in self.actual["silver-palace"]["meta description"]
         assert self.actual["tft"]["<title>"].count("19.2") <= 1
@@ -520,7 +522,8 @@ class TestHubCtrAudit:
             "lol": ["증바람", "아수라장", "26.24", "24챔피언", "빌드", "추천 룬", "카운터", "10초 증강 3택 비교기", "증강 83종", "시너지 조합", "솔로 랭크", "탑 TOP 10", "LCK 2026", "플레이오프 순위"],
             "tft": ["19.2", "덱 11종", "36종", "완성 아이템 36종", "아이템 조합 계산기", "핵심 유닛", "추천 아이템", "레벨업 타이밍", "증강 티어", "19.1 기준", "스테이지별", "실전 팁"],
             "pokemon": ["M-9", "M-D", "18타입", "TOP 10", "배틀팀 4팀", "도구 채용률", "메가진화", "샘플 세팅", "랭크배틀"],
-            "arc-raiders": ["2.11.0", "2.9.0", "버전 2.11.0", "티어 2.9.0", "무기 26종", "맵 7종", "ARC 26종", "로드아웃 플래너", "체크리스트", "클래스", "탄약", "사거리", "장갑 효과성", "초보", "상황별", "추천 로드아웃"],
+            # 234-A: ARC 본문 기준 버전이 2.12.0(12-29)으로 갱신 — 2.9.0 티어 기저는 그대로.
+            "arc-raiders": ["2.12.0", "2.9.0", "버전 2.12.0", "티어 2.9.0", "무기 26종", "맵 7종", "ARC 26종", "로드아웃 플래너", "체크리스트", "클래스", "탄약", "사거리", "장갑 효과성", "초보", "상황별", "추천 로드아웃"],
         }
         for hub in HUBS:
             text = re.sub(r"\s+", "", grounding_text(hub))
