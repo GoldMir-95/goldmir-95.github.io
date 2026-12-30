@@ -195,7 +195,9 @@ class Test220ASitemapFreshness(unittest.TestCase):
         cls.pipeline = json.loads(read(ROOT / "data" / "patch-pipeline.json"))["games"]
 
     def test_all_lastmod_valid_dates(self) -> None:
-        self.assertEqual(len(self.map), 155)
+        # 235-A: 220-A 루트 `/` 색인 기준선이 sitemap 에도 들어가 155 → 156 URL(루트 1개 추가).
+        self.assertEqual(len(self.map), 156)
+        self.assertIn(f"{ORIGIN}/", self.map)
         for loc, mod in self.map.items():
             self.assertRegex(mod, DATE_RE, loc)
 

@@ -620,7 +620,9 @@ def check_sitemap(site: "builder.Site", pages: list[dict]) -> None:
     extra_apps = [a for a in site.extra_app_urls() if a["sitemap"]]
     tool_pages = site.tool_pages_published()
     coupon_records = list(getattr(site, "coupon_pages", []) or [])  # 095-B
-    want = len(pages) + len(extra_apps) + len(tool_pages) + len(coupon_records)
+    # 235-A: 색인 가능한 루트 `/`(220-A)도 sitemap 에 들어간다 — 기대 개수에 루트 1개를 더한다.
+    root_url = f"{ORIGIN}{BASE}/"
+    want = len(pages) + len(extra_apps) + len(tool_pages) + len(coupon_records) + 1
     if len(urls) != want:
         errors.append(f"sitemap.xml: url {len(urls)}개 (기대 {want}개)")
     expected = {ORIGIN + p["url"] for p in pages}
@@ -644,6 +646,15 @@ def check_sitemap(site: "builder.Site", pages: list[dict]) -> None:
         loc_file = DIST / loc_rel / "index.html" if loc_rel else DIST / "index.html"
         if loc_file.exists() and 'name="robots" content="noindex' in read(loc_file):
             errors.append(f"sitemap.xml: noindex 페이지가 sitemap 에 있음 → {loc}")
+        if loc == root_url:
+            # 235-A: 루트 `/` — 자기 canonical 파일·언어별 허브 hreflang(x-default=루트)이 있어야 한다.
+            if not (DIST / "index.html").exists():
+                errors.append("sitemap.xml: 루트 파일 없음 → dist/index.html")
+            root_langs = {a.get("hreflang") for a in url.findall("x:link", ns)}
+            if (not root_langs <= set(LANGS) | {"x-default"} or "x-default" not in root_langs
+                    or len(url.findall("x:link", ns)) != len(LANGS) + 1):
+                errors.append(f"sitemap.xml: 루트 {loc} 의 hreflang 링크 {sorted(root_langs)}")
+            continue
         if loc in tool_expected:
             tool = tool_expected[loc]
             rel = strip_base(loc[len(ORIGIN):]).strip("/")

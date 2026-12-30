@@ -555,9 +555,11 @@ def test_canonical_noindex_hreflang_and_jsonld_in_html():
 
         if rel.startswith("google") and rel.endswith(".html"):
             continue  # Google 소유확인 HTML(본문 없음)
-        if re.search(r'http-equiv=["\']refresh["\']', text, re.I):
+        if re.search(r'http-equiv=["\']refresh["\']', text, re.I) and rel != "index.html":
             noindex_pages.append(rel)  # 언어 루트로 보내는 리디렉트 페이지
             continue
+        # 235-A: 루트 `/`(index.html)의 meta refresh 는 <noscript> 안의 폴백일 뿐 색인 가능한 정본이다
+        # (220-A: index,follow · canonical `/`). 리디렉트가 아니므로 색인 집합에 넣어 sitemap 과 대조한다.
         is_noindex = bool(re.search(r'name=["\']robots["\'][^>]*content=["\'][^"\']*noindex', text, re.I))
         if is_noindex:
             noindex_pages.append(rel)

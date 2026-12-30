@@ -1218,6 +1218,39 @@ def copy_arc_skill_tree_json(root: Path = ROOT, dist: Path = DIST,
 
 
 # --------------------------------------------------------------------------- #
+# 235-A: 메이플스토리 통합검색 사본(data/maplestory/maple-data.json) → dist/assets/data/maplestory/ 안전 복사
+# --------------------------------------------------------------------------- #
+MAPLE_DATA_REL = "data/maplestory/maple-data.json"
+MAPLE_DATA_DIST_REL = "assets/data/maplestory/maple-data.json"
+
+
+def copy_maple_data_json(root: Path = ROOT, dist: Path = DIST) -> dict:
+    """235-A: data/maplestory/maple-data.json 을 JSON 검증 후 dist/assets/data/maplestory/ 로 복사한다.
+
+    - 파일이 아직 없으면(사본 미생성) 빌드를 멈추지 않고 missing 으로 남기고 건너뛴다.
+    - 최상위 객체(JSON) 검증에 성공한 파일만 복사하고, 손상된 JSON 이면 die() 로 빌드를 멈춘다.
+    - copy_static() 이 dist/assets 를 통째로 다시 쓰므로 반드시 그 뒤에 호출한다.
+    """
+    src = root / MAPLE_DATA_REL
+    if not src.is_file():
+        print(f"[build] 안내: 메이플 데이터 사본 없음 — 건너뜀 ({MAPLE_DATA_REL})")
+        return {"copied": False, "missing": True, "dist_rel": None}
+    try:
+        parsed = json.loads(src.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        die(f"메이플 데이터 JSON 검증 실패 — {MAPLE_DATA_REL}: {exc}")
+        return {"copied": False, "missing": False, "dist_rel": None}
+    if not isinstance(parsed, dict):
+        die(f"메이플 데이터 JSON 검증 실패 — {MAPLE_DATA_REL}: 최상위가 객체가 아닙니다")
+        return {"copied": False, "missing": False, "dist_rel": None}
+    dst = dist / MAPLE_DATA_DIST_REL
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, dst)
+    print(f"[build] 안내: 메이플 데이터 사본 복사 → dist/{MAPLE_DATA_DIST_REL}")
+    return {"copied": True, "missing": False, "dist_rel": MAPLE_DATA_DIST_REL}
+
+
+# --------------------------------------------------------------------------- #
 # 다국어 문자열
 # --------------------------------------------------------------------------- #
 class Strings:
@@ -5683,7 +5716,18 @@ class Site:
         map_js = ", ".join(f'"{lang}":"{self.url(lang, None, "hub")}"' for lang in self.languages)
         root_urls = self.url_by_lang(lambda other: self.url(other, None, "hub"))
         root_url = f"{self.origin}{self.base_path}/"
-        desc = self.meta_description(self.P.get("meta.hub.desc", root_lang))
+        # 235-A: 루트 `/` 는 브랜드·전역 포털 성격의 한 줄로 차별화한다 — /ko/ 허브와 같은
+        # meta.hub.desc 를 쓰면 151-A `description_duplicate(index.html, ko/index.html)` 가 된다.
+        # 문구 단일 소스는 data/seo-related.json `root.description`([ko/en/zh-Hant])이고,
+        # `{brand}` 는 config.json site_name 으로 치환한다. 없거나 허브 설명과 같으면 빌드를 멈춘다.
+        hub_desc = self.P.get("meta.hub.desc", root_lang)
+        root_entry = (self.seo_related.get("root") or {}).get("description") if isinstance(self.seo_related, dict) else None
+        root_desc = tr(root_entry, root_lang).replace("{brand}", self.site_name).strip() if root_entry else ""
+        if not root_desc:
+            die("data/seo-related.json root.description 이 비었습니다 — 루트 `/` description 차별화(235-A)")
+        if root_desc == hub_desc:
+            die("data/seo-related.json root.description 이 meta.hub.desc 와 같습니다 — 루트 `/` 와 /ko/ 설명 중복(235-A)")
+        desc = self.meta_description(root_desc)
         title = self.P.get("meta.hub.title", root_lang) if self.P.has("meta.hub.title") else f"{self.site_name}"
         alternates = [f'<link rel="alternate" hreflang="{lang}" href="{self.origin}{root_urls[lang]}">'
                       for lang in self.languages]
@@ -5693,7 +5737,9 @@ class Site:
             "@graph": [
                 {"@type": "WebSite", "name": self.site_name, "url": root_url,
                  "inLanguage": HTML_LANGS.get(root_lang, root_lang),
-                 "description": desc},
+                 "description": desc,
+                 # 235-A: 루트도 sitemap 등재 페이지 — sitemap lastmod 와 같은 실제 갱신일(hub_updated).
+                 "dateModified": self.hub_updated()},
                 {"@type": "Organization", "@id": root_url + "#org",
                  "name": self.site_name, "url": root_url},
             ],
@@ -5968,6 +6014,21 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
 
     def build_sitemap(self) -> None:
         entries = []
+        # 235-A: 루트 `/` 도 220-A 부터 색인 가능(index,follow·자기 canonical `/`)이라
+        # sitemap 에 없으면 151-A `indexable_missing_from_sitemap(<origin>/)` 가 남는다.
+        # 기존 /ko/·/en/·/zh-hant/ 허브 묶음은 그대로 두고, 루트는 자기 자신과 언어별 허브를
+        # hreflang 으로 묶는다(x-default = 루트). lastmod 는 언어 허브와 같은 실제 갱신일(hub_updated).
+        root_url = f"{self.origin}{self.base_path}/"
+        root_alternates = "".join(
+            f'\n      <xhtml:link rel="alternate" hreflang="{lang}" '
+            f'href="{self.origin}{self.url(lang, None, "hub")}"/>'
+            for lang in self.languages
+        ) + (f'\n      <xhtml:link rel="alternate" hreflang="x-default" href="{root_url}"/>')
+        entries.append(
+            f"  <url>\n    <loc>{root_url}</loc>\n"
+            f"    <lastmod>{self.hub_updated()}</lastmod>"
+            f"{root_alternates}\n  </url>"
+        )
         for app in self.extra_app_urls():
             if not app["sitemap"]:
                 continue
@@ -7989,6 +8050,8 @@ def main() -> int:
     copy_lol_data_json(ROOT, DIST)
     # 217-A: ARC Raiders 스킬 트리 SSOT(data/games/arc-raiders/skill-tree.json) → dist/arc-raiders/ 정적 복사.
     copy_arc_skill_tree_json(ROOT, DIST)
+    # 235-A: 메이플스토리 데이터 사본(data/maplestory/maple-data.json) → dist/assets/data/maplestory/ 안전 복사.
+    copy_maple_data_json(ROOT, DIST)
     generated = site.build_generated_data()
     # 168-B: 데이터 매니페스트(dist/data/manifest.json) — 168-A 스크립트 병합 전에는 건너뛴다.
     if importlib.util.find_spec("build_data_manifest") is not None:

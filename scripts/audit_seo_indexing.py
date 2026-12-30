@@ -571,7 +571,12 @@ def audit_dist(dist_dir: pathlib.Path, root: pathlib.Path | None = None,
         canonicals = [l for l in parser.links if "canonical" in l.get("rel", "").lower().split()]
         hreflangs = [(l.get("hreflang", ""), l.get("href", "")) for l in parser.links
                      if "alternate" in l.get("rel", "").lower().split() and l.get("hreflang")]
-        is_redirect = bool(refresh_meta)
+        # 235-A: 루트 `/`(index.html)의 meta refresh 는 <noscript> 안의 폴백일 뿐이다 — 220-A 이후
+        # 루트는 index,follow · 자기 canonical `/` 로 색인 가능한 정본이고 sitemap 에도 등재된다(235-A).
+        # 그 밖의 meta refresh 페이지는 지금처럼 언어 루트로 보내는 리디렉트 바로가기로 본다.
+        is_root_index = (rel == "index.html" and not is_noindex
+                         and any(c.get("href", "").strip() == url for c in canonicals))
+        is_redirect = bool(refresh_meta) and not is_root_index
         is_verification = rel in verification_files
 
         pages[url] = {
@@ -829,6 +834,7 @@ def audit_dist(dist_dir: pathlib.Path, root: pathlib.Path | None = None,
 
     # hreflang 상호 참조(reciprocal) — 색인 가능 페이지끼리
     non_reciprocal = 0
+    root_portal = site_prefix + "/"
     for url in indexable_urls:
         p = pages[url]
         canon = p["canonicals"][0] if len(p["canonicals"]) == 1 else url
@@ -837,6 +843,13 @@ def audit_dist(dist_dir: pathlib.Path, root: pathlib.Path | None = None,
                 continue
             back = [h for h in pages[href]["hreflangs"] if h[1] == canon]
             if not back:
+                # 235-A: 루트 `/`(220-A)는 브랜드 포털 — hreflang 으로 언어별 허브(/ko/·/en/·/zh-hant/)를
+                # 가리키지만, 언어 허브 3종의 hreflang 묶음은 220-A 대로 x-default=`/en/` 인 허브끼리의
+                # 대칭 묶음이다. 루트 → 언어 허브 링크(역방향은 220-A 디자인상 없음)는 info 로만 기록한다.
+                if canon == root_portal and href != canon:
+                    rep.info("html.hreflang_root_portal_links", p["rel"],
+                             f"루트 포털 → 언어 허브 {lang} {href} (220-A 허브 묶음은 상호 대칭 아님)")
+                    continue
                 non_reciprocal += 1
                 rep.error("html.hreflang_not_reciprocal", p["rel"],
                           f"{lang} → {href} 페이지가 {canon} 을 hreflang 으로 되가리키지 않습니다")
