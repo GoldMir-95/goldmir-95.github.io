@@ -4,7 +4,7 @@ def read(p): return (ROOT/p).read_text()
 def test_219b_calendar():
     cal=read('site/extra/calendar/index.html')
     assert 'PJ2KEBRAYSRM 코드 만료됨' in cal and '2026-12-30 00:00 KST 기준 만료' in cal
-    assert '12-31까지 유효 (아직 만료 아님)' in cal  # 10M1NTRNR 조기 만료 표기 금지
+    assert '2026-12-31까지 유효했고 2027-01-01 00:00 KST부터 만료' in cal  # 205-A 10M1NTRNR 만료 전환 후 표기
 def test_219b_search_arc():
     s=read('site/static/js/search.js')
     assert 'isArcEntry' in s and '"ARC 레이더스"' in s and '"arc", "tool"' in s

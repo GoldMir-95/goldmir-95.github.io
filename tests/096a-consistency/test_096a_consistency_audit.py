@@ -155,7 +155,8 @@ def main() -> int:
     check("codes FAQ: 10M1NTRNR 을 '사용 성공 제보'로 오표기하지 않음", "사용 성공 제보로 분류" not in faq)
     # 254-A: 첫 <noscript> 는 부트 CSS 용이라 본문 전체를 합쳐서 확인한다(2026-12-31 페이지 개편 반영).
     noscript = "\n".join(re.findall(r"<noscript>(.*?)</noscript>", codes_html, re.S))
-    check("codes noscript: 10M1NTRNR 미검증 분류", "10M1NTRNR</span>(12-31 표기·공식 원문 미확인이라 미검증 분류)" in noscript)
+    check("codes noscript: 10M1NTRNR 기한이 지난 코드 목록·미검증 분류",
+          "기한이 지난 코드: 포켓몬 챔피언스 <span class=\"mono\">10M1NTRNR</span>(2026-12-31 만료됨·공식 원문 미확인이라 미검증 분류" in noscript)
 
     # 오타 코드(2-Z)는 사용자 화면·데이터에 남아 있지 않아야 한다. (정정 기록 문서·테스트만 허용)
     typo_hits = []

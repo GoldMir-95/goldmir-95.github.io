@@ -76,8 +76,9 @@ def main() -> int:
             if node.get("@type") == "FAQPage":
                 faq_text = node["mainEntity"][0]["acceptedAnswer"]["text"]
     check("codes: JSON-LD FAQ 찾음", bool(faq_text))
-    check("codes: FAQ 에 10M1NTRNR 미검증(제보만) 분류 문구 유지(096-A 확인 반영·공식 승격 금지)",
+    check("codes: FAQ 에 10M1NTRNR 미검증(제보만) 분류·만료 전환 문구 유지(096-A 확인 반영·공식 승격 금지)",
           "10M1NTRNR(12월 31일까지 표기)는 공식 홈페이지·공지 원문을 확인하지 못해 미검증(제보만) 코드로 분류합니다" in faq_text
+          and "2026-12-31까지 유효했고 2027-01-01 00:00 KST 만료 처리됐습니다" in faq_text
           and "사용 성공 제보로 분류" not in faq_text)
     check("codes: FAQ 에 2026-12-24 재확인·Blinkit 제휴 보도·공식 공지 없음 보강",
           "2026-12-24 재확인" in faq_text and "Blinkit 제휴 100 퀵 쿠폰 코드로 보도, 공식 공지는 없음" in faq_text,
