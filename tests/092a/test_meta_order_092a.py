@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -43,22 +44,32 @@ def check(name: str, cond: bool, detail: str = "") -> None:
         print(f"FAIL {name} {detail}")
 
 
-# ================================================================= 1. 기본값(빈 값) 산출물
+# ================================================================= 1. 현행 기본값 산출물
+# 2601-A: config.verification.naver 에 네이버 소유확인 값(40자리 hex)이 입력돼 있다.
+#   google·bing 은 빈 값 유지 → 메타 0건이어야 하고, naver 는 config 값 그대로만 주입돼야 한다.
 cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 ver = cfg.get("verification") or {}
-check("기본 config verification.google·naver 는 빈 값(실제 값 미입력)", not str(ver.get("google") or "").strip()
-      and not str(ver.get("naver") or "").strip())
+naver_val = str(ver.get("naver") or "").strip()
+check("현행 config verification: google 빈 값 · naver 값 입력됨(40자리 hex)",
+      not str(ver.get("google") or "").strip() and bool(re.fullmatch(r"[0-9a-f]{40}", naver_val)))
 dist = ROOT / "dist"
 if dist.exists():
     bad = []
+    naver_tag = f'<meta name="naver-site-verification" content="{naver_val}">'
     for p in dist.rglob("*.html"):
         t = p.read_text(encoding="utf-8")
-        for name in ("google-site-verification", "naver-site-verification", "msvalidate.01"):
+        relp = p.relative_to(dist).as_posix()
+        for name in ("google-site-verification", "msvalidate.01"):
             if f'name="{name}"' in t:
-                bad.append(f"{p.relative_to(dist).as_posix()}:{name}")
+                bad.append(f"{relp}:{name}")
+        for m in re.finditer(r'<meta name="naver-site-verification" content="([^"]*)">', t):
+            if m.group(1) != naver_val:
+                bad.append(f"{relp}:naver-mismatch")
         if any(f'name="{n}" content=""' in t for n in ("google-site-verification", "naver-site-verification", "msvalidate.01")):
-            bad.append(f"{p.relative_to(dist).as_posix()}:empty-content")
-    check("기본 dist(빈 값): 인증 메타·빈 content 메타 0건", not bad, str(bad[:3]))
+            bad.append(f"{relp}:empty-content")
+    root_t = (dist / "index.html").read_text(encoding="utf-8") if (dist / "index.html").exists() else ""
+    check("현행 dist: naver 소유확인 메타만 config 값으로 주입 · google·bing 메타 0 · 빈 content 0건",
+          not bad and root_t.count(naver_tag) == 1 and 0 < root_t.find(naver_tag) < root_t.find("</head>"), str(bad[:3]))
 else:
     check("dist 존재(먼저 build.py 실행)", False)
 

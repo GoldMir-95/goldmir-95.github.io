@@ -2048,7 +2048,8 @@ function toggleTheme() {
     var end=c.expireDate||c.ends; if(!end) return false;
     return new Date(end+'T23:59:59+09:00').getTime()>=now;
   }).sort(function(a,b){return String(a.expireDate||a.ends).localeCompare(String(b.expireDate||b.ends));});
-  if(!items.length) return;
+  /* 2601-A: 활성 포켓몬 코드가 0개이면 제목만 남은 빈 상자 대신 카드를 숨깁니다. */
+  if(!items.length){ card.hidden=true; return; }
   var c=items[0], end=c.expireDate||c.ends;
   /* 148-B: 마감 당일은 D-0(오늘 마감) — KST 달력일 차이로 계산 */
   function pkGiftDday148(endStr, nowMs){

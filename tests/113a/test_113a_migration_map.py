@@ -402,8 +402,8 @@ def run_checks():
         # 234-A: 현행 data/i18n.json 문자열 사전은 741키(153-A 743 스냅샷에서 후속 정리로 2키 감소, hub.ananta.card/desc 는 존재).
         "merged_i18n_strings": 741,
         "merged_search_build_id": "b3cd426ae4",
-        # 234-A: 현행 localStorage 키 리터럴 97(148-A 85 + 147~152-B 2키 + 이후 허브·도구 신규 키).
-        "merged_localstorage_key_literals": 97,
+        # 2601-A: 현행 localStorage 키 리터럴 98(234-A 97 + 251-B nexa:lol-summoner-recent:v1).
+        "merged_localstorage_key_literals": 98,
         "gap_ids": ["N%d" % i for i in range(1, 19)],
     }
 
@@ -460,9 +460,10 @@ def run_checks():
     check("저장소: i18n 3언어(ko/en/zh-Hant) · 기본 en · 741키(234-A 현행 · 153-A 743 에서 2키 감소)",
           computed_migration["i18n_languages"] == ["ko", "en", "zh-Hant"]
           and computed_migration["i18n_default"] == "en" and computed_migration["i18n_strings"] == 741)
-    check("저장소: localStorage 키 리터럴 97(234-A 현행 · 148-A 85 + 이후 허브·도구 신규 키)", len(ls_keys) == 97, str(len(ls_keys)))
+    check("저장소: localStorage 키 리터럴 98(2601-A 현행 · 234-A 97 + 251-B nexa:lol-summoner-recent:v1)", len(ls_keys) == 98, str(len(ls_keys)))
     # 234-A: 113-A 원안의 "fetch 는 검색 색인 + 홈 배너 2개뿐" 불변식은 이후 기능 추가로 깨졌다.
-    # 251-A 현행 실측 15콜/8파일(검색 색인 · 홈 배너 · LoL DDragon · 증강 · 메타 델타 · 통합검색 API 등).
+    # 2601-A 현행 실측 16콜/9파일(검색 색인 · 홈 배너 · LoL DDragon · 증강 · 메타 델타 · 통합검색 API 등).
+    #   251-B(#432, tierq-251b-lol-summoner.js)에서 LoL 전적 검색 fetch 1콜/1파일이 늘어 15/8→16/9.
     #   246-B(597140ae, /tft/ 실시간 메타 하이드레이션)에서 tierq-211b-tft.js fetch 가 1→2 로 늘어 14→15.
     # 검색 색인(search.js)과 홈 배너(nexa-132b.js)의 same-origin fetch 는 그대로 유지된다.
     _js_dir = ROOT / "site/static/js"
@@ -471,8 +472,9 @@ def run_checks():
         _n = len(re.findall(r"\bfetch\s*\(", _p.read_text(encoding="utf-8", errors="ignore")))
         if _n:
             _fetch_files[_p.name] = _n
-    check("저장소: 네트워크 fetch 15콜/8파일(검색 색인·홈 배너·LoL DDragon·증강·메타 델타·통합검색 API·TFT 하이드레이션) — 검색 색인·홈 배너 same-origin 유지",
-          sum(_fetch_files.values()) == 15 and len(_fetch_files) == 8
+    check("저장소: 네트워크 fetch 16콜/9파일(검색 색인·홈 배너·LoL DDragon·증강·메타 델타·통합검색 API·TFT 하이드레이션·LoL 전적 검색) — 검색 색인·홈 배너 same-origin 유지",
+          sum(_fetch_files.values()) == 16 and len(_fetch_files) == 9
+          and _fetch_files.get("tierq-251b-lol-summoner.js") == 1
           and _fetch_files.get("search.js") == 1 and _fetch_files.get("nexa-132b.js") == 1
           and "fetch(" in (_js_dir / "search.js").read_text(encoding="utf-8")
           and 'credentials: "same-origin"' in (_js_dir / "nexa-132b.js").read_text(encoding="utf-8"))
