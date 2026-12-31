@@ -859,9 +859,13 @@
   html[data-nxs-game="tft"] .tft-slimhead{padding:0}
   html[data-nxs-game="tft"] .tft-slimhead-inner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0 8px;width:min(1440px,calc(100% - 32px))}
   html[data-nxs-game="tft"] .tft-slimhead h1{font-size:19px;line-height:1.25;letter-spacing:-.02em}
-  .tft-patch-badge{flex:none;padding:3px 9px;border-radius:999px;background:var(--gold);color:#17122a;font-size:11.5px;font-weight:900;letter-spacing:.02em}
-  .tft-slim-meta{font-size:11.5px;line-height:18px;font-weight:700;color:var(--text-3);font-variant-numeric:tabular-nums;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  @media (max-width:640px){.tft-slim-meta{flex:1 1 auto;min-width:0;height:18px}.tft-patch-link{display:none}html[data-nxs-game="tft"] .tft-slimhead-inner{flex-wrap:nowrap;padding:8px 0 6px}}
+  .tft-patch-badge{flex:none;box-sizing:border-box;min-width:76px;text-align:center;padding:3px 9px;border-radius:999px;background:var(--gold);color:#17122a;font-size:11.5px;font-weight:900;letter-spacing:.02em}
+  .tft-slim-meta{flex:1 1 0;min-width:0;font-size:11.5px;line-height:18px;font-weight:700;color:var(--text-3);font-variant-numeric:tabular-nums;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 246-D: 390px — 제목은 자기 줄을 다 쓰고(1~2줄), 패치 배지·확인 문구는 둘째 줄. 공식 패치 노트 링크는 숨김
+     (nexa-chrome 의 a[class*="-link"] 44px 규칙이 !important 라 특이도로 이기는 !important 를 쓴다).
+     확인 문구는 flex-basis 0 으로 항상 배지와 같은 줄에 머물러(말줄임) — 문장이 길어 다음 줄로 내려가면
+     라이브 문구로 바뀔 때 헤더 높이가 줄어드는 CLS 가 생긴다. */
+  @media (max-width:640px){.tft-slim-meta{min-width:0;height:18px}.tft-patch-link{display:none}html[data-nxs-game="tft"] .tft-slimhead-inner{flex-wrap:wrap;row-gap:4px;padding:8px 0 6px}html[data-nxs-game="tft"] .tft-slimhead h1{flex:1 1 100%;font-size:18px;line-height:1.3}html[data-nxs-game="tft"] .tft-slimhead .tft-patch-link{display:none !important}}
   html[data-nxs-game="tft"] .tft-slimhead .tft-patch-link{margin-left:auto}
   html[data-nxs-game="tft"] .tft-subtabs{margin-bottom:8px}
   /* 다크 테이블 카드 (라이트 테마에서도 표 영역만 다크 고밀도) */
@@ -5177,6 +5181,9 @@
 (function () {
   'use strict';
   var D = JSON.parse(document.getElementById('tft-data').textContent);
+  /* 246-D: 라이브 메타(tierq-211b-tft.js)와 같은 데이터 객체를 공유 — 보유 재료 도구가
+     window.TIERQ_TFT_DATA 를 우선 읽으므로 라이브 동기화 뒤에도 같은 실데이터를 본다. */
+  window.TIERQ_TFT_DATA = D;
   var DD = D.dd;
 
   var state = {
@@ -5315,13 +5322,16 @@
       });
     });
     var ranks = { 'S+': 0, 'S': 1, 'A': 2, 'B': 3 };
+    /* 246-D: 라이브 동기화 뒤 평균 동률은 246-A 계약 순위(평균↑→순방률↓→id)를 따른다 —
+       표의 순번이 변동 배지의 N위와 어긋나지 않게. 동기화 전이면 liveOrder 가 없어 기존 순서 그대로. */
+    var liveOrd = function (d) { return typeof d.liveOrder === 'number' ? d.liveOrder : 99; };
     return list.sort(function (x, y) {
       var t = ranks[x.tier] - ranks[y.tier];
-      if (state.sort === 'avg') return deckNum(x.stats.avg) - deckNum(y.stats.avg) || t;
-      if (state.sort === 'top4') return deckNum(y.stats.top4) - deckNum(x.stats.top4) || t;
-      if (state.sort === 'win') return deckNum(y.stats.win) - deckNum(x.stats.win) || t;
-      if (state.sort === 'pick') return deckNum(y.stats.pick) - deckNum(x.stats.pick) || t;
-      return t || deckNum(x.stats.avg) - deckNum(y.stats.avg);
+      if (state.sort === 'avg') return deckNum(x.stats.avg) - deckNum(y.stats.avg) || t || liveOrd(x) - liveOrd(y);
+      if (state.sort === 'top4') return deckNum(y.stats.top4) - deckNum(x.stats.top4) || t || liveOrd(x) - liveOrd(y);
+      if (state.sort === 'win') return deckNum(y.stats.win) - deckNum(x.stats.win) || t || liveOrd(x) - liveOrd(y);
+      if (state.sort === 'pick') return deckNum(y.stats.pick) - deckNum(x.stats.pick) || t || liveOrd(x) - liveOrd(y);
+      return t || deckNum(x.stats.avg) - deckNum(y.stats.avg) || liveOrd(x) - liveOrd(y);
     });
   }
   function deckFiltersActive() {
@@ -6157,7 +6167,7 @@
         '</ul></div>' +
         '<p class="nx-note">' + esc(d.note) + '</p>' +
         '<div class="dg-foot"><button type="button" id="dg-prev">← 이전 덱</button><span>'+(D.decks.indexOf(d)+1)+' / '+D.decks.length+'</span><button type="button" id="dg-next">다음 덱 →</button></div>'+
-        '<p class="m-src">집계 출처: <a href="' + d.src + '" target="_blank" rel="noopener nofollow">19.2 메타 집계 원본</a> · 2026-12-29 확인</p>' +
+        '<p class="m-src">집계 출처: <a href="' + d.src + '" target="_blank" rel="noopener nofollow">19.2 메타 집계 원본</a> · ' + esc(D.patch.liveChecked || D.patch.checked || '2026-12-29') + ' 확인</p>' +
       '</div>';
 
     Array.prototype.forEach.call(document.querySelectorAll('#modal-box .uis button[data-item]'), function (b) {
@@ -6917,6 +6927,55 @@
     try { localStorage.setItem('nexa:tft:theme', next); } catch (e) {}
     document.getElementById('theme-btn').setAttribute('aria-label', next === 'light' ? '어두운 테마로 전환' : '밝은 테마로 전환');
   }
+  /* 246-D: 라이브 메타(tierq-211b-tft.js 246-B)가 decks[]를 받으면 덱 표의 지표·티어·순번을
+     같은 실데이터로 맞춘다. 실패·미도착이면 아무 것도 바꾸지 않아 SSR(#tft-data, 12-29) 폴백이 그대로 남는다.
+     순위는 246-A 계약(평균 오름차순 → 순방률 내림차순 → id)으로 계산해 delta_rank 표기와 일치시킨다. */
+  function livePct(rate, digits) {
+    var n = parseFloat(rate);
+    if (!isFinite(n)) return '';
+    var f = Math.pow(10, digits);
+    return (Math.round(n * 100 * f + 1e-9) / f).toFixed(digits) + '%';
+  }
+  window.TIERQ_TFT_APPLY_LIVE = function (payload) {
+    var liveDecks = payload && Array.isArray(payload.decks) ? payload.decks : null;
+    if (!liveDecks || !liveDecks.length) return 0;
+    var byId = {};
+    liveDecks.forEach(function (L) { if (L && L.id) byId[L.id] = L; });
+    var deckById = {};
+    D.decks.forEach(function (d) { deckById[d.id] = d; });
+    var n = 0;
+    D.decks.forEach(function (d) {
+      var L = byId[d.id];
+      if (!L) return;
+      if (L.tier) d.tier = String(L.tier);
+      if (!d.stats) d.stats = {};
+      var avg = parseFloat(L.avg);
+      if (isFinite(avg)) d.stats.avg = avg.toFixed(2);
+      if (L.pick_rate != null && isFinite(parseFloat(L.pick_rate))) d.stats.pick = livePct(L.pick_rate, 2);
+      if (L.win_rate != null && isFinite(parseFloat(L.win_rate))) d.stats.win = livePct(L.win_rate, 2);
+      if (L.top4_rate != null && isFinite(parseFloat(L.top4_rate))) d.stats.top4 = livePct(L.top4_rate, 1);
+      if (L.games != null && isFinite(parseFloat(L.games))) d.stats.games = Number(L.games).toLocaleString('ko-KR') + '판';
+      n++;
+    });
+    if (!n) return 0;
+    liveDecks.filter(function (L) { return L && L.id && deckById[L.id] && isFinite(parseFloat(L.avg)); })
+      .sort(function (a, b) {
+        var diff = parseFloat(a.avg) - parseFloat(b.avg);
+        if (diff) return diff;
+        var at = isFinite(parseFloat(a.top4_rate)) ? parseFloat(a.top4_rate) : -1;
+        var bt = isFinite(parseFloat(b.top4_rate)) ? parseFloat(b.top4_rate) : -1;
+        if (bt !== at) return bt - at;
+        return String(a.id).localeCompare(String(b.id));
+      })
+      .forEach(function (L, i) { deckById[L.id].liveOrder = i + 1; });
+    if (payload.patch) D.patch.currentVersion = String(payload.patch);
+    var md = /^(\d{4}-\d{2}-\d{2})/.exec(String(payload.as_of_kst || payload.as_of || ''));
+    if (md) D.patch.liveChecked = md[1];
+    if (typeof renderDeckToolbar === 'function') renderDeckToolbar();
+    renderDecks();
+    return n;
+  };
+
   window.toggleTheme = toggleTheme;
   window.setTab = setTab;
   window.setSubTab = setSubTab;
