@@ -960,10 +960,12 @@
     });
   }
   function ageMinutes(data, nowMs) {
-    if (data && isFinite(data.checked_age_min)) return Math.max(0, Math.round(data.checked_age_min));
+    /* 247-B: as_of 기준이 우선 — checked_age_min은 서버 캐시(s-maxage) 시점에
+       고정돼 캐시 응답에서 실제보다 젊게 보인다. as_of 없을 때만 폴백. */
     var t = data && data.as_of ? Date.parse(data.as_of) : NaN;
-    if (!isFinite(t)) return null;
-    return Math.max(0, Math.round(((nowMs || Date.now()) - t) / 60000));
+    if (isFinite(t)) return Math.max(0, Math.round(((nowMs || Date.now()) - t) / 60000));
+    if (data && isFinite(data.checked_age_min)) return Math.max(0, Math.round(data.checked_age_min));
+    return null;
   }
   function ageLabel(min) {
     if (min == null) return "";
@@ -992,7 +994,7 @@
     return parts.join(" · ");
   }
   function validLive(data) {
-    return !!data && typeof data === "object" && Array.isArray(data.decks) &&
+    return !!data && typeof data === "object" && Array.isArray(data.decks) && data.decks.length > 0 &&
       !!(data.as_of || data.as_of_kst) && !!data.patch;
   }
 
@@ -1055,7 +1057,8 @@
       if (deltas.length) {
         html += deltas.map(function (d) {
           var down = d && (d.kind === "avg_down" || d.kind === "tier_down");
-          var label = (d && (d.summary || d.name_ko)) || "";
+          /* 247-B: 라이브 summary에는 덱 이름이 없어 이름 없이 변동만 보였다. */
+          var label = d ? ((d.name_ko && d.summary) ? d.name_ko + " · " + d.summary : (d.summary || d.name_ko || "")) : "";
           return '<span class="tft-live-chip' + (down ? " is-down" : "") + '">' + esc(label) + "</span>";
         }).join("");
       } else {
@@ -1080,7 +1083,7 @@
       cooling = true; btn.disabled = true; btn.textContent = "↻ 갱신 중…";
       setTimeout(function () { cooling = false; btn.disabled = false; btn.textContent = "↻ 지금 갱신"; }, COOLDOWN_MS);
     }
-    return fetchJson(API_URL)
+    return fetchJson(manual ? API_URL + "?fresh=1" : API_URL)
       .catch(function () { return fetchJson(STATIC_URL); })
       .then(function (d) { apply(d); return true; })
       .catch(function () { if (!lastData) applyFailure(); return false; });
