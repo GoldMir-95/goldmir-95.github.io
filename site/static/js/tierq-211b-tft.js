@@ -1082,6 +1082,20 @@
     var out = String(raw).replace(/\s*(리롤|패스트\s*8|슬로우\s*롤|표준형)\s*$/, "").trim();
     return out || String(raw);
   }
+  /* 248-B: 델타 기준일 정직 표기 — API delta_baseline_date(YYYY-MM-DD)가 있을 때만
+     "어제 대비"(as_of KST 기준 전일) 또는 "MM-DD 대비"로 바꾼다. 없거나 형식이
+     깨졌으면 빈 문자열을 돌려 기존 "오늘 바뀐 메타" 문구를 그대로 유지한다(가짜 기준일 0). */
+  function baselineLabel(data) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String((data && data.delta_baseline_date) || ""));
+    if (!m) return "";
+    var base = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+    var chk = new Date(base);
+    if (chk.getUTCFullYear() !== +m[1] || chk.getUTCMonth() !== +m[2] - 1 || chk.getUTCDate() !== +m[3]) return "";
+    var today = dateKst(data);
+    var tm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(today || "");
+    if (tm && Date.UTC(+tm[1], +tm[2] - 1, +tm[3]) - base === 86400000) return "어제 대비";
+    return m[2] + "-" + m[3] + " 대비";
+  }
   function cooldownLabel(remainingSec, ok) {
     var s = Math.max(0, Math.ceil(Number(remainingSec) || 0));
     return (ok ? "✓ 최신" : "↻ 대기") + " (" + s + "초)";
@@ -1093,7 +1107,8 @@
     usableLive: usableLive,
     clockKst: clockKst, dateKst: dateKst, liveTextParts: liveTextParts,
     liveStatMap: liveStatMap, deltaChipText: deltaChipText,
-    shortDeckName: shortDeckName, cooldownLabel: cooldownLabel };
+    shortDeckName: shortDeckName, cooldownLabel: cooldownLabel,
+    baselineLabel: baselineLabel };
   global.TIERQ246B_TFT_LIVE = live;
   if (typeof module !== "undefined" && module.exports) module.exports.live246 = live;
   if (typeof document === "undefined" || typeof fetch === "undefined") return;
@@ -1229,7 +1244,9 @@
       var deltas = Array.isArray(data.deltas) ? data.deltas.slice(0, 5) : [];
       var byId = {};
       (Array.isArray(data.decks) ? data.decks : []).forEach(function (d) { if (d && d.id) byId[d.id] = d; });
-      var html = '<span class="tft-live-deltas-label">오늘 바뀐 메타</span>';
+      var base = baselineLabel(data);
+      var html = '<span class="tft-live-deltas-label">' +
+        esc(base ? base + " 변동" : "오늘 바뀐 메타") + '</span>';
       if (deltas.length) {
         html += deltas.map(function (d) {
           var deck = d && byId[d.id];
@@ -1243,7 +1260,8 @@
             esc(label) + "</button>";
         }).join("");
       } else {
-        html += '<span class="tft-live-deltas-empty">전일 대비 변동 데이터가 아직 없어요</span>';
+        html += '<span class="tft-live-deltas-empty">' +
+          esc((base || "전일 대비") + " 변동 데이터가 아직 없어요") + '</span>';
       }
       box.innerHTML = html;
     }
