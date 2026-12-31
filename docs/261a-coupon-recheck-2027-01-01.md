@@ -138,6 +138,7 @@
 - `python3 scripts/coupon_audit.py --as-of "2027-01-01 03:00" --strict` → `활성 35 / 만료 44` · `공식 확인 16 · 사용 성공 제보 1 · 미검증 12 · 만료 확인 중 6 · 만료 0` · **error 0 · warn 18 · info 4 · exit 0**
 - pytest/스크립트 테스트: `064f` 0 failed · `094a` 171 passed 0 failed · `096a` 165 passed 0 failed · `096a-consistency` 39 passed 0 failed · `099a` 395 passed 0 failed · `103a` 23 passed · `107a` 34 passed 0 failed · `119a` OK · `196a` 9 passed · `201a` 10 passed · `205a` 9 passed · `219a` 5 passed · `241a` 10 passed · `246a` 21 passed · `253a` 11 passed · `203a` 14 passed · `117a` 13 passed · `m1f-wuwa` 15 passed · `123a` 14 passed · `201a(unified)` OK · `189a` 23 passed · `127a` 34 passed
 - `dist/` 는 빌드 후 `git checkout -- dist` + 미추적 산출물 정리로 원복(커밋 제외).
+- **부수 수정 1건(CI 시간대 경계)**: `scripts/check_build.py` 의 sitemap `lastmod` 미래 날짜 검사가 `date.today()`(러너 UTC 기준)를 써서, 00:00~09:00 KST(=UTC 15:00~24:00) 창에 빌드된 `lastmod = 2027-01-01`(KST 기준일·`build_date`)을 "미래 날짜"로 오탐하고 CI 가 실패했다(로컬 KST 에서는 통과). 같은 파일 안 다른 미래 검사(`build_date` 기준)와 기준을 맞춰 `site.build_date`(KST 기준일)와 비교하도록 1줄 고쳤다(형식 검사·`066-G` `build_date` 초과 검사 그대로 유지 · `TZ=UTC` 에서도 오류 0 확인 · `065g` 62 passed · `066g` 26 passed · `089` 26 passed).
 
 ## 8. 남은 확인
 

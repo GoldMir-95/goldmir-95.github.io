@@ -632,8 +632,11 @@ def check_sitemap(site: "builder.Site", pages: list[dict]) -> None:
             errors.append(f"sitemap.xml: loc 이 운영 오리진({ORIGIN}) 밖 → {loc}")
             continue
         lastmod = (url.findtext("s:lastmod", "", ns) or "").strip()
+        # 261-A: lastmod·build_date 는 KST(UTC+9) 기준일로 만들어진다. UTC 러너에서 00:00~09:00 KST 창에
+        # date.today()(UTC)와 비교하면 오늘(KST) lastmod 를 미래로 오탐하므로 build_date(KST 기준일)와 비교한다.
+        _ref_day = str(getattr(site, "build_date", "") or "")[:10] or date.today().isoformat()
         if lastmod and (not re.fullmatch(r"\d{4}-\d{2}-\d{2}", lastmod)
-                        or lastmod > date.today().isoformat()):
+                        or lastmod > _ref_day):
             errors.append(f"sitemap.xml: {loc} lastmod 형식/미래 날짜 → {lastmod}")
         loc_rel = strip_base(loc[len(ORIGIN):]).strip("/")
         loc_file = DIST / loc_rel / "index.html" if loc_rel else DIST / "index.html"
