@@ -1518,6 +1518,18 @@
 
     <!-- ================= 메타 덱 ================= -->
     <section class="nx-panel" id="view-decks" role="tabpanel" aria-labelledby="tab-decks" data-sub="tier">
+      <!-- 246-B: TFT 실시간 메타 신선도 바 + 오늘 바뀐 메타 TOP 5 (고정 높이 예약, CLS 0) -->
+      <div class="tft-live" id="tft-live">
+        <div class="tft-live-bar">
+          <span class="tft-live-badge" id="tft-live-badge">스냅샷</span>
+          <span class="tft-live-text" id="tft-live-text" role="status" aria-live="polite">패치 19.2 · 2026-12-29 확인 · 분석 보드 5,264,538건</span>
+          <button type="button" class="tft-live-refresh" id="tft-live-refresh" aria-label="최신 메타 지금 갱신">↻ 지금 갱신</button>
+        </div>
+        <div class="tft-live-deltas" id="tft-live-deltas" aria-label="오늘 바뀐 메타">
+          <span class="tft-live-deltas-label">오늘 바뀐 메타</span>
+          <span class="tft-live-deltas-empty" id="tft-live-deltas-empty">변동 데이터 확인 중</span>
+        </div>
+      </div>
       <!-- 211-B: 보유 재료 클릭 → 메타 덱 추천·전환 가이드(첫 화면 1클릭 도구, 마운트는 tierq-211b-tft.js) -->
       <div class="nx-card tierq-211b-tft-card" id="tierq-211b-tft-anchor">
         <div id="tierq-211b-tft" class="tierq-211b-tft-tool"></div>

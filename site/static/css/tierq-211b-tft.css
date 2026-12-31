@@ -386,3 +386,51 @@
 @media (prefers-reduced-motion: reduce) {
   .tq228-toast { transition: none; }
 }
+
+/* 246-B: TFT 실시간 메타 신선도 바·변동 칩 — 고정 높이 예약으로 CLS 0 */
+.tft-live { margin: 0 0 12px; }
+.tft-live-bar {
+  display: flex; align-items: center; gap: 8px; height: 52px; padding: 4px 8px 4px 12px;
+  border: 1px solid var(--tq211-line, #d8dee9); border-radius: 12px 12px 0 0;
+  background: var(--tq211-surface-2, #f4f6fb); overflow: hidden;
+}
+.tft-live-badge {
+  flex: none; display: inline-flex; align-items: center; min-height: 24px; padding: 2px 9px;
+  border-radius: 999px; background: #5b6474; color: #fff; font-size: 11.5px; font-weight: 800; white-space: nowrap;
+}
+.tft-live-badge.is-live { background: #047857; }
+.tft-live-badge.is-stale { background: #b45309; }
+.tft-live-text {
+  flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 700; color: var(--tq211-ink, #172033);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tft-live-refresh {
+  flex: none; min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--tq211-line, #d8dee9); background: var(--tq211-surface, #fff);
+  color: var(--tq211-accent, #2456c8); font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.tft-live-refresh:disabled { opacity: .55; cursor: default; }
+.tft-live-deltas {
+  display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px;
+  border: 1px solid var(--tq211-line, #d8dee9); border-top: 0; border-radius: 0 0 12px 12px;
+  overflow-x: auto; overflow-y: hidden; white-space: nowrap; scrollbar-width: none;
+}
+.tft-live-deltas::-webkit-scrollbar { display: none; }
+.tft-live-deltas-label { flex: none; font-size: 12px; font-weight: 800; color: var(--tq211-sub, #5b6474); }
+.tft-live-deltas-empty { font-size: 12.5px; color: var(--tq211-sub, #5b6474); }
+.tft-live-chip {
+  flex: none; display: inline-flex; align-items: center; min-height: 24px; padding: 2px 9px;
+  border-radius: 999px; background: var(--tq211-accent-soft, #e3ebfd); color: var(--tq211-accent, #2456c8);
+  font-size: 12px; font-weight: 700;
+}
+.tft-live-chip.is-down { background: #fde8e8; color: #9b2226; }
+.tft-delta-badge {
+  display: inline-flex; align-items: center; min-height: 20px; margin-left: 6px; padding: 1px 7px;
+  border-radius: 999px; background: #e3ebfd; color: #2456c8; font-size: 11.5px; font-weight: 800; vertical-align: 1px;
+}
+.tft-delta-badge.is-down { background: #fde8e8; color: #9b2226; }
+@media (max-width: 640px) {
+  .tft-live-bar { height: 52px; padding-left: 8px; gap: 6px; }
+  .tft-live-text { font-size: 12.5px; }
+  .tft-live-refresh { padding: 0 8px; }
+}
