@@ -942,3 +942,167 @@
     else boot();
   }
 })(typeof window !== "undefined" ? window : globalThis);
+
+/* 246-B: TFT 실시간 메타 하이드레이션 — API → 정적 폴백 → SSR(#tft-data) 3단.
+ * 브라우저가 외부 집계 사이트를 직접 호출하지 않는다(서버 API 1회 수집+캐시 계약).
+ * 수집 실패·미제공 지표는 가짜로 채우지 않고 스냅샷/지연으로 정직하게 표시한다. */
+(function (global) {
+  "use strict";
+  var API_URL = "https://tierq-api.vercel.app/api/tft/meta";
+  var STATIC_URL = "/assets/data/tft/live-meta.json";
+  var TIMEOUT_MS = 4500;
+  var COOLDOWN_MS = 30000;
+  var VISIBILITY_REFETCH_MS = 5 * 60 * 1000;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function ageMinutes(data, nowMs) {
+    if (data && isFinite(data.checked_age_min)) return Math.max(0, Math.round(data.checked_age_min));
+    var t = data && data.as_of ? Date.parse(data.as_of) : NaN;
+    if (!isFinite(t)) return null;
+    return Math.max(0, Math.round(((nowMs || Date.now()) - t) / 60000));
+  }
+  function ageLabel(min) {
+    if (min == null) return "";
+    if (min < 1) return "방금 갱신";
+    if (min < 60) return min + "분 전 갱신";
+    if (min < 1440) return Math.floor(min / 60) + "시간 전 갱신";
+    return Math.floor(min / 1440) + "일 전 갱신";
+  }
+  function badgeFor(data, nowMs) {
+    var age = ageMinutes(data, nowMs);
+    if (!data || data.is_stale || (age != null && age >= 1440)) return { text: "지연", cls: "is-stale" };
+    if (data.is_live && !data.stale_fallback) return { text: "LIVE", cls: "is-live" };
+    return { text: "스냅샷", cls: "" };
+  }
+  function deltaBadgeText(deck) {
+    if (!deck) return "";
+    if (deck.is_new) return "NEW";
+    var parts = [];
+    if (deck.prev_tier && deck.tier && deck.prev_tier !== deck.tier) parts.push(deck.prev_tier + "→" + deck.tier);
+    if (isFinite(deck.delta_rank) && deck.delta_rank !== 0) {
+      parts.push((deck.delta_rank > 0 ? "▲" : "▼") + Math.abs(deck.delta_rank) + "위");
+    }
+    if (isFinite(deck.prev_avg) && isFinite(deck.avg) && deck.prev_avg !== deck.avg) {
+      parts.push("평균 " + Number(deck.prev_avg).toFixed(2) + "→" + Number(deck.avg).toFixed(2));
+    }
+    return parts.join(" · ");
+  }
+  function validLive(data) {
+    return !!data && typeof data === "object" && Array.isArray(data.decks) &&
+      !!(data.as_of || data.as_of_kst) && !!data.patch;
+  }
+
+  var live = { API_URL: API_URL, STATIC_URL: STATIC_URL, TIMEOUT_MS: TIMEOUT_MS,
+    COOLDOWN_MS: COOLDOWN_MS, ageMinutes: ageMinutes, ageLabel: ageLabel,
+    badgeFor: badgeFor, deltaBadgeText: deltaBadgeText, validLive: validLive };
+  global.TIERQ246B_TFT_LIVE = live;
+  if (typeof module !== "undefined" && module.exports) module.exports.live246 = live;
+  if (typeof document === "undefined" || typeof fetch === "undefined") return;
+
+  var lastFetchAt = 0, lastData = null, cooling = false;
+
+  function fetchJson(url) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS) : null;
+    return fetch(url, { headers: { Accept: "application/json" }, signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function (d) { if (timer) clearTimeout(timer); if (!validLive(d)) throw new Error("schema"); return d; })
+      .catch(function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+
+  function applyDeckBadges() {
+    if (!lastData) return;
+    var byId = {};
+    lastData.decks.forEach(function (d) { if (d && d.id) byId[d.id] = d; });
+    document.querySelectorAll("#deck-rows .deck[data-id]").forEach(function (row) {
+      var deck = byId[row.getAttribute("data-id")];
+      var text = deltaBadgeText(deck);
+      var old = row.querySelector(".tft-delta-badge");
+      if (!text) { if (old) old.remove(); return; }
+      if (old && old.textContent === text) return;
+      if (old) old.remove();
+      var name = row.querySelector(".dk-name strong");
+      if (!name) return;
+      var badge = document.createElement("span");
+      badge.className = "tft-delta-badge" + ((deck.delta_rank < 0) ? " is-down" : "");
+      badge.textContent = text;
+      name.appendChild(badge);
+    });
+  }
+
+  function apply(data) {
+    lastData = data;
+    var badge = document.getElementById("tft-live-badge");
+    var text = document.getElementById("tft-live-text");
+    var box = document.getElementById("tft-live-deltas");
+    var b = badgeFor(data);
+    if (badge) { badge.textContent = b.text; badge.className = "tft-live-badge" + (b.cls ? " " + b.cls : ""); }
+    if (text) {
+      var parts = ["패치 " + data.patch];
+      var age = ageLabel(ageMinutes(data));
+      if (age) parts.push(age + (data.as_of_kst ? " (" + data.as_of_kst + ")" : ""));
+      else if (data.as_of_kst) parts.push(data.as_of_kst + " 확인");
+      if (isFinite(data.boards) && data.boards > 0) parts.push("분석 보드 " + Number(data.boards).toLocaleString("ko-KR") + "건");
+      text.textContent = parts.join(" · ");
+    }
+    if (box) {
+      var deltas = Array.isArray(data.deltas) ? data.deltas.slice(0, 5) : [];
+      var html = '<span class="tft-live-deltas-label">오늘 바뀐 메타</span>';
+      if (deltas.length) {
+        html += deltas.map(function (d) {
+          var down = d && (d.kind === "avg_down" || d.kind === "tier_down");
+          var label = (d && (d.summary || d.name_ko)) || "";
+          return '<span class="tft-live-chip' + (down ? " is-down" : "") + '">' + esc(label) + "</span>";
+        }).join("");
+      } else {
+        html += '<span class="tft-live-deltas-empty">전일 대비 변동 데이터가 아직 없어요</span>';
+      }
+      box.innerHTML = html;
+    }
+    applyDeckBadges();
+  }
+
+  function applyFailure() {
+    var empty = document.getElementById("tft-live-deltas-empty");
+    if (empty) empty.textContent = "실시간 변동은 아직 확인되지 않았어요 · 아래 스냅샷 기준";
+  }
+
+  function refresh(manual) {
+    var now = Date.now();
+    if (manual && cooling) return Promise.resolve(false);
+    lastFetchAt = now;
+    var btn = document.getElementById("tft-live-refresh");
+    if (manual && btn) {
+      cooling = true; btn.disabled = true; btn.textContent = "↻ 갱신 중…";
+      setTimeout(function () { cooling = false; btn.disabled = false; btn.textContent = "↻ 지금 갱신"; }, COOLDOWN_MS);
+    }
+    return fetchJson(API_URL)
+      .catch(function () { return fetchJson(STATIC_URL); })
+      .then(function (d) { apply(d); return true; })
+      .catch(function () { if (!lastData) applyFailure(); return false; });
+  }
+
+  function boot() {
+    if (!document.getElementById("tft-live")) return;
+    var btn = document.getElementById("tft-live-refresh");
+    if (btn) btn.addEventListener("click", function () { refresh(true); });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && Date.now() - lastFetchAt >= VISIBILITY_REFETCH_MS) refresh(false);
+    });
+    var rows = document.getElementById("deck-rows");
+    if (rows && typeof MutationObserver !== "undefined") {
+      var queued = false;
+      new MutationObserver(function () {
+        if (queued || !lastData) return; queued = true;
+        setTimeout(function () { queued = false; applyDeckBadges(); }, 0);
+      }).observe(rows, { childList: true });
+    }
+    refresh(false);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})(typeof window !== "undefined" ? window : globalThis);
