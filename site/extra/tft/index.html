@@ -1466,6 +1466,10 @@
   .tierq-211b-tft-desc { margin: 0; padding: 12px 14px 0; font-size: 13px; line-height: 1.55; color: var(--text-2); }
   #tierq-211b-tft { min-height: 560px; }
   @media (max-width: 640px) { #tierq-211b-tft { min-height: 860px; } }
+  /* 252-A: nexa-chrome.css(뒤에 로드)의 `.prerender-summary { content-visibility: auto; contain-intrinsic-size: auto 320px }`
+     때문에 화면 밖 두 요약 카드가 320px 로 예약됐다가 바닥 점프 스크롤 시 실높이(390 677px / 1280 641px)로 커져
+     푸터가 밀리는 CLS 0.41(390)·0.18(1280) 이 났다 — 이 페이지에서는 처음부터 실높이로 렌더한다(225-A ARC 와 같은 방식). */
+  html[data-nxs-game="tft"] .prerender-summary { content-visibility: visible; contain-intrinsic-size: none; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
