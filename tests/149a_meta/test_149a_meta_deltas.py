@@ -161,7 +161,8 @@ class TestMetaDeltaEngine:
         # 246-A: 2026-12-31 라이브 재수집 기준 — ▲4 ▼6 · 나머지 1(viego 평균 동률, top4·pick 은 변동)
         assert b["up"] == 4 and b["down"] == 6 and b["new"] == 0
         assert "19.2b" in b["subline"] and "유지" in b["subline"]
-        assert "baseline_required" in b["subline"]
+        # 251-A: LoL 직전 스냅샷(2026-12-26)이 기준이 되어 "직전 스냅샷 없음(baseline_required)" 문구는 사라진다
+        assert "baseline_required" not in b["subline"] and "LoL" not in b["subline"]
         # as_of 는 현재 TFT 메타 스냅샷의 updated_at 과 같아야 한다(날짜 하드코딩 대신 동적 일치).
         assert b["as_of"] == tft_meta["updated_at"]
         assert b["baseline_as_of"] == "2026-12-26T13:20:08+09:00"
@@ -235,20 +236,26 @@ class TestMetaDeltaEngine:
         assert [i["id"] for i in ordered] == [i["id"] for i in sorted(items, key=lambda x: x["rank"])]
         assert sorted(i["rank"] for i in items) == list(range(1, 12))
 
-    def test_lol_items_all_new_without_baseline(self, deltas, lol):
+    def test_lol_items_compared_to_previous_snapshot(self, deltas, lol):
+        # 251-A: LoL 일별 스냅샷 롤링 — 직전 스냅샷(lol-2026-12-26.json) 대비 비교가 시작됐다.
+        #   현재 #lol-data(데이터 기준일 2026-12-26)와 12-26 스냅샷 값이 같아 전원 trend="same" · delta 0 (추측 0).
         g = deltas["games"]["lol"]
-        assert g["baseline_required"] is True
-        assert g["previous_source"] is None
+        assert g["baseline_required"] is False
+        assert g["previous_source"] == "data/meta-snapshots/lol-2026-12-26.json"
+        assert g["delta_baseline_date"] == "2026-12-26"
+        assert g["previous_as_of"] == "2026-12-26"
         assert len(g["items"]) == 24
         assert [i["id"] for i in g["items"]] == [c["id"] for c in lol["champs"]]
-        assert g["trend_counts"] == {"up": 0, "down": 0, "new": 24, "same": 0}
+        assert g["trend_counts"] == {"up": 0, "down": 0, "new": 0, "same": 24}
         for it in g["items"]:
-            assert it["trend"] == "new"
-            assert it["baseline_required"] is True
+            assert it["trend"] == "same"
+            assert it["baseline_required"] is False
             assert it["delta_place"] is None and it["avg_place"] is None
-            assert it["delta_rank"] is None and it["rank_before"] is None
-            assert it["changed"] is False
-            assert "baseline" in it["note"]
+            assert it["delta_rank"] == 0 and it["rank_before"] == it["derived_rank"]
+            assert it["delta_tier"] == 0 and it["tier_before"] == it["tier"]
+            assert it["changed"] is False and it["changed_fields"] == []
+            assert it["summary"] == "변동 없음"
+            assert "평균 등수 통계 없음" in it["note"]
         assert len({i["derived_rank"] for i in g["items"]}) == 24
         assert sorted(i["derived_rank"] for i in g["items"]) == list(range(1, 25))
         top = min(g["items"], key=lambda i: i["derived_rank"])
@@ -291,11 +298,16 @@ class TestMetaDeltaEngine:
         assert deltas["games"]["tft"]["delta_baseline_date"] == "2026-12-26"
         assert bs["tft"]["snapshot_files"] == ["data/meta-snapshots/tft-2026-12-26T1320.json",
                                                "data/meta-snapshots/tft-2026-12-31.json"]
-        assert bs["lol"]["delta_baseline_date"] is None
-        assert bs["lol"]["previous_available"] is False
-        assert bs["lol"]["baseline_required"] is True
-        assert bs["lol"]["previous_source"] is None and bs["lol"]["snapshot_files"] == ["data/meta-snapshots/lol-2026-12-26.json"]
-        assert "26.24" in bs["lol"]["reason"] and "2026-12-26" in bs["lol"]["reason"]
+        # 251-A: lol-2026-12-31.json 적재 후 직전 스냅샷 12-26 이 기준 — 오늘자(12-31) 스냅샷은 내일의 기준
+        assert bs["lol"]["delta_baseline_date"] == "2026-12-26"
+        assert bs["lol"]["previous_available"] is True
+        assert bs["lol"]["baseline_required"] is False
+        assert bs["lol"]["previous_source"] == "data/meta-snapshots/lol-2026-12-26.json"
+        assert bs["lol"]["snapshot_files"] == ["data/meta-snapshots/lol-2026-12-26.json",
+                                               "data/meta-snapshots/lol-2026-12-31.json"]
+        assert bs["lol"]["reason"] is None
+        assert deltas["games"]["lol"]["delta_baseline_date"] == "2026-12-26"
+        assert deltas["sources"]["previous_lol"] == "data/meta-snapshots/lol-2026-12-26.json"
 
     def test_previous_snapshot_archive_is_honest(self):
         prev = read_json(TFT_PREV)
@@ -509,13 +521,13 @@ class TestLoLSynergyCounterMeta:
         for c in synergy["champions"]:
             b = c["patch_badge"]
             src = d[c["id"]]
-            assert b["trend"] == src["trend"] == "new"
+            assert b["trend"] == src["trend"] == "same"
             assert b["delta_place"] == src["delta_place"] is None
-            assert b["delta_rank"] == src["delta_rank"] is None
-            assert b["baseline_required"] == src["baseline_required"] is True
+            assert b["delta_rank"] == src["delta_rank"] == 0
+            assert b["baseline_required"] == src["baseline_required"] is False
             assert b["derived_rank"] == src["derived_rank"]
             assert b["patch"] == "26.24"
-        assert synergy["summary"]["all_champions_baseline_required"] is True
+        assert synergy["summary"]["all_champions_baseline_required"] is False
 
     def test_info_fields_match_hub(self, synergy, lol):
         hub = {c["id"]: c for c in lol["champs"]}

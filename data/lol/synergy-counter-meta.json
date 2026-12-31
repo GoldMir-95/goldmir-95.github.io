@@ -17,7 +17,7 @@
     "augment_count": 83,
     "data_checked_note": "증강 이름·등급(프리즘/골드/실버)·효과·픽률은 위 출처의 26.24 한국 서버 표기와 대조해 고쳤습니다. 챔피언 티어·증강 추천 점수·빌드(시작/코어/상황)·룬·스킬 순서·카운터(같은 24챔피언 풀 기준)·증바람 팁은 패치 26.24 기준 NEXA 추천이며 실경기 승률·표본이 아닙니다. 칼바람 밸런스 보정치는 대조한 챔피언만 표시하고, 대조 전 챔피언은 칸을 숨깁니다."
   },
-  "note": "증바람 챔피언 24명의 빌드·상황 아이템·카운터를 기존 #lol-data 에서 그대로 꺼내 AP/AD/탱 슬롯과 상대 조합(탱커 다수·포킹) 대응으로 정규화한 초안입니다. 실경기 승률·표본 수치는 원본에 없어 넣지 않았습니다. 빌드의 AP/AD/탱 분류는 라벨 키워드 → 아이템 구성 다수결(NEXA 분류) 순서로 매겼으며, 해당 빌드가 없으면 slot.status=\"unverified\" 로 둡니다. 패치 변동 배지는 meta-deltas.json 값(현재 LoL 은 baseline_required).",
+  "note": "증바람 챔피언 24명의 빌드·상황 아이템·카운터를 기존 #lol-data 에서 그대로 꺼내 AP/AD/탱 슬롯과 상대 조합(탱커 다수·포킹) 대응으로 정규화한 초안입니다. 실경기 승률·표본 수치는 원본에 없어 넣지 않았습니다. 빌드의 AP/AD/탱 분류는 라벨 키워드 → 아이템 구성 다수결(NEXA 분류) 순서로 매겼으며, 해당 빌드가 없으면 slot.status=\"unverified\" 로 둡니다. 패치 변동 배지는 meta-deltas.json 값(251-A LoL 일별 스냅샷 롤링 — 직전 스냅샷 2026-12-26 대비, 변동 없음).",
   "slot_defs": [
     {
       "id": "ap",
@@ -262,10 +262,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 3,
         "patch": "26.24"
       },
@@ -436,10 +436,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 11,
         "patch": "26.24"
       },
@@ -604,10 +604,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 2,
         "patch": "26.24"
       },
@@ -777,10 +777,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 8,
         "patch": "26.24"
       },
@@ -957,10 +957,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 6,
         "patch": "26.24"
       },
@@ -1116,10 +1116,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 18,
         "patch": "26.24"
       },
@@ -1284,10 +1284,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 1,
         "patch": "26.24"
       },
@@ -1464,10 +1464,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 21,
         "patch": "26.24"
       },
@@ -1632,10 +1632,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 22,
         "patch": "26.24"
       },
@@ -1806,10 +1806,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 19,
         "patch": "26.24"
       },
@@ -1972,10 +1972,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 24,
         "patch": "26.24"
       },
@@ -2132,10 +2132,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 9,
         "patch": "26.24"
       },
@@ -2299,10 +2299,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 4,
         "patch": "26.24"
       },
@@ -2467,10 +2467,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 12,
         "patch": "26.24"
       },
@@ -2641,10 +2641,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 7,
         "patch": "26.24"
       },
@@ -2809,10 +2809,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 10,
         "patch": "26.24"
       },
@@ -2983,10 +2983,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 13,
         "patch": "26.24"
       },
@@ -3151,10 +3151,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 15,
         "patch": "26.24"
       },
@@ -3325,10 +3325,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 23,
         "patch": "26.24"
       },
@@ -3499,10 +3499,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 20,
         "patch": "26.24"
       },
@@ -3678,10 +3678,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 14,
         "patch": "26.24"
       },
@@ -3846,10 +3846,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 5,
         "patch": "26.24"
       },
@@ -4005,10 +4005,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 17,
         "patch": "26.24"
       },
@@ -4170,10 +4170,10 @@
         ]
       },
       "patch_badge": {
-        "trend": "new",
+        "trend": "same",
         "delta_place": null,
-        "delta_rank": null,
-        "baseline_required": true,
+        "delta_rank": 0,
+        "baseline_required": false,
         "derived_rank": 16,
         "patch": "26.24"
       },
@@ -4364,7 +4364,7 @@
       "DrMundo",
       "Amumu"
     ],
-    "all_champions_baseline_required": true
+    "all_champions_baseline_required": false
   },
   "trust_audit_189a": {
     "audited_at": "2026-12-28",

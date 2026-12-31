@@ -48,17 +48,18 @@ for lang in site.languages:
     cards = re.findall(r'class="card guide-card guide-card--index"', body)
     groups = re.findall(r'data-guide-group="([^"]+)"', body)
     chips = re.findall(r'data-guide-filter="([^"]+)"[^>]*aria-pressed="(true|false)">(.*?)</button>', body)
-    check(f"{lang} guide index: 카드 25장 모두 index 변형", len(cards) == len(site.guides) == 25, len(cards))
-    check(f"{lang} guide index: 게임별 그룹 4개(실버·무한대·GTA 6·비교)",
-          groups == ["silver-palace", "ananta", "gta-6", "compare"], groups)
-    check(f"{lang} guide index: 필터 칩 5개 — 전체 선택·나머지 해제",
-          len(chips) == 5 and chips[0][0] == "all" and chips[0][1] == "true"
+    check(f"{lang} guide index: 카드 28장 모두 index 변형", len(cards) == len(site.guides) == 28, len(cards))
+    check(f"{lang} guide index: 게임별 그룹 7개(실버·무한대·메이플·LoL·원신·GTA 6·비교)",
+          groups == ["silver-palace", "ananta", "maplestory", "lol", "genshin", "gta-6", "compare"], groups)
+    check(f"{lang} guide index: 필터 칩 8개 — 전체 선택·나머지 해제",
+          len(chips) == 8 and chips[0][0] == "all" and chips[0][1] == "true"
           and all(c[1] == "false" for c in chips[1:])
-          and [c[0] for c in chips[1:]] == ["silver-palace", "ananta", "gta-6", "compare"],
+          and [c[0] for c in chips[1:]] == ["silver-palace", "ananta", "maplestory", "lol", "genshin", "gta-6", "compare"],
           [c[0] for c in chips])
-    check(f"{lang} guide index: 그룹 헤딩에 게임명+편수",
-          body.count('class="guide-group-head"') == 4
-          and '<span>18</span>' in body and '<span>5</span>' in body and '<span>1</span>' in body)
+    head_counts = re.findall(r'class="guide-group-head"[^>]*>.*?<span>(\d+)</span></h2>', body, re.S)
+    check(f"{lang} guide index: 그룹 헤딩 7개 — 실버 18·무한대 5·나머지 5그룹 각 1",
+          body.count('class="guide-group-head"') == 7
+          and head_counts == ["18", "5", "1", "1", "1", "1", "1"], head_counts)
     check(f"{lang} guide index: 필터 스크립트(aria-pressed·hidden 토글) 포함",
           "data-guide-filter-bar" in body and "data-guide-group" in body
           and "aria-pressed" in body and ".hidden = !" in body)
@@ -69,7 +70,7 @@ for lang in site.languages:
     # 요약 말줄임 제거 — 카드 요약 = 원문 전문, '…' 없음
     summaries_raw = re.findall(r'<p class="guide-card-summary">(.*?)</p>', body, re.S)
     summaries = [html.unescape(s) for s in summaries_raw]
-    check(f"{lang} guide index: 카드 요약 25개", len(summaries) == 25, len(summaries))
+    check(f"{lang} guide index: 카드 요약 28개", len(summaries) == 28, len(summaries))
     check(f"{lang} guide index: 요약 말줄임('…') 0개",
           all("…" not in s for s in summaries_raw))
     by_slug = {}
@@ -96,10 +97,10 @@ for lang in site.languages:
     # 내부링크(061·062)·FAQ·허브 링크 보존
     check(f"{lang} guide index: 도구 내부링크 3개 보존",
           all(f'href="/{a}/"' in body for a in ("codes", "calendar", "feed")))
-    check(f"{lang} guide index: .guide-stats 링크 6개(게임 허브 3+도구 3) 보존",
+    check(f"{lang} guide index: .guide-stats 링크 9개(게임 허브 6+도구 3) 보존",
           body.count('class="guide-stats"') == 2
           and len(re.findall(r'class="guide-stats".*?</ul>', body, re.S)) == 2
-          and sum(len(re.findall(r"<li><a ", blk)) for blk in re.findall(r'<ul class="guide-stats">(.*?)</ul>', body, re.S)) == 6)
+          and [len(re.findall(r"<li><a ", blk)) for blk in re.findall(r'<ul class="guide-stats">(.*?)</ul>', body, re.S)] == [6, 3])
     check(f"{lang} guide index: FAQ 보존", 'id="faq"' in body and body.count("<details>") == 3)
 
 check("guide index: 'data/guides' 개발 메모 없음", "data/guides" not in site.guide_index_body("ko"))
@@ -108,7 +109,7 @@ check("guide index: 'data/guides' 개발 메모 없음", "data/guides" not in si
 for lang in ("ko",):
     for g in site.guides:
         card = site.guide_card(g, lang)
-        summary = card.split('guide-card-summary">', 1)[1].split("</p>", 1)[0]
+        summary = html.unescape(card.split('guide-card-summary">', 1)[1].split("</p>", 1)[0])
         if len(summary) > 115 or "guide-game" not in card or 'class="go"' not in card \
                 or "guide-card--index" in card or "guide-card-top" not in card:
             check(f"guide_card 기본 회귀 {g.slug}", False, len(summary))
@@ -121,8 +122,9 @@ for lang in site.languages:
     home = site.hub_body(lang)
     check(f"{lang} home: 대체 커버 이름(nh-cover-fallback-name) 제거",
           "nh-cover-fallback-name" not in home and home.count('class="nh-cover-fallback"') == 14)
-    check(f"{lang} home: 모노그램(nh-cover-monogram) 14개",
-          home.count('class="nh-cover-monogram"') == 14 and "cover-fallback-mark" not in home)
+    check(f"{lang} home: 모노그램 0개(104-B 제거)·빈 fallback 14개",
+          home.count('class="nh-cover-monogram"') == 0 and home.count('class="nh-cover-fallback"') == 14
+          and "cover-fallback-mark" not in home)
     # 기능 칩 최대 2개 + +N
     cards = re.findall(r'<article class="nh-card".*?</article>', home, re.S)
     max_chips = max(c.count('class="nh-chip"') for c in cards)
@@ -162,14 +164,14 @@ check("style css: 기존 전역 guide-card-summary 2줄 규칙 유지(다른 화
 for folder in ("ko", "en", "zh-hant"):
     g = (DIST / folder / "guides/index.html").read_text(encoding="utf-8")
     h = (DIST / folder / "index.html").read_text(encoding="utf-8")
-    check(f"dist {folder}/guides: 그룹 4·필터 칩 5·index 카드 25",
-          g.count('data-guide-group="') == 4 and g.count("data-guide-filter=") == 5
-          and g.count("guide-card--index") == 25)
+    check(f"dist {folder}/guides: 그룹 7·필터 칩 8·index 카드 28",
+          g.count('data-guide-group="') == 7 and g.count("data-guide-filter=") == 8
+          and g.count("guide-card--index") == 28)
     check(f"dist {folder}/guides: 요약에 '…' 없음", "…" not in "".join(
         re.findall(r'<p class="guide-card-summary">(.*?)</p>', g, re.S)))
-    check(f"dist {folder}/: 모노그램 14·+1 표시 11·nh-chip 22",
-          h.count('class="nh-cover-monogram"') == 14 and h.count('class="nh-extra"') == 11
-          and h.count('class="nh-chip"') == 22)
+    check(f"dist {folder}/: fallback 14·모노그램 0·+1 표시 11·nh-chip 22",
+          h.count('class="nh-cover-fallback"') == 14 and h.count('class="nh-cover-monogram"') == 0
+          and h.count('class="nh-extra"') == 11 and h.count('class="nh-chip"') == 22)
 # 가이드 글 페이지(관련 카드)는 그대로 — guide-card--index 없음
 art = (DIST / "ko/guides/silver-palace-weapons-implements-guide/index.html").read_text(encoding="utf-8")
 check("dist 가이드 글: 관련 카드 기본 변형 유지(index 변형 없음)",

@@ -462,7 +462,8 @@ def run_checks():
           and computed_migration["i18n_default"] == "en" and computed_migration["i18n_strings"] == 741)
     check("저장소: localStorage 키 리터럴 97(234-A 현행 · 148-A 85 + 이후 허브·도구 신규 키)", len(ls_keys) == 97, str(len(ls_keys)))
     # 234-A: 113-A 원안의 "fetch 는 검색 색인 + 홈 배너 2개뿐" 불변식은 이후 기능 추가로 깨졌다.
-    # 현행 실측 14콜/8파일(검색 색인 · 홈 배너 · LoL DDragon · 증강 · 메타 델타 · 통합검색 API 등)이며,
+    # 251-A 현행 실측 15콜/8파일(검색 색인 · 홈 배너 · LoL DDragon · 증강 · 메타 델타 · 통합검색 API 등).
+    #   246-B(597140ae, /tft/ 실시간 메타 하이드레이션)에서 tierq-211b-tft.js fetch 가 1→2 로 늘어 14→15.
     # 검색 색인(search.js)과 홈 배너(nexa-132b.js)의 same-origin fetch 는 그대로 유지된다.
     _js_dir = ROOT / "site/static/js"
     _fetch_files = {}
@@ -470,8 +471,8 @@ def run_checks():
         _n = len(re.findall(r"\bfetch\s*\(", _p.read_text(encoding="utf-8", errors="ignore")))
         if _n:
             _fetch_files[_p.name] = _n
-    check("저장소: 네트워크 fetch 14콜/8파일(검색 색인·홈 배너·LoL DDragon·증강·메타 델타·통합검색 API) — 검색 색인·홈 배너 same-origin 유지",
-          sum(_fetch_files.values()) == 14 and len(_fetch_files) == 8
+    check("저장소: 네트워크 fetch 15콜/8파일(검색 색인·홈 배너·LoL DDragon·증강·메타 델타·통합검색 API·TFT 하이드레이션) — 검색 색인·홈 배너 same-origin 유지",
+          sum(_fetch_files.values()) == 15 and len(_fetch_files) == 8
           and _fetch_files.get("search.js") == 1 and _fetch_files.get("nexa-132b.js") == 1
           and "fetch(" in (_js_dir / "search.js").read_text(encoding="utf-8")
           and 'credentials: "same-origin"' in (_js_dir / "nexa-132b.js").read_text(encoding="utf-8"))

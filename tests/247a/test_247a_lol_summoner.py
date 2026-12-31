@@ -79,7 +79,8 @@ class TestQueue1TftRolling:
     def test_deltas_baseline_fields(self):
         d = json.loads(_read(ROOT / "data" / "generated" / "meta-deltas.json"))
         assert d["baseline_status"]["tft"]["delta_baseline_date"] == "2026-12-26"
-        assert d["baseline_status"]["lol"]["delta_baseline_date"] is None
+        # 251-A: LoL 일별 스냅샷 롤링 기반 — lol-2026-12-31.json 적재 후 직전 스냅샷(2026-12-26)이 기준이 된다
+        assert d["baseline_status"]["lol"]["delta_baseline_date"] == "2026-12-26"
         assert d["games"]["tft"]["delta_baseline_date"] == "2026-12-26"
         assert d["banner"]["delta_baseline_date"] == "2026-12-26"
         assert d["rules"]["snapshot_baseline"]
