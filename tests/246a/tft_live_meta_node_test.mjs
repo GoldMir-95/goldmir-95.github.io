@@ -148,12 +148,20 @@ if (opggRaw && Array.isArray(opggRaw.comps)) {
       ok(`병합 ${deck.id} games = OP.GG ${comp.games}`, live.games === comp.games);
       ok(`병합 ${deck.id} tier 규칙`, live.tier === (live.avg < 4.3 ? "S" : "A"));
       ok(`병합 ${deck.id} delta_avg = avg - prev_avg`,
-        live.prev_avg === deck.avg && Math.abs(live.delta_avg - (live.avg - live.prev_avg)) <= 0.005,
-        JSON.stringify([live.avg, live.prev_avg, live.delta_avg]));
+        live.prev_avg === deck.prev_avg &&
+        (live.prev_avg === null || live.avg === null || Math.abs(live.delta_avg - (live.avg - live.prev_avg)) <= 0.005),
+        JSON.stringify([live.avg, live.prev_avg, live.delta_avg, deck.prev_avg]));
+      // 라이브 응답도 정적 스냅샷과 같은 기준(직전 스냅샷)으로 델타를 잇는다.
+      ok(`병합 ${deck.id} prev_tier 계승`, live.prev_tier === deck.prev_tier, JSON.stringify([live.prev_tier, deck.prev_tier]));
     }
     ok("병합 deltas 모두 kind 허용값",
       merged.deltas.every((d) => ["avg_up", "avg_down", "tier_up", "tier_down", "new"].includes(d.kind)));
     ok("병합 deltas summary 비어있지 않음", merged.deltas.every((d) => typeof d.summary === "string" && d.summary.length > 0));
+    // 스냅샷과 같은 기준이므로 라이브 델타 항목 수는 스냅샷 deltas 와 같아야 한다(수치가 거의 안 바뀐 시점).
+    ok("병합 deltas 수 = 스냅샷 deltas 수", merged.deltas.length === snapshot.deltas.length,
+      JSON.stringify([merged.deltas.length, snapshot.deltas.length]));
+    ok("병합 tier_counts 합 = 스냅샷과 동일 규칙",
+      Object.values(merged.tier_counts).reduce((a, b) => a + b, 0) === 11);
   }
 
   // ---------------------------------------------------------------- 4)~6) getTftLiveMeta 상태기계

@@ -133,7 +133,7 @@
 - 수집 실패 시 **값을 새로 지어내지 않는다** — 직전 유효 스냅샷을 그대로 돌려주고 `is_live:false`·`stale_fallback:true` 로 표시한다.
 - 라이브 병합에서 OP.GG 조합과 매칭되지 않은 덱은 스냅샷 값을 유지하고 `prev_*`·`delta_*` 를 `null` 로 둔다. 매칭 비율이 70% 미만이면 수집 실패로 본다.
 - `is_stale` 은 `checked_age_min ≥ 1440`(24시간)일 때 `true`.
-- **델타 기준**: 라이브 응답(`opgg-live`)의 `deltas[]`·`prev_*`·`delta_*` 는 **직전 정적 스냅샷(마지막 3시간 Cron)** 대비 변동이다 — 변동이 없으면 `deltas` 는 `[]` 이고 `delta_avg` 는 `0` 이다. 정적 폴백 파일(`static-snapshot`)의 `deltas[]` 는 `compute_meta_deltas.py` 기준 스냅샷(`data/meta-snapshots/tft-*`) 대비 변동이다.
+- **델타 기준**: 정적 스냅샷과 라이브 응답이 **같은 직전 기준**을 이어간다 — `prev_avg`·`prev_tier`(그리고 `delta_rank` 의 직전 순위)는 `compute_meta_deltas.py` 기준 스냅샷(`data/meta-snapshots/tft-*` — 현재 2026-12-26) 대비 값이다. 라이브 응답은 오늘의 `avg`·`tier` 로 `delta_avg`·`delta_rank`·`deltas[]` 를 다시 계산하므로, 평균·티어·순위가 기준과 다르면 `deltas` 에 들어가고 같으면 `delta_avg` 는 `0`×`deltas` 에서 빠진다(정적 폴백 파일과 같은 목록 규칙). 변동이 없는 덱은 `deltas[]` 에 나오지 않는다.
 
 ## 4. CORS · 캐시 정책
 
