@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>LoL 챔피언 티어표 · 빌드 · 룬 · 카운터 | NEXA</title>
 <meta name="description" content="리그 오브 레전드 허브. 전체 챔피언 티어표와 포지션별 추천, 챔피언별 빌드·추천 룬·카운터, 증강 3택 비교기와 LCK 순위표." />
-<!-- NEXA 애드센스 -->
-<meta name="google-adsense-account" content="ca-pub-5619557886268899" />
-<script>(function(){if(location.hostname==='goldmir-95.github.io'){var s=document.createElement('script');s.async=true;s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5619557886268899';s.crossOrigin='anonymous';document.head.appendChild(s);}})();</script>
 <link rel="canonical" href="{{ORIGIN}}{{BASE}}/lol/">
 <link rel="alternate" hreflang="ko" href="{{ORIGIN}}{{BASE}}/lol/">
 <link rel="alternate" hreflang="x-default" href="{{ORIGIN}}{{BASE}}/lol/">
@@ -1556,6 +1553,11 @@
   /* 218-B 390 dark CLS 스파이크 차단 */
   #d068-anchor-pick{min-height:420px;contain:layout style}
   @media(max-width:640px){#d068-anchor-pick{min-height:520px}}
+  /* 251-B Queue 2: nexa-chrome.css(뒤에 로드)의 `.prerender-summary { content-visibility: auto;
+     contain-intrinsic-size: auto 320px }` 때문에 화면 밖 요약 카드가 320px로 예약됐다가 바닥 점프
+     스크롤 시 실높이로 커져 푸터가 밀린다(252-A TFT·253-A 메이플과 같은 원인) — 이 페이지에서는
+     처음부터 실높이로 렌더한다. */
+  html[data-nxs-game="lol"] .prerender-summary { content-visibility: visible; contain-intrinsic-size: none; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-chrome.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-image-system.css?v={{BUILD_ID}}">
@@ -1686,6 +1688,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/lol-solo.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
+<link rel="stylesheet" href="{{BASE}}/assets/css/tierq-251b-lol-summoner.css?v={{BUILD_ID}}">
 </head>
 <body>
 
@@ -1747,6 +1750,17 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       d.innerHTML='<b>패치 <span class="nx144-pb-ver"></span> 기준</b><button type="button" class="nx138-chip nx144-banner-fold" aria-expanded="false">자세히</button><button type="button" class="nx138-chip nx144-banner-close" aria-label="패치 배너 닫기">닫기</button><p class="nx144-banner-body" hidden>이 허브 데이터는 패치 <span class="nx144-pb-ver"></span> 기준으로 확인됐어요. 핫픽스로 수치가 바뀌면 데이터 기준일이 함께 갱신돼요.</p>';
       m.insertBefore(d,m.firstChild);
     }catch(e){}})();</script>
+    <!-- 250-B: 소환사 전적검색 입구 MVP (tierq-api /api/lol/summoner, 고정 높이 CLS 0) -->
+    <section class="t251b" id="tierq-251b-summoner" aria-label="소환사 전적검색">
+      <div class="t251b-head"><h2>소환사 전적검색</h2><p>닉네임#태그로 레벨·솔로/자유 랭크를 바로 확인</p></div>
+      <form role="search">
+        <input type="text" name="riotId" autocomplete="off" spellcheck="false" maxlength="40"
+               aria-label="Riot ID (닉네임#태그)" placeholder="닉네임#KR1">
+        <button type="submit" class="t251b-submit">조회</button>
+      </form>
+      <div class="t251b-chips" aria-label="최근 검색" hidden></div>
+      <div class="t251b-out" role="status" aria-live="polite"><p class="t251b-msg">예: Hide on bush#KR1 — 태그를 생략하면 KR1로 조회해요.</p></div>
+    </section>
     <section class="view" id="view-mayhem" role="tabpanel" aria-labelledby="tab-mayhem" data-sub="pick">
       <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-mayhem">
         <button type="button" data-sub-key="pick" aria-pressed="true" onclick="setSub099b('view-mayhem','pick')">챔피언 선택 · 빌드</button>
@@ -6596,5 +6610,6 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 <script src="{{BASE}}/assets/js/lol-solo-data.js?v={{BUILD_ID}}" defer></script>
 <script src="{{BASE}}/assets/js/lol-solo.js?v={{BUILD_ID}}" defer></script>
 <script src="{{BASE}}/assets/js/nexa-164-165b.js?v={{BUILD_ID}}" data-game="lol" defer></script>
+<script src="{{BASE}}/assets/js/tierq-251b-lol-summoner.js?v={{BUILD_ID}}" defer></script>
 </body>
 </html>
