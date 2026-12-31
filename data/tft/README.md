@@ -60,7 +60,7 @@ data/tft/
 - `icon` 은 일반 챔피언이면 `img/champion/<champion_id>.png`, TFT 전용 유닛이면 `img/tft-champion/<icon>.png`.
 - (133-A) 시너지 `traits_meta[].short_label` 은 `count` 있으면 `f"{count}{name}"`(예: `4전쟁기계`, `3비치 팝`), `count=null` 이면 `name` 그대로. `count` 는 매칭된 OP.GG 조합 특성 표기(`4 전쟁기계`)에서만 가져오고, 표기가 없는 로컬 특성 1건(`qiyana` 일류 비트)은 `count=null`·`count_source=none` 으로 둔다. `viego` 안무가는 2026-12-29 OP.GG 라이브 재확인(`2 안무가`, 같은 조합 id·로스터 8/8)으로 `count=2` 로 갱신했다. `provisional` 은 덱 신뢰도 `low`(`qiyana`)면 전 항목 `true`.
 - (133-A) 아이콘은 Data Dragon `tft-trait.json` 공식 값만 쓴다. 없는 시너지는 `icon_url: null`+`icon_source: none` — 가짜 URL 금지.
-- `tier` 는 `avg_place < 4.30 → S` 규칙(2026-12-20 스냅샷과 같은 규칙, S 5 · A 6).
+- `tier` 는 `avg_place < 4.30 → S` 규칙(2026-12-20 스냅샷과 같은 규칙)이다. S/A 개수는 스냅샷마다 달라진다(2026-12-31 12:47 기준 S 4 · A 7).
 
 ## 실행
 
@@ -69,8 +69,11 @@ python3 scripts/sync_tft_meta.py                     # 드라이런(라이브 �
 python3 scripts/sync_tft_meta.py --write --update-hub   # data/tft/* + 허브 #tft-data + 확인일 갱신
 python3 scripts/sync_tft_meta.py --audit-links --write  # 아이콘 URL 전수 HTTP 검사 → link_audit_*.json
 python3 scripts/sync_tft_meta.py --offline --json    # 캐시만으로 정규화(네트워크 없음)
-python3 scripts/sync_tft_meta.py --check             # 오프라인 검증(허브 ↔ meta 일치, CI·테스트)
+python3 scripts/sync_tft_meta.py --check             # 오프라인 검증(meta 자체 — 허브 일치까지 보려면 --check --with-hub)
 ```
+
+- **246-A부터**: `--write` 는 `--update-hub` 없이(허브 `site/extra/tft/index.html` 은 뮤즈 246-B 독점) 돌 수 있고, 라이브 `meta.json` 이 정적 허브 `#tft-data` 보다 먼저 갱신될 수 있다. `--check` 는 meta 자체만 검증하며, 허브 일치까지 보려면 `--check --with-hub`.
+- **246-A 실시간 파이프라인**: `python3 scripts/refresh_tft_live.py` (sync --write → `data/generated/meta-deltas.json` → 계약 v1.0 `data/generated/tft-live-meta.json` 원자적 갱신, 실패 시 3파일 복원) · 계약·폴백·캐시·Riot 키 가이드는 `docs/246a-tft-live-meta-contract.md` · API `GET /api/tft/meta` (`nextjs-app/src/app/api/tft/meta/route.ts`) · 3시간 Cron 패치 `docs/246a-tft-live-cron.workflow.yml`.
 
 - 네트워크 실패 시 `sources/` 캐시로 폴백한다. 캐시도 없으면 종료 코드 2.
 - OP.GG 조합과 매칭되지 않으면 값을 덮어쓰지 않고 기존 값을 보존하며 `win_rate` 를 비운다(날조 금지). 이번 스냅샷은 11덱 모두 매칭됐고 qiyana 만 `low`(잠정)다.

@@ -73,6 +73,10 @@ export const EXTRA_SEARCH_DATA_FILES = [
   "maplestory/maple-data.json",
 ];
 
+// 246-A: TFT 실시간 메타 정적 폴백(generated/tft-live-meta.json) — GET /api/tft/meta 서버리스 번들 포함용.
+//   extra_files 계약(3건)과 별도이며, 원본이 없으면 정직하게 건너뛴다(빌드 실패시키지 않음).
+export const TFT_LIVE_META_EXTRA_FILE = "generated/tft-live-meta.json";
+
 async function copyExtraSearchFile(source, target, rel, extraFiles) {
   let text;
   try {
@@ -239,6 +243,11 @@ export async function syncSearchData(options = {}) {
     await copyExtraSearchFile(source, target, rel, extraFiles);
   }
 
+  // 246-A: TFT 실시간 메타 정적 폴백(data/generated/tft-live-meta.json)도 서버리스 번들에 포함한다.
+  //   기존 195-A/214-A 계약(manifest.files 8 · extra_files 3)은 건드리지 않고 별도 키에 기록한다.
+  const tftLiveMetaFile = [];
+  await copyExtraSearchFile(source, target, TFT_LIVE_META_EXTRA_FILE, tftLiveMetaFile);
+
   const ok = errors.length === 0;
   const manifest = {
     schema_version: MANIFEST_SCHEMA_VERSION,
@@ -249,6 +258,7 @@ export async function syncSearchData(options = {}) {
     optional_files: OPTIONAL_SEARCH_DATA_FILES,
     files,
     extra_files: extraFiles,
+    tft_live_meta_file: tftLiveMetaFile,
     skipped,
     errors,
   };

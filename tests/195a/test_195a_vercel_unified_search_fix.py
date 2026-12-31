@@ -522,10 +522,11 @@ class BuildTraceTests(unittest.TestCase):
             for f in nft["files"]
             if "generated-search-data" in f
         )
+        # 246-A: prebuild 가 TFT 실시간 메타 정적 폴백(generated/tft-live-meta.json)도 같은 번들 디렉터리에 복사한다.
         expected = sorted(
             f".generated-search-data/{rel}"
             for rel in REQUIRED_FILES
-            + ["game-data/silver-palace/attributes.json", "lol/duo-synergy.json", "tft/items.json", "games/arc-raiders/loadout-compare-v2.json", "maplestory/maple-data.json", "manifest.json"]
+            + ["game-data/silver-palace/attributes.json", "lol/duo-synergy.json", "tft/items.json", "games/arc-raiders/loadout-compare-v2.json", "maplestory/maple-data.json", "manifest.json", "generated/tft-live-meta.json"]
         )
         self.assertEqual(resolved, expected)
         for rel in resolved:

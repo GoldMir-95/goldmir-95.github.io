@@ -1251,6 +1251,51 @@ def copy_maple_data_json(root: Path = ROOT, dist: Path = DIST) -> dict:
 
 
 # --------------------------------------------------------------------------- #
+# 246-A: TFT 실시간 메타 정적 폴백 — dist/assets/data/tft/live-meta.json · meta-deltas.json
+# --------------------------------------------------------------------------- #
+TFT_LIVE_META_REL = "data/generated/tft-live-meta.json"
+TFT_LIVE_META_DIST_REL = "assets/data/tft/live-meta.json"
+TFT_META_DELTAS_REL = "data/generated/meta-deltas.json"
+TFT_META_DELTAS_DIST_REL = "assets/data/tft/meta-deltas.json"
+
+
+def copy_tft_live_meta_json(root: Path = ROOT, dist: Path = DIST) -> dict:
+    """246-A: TFT 실시간 메타 정적 폴백(live-meta.json)과 델타(meta-deltas.json)를 dist/assets/data/tft/ 로 복사한다.
+
+    - API 장애·오프라인 시에도 /tft/ 화면이 같은 계약 스키마로 100% 동작하도록 하는 정적 폴백이다.
+    - 원본이 없으면 빌드를 멈추지 않고 missing 으로 남기고 건너뛴다(JSON 손상이면 die).
+    - 최상위 JSON 객체 검증에 성공한 파일만 복사한다.
+    - copy_static() 이 dist/assets 를 통째로 다시 쓰므로 반드시 그 뒤에 호출한다.
+    """
+    copied: list[str] = []
+    missing: list[str] = []
+    for rel, dist_rel, label in (
+        (TFT_LIVE_META_REL, TFT_LIVE_META_DIST_REL, "TFT 실시간 메타 정적 폴백"),
+        (TFT_META_DELTAS_REL, TFT_META_DELTAS_DIST_REL, "TFT 메타 델타"),
+    ):
+        src = root / rel
+        if not src.is_file():
+            missing.append(rel)
+            print(f"[build] 안내: {label} 없음 — 건너뜀 ({rel})")
+            continue
+        try:
+            parsed = json.loads(src.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            die(f"{label} JSON 검증 실패 — {rel}: {exc}")
+            continue
+        if not isinstance(parsed, dict):
+            die(f"{label} JSON 검증 실패 — {rel}: 최상위가 객체가 아닙니다")
+            continue
+        dst = dist / dist_rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst)
+        copied.append(dist_rel)
+    if copied:
+        print(f"[build] 안내: TFT 실시간 메타 정적 복사 — {len(copied)}/{len(copied) + len(missing)}종 → dist/assets/data/tft/")
+    return {"copied": copied, "missing": missing}
+
+
+# --------------------------------------------------------------------------- #
 # 다국어 문자열
 # --------------------------------------------------------------------------- #
 class Strings:
@@ -1623,7 +1668,12 @@ class Site:
         self.adsense_prod_host = origin_hostname(str(self.config.get("site_origin") or self.origin))
         # 091-A: GA4 도 같은 운영 호스트에서만 — 로컬·미리보기·테스트 주소에서는 로더·수집 0건.
         self.analytics_prod_host = origin_hostname(str(self.config.get("site_origin") or self.origin))
-        self.build_date = os.environ.get("BUILD_DATE") or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        # 246-A: build_date 기본값을 UTC → KST(UTC+9)로 전환(066-G DateModified↔sitemap lastmod 타임존 불일치 영구 해소).
+        #   한국 시간 자정~09:00 사이에 UTC 날짜가 하루 뒤처져 “오늘 날짜” 데이터가 build_date 보다 미래가 되던 문제.
+        #   코드 내부 비교(_real_lastmod = min(max(날짜), build_date))는 날짜 문자열(YYYY-MM-DD) 비교이므로 KST 기준일과
+        #   같은 타임존의 데이터 기준일을 쓴다. BUILD_DATE 환경변수는 그대로 최우선.
+        self.build_date = os.environ.get("BUILD_DATE") or datetime.now(
+            timezone(timedelta(hours=9))).strftime("%Y-%m-%d")
         # 220-A: sitemap lastmod·JSON-LD 신선도 — 선언 갱신일 외에 실제 데이터 기준일
         # (patch-pipeline checked_at · data/ 파일의 checked_at/updated)을 함께 봅니다.
         self.patch_pipeline = load_json(DATA / "patch-pipeline.json", optional=True)
@@ -8052,6 +8102,8 @@ def main() -> int:
     copy_arc_skill_tree_json(ROOT, DIST)
     # 235-A: 메이플스토리 데이터 사본(data/maplestory/maple-data.json) → dist/assets/data/maplestory/ 안전 복사.
     copy_maple_data_json(ROOT, DIST)
+    # 246-A: TFT 실시간 메타 정적 폴백 → dist/assets/data/tft/live-meta.json · meta-deltas.json.
+    copy_tft_live_meta_json(ROOT, DIST)
     generated = site.build_generated_data()
     # 168-B: 데이터 매니페스트(dist/data/manifest.json) — 168-A 스크립트 병합 전에는 건너뛴다.
     if importlib.util.find_spec("build_data_manifest") is not None:

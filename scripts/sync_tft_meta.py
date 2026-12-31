@@ -869,7 +869,14 @@ def apply_to_hub(html_text: str, hub_data: dict, meta: dict) -> tuple[str, dict,
 # --------------------------------------------------------------------------- #
 # 검증(--check)
 # --------------------------------------------------------------------------- #
-def validate(meta: dict, hub_data: dict, html_text: str, dd: dict | None, opgg: dict | None) -> list[str]:
+def validate(meta: dict, hub_data: dict, html_text: str, dd: dict | None, opgg: dict | None,
+             check_hub: bool = True) -> list[str]:
+    """meta 정합 검증. check_hub=False 면 정적 허브(#tft-data) 일치 검사만 생략한다.
+
+    246-A: 라이브 메타(data/tft/meta.json · tft-live-meta.json · /api/tft/meta)는 허브 독점 담당(뮤즈 246-B)
+    과 별개로 3시간마다 먼저 갱신되므로, meta 가 허브보다 최신인 상태를 정상으로 본다.
+    허브 반영(--update-hub) 시에는 check_hub=True 로 허브 일치까지 검증한다.
+    """
     errs: list[str] = []
 
     def need(cond: bool, msg: str) -> None:
@@ -944,26 +951,27 @@ def validate(meta: dict, hub_data: dict, html_text: str, dd: dict | None, opgg: 
         need(len(b.get("units") or []) == sum(1 for u in d["units"] if u.get("pos")),
              f"{d['id']} 보드 유닛 수 != 덱 pos 유닛 수")
 
-    # 허브 일치
-    hd = {d["id"]: d for d in hub_data.get("decks") or []}
-    for d in decks:
-        h = hd.get(d["id"])
-        if not h:
-            errs.append(f"허브에 덱 {d['id']} 없음")
-            continue
-        hs = h.get("stats") or {}
-        expect = format_stats(d["stats"])
-        for k, v in expect.items():
-            need(str(hs.get(k)) == str(v), f"허브 {d['id']} stats.{k} '{hs.get(k)}' != meta '{v}'")
-        need(str(h.get("tier")) == d["tier"], f"허브 {d['id']} tier {h.get('tier')} != {d['tier']}")
-        hu = {u["n"]: u for u in h.get("units") or []}
-        for u in d["units"]:
-            x = hu.get(u["name"])
-            if not x:
-                errs.append(f"허브 {d['id']} 유닛 '{u['name']}' 없음")
+    # 허브 일치 (246-A: 라이브 meta 는 허브보다 먼저 갱신될 수 있어 check_hub=True 일 때만 검사)
+    if check_hub:
+        hd = {d["id"]: d for d in hub_data.get("decks") or []}
+        for d in decks:
+            h = hd.get(d["id"])
+            if not h:
+                errs.append(f"허브에 덱 {d['id']} 없음")
                 continue
-            need(x.get("cost") == u["cost"], f"허브 {d['id']} '{u['name']}' cost {x.get('cost')} != {u['cost']}")
-            need(x.get("star") == u["star"], f"허브 {d['id']} '{u['name']}' star {x.get('star')} != {u['star']}")
+            hs = h.get("stats") or {}
+            expect = format_stats(d["stats"])
+            for k, v in expect.items():
+                need(str(hs.get(k)) == str(v), f"허브 {d['id']} stats.{k} '{hs.get(k)}' != meta '{v}'")
+            need(str(h.get("tier")) == d["tier"], f"허브 {d['id']} tier {h.get('tier')} != {d['tier']}")
+            hu = {u["n"]: u for u in h.get("units") or []}
+            for u in d["units"]:
+                x = hu.get(u["name"])
+                if not x:
+                    errs.append(f"허브 {d['id']} 유닛 '{u['name']}' 없음")
+                    continue
+                need(x.get("cost") == u["cost"], f"허브 {d['id']} '{u['name']}' cost {x.get('cost')} != {u['cost']}")
+                need(x.get("star") == u["star"], f"허브 {d['id']} '{u['name']}' star {x.get('star')} != {u['star']}")
 
     # 133-A) 시너지 SSOT — traits_meta(전역) ↔ decks[*].traits_meta ↔ Data Dragon tft-trait.json
     traits_meta = meta.get("traits_meta")
@@ -1031,12 +1039,13 @@ def validate(meta: dict, hub_data: dict, html_text: str, dd: dict | None, opgg: 
                 need(cat.get("icon_url") is None and cat.get("icon_source") == "none",
                      f"traits_meta['{name}'] 은 Data Dragon 에 없음 — icon_url=null 이어야 함")
 
-    need((hub_data.get("patch") or {}).get("checked") == meta.get("meta_checked"),
-         f"허브 patch.checked {hub_data.get('patch', {}).get('checked')} != meta_checked {meta.get('meta_checked')}")
-    need(str(meta.get("meta_checked")) in html_text, "허브 HTML 에 확인일 표기 없음")
-    old = meta.get("meta_checked_before")
-    if old and old != meta.get("meta_checked"):
-        need(old not in html_text, f"허브 HTML 에 옛 확인일 {old} 잔존")
+    if check_hub:
+        need((hub_data.get("patch") or {}).get("checked") == meta.get("meta_checked"),
+             f"허브 patch.checked {hub_data.get('patch', {}).get('checked')} != meta_checked {meta.get('meta_checked')}")
+        need(str(meta.get("meta_checked")) in html_text, "허브 HTML 에 확인일 표기 없음")
+        old = meta.get("meta_checked_before")
+        if old and old != meta.get("meta_checked"):
+            need(old not in html_text, f"허브 HTML 에 옛 확인일 {old} 잔존")
     return errs
 
 
@@ -1241,7 +1250,8 @@ def cmd_check(args) -> int:
             opgg = read_json(c)
         except json.JSONDecodeError:
             opgg = None
-    errs = validate(meta, hub_data, hub_text, dd, opgg)
+    # 246-A: 기본은 meta 자체 검증만(허브 #tft-data 는 뮤즈 독점·별도 갱신). --with-hub 를 주면 허브 일치까지 검사.
+    errs = validate(meta, hub_data, hub_text, dd, opgg, check_hub=bool(getattr(args, "with_hub", False)))
     if args.json:
         print(json.dumps({"ok": not errs, "errors": errs}, ensure_ascii=False))
     else:
@@ -1284,7 +1294,8 @@ def cmd_sync(args) -> int:
             if tool_updated:
                 notes.append(f"쓰기: data/tool-pages.json tft-item-combiner.updated → {tool_updated}")
         chk_text, chk_data = read_hub()
-        validation_errors = validate(meta, chk_data, chk_text, dd, opgg)
+        # 246-A: --update-hub 로 허브에 반영했을 때만 허브 일치까지 검증한다(미반영 라이브 갱신은 허브보다 앞설 수 있음).
+        validation_errors = validate(meta, chk_data, chk_text, dd, opgg, check_hub=bool(args.update_hub))
     elif args.update_hub:
         notes.append("(--update-hub 는 --write 와 함께여야 실제로 저장됩니다 — 드라이런)")
 
@@ -1330,7 +1341,8 @@ def cmd_sync(args) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="NEXA TFT 메타 동기화 파이프라인 (126-A)")
-    ap.add_argument("--check", action="store_true", help="오프라인 검증만 수행(data/tft/meta.json ↔ 허브)")
+    ap.add_argument("--check", action="store_true", help="오프라인 검증만 수행(data/tft/meta.json)")
+    ap.add_argument("--with-hub", action="store_true", help="--check 에서 정적 허브 #tft-data 와의 일치까지 검사(246-A)")
     ap.add_argument("--audit-links", action="store_true", help="아이콘 URL 전수 HTTP 검사(data/tft/sources/link_audit_*.json)")
     ap.add_argument("--write", action="store_true", help="data/tft/meta.json(+sources 캐시) 저장")
     ap.add_argument("--update-hub", action="store_true", help="허브 #tft-data·확인일 갱신(--write 필요)")

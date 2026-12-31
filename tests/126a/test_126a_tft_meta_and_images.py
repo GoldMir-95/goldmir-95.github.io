@@ -149,11 +149,26 @@ def test_cost_star_items_filled_for_every_unit(meta):
 # 3) 허브 ↔ meta 스냅샷 일치
 # --------------------------------------------------------------------------- #
 def test_hub_matches_meta_snapshot(hub_data, meta):
-    assert hub_data["patch"]["checked"] == meta["meta_checked"]
+    """246-A: 정적 허브 #tft-data(뮤즈 246-B 독점)와 라이브 meta.json 은 같은 덱 뼈대를 공유한다.
+
+    통계·확인일은 라이브 meta 가 허브보다 먼저 갱신될 수 있다(3시간 주기 refresh_tft_live.py · 허브 반영은 별도).
+    - 덱 id 순서·유닛 구성(cost·star)은 항상 같아야 한다.
+    - 허브 확인일 == meta 확인일이면 통계·티어까지 완전히 같아야 한다(같은 스냅샷).
+    """
     by_id = {d["id"]: d for d in meta["decks"]}
     assert [d["id"] for d in hub_data["decks"]] == [d["id"] for d in meta["decks"]]
+    same_snapshot = hub_data["patch"]["checked"] == meta["meta_checked"]
+    if not same_snapshot:
+        assert (datetime.fromisoformat(meta["meta_checked"]).date()
+                >= datetime.fromisoformat(hub_data["patch"]["checked"]).date())
     for h in hub_data["decks"]:
         m = by_id[h["id"]]
+        hu = {u["n"]: u for u in h["units"]}
+        for u in m["units"]:
+            assert hu[u["name"]]["cost"] == u["cost"], (h["id"], u["name"])
+            assert hu[u["name"]]["star"] == u["star"], (h["id"], u["name"])
+        if not same_snapshot:
+            continue
         st, ms = h["stats"], m["stats"]
         assert st["avg"] == f"{ms['avg_place']:.2f}", h["id"]
         assert st["top4"] == f"{ms['top4_rate'] * 100:.1f}%", h["id"]
@@ -161,10 +176,6 @@ def test_hub_matches_meta_snapshot(hub_data, meta):
         assert st["win"] == f"{ms['win_rate'] * 100:.2f}%", h["id"]
         assert st["games"] == f"{ms['games']:,}판", h["id"]
         assert h["tier"] == m["tier"], h["id"]
-        hu = {u["n"]: u for u in h["units"]}
-        for u in m["units"]:
-            assert hu[u["name"]]["cost"] == u["cost"], (h["id"], u["name"])
-            assert hu[u["name"]]["star"] == u["star"], (h["id"], u["name"])
 
 
 def test_win_column_now_has_data(meta, hub_data, hub_html):
@@ -305,7 +316,7 @@ def test_sync_script_check_runs_offline():
     assert "OK" in out.stdout
 
 
-def test_sync_script_offline_dry_run_reports_no_drift():
+def test_sync_script_offline_dry_run_reports_no_drift(meta, hub_data, dd, opgg_cache):
     out = subprocess.run([sys.executable, str(SCRIPT), "--offline", "--json"],
                          capture_output=True, text=True, cwd=str(ROOT))
     assert out.returncode == 0, out.stdout + out.stderr
@@ -313,9 +324,17 @@ def test_sync_script_offline_dry_run_reports_no_drift():
     assert rep["ok"] is True and rep["mode"] == "dry-run"
     assert rep["decks"] == 11 and rep["boards"] == 11
     assert rep["patch_version"] == "19.2"
-    assert rep["stats_changes"] == [], f"허브와 캐시 스냅샷이 어긋났습니다: {rep['stats_changes'][:3]}"
-    assert set(rep["match_confidence"]) == {d["id"] for d in json.loads(META_PATH.read_text(encoding="utf-8"))["decks"]}
+    assert set(rep["match_confidence"]) == {d["id"] for d in meta["decks"]}
     assert rep["problems"] == []
+    # 246-A: stats_changes 는 '허브 #tft-data 대비' 변동 요약이다 — 라이브 meta 가 허브보다 먼저 갱신될 수 있어 빈 목록을 강제하지 않는다.
+    #   대신 오프라인 재계산(캐시만) 결과가 현재 data/tft/meta.json 과 완전히 같은지(드리프트 0)를 본다.
+    assert isinstance(rep["stats_changes"], list)
+    mod = load_sync_module()
+    rebuilt, problems = mod.build_snapshot(hub_data, dd, opgg_cache, datetime.fromisoformat(meta["updated_at"]),
+                                          None, meta.get("meta_checked_before"))
+    assert problems == []
+    assert [d["stats"] for d in rebuilt["decks"]] == [d["stats"] for d in meta["decks"]]
+    assert [d["tier"] for d in rebuilt["decks"]] == [d["tier"] for d in meta["decks"]]
 
 
 def test_sync_script_normalizes_from_cached_sources(meta, hub_data, dd, opgg_cache):

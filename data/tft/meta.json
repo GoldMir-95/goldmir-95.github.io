@@ -5,10 +5,10 @@
   "patch_since": "2026-12-15",
   "augment_patch": "19.1",
   "augment_patch_note": "증강 20종 S/A 등급은 19.1 기준 편집 판단을 유지합니다(130-B: 19.2 등급을 판정할 공개 출처 없음). 19.2 공식 패치 노트에서 '복제 생성' 등 일부 증강 조정이 확인돼 19.1 등급을 19.2 라고 표기하지 않습니다.",
-  "updated_at": "2026-12-29T20:30:25+09:00",
-  "checked_at": "2026-12-29",
-  "meta_checked": "2026-12-29",
-  "meta_checked_before": "2026-12-26",
+  "updated_at": "2026-12-31T12:57:10+09:00",
+  "checked_at": "2026-12-31",
+  "meta_checked": "2026-12-31",
+  "meta_checked_before": "2026-12-29",
   "ddragon_version": "16.24.1",
   "ddragon": {
     "champion_base": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/",
@@ -21,7 +21,7 @@
       "url": "https://op.gg/ko/tft/meta-trends/comps",
       "name": "OP.GG TFT 메타 트렌드",
       "kind": "stats",
-      "checked_at": "2026-12-29"
+      "checked_at": "2026-12-31"
     },
     {
       "url": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/",
@@ -66,10 +66,10 @@
   "opgg": {
     "url": "https://op.gg/ko/tft/meta-trends/comps",
     "patch_label": "19.2b",
-    "analyzed_boards": 5264538,
-    "updated_text": "3분 전",
-    "comps_parsed": 44,
-    "games_sum": 4619320
+    "analyzed_boards": 5507688,
+    "updated_text": "1분 전",
+    "comps_parsed": 42,
+    "games_sum": 4844058
   },
   "decks": [
     {
@@ -144,11 +144,11 @@
         }
       ],
       "stats": {
-        "avg_place": 4.16,
-        "top4_rate": 0.5811,
-        "win_rate": 0.0944,
+        "avg_place": 4.15,
+        "top4_rate": 0.5837,
+        "win_rate": 0.0949,
         "pick_rate": 0.0021,
-        "games": 140196
+        "games": 141739
       },
       "stats_source": {
         "provider": "op.gg",
@@ -162,9 +162,9 @@
           "confidence": "high",
           "provisional": false
         },
-        "fetched_at": "2026-12-29T20:30:25+09:00"
+        "fetched_at": "2026-12-31T12:57:10+09:00"
       },
-      "guide_checked": "2026-12-29",
+      "guide_checked": "2026-12-31",
       "units": [
         {
           "name": "애쉬",
@@ -284,7 +284,7 @@
       "id": "jhin",
       "name": "클래식 진",
       "tier": "A",
-      "tier_before": "S",
+      "tier_before": "A",
       "tempo": "표준형",
       "carry": "진",
       "traits": [
@@ -352,11 +352,11 @@
         }
       ],
       "stats": {
-        "avg_place": 4.34,
-        "top4_rate": 0.5274,
-        "win_rate": 0.1405,
-        "pick_rate": 0.0053,
-        "games": 351373
+        "avg_place": 4.39,
+        "top4_rate": 0.5182,
+        "win_rate": 0.1365,
+        "pick_rate": 0.005,
+        "games": 343988
       },
       "stats_source": {
         "provider": "op.gg",
@@ -370,9 +370,9 @@
           "confidence": "high",
           "provisional": false
         },
-        "fetched_at": "2026-12-29T20:30:25+09:00"
+        "fetched_at": "2026-12-31T12:57:10+09:00"
       },
-      "guide_checked": "2026-12-29",
+      "guide_checked": "2026-12-31",
       "units": [
         {
           "name": "진",
@@ -487,7 +487,7 @@
       "id": "kayle",
       "name": "케일 패스트 8",
       "tier": "A",
-      "tier_before": "S",
+      "tier_before": "A",
       "tempo": "패스트 8",
       "carry": "케일",
       "traits": [
@@ -555,11 +555,11 @@
         }
       ],
       "stats": {
-        "avg_place": 4.32,
-        "top4_rate": 0.5477,
-        "win_rate": 0.0886,
+        "avg_place": 4.31,
+        "top4_rate": 0.5501,
+        "win_rate": 0.0872,
         "pick_rate": 0.0036,
-        "games": 238323
+        "games": 251278
       },
       "stats_source": {
         "provider": "op.gg",
@@ -573,9 +573,9 @@
           "confidence": "high",
           "provisional": false
         },
-        "fetched_at": "2026-12-29T20:30:25+09:00"
+        "fetched_at": "2026-12-31T12:57:10+09:00"
       },
-      "guide_checked": "2026-12-29",
+      "guide_checked": "2026-12-31",
       "units": [
         {
           "name": "케일",
@@ -774,11 +774,11 @@
         }
       ],
       "stats": {
-        "avg_place": 4.15,
-        "top4_rate": 0.5713,
-        "win_rate": 0.1389,
+        "avg_place": 4.12,
+        "top4_rate": 0.578,
+        "win_rate": 0.1402,
         "pick_rate": 0.0052,
-        "games": 341289
+        "games": 358314
       },
       "stats_source": {
         "provider": "op.gg",
@@ -792,9 +792,9 @@
           "confidence": "low",
           "provisional": true
         },
-        "fetched_at": "2026-12-29T20:30:25+09:00"
+        "fetched_at": "2026-12-31T12:57:10+09:00"
       },
-      "guide_checked": "2026-12-29",
+      "guide_checked": "2026-12-31",
       "units": [
         {
           "name": "키아나",
@@ -909,7 +909,7 @@
     {
       "id": "morde",
       "name": "펜타킬 모데카이저 패스트 8",
-      "tier": "A",
+      "tier": "S",
       "tier_before": "A",
       "tempo": "패스트 8",
       "carry": "모데카이저 · 케일",
@@ -954,11 +954,11 @@
         }
       ],
       "stats": {
-        "avg_place": 4.36,
-        "top4_rate": 0.5348,
-        "win_rate": 0.1027,
-        "pick_rate": 0.0005,
-        "games": 30747
+        "avg_place": 4.22,
+        "top4_rate": 0.561,
+        "win_rate": 0.1117,
+        "pick_rate": 0.0004,
+        "games": 30106
       },
       "stats_source": {
         "provider": "op.gg",
@@ -972,9 +972,9 @@
           "confidence": "high",
           "provisional": false
         },
-        "fetched_at": "2026-12-29T20:30:25+09:00"
+        "fetched_at": "2026-12-31T12:57:10+09:00"
       },
-      "guide_checked": "2026-12-29",
+      "guide_checked": "2026-12-31",
       "units": [
         {
           "name": "모데카이저",
@@ -1174,11 +1174,11 @@
         }
       ],
       "stats": {
-        "avg_place": 4.26,
-        "top4_rate": 0.535,
-        "win_rate": 0.1583,
+        "avg_place": 4.22,
+        "top4_rate": 0.5415,
+        "win_rate": 0.1603,
         "pick_rate": 0.006,
-        "games": 391946
+        "games": 413859
       },
       "stats_source": {
         "provider": "op.gg",
@@ -1192,9 +1192,9 @@
           "confidence": "high",
           "provisional": false
         },
-        "fetched_at": "2026-12-29T20:30:25+09:00"
+        "fetched_at": "2026-12-31T12:57:10+09:00"
       },
-      "guide_checked": "2026-12-29",
+      "guide_checked": "2026-12-31",
       "units": [
         {
           "name": "드레이븐",
@@ -1342,11 +1342,11 @@
         }
       ],
       "stats": {
-        "avg_place": 4.32,
-        "top4_rate": 0.5309,
-        "win_rate": 0.1722,
+        "avg_place": 4.3,
+        "top4_rate": 0.5344,
+        "win_rate": 0.1726,
         "pick_rate": 0.0045,
-        "games": 298133
+        "games": 309498
       },
       "stats_source": {
         "provider": "op.gg",
@@ -1360,9 +1360,9 @@
           "confidence": "high",
           "provisional": false
         },
-        "fetched_at": "2026-12-29T20:30:25+09:00"
+        "fetched_at": "2026-12-31T12:57:10+09:00"
       },
-      "guide_checked": "2026-12-29",
+      "guide_checked": "2026-12-31",
       "units": [
         {
           "name": "잭스",
@@ -1522,11 +1522,11 @@
         }
       ],
       "stats": {
-        "avg_place": 4.34,
-        "top4_rate": 0.5298,
-        "win_rate": 0.1137,
-        "pick_rate": 0.0012,
-        "games": 78580
+        "avg_place": 4.35,
+        "top4_rate": 0.5286,
+        "win_rate": 0.1083,
+        "pick_rate": 0.0011,
+        "games": 78192
       },
       "stats_source": {
         "provider": "op.gg",
@@ -1540,9 +1540,9 @@
           "confidence": "high",
           "provisional": false
         },
-        "fetched_at": "2026-12-29T20:30:25+09:00"
+        "fetched_at": "2026-12-31T12:57:10+09:00"
       },
-      "guide_checked": "2026-12-29",
+      "guide_checked": "2026-12-31",
       "units": [
         {
           "name": "비에고",
@@ -1706,30 +1706,27 @@
         }
       ],
       "stats": {
-        "avg_place": 4.41,
-        "top4_rate": 0.512,
-        "win_rate": 0.1223,
-        "pick_rate": 0.0017,
-        "games": 112300
+        "avg_place": 4.5,
+        "top4_rate": 0.4931,
+        "win_rate": 0.1317,
+        "pick_rate": 0.0001,
+        "games": 9915
       },
       "stats_source": {
         "provider": "op.gg",
         "url": "https://op.gg/ko/tft/meta-trends/comps",
-        "comp_id": "a737b4ad91fd3ecb04e3d5117ac81c98",
+        "comp_id": "f188d3980e8d85e6295d2a02ddd524d3",
         "comp_name": "신동 말자하 리롤",
         "match": {
           "roster_overlap": "7/7",
           "jaccard": 1.0,
           "carry_first": true,
           "confidence": "high",
-          "provisional": false,
-          "tied_with": [
-            "f188d3980e8d85e6295d2a02ddd524d3"
-          ]
+          "provisional": false
         },
-        "fetched_at": "2026-12-29T20:30:25+09:00"
+        "fetched_at": "2026-12-31T12:57:10+09:00"
       },
-      "guide_checked": "2026-12-29",
+      "guide_checked": "2026-12-31",
       "units": [
         {
           "name": "말자하",
@@ -1901,11 +1898,11 @@
         }
       ],
       "stats": {
-        "avg_place": 4.65,
-        "top4_rate": 0.4729,
-        "win_rate": 0.1025,
-        "pick_rate": 0.0008,
-        "games": 54989
+        "avg_place": 4.57,
+        "top4_rate": 0.4852,
+        "win_rate": 0.115,
+        "pick_rate": 0.0007,
+        "games": 51291
       },
       "stats_source": {
         "provider": "op.gg",
@@ -1919,9 +1916,9 @@
           "confidence": "high",
           "provisional": false
         },
-        "fetched_at": "2026-12-29T20:30:25+09:00"
+        "fetched_at": "2026-12-31T12:57:10+09:00"
       },
-      "guide_checked": "2026-12-29",
+      "guide_checked": "2026-12-31",
       "units": [
         {
           "name": "아리",
@@ -2107,10 +2104,10 @@
       ],
       "stats": {
         "avg_place": 4.5,
-        "top4_rate": 0.5128,
-        "win_rate": 0.0906,
-        "pick_rate": 0.0038,
-        "games": 251415
+        "top4_rate": 0.5144,
+        "win_rate": 0.0882,
+        "pick_rate": 0.0037,
+        "games": 257421
       },
       "stats_source": {
         "provider": "op.gg",
@@ -2124,9 +2121,9 @@
           "confidence": "high",
           "provisional": false
         },
-        "fetched_at": "2026-12-29T20:30:25+09:00"
+        "fetched_at": "2026-12-31T12:57:10+09:00"
       },
-      "guide_checked": "2026-12-29",
+      "guide_checked": "2026-12-31",
       "units": [
         {
           "name": "베인",
@@ -3525,7 +3522,7 @@
       "count_source": "opgg-comp(매칭된 OP.GG 조합 특성 표기)"
     },
     "icon_urls": {
-      "checked_at": "2026-12-26T15:08:14+09:00",
+      "checked_at": "2026-12-31T12:51:42+09:00",
       "total": 120,
       "ok": 120,
       "broken": 0,
@@ -3539,7 +3536,7 @@
         "unmatched": []
       },
       "synergy_icons": "21/21개 200 OK — Data Dragon tft-trait 아이콘 전수 실측",
-      "link_audit_file": "data/tft/sources/link_audit_2026-12-26.json"
+      "link_audit_file": "data/tft/sources/link_audit_2026-12-31.json"
     },
     "trust_audit_189a": {
       "audited_at": "2026-12-28",
@@ -3647,314 +3644,302 @@
       {
         "deck": "ashe",
         "field": "stats.avg",
-        "before": "4.17",
-        "after": "4.16"
-      },
-      {
-        "deck": "ashe",
-        "field": "stats.top4",
-        "before": "58.0%",
-        "after": "58.1%"
-      },
-      {
-        "deck": "ashe",
-        "field": "stats.pick",
-        "before": "0.23%",
-        "after": "0.21%"
-      },
-      {
-        "deck": "ashe",
-        "field": "stats.win",
-        "before": "9.28%",
-        "after": "9.44%"
-      },
-      {
-        "deck": "ashe",
-        "field": "stats.games",
-        "before": "122,381판",
-        "after": "140,196판"
-      },
-      {
-        "deck": "jhin",
-        "field": "stats.avg",
-        "before": "4.29",
-        "after": "4.34"
-      },
-      {
-        "deck": "jhin",
-        "field": "stats.top4",
-        "before": "53.7%",
-        "after": "52.7%"
-      },
-      {
-        "deck": "jhin",
-        "field": "stats.pick",
-        "before": "0.55%",
-        "after": "0.53%"
-      },
-      {
-        "deck": "jhin",
-        "field": "stats.win",
-        "before": "14.67%",
-        "after": "14.05%"
-      },
-      {
-        "deck": "jhin",
-        "field": "stats.games",
-        "before": "293,942판",
-        "after": "351,373판"
-      },
-      {
-        "deck": "jhin",
-        "field": "tier",
-        "before": "S",
-        "after": "A"
-      },
-      {
-        "deck": "kayle",
-        "field": "stats.avg",
-        "before": "4.29",
-        "after": "4.32"
-      },
-      {
-        "deck": "kayle",
-        "field": "stats.top4",
-        "before": "55.2%",
-        "after": "54.8%"
-      },
-      {
-        "deck": "kayle",
-        "field": "stats.pick",
-        "before": "0.37%",
-        "after": "0.36%"
-      },
-      {
-        "deck": "kayle",
-        "field": "stats.win",
-        "before": "9.11%",
-        "after": "8.86%"
-      },
-      {
-        "deck": "kayle",
-        "field": "stats.games",
-        "before": "198,986판",
-        "after": "238,323판"
-      },
-      {
-        "deck": "kayle",
-        "field": "tier",
-        "before": "S",
-        "after": "A"
-      },
-      {
-        "deck": "qiyana",
-        "field": "stats.avg",
-        "before": "4.22",
+        "before": "4.16",
         "after": "4.15"
       },
       {
-        "deck": "qiyana",
+        "deck": "ashe",
         "field": "stats.top4",
-        "before": "55.8%",
-        "after": "57.1%"
+        "before": "58.1%",
+        "after": "58.4%"
+      },
+      {
+        "deck": "ashe",
+        "field": "stats.win",
+        "before": "9.44%",
+        "after": "9.49%"
+      },
+      {
+        "deck": "ashe",
+        "field": "stats.games",
+        "before": "140,196판",
+        "after": "141,739판"
+      },
+      {
+        "deck": "jhin",
+        "field": "stats.avg",
+        "before": "4.34",
+        "after": "4.39"
+      },
+      {
+        "deck": "jhin",
+        "field": "stats.top4",
+        "before": "52.7%",
+        "after": "51.8%"
+      },
+      {
+        "deck": "jhin",
+        "field": "stats.pick",
+        "before": "0.53%",
+        "after": "0.50%"
+      },
+      {
+        "deck": "jhin",
+        "field": "stats.win",
+        "before": "14.05%",
+        "after": "13.65%"
+      },
+      {
+        "deck": "jhin",
+        "field": "stats.games",
+        "before": "351,373판",
+        "after": "343,988판"
+      },
+      {
+        "deck": "kayle",
+        "field": "stats.avg",
+        "before": "4.32",
+        "after": "4.31"
+      },
+      {
+        "deck": "kayle",
+        "field": "stats.top4",
+        "before": "54.8%",
+        "after": "55.0%"
+      },
+      {
+        "deck": "kayle",
+        "field": "stats.win",
+        "before": "8.86%",
+        "after": "8.72%"
+      },
+      {
+        "deck": "kayle",
+        "field": "stats.games",
+        "before": "238,323판",
+        "after": "251,278판"
       },
       {
         "deck": "qiyana",
-        "field": "stats.pick",
-        "before": "0.49%",
-        "after": "0.52%"
+        "field": "stats.avg",
+        "before": "4.15",
+        "after": "4.12"
+      },
+      {
+        "deck": "qiyana",
+        "field": "stats.top4",
+        "before": "57.1%",
+        "after": "57.8%"
       },
       {
         "deck": "qiyana",
         "field": "stats.win",
-        "before": "13.31%",
-        "after": "13.89%"
+        "before": "13.89%",
+        "after": "14.02%"
       },
       {
         "deck": "qiyana",
         "field": "stats.games",
-        "before": "260,326판",
-        "after": "341,289판"
+        "before": "341,289판",
+        "after": "358,314판"
       },
       {
         "deck": "morde",
         "field": "stats.avg",
-        "before": "4.35",
-        "after": "4.36"
+        "before": "4.36",
+        "after": "4.22"
+      },
+      {
+        "deck": "morde",
+        "field": "stats.top4",
+        "before": "53.5%",
+        "after": "56.1%"
       },
       {
         "deck": "morde",
         "field": "stats.pick",
-        "before": "0.04%",
-        "after": "0.05%"
+        "before": "0.05%",
+        "after": "0.04%"
       },
       {
         "deck": "morde",
         "field": "stats.win",
-        "before": "10.36%",
-        "after": "10.27%"
+        "before": "10.27%",
+        "after": "11.17%"
       },
       {
         "deck": "morde",
         "field": "stats.games",
-        "before": "23,535판",
-        "after": "30,747판"
+        "before": "30,747판",
+        "after": "30,106판"
+      },
+      {
+        "deck": "morde",
+        "field": "tier",
+        "before": "A",
+        "after": "S"
+      },
+      {
+        "deck": "draven",
+        "field": "stats.avg",
+        "before": "4.26",
+        "after": "4.22"
       },
       {
         "deck": "draven",
         "field": "stats.top4",
-        "before": "53.4%",
-        "after": "53.5%"
-      },
-      {
-        "deck": "draven",
-        "field": "stats.pick",
-        "before": "0.55%",
-        "after": "0.60%"
+        "before": "53.5%",
+        "after": "54.1%"
       },
       {
         "deck": "draven",
         "field": "stats.win",
-        "before": "16.01%",
-        "after": "15.83%"
+        "before": "15.83%",
+        "after": "16.03%"
       },
       {
         "deck": "draven",
         "field": "stats.games",
-        "before": "296,162판",
-        "after": "391,946판"
+        "before": "391,946판",
+        "after": "413,859판"
       },
       {
         "deck": "jax",
         "field": "stats.avg",
-        "before": "4.35",
-        "after": "4.32"
+        "before": "4.32",
+        "after": "4.30"
       },
       {
         "deck": "jax",
         "field": "stats.top4",
-        "before": "52.3%",
-        "after": "53.1%"
+        "before": "53.1%",
+        "after": "53.4%"
       },
       {
         "deck": "jax",
         "field": "stats.win",
-        "before": "17.00%",
-        "after": "17.22%"
+        "before": "17.22%",
+        "after": "17.26%"
       },
       {
         "deck": "jax",
         "field": "stats.games",
-        "before": "242,280판",
-        "after": "298,133판"
+        "before": "298,133판",
+        "after": "309,498판"
+      },
+      {
+        "deck": "viego",
+        "field": "stats.avg",
+        "before": "4.34",
+        "after": "4.35"
       },
       {
         "deck": "viego",
         "field": "stats.top4",
-        "before": "52.8%",
-        "after": "53.0%"
+        "before": "53.0%",
+        "after": "52.9%"
+      },
+      {
+        "deck": "viego",
+        "field": "stats.pick",
+        "before": "0.12%",
+        "after": "0.11%"
       },
       {
         "deck": "viego",
         "field": "stats.win",
-        "before": "11.77%",
-        "after": "11.37%"
+        "before": "11.37%",
+        "after": "10.83%"
       },
       {
         "deck": "viego",
         "field": "stats.games",
-        "before": "63,811판",
-        "after": "78,580판"
+        "before": "78,580판",
+        "after": "78,192판"
       },
       {
         "deck": "malzahar",
         "field": "stats.avg",
-        "before": "4.37",
-        "after": "4.41"
-      },
-      {
-        "deck": "malzahar",
-        "field": "stats.top4",
-        "before": "51.9%",
-        "after": "51.2%"
-      },
-      {
-        "deck": "malzahar",
-        "field": "stats.pick",
-        "before": "0.16%",
-        "after": "0.17%"
-      },
-      {
-        "deck": "malzahar",
-        "field": "stats.win",
-        "before": "12.82%",
-        "after": "12.23%"
-      },
-      {
-        "deck": "malzahar",
-        "field": "stats.games",
-        "before": "88,112판",
-        "after": "112,300판"
-      },
-      {
-        "deck": "ahri",
-        "field": "stats.avg",
-        "before": "4.76",
-        "after": "4.65"
-      },
-      {
-        "deck": "ahri",
-        "field": "stats.top4",
-        "before": "45.0%",
-        "after": "47.3%"
-      },
-      {
-        "deck": "ahri",
-        "field": "stats.pick",
-        "before": "0.10%",
-        "after": "0.08%"
-      },
-      {
-        "deck": "ahri",
-        "field": "stats.win",
-        "before": "9.15%",
-        "after": "10.25%"
-      },
-      {
-        "deck": "ahri",
-        "field": "stats.games",
-        "before": "54,659판",
-        "after": "54,989판"
-      },
-      {
-        "deck": "vayne",
-        "field": "stats.avg",
-        "before": "4.47",
+        "before": "4.41",
         "after": "4.50"
       },
       {
+        "deck": "malzahar",
+        "field": "stats.top4",
+        "before": "51.2%",
+        "after": "49.3%"
+      },
+      {
+        "deck": "malzahar",
+        "field": "stats.pick",
+        "before": "0.17%",
+        "after": "0.01%"
+      },
+      {
+        "deck": "malzahar",
+        "field": "stats.win",
+        "before": "12.23%",
+        "after": "13.17%"
+      },
+      {
+        "deck": "malzahar",
+        "field": "stats.games",
+        "before": "112,300판",
+        "after": "9,915판"
+      },
+      {
+        "deck": "ahri",
+        "field": "stats.avg",
+        "before": "4.65",
+        "after": "4.57"
+      },
+      {
+        "deck": "ahri",
+        "field": "stats.top4",
+        "before": "47.3%",
+        "after": "48.5%"
+      },
+      {
+        "deck": "ahri",
+        "field": "stats.pick",
+        "before": "0.08%",
+        "after": "0.07%"
+      },
+      {
+        "deck": "ahri",
+        "field": "stats.win",
+        "before": "10.25%",
+        "after": "11.50%"
+      },
+      {
+        "deck": "ahri",
+        "field": "stats.games",
+        "before": "54,989판",
+        "after": "51,291판"
+      },
+      {
         "deck": "vayne",
         "field": "stats.top4",
-        "before": "51.9%",
-        "after": "51.3%"
+        "before": "51.3%",
+        "after": "51.4%"
       },
       {
         "deck": "vayne",
         "field": "stats.pick",
-        "before": "0.39%",
-        "after": "0.38%"
+        "before": "0.38%",
+        "after": "0.37%"
       },
       {
         "deck": "vayne",
         "field": "stats.win",
-        "before": "9.14%",
-        "after": "9.06%"
+        "before": "9.06%",
+        "after": "8.82%"
       },
       {
         "deck": "vayne",
         "field": "stats.games",
-        "before": "208,927판",
-        "after": "251,415판"
+        "before": "251,415판",
+        "after": "257,421판"
       }
     ],
     "decks_changed": [
