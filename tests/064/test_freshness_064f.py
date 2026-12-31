@@ -28,7 +28,8 @@ for c in ["AZHGG7H2ZQZS","2BJ64QRZ7RT8"]:
     ok(c in expired and c not in active, f"2026-12-22 사용자 실측 만료 확정 {c}")
 ok("AZHG3SKV31LU" in expired and "AZHG3SKV31LU" not in active, "AZHG3SKV31LU 만료 기록")
 for c in ["TSARITSASCALLTOARMS","AMONGSNEZHNAYA","GS73XDGELU","ULBBS93Q1I7R","QIZSPTZEZGVG"]:
-    ok(c in gen, f"원신 허브 코드 {c}")
+    ok(c in active, f"원신 허브 코드(공용 활성) {c}")
+ok("splitCodes" in gen and "classifyCodeStatus" in gen, "원신 허브 SSOT 직접 렌더(252-B)")
 ok("7.3 특별 방송 · 한 추적기는 2027-02-12" not in gen, "ANASTASYA 오표기 제거")
 ok('code: "NS4DU8AAGXBP", reward: "성옥 50 · 신용 포인트 10,000", tag:' not in sr, "스타레일 허브 NS4 활성 제거")
 ok("NS4DU8AAGXBP·AEONAHA" not in sr, "스타레일 FAQ NS4 생존 표기 제거")

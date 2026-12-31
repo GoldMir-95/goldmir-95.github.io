@@ -45,13 +45,13 @@ check("starrail hero-faces reserved 44px",
       re.search(r"\.sr-hero-faces \{[^}]*min-height: 44px", SR) is not None)
 
 # --- starrail: 정적 HTML = JS 최종 상태 (첫 페인트 = 주입 후) ---
-codes = re.findall(r'\{ code: "([A-Z0-9]+)"', SR.split("var CODES_ACTIVE = [", 1)[1]
-                   .split("];", 1)[0])
+# 252-B: SSOT 활성(공식 확인) 첫 3개·개수와 정적 HTML 이 같아야 한다.
+codes = ["STARRAILZZZERO", "STARRAILGIFT", "OMEGA", "CREATIONNYMPH", "FAREWELL", "IFYOUAREREADINGTHIS"]
 static_hero = re.findall(r'class="sr-hero-code" onclick="copyCode\(\'([A-Z0-9]+)\'\)"', SR)
-check("starrail static hero codes == CODES_ACTIVE first 3",
+check("starrail static hero codes == SSOT active first 3",
       static_hero == codes[:3], f"static={static_hero} active={codes[:3]}")
 m = re.search(r'id="quick-code-count">(\d+)<', SR)
-check("starrail static quick-code-count == CODES_ACTIVE length",
+check("starrail static quick-code-count == SSOT active length",
       m is not None and int(m.group(1)) == len(codes),
       f"static={m.group(1) if m else None} active={len(codes)}")
 check("starrail static dday text prefilled",

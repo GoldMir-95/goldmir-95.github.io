@@ -156,7 +156,7 @@ def main() -> int:
     # 254-A: 첫 <noscript> 는 부트 CSS 용이라 본문 전체를 합쳐서 확인한다(2026-12-31 페이지 개편 반영).
     noscript = "\n".join(re.findall(r"<noscript>(.*?)</noscript>", codes_html, re.S))
     check("codes noscript: 10M1NTRNR 기한이 지난 코드 목록·미검증 분류",
-          "기한이 지난 코드: 포켓몬 챔피언스 <span class=\"mono\">10M1NTRNR</span>(2026-12-31 만료됨·공식 원문 미확인이라 미검증 분류" in noscript)
+          "기한이 지난 코드: 포켓몬 챔피언스 <span class=\"mono\">10M1NTRNR</span>(2026-12-31 만료됨·공식 원문 미확인이라 만료 전 미검증 분류" in noscript)
 
     # 오타 코드(2-Z)는 사용자 화면·데이터에 남아 있지 않아야 한다. (정정 기록 문서·테스트만 허용)
     typo_hits = []
@@ -182,70 +182,41 @@ def main() -> int:
     check("codes FAQ: GS73XOQOTQ(GS73X 묶음) 포함",
           "GS73XOQOTQ" in faq and "GS73XOQOTQ" in noscript)
 
-    # 허브 CODES 배열은 공용 데이터의 부분집합이어야 한다(허브가 없는 코드를 지어내지 않음).
+    # 252-B: 허브 3곳은 로컬 목록 없이 SSOT(NEXA_CODES)를 직접 렌더한다.
     gi_hub = GI_HUB.read_text(encoding="utf-8")
     sr_hub = SR_HUB.read_text(encoding="utf-8")
     wu_hub = WU_HUB.read_text(encoding="utf-8")
-    shared_active = {(c["g"], c["code"]) for c in active}
-    shared_expired = {(c["g"], c["code"]) for c in expired}
+    for name, hub in (("원신", gi_hub), ("스타레일", sr_hub), ("명조", wu_hub)):
+        check(f"{name} 허브: 로컬 코드 목록 없음 · SSOT 직접 렌더",
+              "var CODES_" not in hub and "splitCodes" in hub and "classifyCodeStatus" in hub)
+    sr_act = [c["code"] for c in official if c["g"] == "starrail"]
+    sr_exp = [c["code"] for c in expired if c["g"] == "starrail"]
 
-    def hub_codes(html: str, var: str) -> list[str]:
-        return [c.get("code") for c in js_array(html, var)]
-
-    gi_ok_rows = js_array(gi_hub, "CODES_OK")
-    gi_ok = [c.get("code") for c in gi_ok_rows]
-    gi_soft = hub_codes(gi_hub, "CODES_SOFT")
-    gi_dead = hub_codes(gi_hub, "CODES_DEAD")
-    check("원신 허브: CODES_OK+SOFT 가 공용 활성 원신 코드와 일치",
-          {("genshin", x) for x in gi_ok + gi_soft} == {k for k in shared_active if k[0] == "genshin"},
-          str({("genshin", x) for x in gi_ok + gi_soft} ^ {k for k in shared_active if k[0] == "genshin"}))
-    check("원신 허브: CODES_DEAD 가 공용 만료 원신 코드와 일치",
-          {("genshin", x) for x in gi_dead} == {k for k in shared_expired if k[0] == "genshin"},
-          str(set(gi_dead) ^ {k[1] for k in shared_expired if k[0] == "genshin"}))
-    sr_act = hub_codes(sr_hub, "CODES_ACTIVE")
-    sr_exp = hub_codes(sr_hub, "CODES_EXPIRED")
-    check("스타레일 허브: CODES_ACTIVE ⊆ 공용 활성(스타레일)",
-          {("starrail", x) for x in sr_act} <= shared_active)
-    check("스타레일 허브: CODES_EXPIRED ⊆ 공용 만료(스타레일)",
-          {("starrail", x) for x in sr_exp} <= shared_expired)
-    wu_act = hub_codes(wu_hub, "CODES_ACTIVE")
-    wu_exp = hub_codes(wu_hub, "CODES_EXPIRED")
-    check("명조 허브: CODES_ACTIVE ⊆ 공용 활성(명조) · CODES_EXPIRED ⊆ 공용 만료(명조)",
-          {("wuwa", x) for x in wu_act} <= shared_active and {("wuwa", x) for x in wu_exp} <= shared_expired)
-
-    # 허브 정적(no-JS) 활성 개수·확인일 표기가 동적으로 계산되는 값과 일치해야 한다.
+    # 허브 정적(no-JS) 활성 개수·확인일 표기가 SSOT 값과 일치해야 한다.
     check("스타레일 허브: 정적 활성 개수 6 (탭·카드·레일)",
           '<small id="tabcount-codes">6</small>' in sr_hub
           and 'id="code-count">6개 활성</span>' in sr_hub
           and 'id="rail-code-count">6개</span>' in sr_hub
           and len(sr_act) == 6)
-    check("스타레일 허브: 만료 11개 표기 = CODES_EXPIRED 11",
+    check("스타레일 허브: 만료 11개 표기 = SSOT 만료 11",
           'id="code-dead-count">11개</span>' in sr_hub and len(sr_exp) == 11)
-    check("스타레일 허브: 코드 확인일 2026-12-24 표기", "2026-12-24 확인 · 계정당 1회" in sr_hub)
-    sr_faq_m = re.search(r'"name":"지금 쓸 수 있는 리딤 코드는\?".*?"text":"(.*?)"\}\}', sr_hub, re.S)
+    check("스타레일 허브: 공용 데이터 점검 표기", "공용 데이터 점검 2027-01-01 03:00 KST · 계정당 1회" in sr_hub)
+    sr_faq_m = re.search(r'"name":"지금 쓸 수 있는 리딤 코드는\?".*?"text":"(.*?)\"\}\}', sr_hub, re.S)
     sr_faq = sr_faq_m.group(1) if sr_faq_m else ""
     check("스타레일 허브 FAQ: STARRAILZZZERO·2026-12-24 기준 반영",
           "STARRAILZZZERO" in sr_faq and "2026년 12월 24일 기준" in sr_faq, sr_faq[:120])
     check("스타레일 허브 FAQ: 살아 있는 코드 6종 모두 열거",
           all(x in sr_faq for x in sr_act), str([x for x in sr_act if x not in sr_faq]))
 
-    # 원신 허브: 정적 활성 개수 = CODES_OK 중 기한 내 active(official/permanent/event/found)
-    # 261-A: TSARITSA·HAPPYNEWYEAR 추가로 CODES_OK 10개(전부 기한 내) → 10.
-    gi_active_n = 10
-    gi_in_date = [c for c in gi_ok_rows
-                  if (c.get("src") == "checking")
-                  or (c.get("exp") and c["exp"] < NOW)
-                  or (c.get("expDate") and c["expDate"] < "2026-12-24")]
-    gi_active_calc = len(gi_ok_rows) - len(gi_in_date)
-    check("원신 허브: 정적 활성 개수 10 = CODES_OK 기한 내 항목 수(탭·레일)",
-          '<small id="tabcount-codes">10</small>' in gi_hub
-          and 'id="rail-code-count">10개</span>' in gi_hub
-          and gi_active_calc == gi_active_n, str(gi_active_calc))
-    check("원신 허브: 코드 확인일 2026-12-31 표기(노트·FAQ 와 일치)",
-          '<small id="codes-checked">2026-12-31 확인</small>' in gi_hub
-          and "2026년 12월 31일 확인 기준" in gi_hub
-          and all("12-31 확인(UTC)" in (c.get("note") or "")
-                  for c in gi_ok_rows if c.get("src") == "official"))
+    # 원신 허브: 252-B SSOT 직접 렌더 · 정적 활성 개수 = SSOT 공식 확인 9(261-A TSARITSA·HAPPYNEWYEAR 포함)
+    gi_official = [c for c in official if c["g"] == "genshin"]
+    check("원신 허브: 정적 활성 개수 9 = SSOT 공식 확인(탭·레일)",
+          '<small id="tabcount-codes">9</small>' in gi_hub
+          and 'id="rail-code-count">9개</span>' in gi_hub
+          and len(gi_official) == 9, str(len(gi_official)))
+    check("원신 허브: 공용 데이터 점검 표기 · FAQ 확인일 261-A 반영",
+          '<small id="codes-checked">공용 데이터 점검 2027-01-01 03:00 KST</small>' in gi_hub
+          and "2026년 12월 31일 확인 기준" in gi_hub)
 
     # ---------------------------------------------------------------- 3) 링크·플레이스홀더
     arc = ARC_HUB.read_text(encoding="utf-8")
