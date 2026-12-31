@@ -223,24 +223,26 @@ def test_priority_docs_recomputed():
     rows.sort(key=lambda r: (r["lastmod"], r["minv"], -r["n"], r["slug"]))
     from collections import Counter
     dist = Counter(r["lastmod"] for r in rows)
-    # 247-A: 12-16 마지막 4편이 12-31 로 올라 0·0·3·21·4편
-    assert dist["2026-12-15"] == 0 and dist["2026-12-16"] == 0 and dist["2026-12-24"] == 3
-    assert dist["2026-12-30"] == 21 and dist["2026-12-31"] == 4
-    assert sum(r["n"] for r in rows) == 263
+    # 250-A: 12-24 마지막 3편이 12-31 로 올라 0·0·0·21·7편, 출처 265곳
+    assert dist["2026-12-15"] == 0 and dist["2026-12-16"] == 0 and dist["2026-12-24"] == 0
+    assert dist["2026-12-30"] == 21 and dist["2026-12-31"] == 7
+    assert sum(r["n"] for r in rows) == 265
     assert [r["slug"] for r in rows[:3]] == [
-        "genshin-starrail-wuwa-stamina-routine-guide", "maplestory-weekly-boss-crystal-guide",
-        "lol-aram-mayhem-augment-guide"]
-    assert [r["slug"] for r in rows[3:7]] == [
         "silver-palace-equipment-build-guide", "gta-6-release-map-characters-guide",
-        "silver-palace-district-exploration-guide", "new-releases-2027"]
-    assert [r["slug"] for r in rows[24:]] == [
-        "silver-palace-party-synergy-guide", "silver-palace-thinking-experiment-guide",
-        "silver-palace-weapons-implements-guide", "silver-palace-reroll-tier-guide"]
+        "silver-palace-district-exploration-guide"]
+    assert [r["slug"] for r in rows[3:7]] == [
+        "new-releases-2027", "silver-palace-gacha-pity-system-guide",
+        "silver-palace-reroll-banner-guide", "silver-palace-boss-gate-guide"]
+    assert [r["slug"] for r in rows[21:]] == [
+        "genshin-starrail-wuwa-stamina-routine-guide", "silver-palace-party-synergy-guide",
+        "silver-palace-thinking-experiment-guide", "silver-palace-weapons-implements-guide",
+        "silver-palace-reroll-tier-guide", "maplestory-weekly-boss-crystal-guide",
+        "lol-aram-mayhem-augment-guide"]
     rank = {r["slug"]: i + 1 for i, r in enumerate(rows)}
-    assert rank[SLUG_GATE] == 10 and rank[SLUG_DAILY] == 12 and rank[SLUG_HOTEL] == 13 and rank[SLUG_CHAR] == 17
+    assert rank[SLUG_GATE] == 7 and rank[SLUG_DAILY] == 9 and rank[SLUG_HOTEL] == 10 and rank[SLUG_CHAR] == 14
 
     t229 = _read(DOC_229A)
-    for tok in ("2026-12-15 0편", "2026-12-16 0편", "2026-12-24 3편", "2026-12-30 21편", "2026-12-31 4편", "245-A 갱신", "247-A 갱신"):
+    for tok in ("2026-12-15 0편", "2026-12-16 0편", "2026-12-24 0편", "2026-12-30 21편", "2026-12-31 7편", "245-A 갱신", "247-A 갱신", "250-A 갱신"):
         assert tok in t229, tok
     sec = t229.split("### TOP 10", 1)[1].split("\n---", 1)[0]
     tbl = [[c.strip() for c in ln.strip("|").split("|")] for ln in sec.splitlines() if re.match(r"^\|\s*\d+\s*\|", ln)]
@@ -252,7 +254,7 @@ def test_priority_docs_recomputed():
     t228 = _read(DOC_228A)
     t228_rows = [ln for ln in t228.splitlines() if re.match(r"^\|\s*\d+\s*\|\s*`", ln)]
     assert len(t228_rows) == 28
-    assert "245-A 갱신" in t228 and "247-A 갱신" in t228 and "출처 합계 263곳" in t228 and "2026-12-16: 0편" in t228
+    assert "245-A 갱신" in t228 and "247-A 갱신" in t228 and "250-A 갱신" in t228 and "출처 합계 265곳" in t228 and "2026-12-16: 0편" in t228 and "2026-12-24: 0편" in t228
     for ln, exp in zip(t228_rows, rows):
         c = [x.strip() for x in ln.strip("|").split("|")]
         assert c[1].strip("`") == exp["slug"] and c[3] == exp["lastmod"] and int(c[5]) == exp["n"]
@@ -261,11 +263,11 @@ def test_priority_docs_recomputed():
     for h, exp in zip(heads, rows):
         slug = re.match(r"^\*\*\d+\. `([^`]+)`", h).group(1)
         assert slug == exp["slug"], (h, exp["slug"])
-    assert heads[9].startswith("**10. `silver-palace-boss-gate-guide`")
-    assert heads[11].startswith("**12. `silver-palace-daily-vitality-farming-guide`")
-    assert heads[12].startswith("**13. `silver-palace-endgame-hotel-guide`")
-    assert heads[16].startswith("**17. `silver-palace-characters-free`")
-    assert heads[20].startswith("**21. `ananta-characters-explained`")
+    assert heads[9].startswith("**10. `silver-palace-endgame-hotel-guide`")
+    assert heads[11].startswith("**12. `silver-palace-beginner-progression-guide`")
+    assert heads[12].startswith("**13. `silver-palace-combat-reactions-team-guide`")
+    assert heads[13].startswith("**14. `silver-palace-characters-free`")
+    assert heads[20].startswith("**21. `ananta-nova-city-map-guide`")
 
 
 if __name__ == "__main__":

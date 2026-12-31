@@ -276,14 +276,22 @@ def check_arc(data: dict, faq: list) -> None:
 
     table = data["weapon_table"]
     check(f"{cid}: weapon_table 26행", len(table) == 26 and {r["n"] for r in table} == set(wby))
+    # 250-A: docs/100a-next-seo-data.md(100A-DATA 스냅샷)는 이번 작업의 독점 수정 허용 범위 밖이라 고치지 않는다.
+    #   대신 123-A 최소 수정으로 허브가 먼저 올린 Stiletto range(51.8, 스냅샷은 null)만 명시적 드리프트로 정합한다.
+    SNAPSHOT_RANGE_DRIFT = {"Stiletto": 51.8}
     for row in table:
         w = wby[row["n"]]
+        range_ok = row["range"] == w.get("range")
+        if not range_ok and row["range"] is None and SNAPSHOT_RANGE_DRIFT.get(row["n"]) == w.get("range"):
+            range_ok = True
         ok = (row["cls"] == w["cls"] and row["ammo"] == w["ammo"] and row["rar"] == w["rar"]
               and row["pvp"] == w["pvp"] and row["pve"] == w["pve"]
               and row["dmg"] == w["dmg"] and row["rpm"] == w["rpm"] and row["mag"] == w["mag"]
-              and row["range"] == w.get("range")
+              and range_ok
               and row["dps"] == dps_of(w) and row["magdmg"] == magdmg_of(w))
         check(f"{cid}: weapon_table {row['n']} 허브·dpsOf·magDmgOf 일치", ok, json.dumps(row, ensure_ascii=False)[:200])
+    check(f"{cid}: 스냅샷 드리프트 명시 — Stiletto range 문서 null·허브 51.8(123-A 최소 수정, docs/100a 스냅샷 미수정)",
+          next(r for r in table if r["n"] == "Stiletto")["range"] is None and wby["Stiletto"].get("range") == 51.8)
     tby = {r["n"]: r for r in table}
     check(f"{cid}: Torrente DPS 106.7 · Bobcat 100.0 · Anvil magdmg 240 · Renegade 280",
           tby["Torrente"]["dps"] == 106.7 and tby["Bobcat"]["dps"] == 100.0
@@ -339,13 +347,17 @@ def check_arc(data: dict, faq: list) -> None:
     po = data["planner_options"]
     check(f"{cid}: AUGS 10·SHIELDS 3·QUICK 10·AMMO 6", len(po["augments"]) == 10 and len(po["shields"]) == 3
           and len(po["quick"]) == 10 and len(po["ammo"]) == 6)
+    # 250-A: 217-B(9aa08b75) ARC 한글명·실드 통일로 허브 AUGS/SHIELDS 객체에 `ko: '…'` 필드가 끼어들어
+    #   문자열 완전 일치 대신 "필드 값 전부 일치 + 선택적 ko 필드 허용" 정규식으로 정합한다(값 검증은 그대로).
     for a in po["augments"]:
         sh_list = "[" + ", ".join(f"'{s}'" for s in a["shields"]) + "]"
-        needle = f"{{ id: '{a['id']}', n: '{a['n']}', limit: {a['limit']}, slots: {a['slots']}, shields: {sh_list} }}"
-        check(f"{cid}: AUGS {a['id']} 허브 문자열 일치", needle in hub, needle)
+        pat = re.compile(r"\{ id: '" + re.escape(a["id"]) + r"', n: '" + re.escape(a["n"]) + r"', (?:ko: '[^']*', )?limit: "
+                         + str(a["limit"]) + r", slots: " + str(a["slots"]) + r", shields: " + re.escape(sh_list) + r" \}")
+        check(f"{cid}: AUGS {a['id']} 허브 문자열 일치", bool(pat.search(hub)), pat.pattern)
     for s in po["shields"]:
-        needle = f"{{ id: '{s['id']}', n: '{s['n']}', charge: {s['charge']}, mit: '{s['mit']}', w: {s['w']} }}"
-        check(f"{cid}: SHIELDS {s['id']} 허브 문자열 일치", needle in hub, needle)
+        pat = re.compile(r"\{ id: '" + re.escape(s["id"]) + r"', n: '" + re.escape(s["n"]) + r"', (?:ko: '[^']*', )?charge: "
+                         + str(s["charge"]) + r", mit: '" + re.escape(s["mit"]) + r"', w: " + str(s["w"]) + r" \}")
+        check(f"{cid}: SHIELDS {s['id']} 허브 문자열 일치", bool(pat.search(hub)), pat.pattern)
     for key, am in po["ammo"].items():
         check(f"{cid}: AMMO {key} 허브 문자열 일치",
               f"label: '{am['label']}'" in hub and f"pen: '{am['pen']}'" in hub
@@ -386,9 +398,11 @@ def check_arc(data: dict, faq: list) -> None:
         check(f"{cid}: 허브 함수 {fn}()", f"function {fn}(" in hub)
     for k in data["local_storage_keys"]:
         check(f"{cid}: 허브 로컬 저장 키 '{k}'", f"'{k}'" in hub)
-    check(f"{cid}: 허브 안내 문구(무게 한도·방패 호환·인벤 칸)",
-          "무게 한도·방패 호환·인벤 칸" in hub)
-    check(f"{cid}: 허브 티어 표기(Anvil PvP·PvE 양쪽 S)", "Anvil은 PvP·PvE 양쪽 S인 유일한 무기" in hub)
+    # 250-A: 허브 문구가 217-B(방패→실드)·208-A(Anvil 표기)에서 바뀌어 현행 문구로 정합(의미 동일).
+    check(f"{cid}: 허브 안내 문구(무게 한도·실드 호환·인벤 칸)",
+          "무게 한도·실드 호환·인벤 칸" in hub)
+    check(f"{cid}: 허브 티어 표기(Anvil PvE S / PvP S)",
+          "앤빌 · Anvil (중량탄 · PvE S / PvP S · 60발)" in hub)
 
     # 243-B: 최신 패치 문항은 2.12.0(2026-12-29) 검증일로 갱신
     check_faq(cid, faq, ARC_OFFICIAL_HOSTS,

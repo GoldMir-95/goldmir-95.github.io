@@ -293,10 +293,10 @@ class TestRippleSync:
         for i, (cells, exp) in enumerate(zip(tbl, top10), 1):
             assert int(cells[0]) == i and cells[1] == f"`{exp['slug']}`" and cells[3] == exp["lastmod"]
             assert int(cells[4]) == exp["n"]
-        assert top10[-1]["slug"] == "silver-palace-boss-gate-guide"
-        # 분포 토큰 (247-A: 12-16 마지막 4편을 12-31 로 올려 0·0·3·21·4편 · 12-15·12-16 잔여 0편)
-        assert "2026-12-15 0편" in text229 and "2026-12-16 0편" in text229
-        assert "2026-12-24 3편" in text229 and "2026-12-30 21편" in text229 and "2026-12-31 4편" in text229
+        assert top10[-1]["slug"] == "silver-palace-endgame-hotel-guide"
+        # 분포 토큰 (250-A: 12-24 마지막 3편을 12-31 로 올려 0·0·0·21·7편 · 28/28편 100% 최신화)
+        assert "2026-12-15 0편" in text229 and "2026-12-16 0편" in text229 and "2026-12-24 0편" in text229
+        assert "2026-12-30 21편" in text229 and "2026-12-31 7편" in text229
         # 228a — 28행 · 12-30 재확인 21편이 8~28순위(8=장비, 9=gta, 10=탐험, 11=new-releases,
         # 12=뽑기, 13=리세마라, 14=보스 12종·게이트, 15=보스전 공략, 16=일일·주간 루틴, 17=엔드게임 호텔,
         # 18=세계관·전투, 19=초반 육성, 20=공명 반응·파티, 21=캐릭터 20명, 22=출시·플랫폼,
@@ -306,45 +306,53 @@ class TestRippleSync:
         t228 = [ln for ln in text228.splitlines() if re.match(r"^\|\s*\d+\s*\|\s*`", ln)]
         assert len(t228) == 28
         tail_expect = [
-            "silver-palace-reroll-tier-guide",        # -1  (28)
-            "silver-palace-weapons-implements-guide", # -2  (27)
-            "silver-palace-thinking-experiment-guide",# -3  (26)
-            "silver-palace-party-synergy-guide",      # -4  (25)
-            "ananta-nova-city-map-guide",             # -5  (24)
-            "ananta-combat-damage-basics",            # -6  (23)
-            "silver-palace-team-attributes-stamina",  # -7  (22)
-            "ananta-characters-explained",            # -8  (21)
-            "ananta-preregistration-guide",           # -9  (20)
-            "ananta-beginner-guide",                  # -10 (19)
-            "silver-palace-launch-platform-checklist",# -11 (18)
-            "silver-palace-characters-free",          # -12 (17)
-            "silver-palace-combat-reactions-team-guide",  # -13 (16)
-            "silver-palace-beginner-progression-guide",   # -14 (15)
-            "silver-palace-world-detective-combat",   # -15 (14)
-            "silver-palace-endgame-hotel-guide",      # -16 (13)
-            "silver-palace-daily-vitality-farming-guide", # -17 (12)
-            "silver-palace-boss-combat-guide",        # -18 (11)
-            "silver-palace-boss-gate-guide",          # -19 (10)
-            "silver-palace-reroll-banner-guide",      # -20 (9)
-            "silver-palace-gacha-pity-system-guide",  # -21 (8)
+            "lol-aram-mayhem-augment-guide",          # -1  (28) 250-A
+            "maplestory-weekly-boss-crystal-guide",   # -2  (27) 250-A
+            "silver-palace-reroll-tier-guide",        # -3  (26)
+            "silver-palace-weapons-implements-guide", # -4  (25)
+            "silver-palace-thinking-experiment-guide",# -5  (24)
+            "silver-palace-party-synergy-guide",      # -6  (23)
+            "genshin-starrail-wuwa-stamina-routine-guide",  # -7 (22) 250-A
+            "ananta-nova-city-map-guide",             # -8  (21)
+            "ananta-combat-damage-basics",            # -9  (20)
+            "silver-palace-team-attributes-stamina",  # -10 (19)
+            "ananta-characters-explained",            # -11 (18)
+            "ananta-preregistration-guide",           # -12 (17)
+            "ananta-beginner-guide",                  # -13 (16)
+            "silver-palace-launch-platform-checklist",# -14 (15)
+            "silver-palace-characters-free",          # -15 (14)
+            "silver-palace-combat-reactions-team-guide",  # -16 (13)
+            "silver-palace-beginner-progression-guide",   # -17 (12)
+            "silver-palace-world-detective-combat",   # -18 (11)
+            "silver-palace-endgame-hotel-guide",      # -19 (10)
+            "silver-palace-daily-vitality-farming-guide", # -20 (9)
+            "silver-palace-boss-combat-guide",        # -21 (8)
+            "silver-palace-boss-gate-guide",          # -22 (7)
+            "silver-palace-reroll-banner-guide",      # -23 (6)
+            "silver-palace-gacha-pity-system-guide",  # -24 (5)
+            "new-releases-2027",                      # -25 (4)
+            "silver-palace-district-exploration-guide",  # -26 (3)
+            "gta-6-release-map-characters-guide",     # -27 (2)
+            "silver-palace-equipment-build-guide",    # -28 (1)
         ]
         for k, slug in enumerate(tail_expect, 1):
-            want_day = "2026-12-31" if k <= 4 else "2026-12-30"   # 247-A: 마지막 4편(25~28순위)은 12-31 갱신
+            want_day = "2026-12-31" if k <= 7 else "2026-12-30"   # 250-A: 12-31 갱신 7편이 22~28순위
             assert f"`{slug}`" in t228[-k] and want_day in t228[-k], (k, slug, want_day)
         for ln, exp in zip(t228[:10], top10):
             c = [x.strip() for x in ln.strip("|").split("|")]
             assert c[1].strip("`") == exp["slug"] and c[3] == exp["lastmod"] and int(c[5]) == exp["n"]
-        # 228a 상세 순서도 28번이 ananta-nova-city-map-guide, 24번이 ananta-preregistration-guide
+        # 250-A: 28번 lol · 24번 thinking-experiment · 22번 genshin (상세 헤더)
         heads = [ln for ln in text228.splitlines() if re.match(r"^\*\*\d+\. `", ln)]
-        assert len(heads) == 28 and heads[-1].startswith("**28. `silver-palace-reroll-tier-guide`")
-        assert re.search(r"^\*\*28\. `silver-palace-reroll-tier-guide`.*lastmod 2026-12-31", heads[-1])
-        assert heads[-5].startswith("**24. `ananta-nova-city-map-guide`")
-        assert re.search(r"^\*\*24\. `ananta-nova-city-map-guide`.*lastmod 2026-12-30", heads[-5])
-        assert heads[0].startswith("**1. `genshin-starrail-wuwa-stamina-routine-guide`")
-        assert heads[13].startswith("**14. `silver-palace-world-detective-combat`")
-        assert heads[15].startswith("**16. `silver-palace-combat-reactions-team-guide`")
-        assert heads[16].startswith("**17. `silver-palace-characters-free`")
-        assert heads[20].startswith("**21. `ananta-characters-explained`")
+        assert len(heads) == 28 and heads[-1].startswith("**28. `lol-aram-mayhem-augment-guide`")
+        assert re.search(r"^\*\*28\. `lol-aram-mayhem-augment-guide`.*lastmod 2026-12-31", heads[-1])
+        assert heads[-5].startswith("**24. `silver-palace-thinking-experiment-guide`")
+        assert re.search(r"^\*\*24\. `silver-palace-thinking-experiment-guide`.*lastmod 2026-12-31", heads[-5])
+        assert heads[-7].startswith("**22. `genshin-starrail-wuwa-stamina-routine-guide`")
+        assert heads[0].startswith("**1. `silver-palace-equipment-build-guide`")
+        assert heads[13].startswith("**14. `silver-palace-characters-free`")
+        assert heads[15].startswith("**16. `ananta-beginner-guide`")
+        assert heads[16].startswith("**17. `ananta-preregistration-guide`")
+        assert heads[20].startswith("**21. `ananta-nova-city-map-guide`")
 
     def test_193a_196a_113a_snapshots_synced(self):
         # 196a TSV 스냅샷 == docs TSV
