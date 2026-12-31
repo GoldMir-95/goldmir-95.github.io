@@ -146,6 +146,10 @@ def build_tft_data(meta: dict[str, Any], hub: dict[str, Any]) -> dict[str, Any]:
                     for unit in deck.get("units", [])
                 ],
                 "stats": deck.get("stats"),
+                # 259-A: 팀 플래너 코드(257-A SSOT) — 인게임 오버레이에서 바로 복사할 수 있게 싣고 내려준다.
+                #   미검증 덱은 team_code=null · team_code_status="unverified" 로 정직하게 전달한다.
+                "team_code": deck.get("team_code"),
+                "team_code_status": deck.get("team_code_status"),
             }
         )
 

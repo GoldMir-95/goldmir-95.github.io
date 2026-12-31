@@ -61,7 +61,9 @@
       ],
       "confidence": "high",
       "is_new": false,
-      "comp_id": "c24e8c1a24b4d60060ebe6b568c87c3a"
+      "comp_id": "c24e8c1a24b4d60060ebe6b568c87c3a",
+      "team_code": "023f23f041643044242e44443f000000TFTSet19",
+      "team_code_status": "verified"
     },
     {
       "id": "jhin",
@@ -105,7 +107,9 @@
       ],
       "confidence": "high",
       "is_new": false,
-      "comp_id": "6c1e36df25bbe645af06b1c4532b4e13"
+      "comp_id": "6c1e36df25bbe645af06b1c4532b4e13",
+      "team_code": "0240843243a41544a400411419000000TFTSet19",
+      "team_code_status": "verified"
     },
     {
       "id": "kayle",
@@ -153,7 +157,9 @@
       ],
       "confidence": "high",
       "is_new": false,
-      "comp_id": "b1277196eb5690319ce209148e894b11"
+      "comp_id": "b1277196eb5690319ce209148e894b11",
+      "team_code": "0240d43f42a41941440044742d3f4000TFTSet19",
+      "team_code_status": "verified"
     },
     {
       "id": "qiyana",
@@ -197,7 +203,9 @@
       ],
       "confidence": "low",
       "is_new": false,
-      "comp_id": "4852cfb894cbd33aa7a0de965c9e15fd"
+      "comp_id": "4852cfb894cbd33aa7a0de965c9e15fd",
+      "team_code": "0242144a4253f63fc3fa40f449000000TFTSet19",
+      "team_code_status": "verified"
     },
     {
       "id": "morde",
@@ -241,7 +249,9 @@
       ],
       "confidence": "high",
       "is_new": false,
-      "comp_id": "20ae5d45f6414c336a3901852b8b883f"
+      "comp_id": "20ae5d45f6414c336a3901852b8b883f",
+      "team_code": "0244b40d43f40b4144474023f0439000TFTSet19",
+      "team_code_status": "verified"
     },
     {
       "id": "draven",
@@ -285,7 +295,9 @@
       ],
       "confidence": "high",
       "is_new": false,
-      "comp_id": "13e2cda5015b43ef1bb194342026c722"
+      "comp_id": "13e2cda5015b43ef1bb194342026c722",
+      "team_code": "023fa40a3f642d437405447000000000TFTSet19",
+      "team_code_status": "verified"
     },
     {
       "id": "jax",
@@ -326,7 +338,9 @@
       ],
       "confidence": "high",
       "is_new": false,
-      "comp_id": "c387c44930c6586cd02366c296a9a43c"
+      "comp_id": "c387c44930c6586cd02366c296a9a43c",
+      "team_code": "0240742744a40f413412438411000000TFTSet19",
+      "team_code_status": "verified"
     },
     {
       "id": "viego",
@@ -371,7 +385,9 @@
       ],
       "confidence": "high",
       "is_new": false,
-      "comp_id": "b5b937b4790ea707493a42a612d7f09a"
+      "comp_id": "b5b937b4790ea707493a42a612d7f09a",
+      "team_code": "024393f73ef43e4013f840e43d000000TFTSet19",
+      "team_code_status": "verified"
     },
     {
       "id": "malzahar",
@@ -413,7 +429,9 @@
       ],
       "confidence": "high",
       "is_new": false,
-      "comp_id": "f188d3980e8d85e6295d2a02ddd524d3"
+      "comp_id": "f188d3980e8d85e6295d2a02ddd524d3",
+      "team_code": "024183ef3ee3fc3f641741c000000000TFTSet19",
+      "team_code_status": "verified"
     },
     {
       "id": "ahri",
@@ -456,7 +474,9 @@
       ],
       "confidence": "high",
       "is_new": false,
-      "comp_id": "1d68772c646265a111546b4f1b5f0b17"
+      "comp_id": "1d68772c646265a111546b4f1b5f0b17",
+      "team_code": "023e93ee40143e411439418412000000TFTSet19",
+      "team_code_status": "verified"
     },
     {
       "id": "vayne",
@@ -501,7 +521,9 @@
       ],
       "confidence": "high",
       "is_new": false,
-      "comp_id": "de78d5b5bc7bbd010fdfec4a11a9f7c5"
+      "comp_id": "de78d5b5bc7bbd010fdfec4a11a9f7c5",
+      "team_code": "0243744244940243043f420447000000TFTSet19",
+      "team_code_status": "verified"
     }
   ],
   "deltas": [

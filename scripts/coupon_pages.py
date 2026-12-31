@@ -521,22 +521,55 @@ def sort_time(code: dict, now: datetime) -> float:
     return float("inf")
 
 
-def note_date_ms(note: str) -> float | None:
-    """nexa-shared-data.js(037-E) noteDateMs 와 같은 규칙 — 메모에 적힌 마지막 확인·공개 날짜."""
-    best: float | None = None
+def note_date_ms(note: str, ref_ms: float | None = None) -> float | None:
+    """nexa-shared-data.js(037-E) noteDateMs 와 같은 규칙 — 메모에 적힌 마지막 확인·공개 날짜.
 
-    def consider(m: str, d: str) -> None:
+    259-A: ISO 날짜(YYYY-MM-DD)도 같은 문맥 규칙(확인·공개·배포… 또는 괄호)으로 인식하고, 연도 없는
+    월-일은 기준 시각(ref_ms — 없으면 2026년)의 연도를 쓰되 기준보다 하루 넘게 뒤면 전년으로 본다.
+    2027-01-01 이후 메모의 '2027-01-01 확인'·'1-01' 이 2026년으로 굳지 않는다.
+    """
+    best: float | None = None
+    ref_dt = datetime.fromtimestamp(ref_ms / 1000.0, tz=KST) if ref_ms is not None else None
+
+    def consider_ms(ms: float | None) -> None:
         nonlocal best
+        if ms is not None and (best is None or ms > best):
+            best = ms
+
+    def consider_year(y: int, m: str, d: str) -> None:
         mi, di = int(m), int(d)
         if not (1 <= mi <= 12 and 1 <= di <= 31):
             return
         try:
-            ms = datetime(2026, mi, di, tzinfo=KST).timestamp() * 1000.0
+            consider_ms(datetime(y, mi, di, tzinfo=KST).timestamp() * 1000.0)
         except ValueError:
             return
-        if best is None or ms > best:
-            best = ms
 
+    def consider(m: str, d: str) -> None:
+        mi, di = int(m), int(d)
+        if not (1 <= mi <= 12 and 1 <= di <= 31):
+            return
+        y = ref_dt.year if ref_dt is not None else 2026
+        try:
+            cand = datetime(y, mi, di, tzinfo=KST)
+        except ValueError:
+            return
+        if ref_dt is not None and cand > ref_dt + timedelta(hours=24):
+            try:
+                cand = datetime(y - 1, mi, di, tzinfo=KST)
+            except ValueError:
+                return
+        consider_ms(cand.timestamp() * 1000.0)
+
+    # 259-A: ISO 날짜(YYYY-MM-DD) — 연도를 그대로 쓴다. ISO 안의 'MM-DD' 는 앞 글자가 '-' 라 아래 루프가 건너뛴다.
+    for mm in re.finditer(r"(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)", note):
+        prev = note[mm.start() - 1] if mm.start() > 0 else ""
+        after = note[mm.end():]
+        tail = after[1:] if after.startswith(")") else after
+        verb = bool(re.match(r"^\s*(?:공식\s*X?\s*게시|확인|발견|배포|공개|발표|GachaFeed|출시\s*후부터|추적기)", tail))
+        paren = prev == "(" and after.startswith(")")
+        if verb or paren:
+            consider_year(int(mm.group(1)), mm.group(2), mm.group(3))
     for mm in re.finditer(r"(\d{1,2})-(\d{1,2})", note):
         idx = mm.start()
         prev = note[idx - 1] if idx > 0 else ""
@@ -556,7 +589,7 @@ def note_date_ms(note: str) -> float | None:
 
 
 def code_basis(code: dict, verified_ms: float, verified_label: str) -> dict:
-    nd = note_date_ms(str(code.get("note") or ""))
+    nd = note_date_ms(str(code.get("note") or ""), verified_ms)
     if nd is not None:
         d = datetime.fromtimestamp(nd / 1000.0, tz=KST)
         date_s = f"{d.year:04d}-{d.month:02d}-{d.day:02d}"

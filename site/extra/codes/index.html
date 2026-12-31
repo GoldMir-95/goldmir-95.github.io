@@ -1301,13 +1301,42 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     return Date.parse(m[1] + "-" + m[2] + "-" + m[3] + "T" + m[4] + ":" + m[5] + ":00+09:00");
   }
   function noteDateMs(c) {
+    /* 259-A: ISO 날짜(YYYY-MM-DD)도 같은 문맥 규칙으로 인식하고, 연도 없는 월-일은 페이지 점검 시각
+       (VERIFIED_AT)의 연도를 쓰되 기준보다 하루 넘게 뒤면 전년으로 본다 — 2027년 메모의
+       '2027-01-01 확인'·'1-01' 이 2026년으로 굳지 않는다. */
     var note = String((c && c.note) || "");
     var best = null;
+    var refMs = verifiedMs();
+    function considerMs(ms) {
+      if (!isNaN(ms) && (best === null || ms > best)) best = ms;
+    }
+    function considerYear(y, m, d) {
+      m = Number(m); d = Number(d);
+      if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return;
+      considerMs(Date.parse(String(y) + "-" + pad2(m) + "-" + pad2(d) + "T00:00:00+09:00"));
+    }
     function consider(m, d) {
       m = Number(m); d = Number(d);
       if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return;
-      var ms = Date.parse("2026-" + pad2(m) + "-" + pad2(d) + "T00:00:00+09:00");
-      if (!isNaN(ms) && (best === null || ms > best)) best = ms;
+      var ref = new Date(refMs + 9 * 3600000);
+      var y = ref.getUTCFullYear();
+      var ms = Date.parse(y + "-" + pad2(m) + "-" + pad2(d) + "T00:00:00+09:00");
+      if (isNaN(ms)) return;
+      if (ms > refMs + 24 * 3600000) {
+        ms = Date.parse((y - 1) + "-" + pad2(m) + "-" + pad2(d) + "T00:00:00+09:00");
+      }
+      considerMs(ms);
+    }
+    var isoRe = /(\d{4})-(\d{2})-(\d{2})/g, im;
+    while ((im = isoRe.exec(note))) {
+      var iprev = im.index > 0 ? note.charAt(im.index - 1) : "";
+      if (/\d/.test(iprev)) continue;
+      var iafter = note.slice(im.index + im[0].length);
+      if (/^\d/.test(iafter)) continue;
+      var itail = iafter.replace(/^\)/, "");
+      var iverb = /^\s*(?:공식\s*X?\s*게시|확인|발견|배포|공개|발표|GachaFeed|출시\s*후부터|추적기)/.test(itail);
+      var iparen = iprev === "(" && iafter.charAt(0) === ")";
+      if (iverb || iparen) considerYear(im[1], im[2], im[3]);
     }
     var re = /(\d{1,2})-(\d{1,2})/g, mm;
     while ((mm = re.exec(note))) {

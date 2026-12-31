@@ -142,7 +142,9 @@ python3 tests/257a/test_257a_tftacademy_ssot.py
 - 스냅샷 갱신(새 세트·패치)은 `data/tft/sources/teamplanner_TFTSet19.json` 을 새 cdragon `teamplanner.json` 에서 같은 스키마로 재생성하고 `--apply` → `--check`.
 - `data/tft/meta.json` 의 `updated_at` 은 이 정규화에서 변경하지 않는다(OP.GG 동기화 시각 의미 유지 · 오버레이 번들 etag 불변).
 
-## 4. 오버레이 번들
+## 4. 오버레이 번들 · 공개 fetch 주소 (259-A 갱신)
 
-- `scripts/build_overlay_bundle.py` 는 `meta.json` 에서 기존 선택 필드(`id·name·tier·tempo·carry·traits_meta·units·stats`)만 실어 보낸다. 257-A 추가 필드는 번들에 들어가지 않으므로 크기 영향은 0이고 `--check` 는 그대로 통과한다(3게임 모두 `< 50KB` · 257-A 시점 실측 tft 35,988B · lol 37,550B · silver-palace 32,773B).
-- 인게임 오버레이에 팀 코드를 노출하려면 후속 차수에서 `build_overlay_bundle.py` 계약(허용 파일 밖)을 함께 바꿔야 한다.
+- **공개 fetch URL**: `https://tierq.pages.dev/assets/data/tft/meta.json` — `scripts/build.py` 의 `copy_tft_meta_json()` 이 `data/tft/meta.json` 을 JSON 검증 후 `dist/assets/data/tft/meta.json` 으로 복사하므로, 전 11덱 `team_code`(11/11)와 9개 SSOT 필드를 인증 없이 그대로 받을 수 있다.
+- `scripts/build_overlay_bundle.py` 는 `meta.json` 에서 기존 선택 필드(`id·name·tier·tempo·carry·traits_meta·units·stats`)에 더해 **259-A 부터 `team_code`·`team_code_status`** 를 실어 보낸다(미검증 덱은 `team_code: null` · `team_code_status: "unverified"` 로 정직하게 전달). 3게임 모두 `< 50KB` 유지(259-A 실측 tft 36,923B · lol 37,550B · silver-palace 32,773B)이며 `--check` 는 그대로 통과한다.
+- `data/generated/tft-live-meta.json`(→ `/assets/data/tft/live-meta.json` · `GET /api/tft/meta` · `GET /api/overlay/v1/tft`)의 각 덱에도 259-A 부터 `team_code`·`team_code_status` 가 실린다(`scripts/refresh_tft_live.py::build_live_meta_payload`). 기존 `schema_version`(1.1) · `delta_baseline_date` 는 그대로다.
+- 나머지 257-A 추가 9필드(`playstyle` 등)는 오버레이 번들에 들어가지 않는다(크기 영향 0).

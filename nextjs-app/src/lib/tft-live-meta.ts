@@ -93,6 +93,9 @@ export interface TftLiveMetaDeck {
   is_new: boolean;
   /** 부가 필드(계약 필수 아님) — 서버사이드 OP.GG 라이브 병합용 덱↔조합 id. */
   comp_id?: string | null;
+  /** 259-A 부가 필드(계약 필수 아님) — 257-A 팀 플래너 코드. 미검증 덱은 null · status "unverified". */
+  team_code?: string | null;
+  team_code_status?: "verified" | "unverified" | null;
 }
 
 export interface TftLiveMetaDelta {
@@ -218,6 +221,13 @@ export function isValidTftLiveMetaPayload(value: unknown): value is TftLiveMetaP
     if (!Array.isArray(deck.units) || !Array.isArray(deck.traits) || !Array.isArray(deck.items)) return false;
     if (deck.confidence !== "high" && deck.confidence !== "low") return false;
     if (typeof deck.is_new !== "boolean") return false;
+    // 259-A 부가 필드 — 없어도 하위 호환 통과, 있으면 형식을 검사한다.
+    if (deck.team_code !== undefined && deck.team_code !== null) {
+      if (typeof deck.team_code !== "string" || !/^02[0-9a-f]{30}TFTSet19$/.test(deck.team_code)) return false;
+    }
+    if (deck.team_code_status !== undefined && deck.team_code_status !== null) {
+      if (deck.team_code_status !== "verified" && deck.team_code_status !== "unverified") return false;
+    }
   }
   return true;
 }

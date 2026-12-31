@@ -177,6 +177,9 @@ def build_live_meta_payload(
             "is_new": bool(it.get("trend") == "new" or it.get("baseline_required")),
             # 부가 필드(계약 필수 아님) — 서버사이드 OP.GG 라이브 병합 시 덱↔조합 매칭 키.
             "comp_id": (d.get("stats_source") or {}).get("comp_id"),
+            # 259-A: 257-A 팀 플래너 코드 SSOT — 오버레이·실시간 메타 소비자가 바로 쓸 수 있게 전달(미검증은 null·unverified).
+            "team_code": d.get("team_code"),
+            "team_code_status": d.get("team_code_status"),
         })
 
     tier_counts: dict[str, int] = {}
@@ -307,6 +310,8 @@ REQUIRED_TOP_KEYS = (
 # 247-A 계약 v1.1 = v1.0 + delta_baseline_date. v1.0 페이로드는 이 필드가 없어도 유효(하위 호환 100%).
 REQUIRED_TOP_KEYS_V11 = REQUIRED_TOP_KEYS + ("delta_baseline_date",)
 DATE_ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# 259-A: Riot TFT 팀 플래너 코드 형식("02" + 10×3자리 hex + "TFTSet19") — scripts/tft_team_code.py 와 동일 규격.
+TEAM_CODE_RE = re.compile(r"^02[0-9a-f]{30}TFTSet19$")
 REQUIRED_DECK_KEYS = (
     "id", "name_ko", "tier", "prev_tier", "avg", "prev_avg", "delta_avg", "delta_rank",
     "games", "pick_rate", "top4_rate", "win_rate", "units", "traits", "items",
@@ -412,6 +417,19 @@ def validate_live_meta_payload(payload: dict) -> list[str]:
         need(isinstance(d.get("is_new"), bool), f"{tag}: is_new 는 bool")
         need("comp_id" not in d or d.get("comp_id") is None or isinstance(d.get("comp_id"), str),
              f"{tag}: comp_id 형식 오류")
+        # 259-A: 부가 필드 team_code·team_code_status — 있으면 형식을 검사한다(없는 옛 페이로드도 하위 호환 통과).
+        if "team_code" in d:
+            tc = d.get("team_code")
+            need(tc is None or (isinstance(tc, str) and bool(TEAM_CODE_RE.match(tc))),
+                 f"{tag}: team_code 형식 오류 {tc!r}")
+            if tc is not None:
+                need(d.get("team_code_status") == "verified", f"{tag}: team_code 가 있는데 status 가 verified 가 아님")
+            else:
+                need(d.get("team_code_status") in (None, "unverified"),
+                     f"{tag}: team_code=null 인데 status 가 unverified 표기가 아님")
+        if "team_code_status" in d:
+            need(d.get("team_code_status") in (None, "verified", "unverified"),
+                 f"{tag}: team_code_status 값 오류 {d.get('team_code_status')!r}")
     need(len(ids) == len(set(ids)), "decks id 중복")
 
     # tier_counts 는 decks 실제 tier 집계와 같아야 한다
