@@ -1,10 +1,12 @@
 /**
- * 246-A TFT 실시간 메타 — 공통 JSON 계약 v1.0 서버 모듈 (GET /api/tft/meta 가 사용).
+ * 246-A TFT 실시간 메타 — 공통 JSON 계약 v1.1 서버 모듈 (GET /api/tft/meta 가 사용).
  *
  * 계약(docs/246a-tft-live-meta-contract.md 의 §2 와 1:1)
- *   schema_version "1.0" · source "riot-api"|"opgg-live"|"static-snapshot"
+ *   schema_version "1.1" (247-A: v1.0 + delta_baseline_date · v1.0 응답도 하위 호환으로 읽는다)
+ *   source "riot-api"|"opgg-live"|"static-snapshot"
  *   is_live · stale_fallback · is_stale · patch · data_dragon_version · region_tier
- *   as_of · as_of_kst · checked_age_min · boards · tier_counts · decks[] · deltas[] · meta_checked_note
+ *   as_of · as_of_kst · checked_age_min · delta_baseline_date("YYYY-MM-DD" | null)
+ *   boards · tier_counts · decks[] · deltas[] · meta_checked_note
  *
  * 수집 우선순위 (요청 처리 중)
  *   1) RIOT_API_KEY 환경변수가 있으면 공식 Riot TFT API 어댑터를 먼저 시도한다.
@@ -22,7 +24,11 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
-export const TFT_LIVE_META_SCHEMA_VERSION = "1.0";
+export const TFT_LIVE_META_SCHEMA_VERSION = "1.1";
+/** 247-A: v1.1 에 추가된 delta_baseline_date 는 additive — v1.0 응답도 그대로 유효(하위 호환 100%). */
+export const TFT_LIVE_META_SCHEMA_VERSIONS: readonly string[] = ["1.0", "1.1"];
+/** 247-A: delta_baseline_date 는 "YYYY-MM-DD" 또는 null. */
+export const TFT_DELTA_BASELINE_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export const TFT_META_CACHE_CONTROL = "public, s-maxage=1800, stale-while-revalidate=3600";
 export const TFT_META_NO_STORE = "no-store";
 /** 서버 라이브 메모리 캐시 TTL — s-maxage=1800(30분)과 같은 값. */
@@ -108,6 +114,8 @@ export interface TftLiveMetaPayload {
   as_of: string;
   as_of_kst: string;
   checked_age_min: number;
+  /** 247-A 계약 v1.1 — 덴타 기준 스냅샷의 날짜(YYYY-MM-DD) · 기준이 없으면 null. v1.0 응답에는 없을 수 있다. */
+  delta_baseline_date?: string | null;
   boards: number | null;
   tier_counts: Record<string, number>;
   decks: TftLiveMetaDeck[];
@@ -189,7 +197,11 @@ export function staticSnapshotCandidates(explicitDir?: string | null): string[] 
 export function isValidTftLiveMetaPayload(value: unknown): value is TftLiveMetaPayload {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
   const p = value as Record<string, unknown>;
-  if (p.schema_version !== TFT_LIVE_META_SCHEMA_VERSION) return false;
+  if (typeof p.schema_version !== "string" || !TFT_LIVE_META_SCHEMA_VERSIONS.includes(p.schema_version)) return false;
+  if (p.schema_version === "1.1" && !("delta_baseline_date" in p)) return false;
+  if (p.delta_baseline_date !== undefined && p.delta_baseline_date !== null) {
+    if (typeof p.delta_baseline_date !== "string" || !TFT_DELTA_BASELINE_DATE_RE.test(p.delta_baseline_date)) return false;
+  }
   if (p.source !== "riot-api" && p.source !== "opgg-live" && p.source !== "static-snapshot") return false;
   for (const key of ["is_live", "stale_fallback", "is_stale"]) {
     if (typeof p[key] !== "boolean") return false;
@@ -510,6 +522,7 @@ export function mergeOpggLive(
     as_of: formatKstIso(nowMs),
     as_of_kst: formatKstLabel(nowMs),
     checked_age_min: 0,
+    delta_baseline_date: snapshot.delta_baseline_date ?? null,
     boards,
     tier_counts: tierCounts,
     decks,

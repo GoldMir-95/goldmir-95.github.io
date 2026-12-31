@@ -2,7 +2,7 @@
  "slug": "silver-palace-party-synergy-guide",
  "game": null,
  "published_at": "2026-12-16",
- "updated_at": "2026-12-16",
+ "updated_at": "2026-12-31",
  "tags": [
   "silver-palace",
   "party",
@@ -19,9 +19,9 @@
   "zh-Hant": "《白銀之城》隊伍組合指南"
  },
  "summary": {
-  "ko": "실버 팰리스는 속성 상성표가 없는 대신 역할 배분과 공명 게이지 몰기가 전투를 가릅니다. 이 글은 네 자리에 무엇을 넣고 무엇을 빼는지, 스턴 8,000 게이지를 14번에 깨는 사이클, 무과금·소과금·종결 9개 스쿼드의 운용과 교대 순서, 보스 내성을 보고 팀을 바꾸는 기준까지 1.0 데이터로 정리했습니다.",
-  "en": "Silver Palace has no counter chart; role budgeting and pooling the Resonance gauge decide fights instead. This guide covers what goes into each of the four seats, the cycle that breaks an 8,000 Stun gauge in fourteen hits, how nine free, low-spend and endgame squads run and swap, and when a boss resistance justifies a team change — all on 1.0 data.",
-  "zh-Hant": "《白銀之城》沒有屬性相剋表，勝負取決於職責分配與共鳴計量的集中。本文整理四個位置該放什麼、以 14 次擊破 8,000 暈眩計量的循環、無課／微課／終盤九支隊伍的操作與換人順序，以及依首領抗性換隊的判斷，全部依 1.0 資料。"
+  "ko": "실버 팰리스는 속성 상성표도 약점 속성도 없고, 모든 적이 일곱 속성에 같은 저항을 가집니다. 승부는 역할 배분과 공명 게이지 몰기, 그리고 스턴 중 처형으로 실버드립을 모아 기습기를 잇는 사이클이 가릅니다. 이 글은 네 자리에 무엇을 넣고 무엇을 빼는지, 스턴 게이지 4,500을 패링으로 쌓아 처형으로 잇는 사이클, 무과금·소과금·종결 9개 스쿼드의 운용과 교대 순서, 보스 특성(테너시티·적 수·2팀)을 보고 팀을 바꾸는 기준까지 1.0 데이터로 정리했습니다.",
+  "en": "Silver Palace has no counter chart and no boss weakness; every enemy resists all seven attributes by the same amount. Fights turn on role budgeting, pooling the Resonance gauge and a cycle that lands the Execution during Stun to collect Silverdrip and chain Tactical Assaults. This guide covers what goes into each of the four seats, building the Stun meter (4,500) with parries and converting it through Executions, running nine free, low-spend and endgame squads, and when to switch squads by boss traits (Tenacity, enemy count, two teams) — all on 1.0 data.",
+  "zh-Hant": "《白銀之城》沒有屬性相剋表，也沒有首領弱點，所有敵人對七種屬性抗性相同。勝負取決於職責分配、共鳴計量的集中，以及暈眩中處刑收集 Silverdrip 串聯突襲技的循環。本文整理四個位置該放什麼、以格擋累積 4,500 暈眩計量再以處刑接續的循環、無課／微課／終盤九支隊伍的操作與換人順序，以及依首領特性（Tenacity、敵人數量、雙隊）換隊的判斷，全部依 1.0 資料。"
  },
  "sections": [
   {
@@ -41,14 +41,14 @@
        "zh-Hant": "隊伍四人、同時只操作一名。先分主輸出、擊破、輔助、生存四個位置，再對屬性。"
       },
       {
-       "ko": "속성 상성표는 없습니다. 속성은 보스 내성을 피하는 데 쓰고, 같은 속성을 몰아야 공명 게이지가 한 칸에 모여 빨리 찹니다.",
-       "en": "There is no elemental counter chart. Attributes are for dodging boss resistances, and stacking one attribute pools its Resonance gauge so it fills faster.",
-       "zh-Hant": "沒有屬性相剋表。屬性用來避開首領抗性；同屬性集中，共鳴計量才會集中在一格、充得更快。"
+       "ko": "속성 상성표도, 보스별 약점 속성도 없습니다. 1.0 인게임 확인(2026-12-30) 기준 모든 적이 일곱 속성에 같은 저항을 가집니다 — 야외 0%, 사고 실험 같은 상시 구간·훈련 10%, 임플리먼트 정비 보스 13.6%. 속성은 같은 속성끼리 공명 게이지를 한 칸에 모으는 데 씁니다.",
+       "en": "There is no elemental counter chart and no boss weakness. As checked in game on 30 December 2026, every enemy resists all seven attributes by the same amount: open world 0%, Ongoing Project and training 10%, Implement Overhaul bosses 13.6%. Attributes are for pooling one Resonance gauge, not for dodging resistance.",
+       "zh-Hant": "沒有屬性相剋表，也沒有首領弱點。依 2026-12-30 遊戲內確認，所有敵人對七種屬性抗性相同——野外 0%、思想實驗等常駐區段與訓練 10%、Implement 整備首領 13.6%。屬性用來把同屬性的共鳴計量集中在一格。"
       },
       {
-       "ko": "전투는 '스턴 쌓기 → 격파 → 처형 → 약화' 네 박자입니다. 처형은 반드시 메인 딜러가 넣고, 처형 직후 약화 구간에 필살기를 몰아넣습니다.",
-       "en": "Combat runs in four beats: build Stun, break, execute, exploit. The execute must come from the main damage dealer, and the ultimate goes into the weakened window right after it.",
-       "zh-Hant": "戰鬥是四個節拍：累積暈眩、擊破、處刑、弱化。處刑一定由主輸出施放，處刑後立刻在弱化窗口灌入必殺技。"
+       "ko": "전투는 '스턴 쌓기 → 스턴 중 처형 → 실버드립으로 리액터 에너지 회복 → 교대 기습기' 네 박자입니다. 처형은 파티 버프가 아니라 그 캐릭터의 피해·실버드립(리액터 에너지 약 10)·그 속성 공명 게이지 충전을 줍니다. 그래서 처형은 메인 딜러가 맡고, 필살기·스킬은 스턴 중 취약 배율이 오른 구간에 몰아넣습니다(약화 표시는 힐베르트 호텔 전용).",
+       "en": "Combat runs in four beats: build Stun, Execute during Stun, refill Reactor Energy with the Silverdrip it drops, then spend it on swapped-in Tactical Assaults. An Execution gives no party buff; it lands that character's damage, drops Silverdrip (about 10 Reactor Energy) and fills the Resonance gauge of its attribute. So the main dealer takes the Execution, and Ultimates and Skills go into the Stun window while Vulnerability climbs (the Weakened marker exists only in Hilbert's Hotel).",
+       "zh-Hant": "戰鬥是四個節拍：累積暈眩 → 暈眩中處刑 → 用 Silverdrip 回復反應爐能量 → 換人突襲技。處刑不是全隊增益，而是給施放者自身傷害、Silverdrip（反應爐能量約 10）與該屬性共鳴計量。因此處刑交給主輸出，必殺技與技能灌在暈眩中易傷倍率上升的區間（「弱化」標記僅限希爾伯特飯店）。"
       },
       {
        "ko": "교대는 아무 때나 하지 않습니다. 기습기로 합류하는 교대를 버프·몰이·처형에 배분하고, 생존은 체력이 떨어졌을 때만 씁니다.",
@@ -56,14 +56,14 @@
        "zh-Hant": "不要隨便換人。每次以突襲技加入的換人都要用在增益、聚怪或處刑上，生存換人留到血量掉下來時。"
       },
       {
-       "ko": "무과금은 딜러와 서포터의 속성만 맞추고 나머지 두 자리를 역할로 채웁니다. 초보자 50연에서 5성이 하나 나오면 그 캐릭터 중심으로 팀이 하나 더 열립니다.",
-       "en": "Free accounts match only the dealer's and support's attributes and fill the other two seats by role. One 5-star from the 50-pull beginner banner opens a second team around that character.",
-       "zh-Hant": "無課只對主輸出與輔助的屬性，其餘兩個位置按職責補齊。新手 50 抽出一名 5 星，就能圍繞他再開一隊。"
+       "ko": "무과금은 딜러와 서포터의 속성만 맞추고 나머지 두 자리를 역할로 채웁니다. 2026-12-19 스튜디오 편지 우편의 [조수 이력서 모음집·5성]으로 상시 5성 1명을 고르고, 초보자 공연 50연에서 5성이 하나 더 나오면 그 캐릭터 중심으로 팀이 하나 더 열립니다.",
+       "en": "Free accounts match only the dealer's and support's attributes and fill the other two seats by role. The 19 December 2026 studio-letter mail [Assistant Resume Folder · 5-star] lets you pick one standard 5-star, and one more from the 50-pull beginner banner opens a second team around them.",
+       "zh-Hant": "無課只對主輸出與輔助的屬性，其餘兩個位置按職責補齊。2026-12-19 工作室信件中的 [助手履歷合集・5星] 可自選一名常駐 5 星，新手 50 抽再出一名 5 星，就能圍繞他再開一隊。"
       },
       {
-       "ko": "팀은 하나로 끝나지 않습니다. 보스의 40% 내성과 테너시티를 보고 그 전투에 맞는 팀으로 바꾸는 것이 정상 운용입니다.",
-       "en": "One team is not the end state. Reading a boss's 40% resistance and Tenacity and switching to the team that fits that fight is normal play.",
-       "zh-Hant": "一隊不是終點。看首領的 40% 抗性與 Tenacity，換成適合該場戰鬥的隊伍，才是正常操作。"
+       "ko": "팀은 하나로 끝나지 않습니다. 보스의 테너시티·적 수·2팀 필요 여부와 게이트가 주는 세트를 보고 그 전투에 맞는 팀으로 바꾸는 것이 정상 운용입니다.",
+       "en": "One team is not the end state. Reading a boss's Tenacity, the number of enemies, whether two teams are needed, and which set the Gauntlet drops — then switching to the team that fits that fight — is normal play.",
+       "zh-Hant": "一隊不是終點。看首領的 Tenacity、敵人數量、是否需要兩隊，以及關卡掉落的套裝，換成適合該場戰鬥的隊伍，才是正常操作。"
       }
      ]
     }
@@ -161,9 +161,9 @@
         "zh-Hant": "輔助"
        },
        {
-        "ko": "공격력·피해 증폭, 적 몰이, 내성 감소.",
-        "en": "Attack and damage amplification, grouping, resistance shred.",
-        "zh-Hant": "攻擊與傷害增幅、聚怪、降抗。"
+        "ko": "공격력·피해 증폭, 적 몰이, 적이 받는 특정 속성 피해 증가(그림의 렐런트 테일 전격 피해 +10%, 구시아의 정화 피해 +10% 등).",
+        "en": "Attack and damage amplification, grouping, and making the enemy take more damage of one attribute (Grimm's Relentless Tail adds 10% Fulmen damage taken, Gucia's Skill adds 10% Alba damage taken).",
+        "zh-Hant": "攻擊與傷害增幅、聚怪，以及使敵人受到的特定屬性傷害增加（Grimm 的 Relentless Tail 使閃電受傷 +10%、Gucia 的淨化受傷 +10% 等）。"
        },
        {
         "ko": "신시아 2세 · 그림 · 구시아 · 수잔 · 아르고스",
@@ -418,9 +418,9 @@
     {
      "type": "note",
      "text": {
-      "ko": "공명 효과 이름과 동작은 커뮤니티 전투 정리(Prydwen·Silver Palace Codex)와 공식 「탐정 실전 매뉴얼」의 표기를 대조했습니다. 계수는 공개되지 않아 수치로 적지 않았습니다.",
-      "en": "Resonance names and behaviour were cross-checked between the community combat write-ups (Prydwen, Silver Palace Codex) and the official Detective's Field Manual. Coefficients are not public, so no numbers are quoted.",
-      "zh-Hant": "共鳴名稱與作用已對照社群戰鬥整理（Prydwen、Silver Palace Codex）與官方《偵探實戰手冊》。係數未公開，因此不寫數字。"
+      "ko": "공명 효과 이름과 동작은 커뮤니티 전투 정리(Prydwen·Silver Palace Codex)와 공식 「탐정 실전 매뉴얼」, 그리고 2026-12-30 인게임 확인(Silver Palace Meta)의 표기를 대조했습니다. 공명 피해 계수는 2026-12-30 인게임 확인값이 있으나, 이 글에서는 이름과 동작만 적습니다.",
+      "en": "Resonance names and behaviour were cross-checked between the community combat write-ups (Prydwen, Silver Palace Codex), the official Detective's Field Manual and the 30 December 2026 in-game check (Silver Palace Meta). Resonance damage coefficients from that in-game check exist, but this guide quotes names and behaviour only.",
+      "zh-Hant": "共鳴名稱與作用已對照社群戰鬥整理（Prydwen、Silver Palace Codex）、官方《偵探實戰手冊》與 2026-12-30 遊戲內確認（Silver Palace Meta）的寫法。共鳴傷害係數雖有 2026-12-30 遊戲內確認值，本文只寫名稱與作用。"
      }
     }
    ]
@@ -428,17 +428,17 @@
   {
    "id": "stun-burst-cycle",
    "title": {
-    "ko": "스턴 → 버스트 사이클 — 8,000 게이지를 어떻게 14번에 깨는가",
-    "en": "Stun to burst: breaking an 8,000 gauge in fourteen hits",
-    "zh-Hant": "暈眩→爆發循環：如何用 14 次擊破 8,000 計量"
+    "ko": "스턴 → 처형 → 기습기 사이클 — 1.0 스턴 게이지를 6단계로 돌리는 법",
+    "en": "Stun to Execute to Assault: running the 1.0 Stun gauge in six steps",
+    "zh-Hant": "暈眩→處刑→突襲技循環：用六步跑 1.0 暈眩計量"
    },
    "blocks": [
     {
      "type": "p",
      "text": {
-      "ko": "보스전은 게이지 싸움입니다. 보스 스턴 게이지는 8,000이고 한 번 경직에 600씩 줄어 14회면 깨집니다. 게이지가 차면 스턴, 스턴 중 처형, 처형 직후 약화 구간이 이어지고, 그 짧은 구간에 얼마를 넣느냐가 판 시간을 가릅니다. 아래 여섯 단계를 한 번에 돌리는 것이 기본 사이클입니다.",
-      "en": "Boss fights are gauge fights. A boss Stun gauge is 8,000 and each stagger removes 600, so fourteen breaks it. The gauge fills to Stun, the execute lands during it, and a weakened window follows; how much you land in that short window decides the fight. Running the six steps below as one cycle is the baseline.",
-      "zh-Hant": "首領戰是計量戰。首領暈眩計量 8,000，每次硬直扣 600，14 次擊破。計量滿進入暈眩，暈眩中處刑，處刑後接著弱化窗口；這段短窗能灌多少傷害決定勝負。以下六步連著跑就是基本循環。"
+      "ko": "보스전은 스턴 게이지와 취약 배율 싸움입니다. 1.0 인게임 확인(2026-12-30) 기준 스턴 게이지는 사고 실험 8~10번 방 보스가 4,500, 7번 방과 훈련 보스가 2,250입니다. 패링 1회는 보통 캐릭터 60, 틴슬리 102, 로른 141을 더하고 로른의 필살기는 500을 더합니다. 게이지가 차면 스턴(11초, 타격으로 최대 5초 연장)이고 그동안 취약 배율이 최대 150%까지 오릅니다. 처형은 그 캐릭터의 피해와 실버드립(리액터 에너지 약 10), 그 속성 공명 게이지를 주므로 메인 딜러가 스턴 중에 가져가고, 실버드립으로 찬 리액터 에너지로 다음 교대 기습기를 잇습니다. 아래 여섯 단계를 한 번에 돌리는 것이 기본 사이클입니다.",
+      "en": "Boss fights are won on the Stun meter and the Vulnerability multiplier. As checked in game on 30 December 2026, the Stun meter is 4,500 for the bosses of Thought Experiment rooms 8-10 and 2,250 for room 7 and the training boss. A parry adds 60 Stun for most characters (102 for Tinsley, 141 for Lorin) and Lorin's Ultimate adds 500. When the meter fills the enemy is Stunned for 11 seconds (your hits add up to 5 more) and Vulnerability climbs to 150%. An Execution lands that character's damage, drops Silverdrip (about 10 Reactor Energy) and fills the Resonance gauge of its attribute — so the main dealer takes it during Stun, and the Silverdrip feeds the next swapped-in Tactical Assault. Running the six steps below as one cycle is the baseline.",
+      "zh-Hant": "首領戰是暈眩計量與易傷倍率的較量。依 2026-12-30 遊戲內確認，思想實驗第 8～10 間首領的暈眩計量為 4,500，第 7 間與訓練首領為 2,250。格擋一次通常加 60（Tinsley 102、Lorin 141），Lorin 的必殺技再加 500。計量滿即暈眩（11 秒，攻擊可延長最多 5 秒），期間易傷倍率最高升到 150%。處刑給施放者自身傷害、Silverdrip（反應爐能量約 10）與該屬性共鳴計量，所以由主輸出在暈眩中施放，再用 Silverdrip 充滿的反應爐能量接上換人突襲技。以下六步連著跑就是基本循環。"
      }
     },
     {
@@ -473,9 +473,9 @@
         "zh-Hant": "1. 開場"
        },
        {
-        "ko": "몰이·표식·내성 감소를 먼저 깔고 메인 딜러로 교대합니다. 교대 기습기는 이때 한 번 씁니다.",
-        "en": "Lay grouping, marks and resistance shred first, then swap to the main dealer; that swap's Tactical Assault is spent here.",
-        "zh-Hant": "先鋪聚怪、標記、降抗，再換主輸出；這次換人的突襲技用在此處。"
+        "ko": "몰이·표식·받는 피해 증가 디버프를 먼저 깔고 메인 딜러로 교대합니다. 교대 기습기는 이때 한 번 씁니다.",
+        "en": "Lay grouping, marks and damage-taken debuffs first, then swap to the main dealer; that swap's Tactical Assault is spent here.",
+        "zh-Hant": "先鋪聚怪、標記與增加承受傷害的減益，再換主輸出；這次換人的突襲技用在此處。"
        },
        {
         "ko": "서포터 → 딜러",
@@ -495,9 +495,9 @@
         "zh-Hant": "2. 累積計量"
        },
        {
-        "ko": "격파 캐릭터의 패링·스킬·기습기로 스턴 게이지를 600씩 깎습니다. 패링은 피해를 막으면서 게이지를 쌓는 가장 값싼 수단입니다.",
-        "en": "The breaker's parries, skill and Tactical Assault chip 600 a hit. Parrying blocks damage and builds the gauge for free.",
-        "zh-Hant": "擊破角色以格擋、技能、突襲技每次扣 600。格擋是最便宜的累積手段。"
+        "ko": "격파 캐릭터의 패링·스킬·기습기로 스턴 게이지를 쌓습니다. 패링은 보통 60(틴슬리 102·로른 141)을 더하면서 피해까지 막는 가장 값싼 수단입니다.",
+        "en": "The breaker's parries, skill and Tactical Assault fill the Stun meter. Parrying blocks damage and adds 60 Stun for most characters (102 for Tinsley, 141 for Lorin) for free.",
+        "zh-Hant": "擊破角色以格擋、技能、突襲技累積暈眩計量。格擋一次通常加 60（Tinsley 102、Lorin 141），又免費擋傷害，是最便宜的手段。"
        },
        {
         "ko": "격파",
@@ -539,9 +539,9 @@
         "zh-Hant": "4. 處刑"
        },
        {
-        "ko": "마지막 경직 직전에 메인 딜러로 교대해 처형을 넣습니다. 파티 전체 피해 증가와 실버드립이 함께 붙습니다.",
-        "en": "Swap to the main dealer just before the final stagger and take the execute; it grants a party-wide damage buff and Silverdrip.",
-        "zh-Hant": "最後一次硬直前換主輸出施放處刑，同時獲得全隊增傷與 Silverdrip。"
+        "ko": "스턴 중 메인 딜러로 교대해 처형을 넣습니다. 파티 전체 버프는 없지만, 그 캐릭터의 피해와 실버드립(리액터 에너지 약 10), 그 속성 공명 게이지가 함께 붙습니다.",
+        "en": "Swap to the main dealer during Stun and take the Execution. There is no party-wide buff; it lands your carry's damage, drops Silverdrip (about 10 Reactor Energy) and fills that attribute's Resonance gauge.",
+        "zh-Hant": "暈眩中換主輸出施放處刑。沒有全隊增益，但會同時給該角色的傷害、Silverdrip（反應爐能量約 10）與該屬性共鳴計量。"
        },
        {
         "ko": "메인 딜러",
@@ -578,14 +578,14 @@
       ],
       [
        {
-        "ko": "6. 약화 구간",
-        "en": "6. Weakened window",
-        "zh-Hant": "6. 弱化窗口"
+        "ko": "6. 처형 뒤 교대",
+        "en": "6. Swap after the Execution",
+        "zh-Hant": "6. 處刑後換人"
        },
        {
-        "ko": "처형 직후 짧게 열립니다. 적 방어력이 낮아지고 공명이 빨리 차므로, 교대 기습기를 연달아 넣어 공명을 터뜨립니다.",
-        "en": "It opens briefly after the execute: defense drops and Resonance charges faster, so chain swapped-in Tactical Assaults to fire the Resonance.",
-        "zh-Hant": "處刑後短暫開啟：防禦降低、共鳴充能加速，接連用換人突襲技觸發共鳴。"
+        "ko": "처형 뒤 캐릭터를 바꿉니다. 실버드립으로 리액터 에너지가 찼으면 교대가 기습기가 되고, 그 교대로 촉매·버프를 다시 겁니다. '약화(Weakened)' 표시는 힐베르트 호텔 전용(16초)이라 이 구간에는 없습니다.",
+        "en": "Swap after the Execution. If Silverdrip filled your Reactor Energy the swap is a Tactical Assault, which re-applies catalysts and buffs. The Weakened marker exists only in Hilbert's Hotel (16 seconds), not here.",
+        "zh-Hant": "處刑後換人。Silverdrip 充滿反應爐能量時，換人就是突襲技，並重新觸發觸媒與增益。「弱化（Weakened）」標記僅限希爾伯特飯店（16 秒），此處沒有。"
        },
        {
         "ko": "전원",
@@ -593,9 +593,9 @@
         "zh-Hant": "全員"
        },
        {
-        "ko": "이 구간을 그냥 흘려보내는 것.",
-        "en": "Letting the window pass untouched.",
-        "zh-Hant": "白白放掉這段窗口。"
+        "ko": "처형 뒤 교대를 아끼다 기습기·촉매를 놀리는 것.",
+        "en": "Holding the swap after the Execution and leaving the Assault and catalysts idle.",
+        "zh-Hant": "處刑後捨不得換人，讓突襲技與觸媒閒著。"
        }
       ]
      ]
@@ -611,9 +611,9 @@
     {
      "type": "note",
      "text": {
-      "ko": "8,000·600·14회는 커뮤니티 데이터 정리 기준입니다. 테너시티가 높거나 '끊기 불가'인 보스는 경직 자체가 걸리지 않으므로, 그때는 사이클을 버리고 버프·지속 피해로 갑니다.",
-      "en": "The 8,000 / 600 / fourteen figures come from community datamining. Bosses with high Tenacity or an unbreakable state cannot be staggered at all; for those, drop the cycle and play buffs plus damage over time.",
-      "zh-Hant": "8,000／600／14 次來自社群資料整理。Tenacity 高或「無法打斷」的首領根本不會硬直，此時放棄循環，改走增益與持續傷害。"
+      "ko": "스턴 게이지 4,500·2,250과 패링 스턴 60·102·141, 로른 필살기 500은 2026-12-30 인게임 확인(Silver Palace Meta) 값입니다. 스턴 중에는 평타로 취약 배율을 먼저 올리고, 보스는 스턴이 끝나기 직전에 처형하세요. 테너시티가 높거나 '끊기 불가'인 보스는 경직 자체가 걸리지 않으므로, 그때는 사이클을 버리고 버프·지속 피해로 갑니다.",
+      "en": "The 4,500 / 2,250 Stun meters, the 60 / 102 / 141 parry Stun and Lorin's 500 Ultimate come from the 30 December 2026 in-game check (Silver Palace Meta). During Stun, raise Vulnerability with normal attacks first and Execute a boss just before the Stun ends. Bosses with high Tenacity or an unbreakable state cannot be staggered at all; for those, drop the cycle and play buffs plus damage over time.",
+      "zh-Hant": "暈眩計量 4,500／2,250、格擋暈眩 60／102／141、Lorin 必殺技 500 皆為 2026-12-30 遊戲內確認（Silver Palace Meta）值。暈眩中先用普攻拉高易傷倍率，對首領在暈眩結束前再處刑。Tenacity 高或「無法打斷」的首領根本不會硬直，此時放棄循環，改走增益與持續傷害。"
      }
     }
    ]
@@ -629,9 +629,9 @@
     {
      "type": "p",
      "text": {
-      "ko": "무료로 확보되는 캐릭터는 탐정·신시아 2세·벤담·코델리아·로른·퍼소 여섯이고, 스토리의 첫 뽑기에서 알프가 확정으로 옵니다. 이 일곱으로 아래 세 팀을 만들 수 있고, 세 팀 모두 게이트와 보스전까지 커버합니다. 속성이 3명까지 모이지 않는 팀이 많은 것은 무과금 로스터의 한계이고, 그만큼 역할 배분이 정확해야 합니다.",
-      "en": "The free roster is Detective, Cynthia II, Bentham, Cordelia, Lorin and Firtho, with Alf guaranteed from the story's first pull. Those seven build the three squads below, and all three reach Gauntlets and bosses. Several cannot reach three of one attribute — that is the limit of a free roster, which makes exact role budgeting matter more.",
-      "zh-Hant": "免費角色為偵探、Cynthia II、Bentham、Cordelia、Lorin、Firtho 六名，主線首抽必定獲得 Alf。這七名能組成以下三隊，且都能打到關卡與首領。多數隊伍湊不到同屬性三名，這是無課角色池的限制，因此職責分配要更精準。"
+      "ko": "무료로 확보되는 캐릭터는 탐정·신시아 2세·벤담·코델리아·로른·퍼소 여섯이고, 스토리의 첫 뽑기에서 알프가 확정으로 옵니다. 여기에 2026-12-19 우편 [조수 이력서 모음집·5성]으로 상시 5성 1명(신시아 2세·렉스·그라티아·모르가네·틴슬리)을 고를 수 있습니다. 아래 세 팀은 그 선택 전에도 만들 수 있고, 세 팀 모두 게이트와 보스전까지 커버합니다. 그라티아를 고르면 아래 세 팀 중 하나를 '그라티아 중심'으로 바꿔 바로 쓸 수 있습니다.",
+      "en": "The free roster is Detective, Cynthia II, Bentham, Cordelia, Lorin and Firtho, with Alf guaranteed from the story's first pull. On top of that the 19 December 2026 mail [Assistant Resume Folder · 5-star] lets you pick one standard 5-star (Cynthia II, Rex, Gratia, Morgane or Tinsley). The three squads below work even before that pick, and all three reach Gauntlets and bosses; picking Gratia upgrades any of them to the Gratia core below.",
+      "zh-Hant": "免費角色為偵探、Cynthia II、Bentham、Cordelia、Lorin、Firtho 六名，主線首抽必定獲得 Alf。再加上 2026-12-19 信件 [助手履歷合集・5星]，可自選一名常駐 5 星（Cynthia II、Rex、Gratia、Morgane、Tinsley）。以下三隊在自選前也能組成，且都能打到關卡與首領；選 Gratia 就能把其中一隊換成「Gratia 核心」。"
      }
     },
     {
@@ -777,17 +777,17 @@
   {
    "id": "low-spender",
    "title": {
-    "ko": "소과금 스쿼드 — 초보자 50연 5성 1명으로 여는 세 갈래",
-    "en": "Low-spend squads: three paths from one beginner-banner 5-star",
-    "zh-Hant": "微課隊伍：新手 50 抽一名 5 星開出的三條路"
+    "ko": "소과금 스쿼드 — 12-19 우편 5성 선택과 초보자 50연으로 여는 세 갈래",
+    "en": "Low-spend squads: three paths from the 19 December mail pick and the beginner 50-pull 5-star",
+    "zh-Hant": "微課隊伍：以 12-19 信件 5 星自選與新手 50 抽 5 星開出的三條路"
    },
    "blocks": [
     {
      "type": "p",
      "text": {
-      "ko": "초보자 공연을 50회까지 돌리면 5성 한 명이 확정입니다. 그 한 명이 어느 캐릭터냐에 따라 팀이 갈리는데, 세 갈래 모두 무과금 팀보다 한 단계 위입니다. 어느 쪽이 나와도 손해가 아니므로 다시 시작할 이유는 크지 않습니다.",
-      "en": "Fifty pulls on the beginner banner guarantee one 5-star. Which one arrives decides the squad, and all three paths sit a step above the free teams. None is a loss, so there is little reason to restart.",
-      "zh-Hant": "新手卡池 50 抽保底一名 5 星。抽到誰決定隊伍走向，三條路都比無課隊高一階。哪一個都不吃虧，因此重刷理由不大。"
+      "ko": "2026-12-19 스튜디오 편지 우편의 [조수 이력서 모음집·5성]으로 상시 5성 1명(신시아 2세·렉스·그라티아·모르가네·틴슬리)을 고르고, 초보자 공연을 50회까지 돌리면 그 다섯 중 5성 한 명이 더 확정입니다. 어느 캐릭터가 남느냐에 따라 팀이 갈리는데, 세 갈래 모두 무과금 팀보다 한 단계 위입니다. 다시 시작해도 같은 선택은 똑같이 주어지므로 리세할 이유는 크지 않습니다.",
+      "en": "The 19 December 2026 studio-letter mail [Assistant Resume Folder · 5-star] lets you pick one standard 5-star (Cynthia II, Rex, Gratia, Morgane or Tinsley), and the beginner banner guarantees another one of those five within 50 pulls. Which one is left for the banner decides the squad; all three paths sit a step above the free teams. A new account gets the same choice, so there is little reason to reroll.",
+      "zh-Hant": "2026-12-19 工作室信件中的 [助手履歷合集・5星] 可自選一名常駐 5 星（Cynthia II、Rex、Gratia、Morgane、Tinsley），新手卡池 50 抽再保證其中一名 5 星。剩下哪一位由卡池決定隊伍走向，三條路都比無課隊高一階。重開帳號也一樣拿得到這份自選，因此重刷理由不大。"
      }
     },
     {
@@ -837,9 +837,9 @@
         "zh-Hant": "雷電 3、凝結 1"
        },
        {
-        "ko": "그림의 심층 폭로로 전격 내성을 깎고 로른의 스웨이 캔슬로 그로기를 만든 뒤 렉스로 처형. 초전도 5회가 연타에 겹칩니다.",
-        "en": "Grimm shreds Fulmen resistance, Lorin's sway-cancel creates the groggy window, Rex takes the execute, and Superconductor stacks five hits.",
-        "zh-Hant": "Grimm 降雷電抗性，Lorin 以迴避取消製造倒地，Rex 收處刑；超導五次疊在連擊上。"
+        "ko": "그림의 렐런트 테일로 적이 받는 전격 피해를 10% 올리고, 로른의 패링·필살기로 스턴을 만든 뒤 렉스로 처형. 초전도 5회가 연타에 겹칩니다.",
+        "en": "Grimm's Relentless Tail makes the target take 10% more Fulmen DMG, Lorin's parry and Ultimate build Stun, then Rex takes the Execution; Superconductivity stacks five extra hits.",
+        "zh-Hant": "Grimm 的 Relentless Tail 使敵人受到的閃電傷害 +10%，Lorin 以格擋與必殺技製造暈眩，再由 Rex 處刑；超導五次疊在連擊上。"
        },
        {
         "ko": "그림이 없으면 구시아, 그라티아가 없으면 퍼소.",
@@ -864,9 +864,9 @@
         "zh-Hant": "淨化 3、凝結 1"
        },
        {
-        "ko": "구시아의 정화 내성 감소와 학구열 300pt 증폭을 받은 상태에서 틴슬리가 딜과 게이지를 동시에 냅니다. 광역 피해가 두 번 들어가 잡몹 정리가 빠릅니다.",
-        "en": "With Gucia's Alba shred and 300-point amplification up, Tinsley deals damage and builds the gauge together; the double area hit clears adds fast.",
-        "zh-Hant": "在 Gucia 降淨化抗性與 300 點增幅下，Tinsley 同時輸出與累積計量；兩次範圍傷害清雜很快。"
+        "ko": "구시아의 스킬로 적이 받는 정화 피해를 10% 올리고(궁극은 팀 피해 +8%) 틴슬리가 처형을 가져갑니다. 광역 피해가 두 번 들어가 잡몹 정리가 빠릅니다.",
+        "en": "Gucia's charged Skill makes the target take 10% more Alba DMG (her Ultimate adds 8% team DMG), and Tinsley takes the Execution; the double area hit clears adds fast.",
+        "zh-Hant": "Gucia 的技能使敵人受到的淨化傷害 +10%（必殺技另給全隊傷害 +8%），Tinsley 收處刑；兩次範圍傷害清雜很快。"
        },
        {
         "ko": "신시아 2세가 없으면 수잔으로 몰이만 보강.",
@@ -906,9 +906,9 @@
     {
      "type": "note",
      "text": {
-      "ko": "세 팀 모두 '5성 1 + 4성 3' 구성입니다. 5성이 둘 이상 나오면 아래 종결 조합으로 넘어가되, 그전까지는 이 세 팀 중 하나를 80레벨까지 올려 게이트를 도는 편이 재화 회수가 빠릅니다.",
-      "en": "All three are one 5-star plus three 4-stars. With a second 5-star, move to the endgame squads below — but until then, taking one of these three to level 80 and running Gauntlets returns currency faster.",
-      "zh-Hant": "三隊都是「5 星 1＋4 星 3」。若再出一名 5 星，可轉向下方終盤隊；在那之前先把這三隊之一升到 80 級刷關卡，資源回收更快。"
+      "ko": "세 팀 모두 '5성 1 + 4성 3' 구성입니다. 12-19 우편 선택과 초보자 공연 결과로 5성이 둘 이상 모이면 아래 종결 조합으로 넘어가되, 그전까지는 이 세 팀 중 하나를 80레벨까지 올려 게이트를 도는 편이 재화 회수가 빠릅니다.",
+      "en": "All three are one 5-star plus three 4-stars. Once the 19 December mail pick and the beginner banner give you two or more 5-stars, move to the endgame squads below — but until then, taking one of these three to level 80 and running Gauntlets returns currency faster.",
+      "zh-Hant": "三隊都是「5 星 1＋4 星 3」。靠 12-19 信件自選與新手卡池湊到兩名以上 5 星後，可轉向下方終盤隊；在那之前先把這三隊之一升到 80 級刷關卡，資源回收更快。"
      }
     }
    ]
@@ -981,9 +981,9 @@
         "zh-Hant": "Cynthia II 突襲技聚怪標記 → Tinsley 累積計量 → Cinderella 在淬火狀態下必殺與處刑。"
        },
        {
-        "ko": "신데렐라 보스는 연소 40% 내성입니다. 본인을 딜러로 데려가는 전투가 가장 손해입니다.",
-        "en": "The Cinderella boss resists Ignis by 40%; bringing Cinderella herself there is the worst case.",
-        "zh-Hant": "Cinderella 首領有燃燒 40% 抗性，帶她本人上場最吃虧。"
+        "ko": "처형은 반드시 신데렐라가 가져갑니다. 처형 피해가 그 캐릭터의 ATK·CRIT에 붙어서입니다(파티 버프가 아닙니다).",
+        "en": "Always let Cinderella take the Execution — its damage scales with her ATK and CRIT (it is not a party buff).",
+        "zh-Hant": "處刑一定交給 Cinderella。處刑傷害依該角色 ATK・暴擊計算（不是全隊增益）。"
        }
       ],
       [
@@ -1063,9 +1063,9 @@
     {
      "type": "p",
      "text": {
-      "ko": "이 게임에는 속성 상성표가 없지만, 보스마다 한 속성에 40% 내성이 붙고 모든 적에게 10% 저항 바닥이 깔립니다. 그래서 '내 팀의 주력 속성이 그 보스의 40% 내성과 겹치는가'만 확인하면 됩니다. 아래 네 경우가 실제로 팀을 바꾸는 순간입니다.",
-      "en": "There is no counter chart, but every boss carries 40% resistance to one attribute and every enemy has a 10% resistance floor. So the only check is whether your main attribute overlaps that boss's 40%. The four cases below are when a squad switch is actually worth it.",
-      "zh-Hant": "沒有相剋表，但每名首領對一種屬性有 40% 抗性，所有敵人有 10% 抗性下限。因此只需確認「主屬性是否撞上該首領的 40%」。以下四種情況才值得換隊。"
+      "ko": "이 게임에는 속성 상성표도, 보스별 약점 속성도 없습니다. 1.0 인게임 확인(2026-12-30) 기준 모든 적이 일곱 속성에 같은 저항을 가집니다 — 야외 0%, 사고 실험 같은 상시 구간·훈련 10%, 임플리먼트 정비 보스 13.6%. 그래서 '어느 속성으로 바꿀까'가 아니라 테너시티·적 수·2팀 필요 여부·게이트 세트로 팀을 바꿉니다. 아래 네 경우가 실제로 팀을 바꾸는 순간입니다.",
+      "en": "There is no counter chart and no boss weakness. As checked in game on 30 December 2026, every enemy resists all seven attributes by the same amount — open world 0%, Ongoing Project and training 10%, Implement Overhaul bosses 13.6%. So the question is not which attribute to switch to; you switch by Tenacity, enemy count, whether two teams are needed, and the Gauntlet's set. The four cases below are when a squad switch is actually worth it.",
+      "zh-Hant": "沒有相剋表，也沒有首領弱點。依 2026-12-30 遊戲內確認，所有敵人對七種屬性抗性相同——野外 0%、思想實驗等常駐區段與訓練 10%、Implement 整備首領 13.6%。因此不是「換哪種屬性」，而是依 Tenacity、敵人數量、是否需要兩隊、關卡套裝來換隊。以下四種情況才值得換隊。"
      }
     },
     {
@@ -1095,24 +1095,24 @@
      "rows": [
       [
        {
-        "ko": "주력 속성이 40% 내성",
-        "en": "Main attribute hits 40% resistance",
-        "zh-Hant": "主屬性撞 40% 抗性"
+        "ko": "게이트가 원하는 세트",
+        "en": "The set the Gauntlet drops",
+        "zh-Hant": "關卡掉落的套裝"
        },
        {
-        "ko": "내 딜러의 속성이 그 보스의 40% 내성과 같으면 딜이 60%만 들어갑니다.",
-        "en": "If the dealer's attribute matches the boss's 40%, only 60% of the damage lands.",
-        "zh-Hant": "輸出屬性等於首領 40% 抗性時，只打出 60% 傷害。"
+        "ko": "게이트 8종은 드롭 세트 2종이 게이트마다 정해져 있습니다.",
+        "en": "Each of the eight Gauntlets drops its own fixed pair of sets.",
+        "zh-Hant": "八種關卡各有固定的兩種掉落套裝。"
        },
        {
-        "ko": "다른 속성 딜러 중심 팀(예: 연소 보스에 전격 렉스 팀).",
-        "en": "A squad built on another attribute — e.g. the Fulmen Rex team against an Ignis boss.",
-        "zh-Hant": "改用以其他屬性為核心的隊伍（例如燃燒首領改用雷電 Rex 隊）。"
+        "ko": "그 세트를 쓰는 캐릭터 중심 팀.",
+        "en": "A squad built around characters who use that set.",
+        "zh-Hant": "以使用該套裝的角色為核心的隊伍。"
        },
        {
-        "ko": "서포터·생존만 속성이 겹칠 때는 그대로 씁니다. 딜러 속성만 보면 됩니다.",
-        "en": "If only the support or sustain overlaps, stay. Only the dealer's attribute matters.",
-        "zh-Hant": "只有輔助、生存撞屬性時照用，只看輸出屬性。"
+        "ko": "세트가 안 맞는 캐릭터를 위해 게이트를 돌면 재화만 버립니다.",
+        "en": "Running a Gauntlet for a character who does not use its set wastes currency.",
+        "zh-Hant": "為不穿該套裝的角色刷關卡，只是浪費資源。"
        }
       ],
       [
@@ -1186,9 +1186,9 @@
     {
      "type": "note",
      "text": {
-      "ko": "보스 내성은 데이터 정리에서 확인된 값입니다. 게이트 보스 일부는 출처가 갈려 허브에서 †로 표시해 두었고, 같은 이유로 이 글에서도 어느 속성이 40%인지 단정하지 않았습니다.",
-      "en": "Boss resistances come from datamined records. A few Gauntlet bosses disagree between sources and are marked with † on the hub; for the same reason this guide does not assert which attribute is at 40% for them.",
-      "zh-Hant": "首領抗性來自資料挖掘。部分關卡首領來源不一致，已在 Hub 以 † 標示；因此本文也不斷言它們的 40% 屬性是哪一種。"
+      "ko": "내성은 1.0 인게임 확인(2026-12-30) 기준 전 속성 동일(야외 0% · 상시 구간 10% · 임플리먼트 정비 보스 13.6%)입니다. 베타·커뮤니티 자료에 남은 보스별 40% 내성표(CBT2 관측)는 1.0에서 확인되지 않아 이 글의 판단 기준에서 뺐습니다.",
+      "en": "Resistance is equal across all seven attributes in 1.0 (checked in game 30 December 2026: open world 0%, Ongoing Project 10%, Implement Overhaul bosses 13.6%). The per-boss 40% resistance tables left in beta and community sources are CBT2 observations and are not confirmed for 1.0, so they are not a switch criterion here.",
+      "zh-Hant": "依 2026-12-30 遊戲內確認，1.0 的抗性七屬性相同（野外 0%、常駐區段 10%、Implement 整備首領 13.6%）。測試與社群資料留下的首領 40% 抗性表（CBT2 觀測）在 1.0 未被確認，不作為本文的換隊依據。"
      }
     }
    ]
@@ -1230,9 +1230,9 @@
        "zh-Hant": "反應爐能量接近滿時換人會吃虧；應在接近 0 時換，才不浪費突襲技入場。"
       },
       {
-       "ko": "스턴 중에는 때릴수록 지속 시간이 늘어납니다. 처형 뒤에도 평타를 계속 넣어 취약 150% 구간을 늘리세요.",
-       "en": "Hitting during Stun extends it. Keep attacking after the execute to stretch the 150% Vulnerability window.",
-       "zh-Hant": "暈眩中持續攻擊可延長時間。處刑後繼續普攻，拉長 150% 易傷窗口。"
+       "ko": "스턴 중에는 때릴수록 지속 시간이 늘어납니다(11초 + 최대 5초). 서둘러 처형하지 말고 평타로 취약 배율을 150%까지 올린 뒤 스턴이 끝나기 직전에 처형하세요.",
+       "en": "Hitting during Stun extends it (11s plus up to 5s). Do not rush the Execution: raise Vulnerability to 150% with normal attacks first, then Execute just before the Stun ends.",
+       "zh-Hant": "暈眩中持續攻擊可延長時間（11 秒＋最多 5 秒）。別急著處刑，先用普攻把易傷倍率拉到 150%，在暈眩結束前再處刑。"
       },
       {
        "ko": "보스전은 2분을 넘기기 쉽습니다. 생존 자리를 '딜이 아깝다'고 빼면 후반에 반드시 무너지므로, 생존은 빼지 말고 딜러 숫자로 조절하세요.",
@@ -1317,14 +1317,14 @@
         "zh-Hant": "輔助吃處刑"
        },
        {
-        "ko": "파티 전체 피해 증가가 가장 약한 캐릭터에 붙습니다.",
-        "en": "The party damage buff lands on the weakest attacker.",
-        "zh-Hant": "全隊增傷落在最弱的角色身上。"
+        "ko": "처형 피해는 그 캐릭터의 ATK·CRIT에 붙어 가장 약한 캐릭터가 넣으면 처형 자체가 약해집니다.",
+        "en": "Execution damage scales with the attacker's ATK and CRIT, so the weakest character landing it wastes it.",
+        "zh-Hant": "處刑傷害依施放者 ATK・暴擊計算，最弱的角色施放等於浪費。"
        },
        {
-        "ko": "마지막 경직 직전에 메인 딜러로 교대합니다.",
-        "en": "Swap to the main dealer just before the final stagger.",
-        "zh-Hant": "最後硬直前換主輸出。"
+        "ko": "스턴 중 마지막에 메인 딜러로 교대합니다.",
+        "en": "Swap to the main dealer near the end of the Stun.",
+        "zh-Hant": "暈眩快結束時換主輸出。"
        }
       ],
       [
@@ -1363,19 +1363,19 @@
       ],
       [
        {
-        "ko": "내성 확인 없이 같은 팀으로 모든 보스",
-        "en": "Same squad on every boss without checking resistance",
-        "zh-Hant": "不看抗性用同一隊打全部首領"
+        "ko": "테너시티·적 수 확인 없이 같은 팀으로 모든 보스",
+        "en": "Same squad on every boss without checking Tenacity or enemy count",
+        "zh-Hant": "不看 Tenacity 與敵人數量用同一隊打全部首領"
        },
        {
-        "ko": "40% 내성 보스에서 딜이 60%만 들어가 시간이 두 배가 됩니다.",
-        "en": "Against a 40% resistance boss only 60% lands and fights double in length.",
-        "zh-Hant": "撞上 40% 抗性首領只打出 60%，時間加倍。"
+        "ko": "스턴이 안 걸리는 보스에서 격파를 계속 돌리면 시간만 버립니다.",
+        "en": "Keeping a breaker on a boss that cannot be staggered just wastes time.",
+        "zh-Hant": "在不會硬直的首領身上硬留擊破，只是浪費時間。"
        },
        {
-        "ko": "보스마다 딜러 속성만 보고 팀을 바꿉니다.",
-        "en": "Check the dealer's attribute per boss and switch squads.",
-        "zh-Hant": "每個首領只看輸出屬性換隊。"
+        "ko": "테너시티가 높은 보스는 격파 대신 서포터·생존으로 바꿉니다.",
+        "en": "Against a high-Tenacity boss, swap the breaker for a support or sustain.",
+        "zh-Hant": "Tenacity 高的首領把擊破換成輔助或生存。"
        }
       ]
      ]
@@ -1394,14 +1394,14 @@
      "type": "list",
      "items": [
       {
-       "ko": "공명·스턴 계수는 공개되지 않았습니다. 8,000·600·14회 같은 값은 커뮤니티 데이터 정리이고, 캐릭터·보스별 실제 배율은 인게임 수치와 다를 수 있습니다.",
-       "en": "Resonance and Stun coefficients are not public. Values like 8,000 / 600 / fourteen come from community datamining and per-character or per-boss multipliers may differ in game.",
-       "zh-Hant": "共鳴與暈眩係數未公開。8,000／600／14 等值來自社群資料，角色與首領的實際倍率可能不同。"
+       "ko": "공명 피해 계수는 2026-12-30 인게임 확인값(Silver Palace Meta)이 있지만 이 글에서는 수치로 적지 않았습니다. 스턴 게이지는 사고 실험 8~10번 방 보스 4,500·7번 방과 훈련 보스 2,250을 확인했고, 게이트·호텔 보스의 게이지 값은 확인하지 못했습니다.",
+       "en": "Resonance damage coefficients exist from the 30 December 2026 in-game check (Silver Palace Meta) but are not quoted here. Stun meters are confirmed for Thought Experiment rooms 8-10 bosses (4,500) and room 7 / the training boss (2,250); Gauntlet and hotel boss meters are unconfirmed.",
+       "zh-Hant": "共鳴傷害係數有 2026-12-30 遊戲內確認值（Silver Palace Meta），但本文不列數字。暈眩計量確認了思想實驗第 8～10 間首領 4,500、第 7 間與訓練首領 2,250；關卡與飯店首領的計量數值未確認。"
       },
       {
-       "ko": "촉매 파워 한도의 정확한 수치와 캐릭터별 우선순위는 확인하지 못했습니다. 인게임 촉매 화면의 남은 파워 표시를 기준으로 넣는 편이 안전합니다.",
-       "en": "The exact catalyst power cap and per-character priority are unconfirmed; slot catalysts by the remaining power shown on the in-game catalyst screen.",
-       "zh-Hant": "觸媒能量上限的準確數值與各角色優先度尚未確認；建議依遊戲內觸媒畫面的剩餘能量配置。"
+       "ko": "촉매 파워 한도는 위기 등급 1→1, 2→3, 3→7, 4부터 14이고 첫·두 번째·세 번째 칸이 1·2·4를 씁니다(Silver Palace Meta 2026-12-18 확인). 캐릭터별 촉매 우선순위는 인게임 화면의 남은 파워를 기준으로 넣는 편이 안전합니다.",
+       "en": "The catalyst power limit is 1 at Crisis Level 1, 3 at 2, 7 at 3 and 14 from 4 on, with the first, second and third slots costing 1, 2 and 4 (Silver Palace Meta, checked 18 December 2026). For per-character priority, follow the remaining power shown on the in-game catalyst screen.",
+       "zh-Hant": "觸媒能量上限：危機等級 1→1、2→3、3→7、4 起 14，第一・第二・第三格各耗 1・2・4（Silver Palace Meta 2026-12-18 確認）。各角色觸媒優先度建議依遊戲內觸媒畫面的剩餘能量配置。"
       },
       {
        "ko": "붉은 장미의 실제 성능은 2027-01-04 공연 뒤에 확정됩니다. 지금 표기한 연소 서포터 역할은 공개된 소개와 베타 예시 기준입니다.",
@@ -1418,9 +1418,9 @@
     {
      "type": "note",
      "text": {
-      "ko": "이 글은 2026-12-16에 확인한 공식·커뮤니티 자료와 이 사이트의 실버 팰리스 허브 데이터(캐릭터 20명·무기·임플리먼트·보스/게이트)를 교차 검증해 작성했습니다. 패치로 수치가 바뀌면 수정일과 함께 갱신합니다.",
-      "en": "This guide cross-checks the official and community sources checked on 16 December 2026 with this site's Silver Palace hub data (20 characters, Motives, Implements, bosses and Gauntlets). It will be updated with a new date when patches change the numbers.",
-      "zh-Hant": "本文以 2026-12-16 確認的官方與社群資料，交叉核對本站白銀之城 Hub 資料（20 名角色、Motive、Implement、首領與關卡）撰寫。改版若變動數值，將連同修訂日期更新。"
+      "ko": "이 글은 2026-12-16에 확인한 공식·커뮤니티 자료를 2026-12-31에 다시 열어 1.0 인게임 확인(2026-12-30 · Silver Palace Meta)과 대조하고, 이 사이트의 실버 팰리스 허브 데이터(캐릭터 20명·무기·임플리먼트·보스/게이트)로 교차 검증했습니다. 패치로 수치가 바뀌면 수정일과 함께 갱신합니다.",
+      "en": "This guide re-opened the official and community sources checked on 16 December 2026, compared them on 31 December 2026 against the 1.0 in-game check (30 December 2026, Silver Palace Meta), and cross-checked them with this site's Silver Palace hub data (20 characters, Motives, Implements, bosses and Gauntlets). It will be updated with a new date when patches change the numbers.",
+      "zh-Hant": "本文於 2026-12-31 重新開啟 2026-12-16 確認的官方與社群資料，與 1.0 遊戲內確認（2026-12-30，Silver Palace Meta）對照，並以本站白銀之城 Hub 資料（20 名角色、Motive、Implement、首領與關卡）交叉核對。改版若變動數值，將連同修訂日期更新。"
      }
     }
    ]
@@ -1470,9 +1470,9 @@
     "zh-Hant": "隊伍編成中處刑該交給誰負責？"
    },
    "a": {
-    "ko": "메인 딜러입니다. 처형은 파티 전체 피해 증가와 실버드립을 주는데, 그 보정을 가장 센 캐릭터에 얹어야 다음 사이클이 커집니다. 마지막 경직 직전에 교대하는 습관을 들이세요.",
-    "en": "The main damage dealer. The execute grants a party-wide damage buff and Silverdrip, so the buff belongs on your strongest attacker to make the next cycle bigger. Get used to swapping just before the final stagger.",
-    "zh-Hant": "由主輸出施放。處刑提供全隊增傷與 Silverdrip，增益要落在最強角色身上，下一循環才會更大。養成在最後硬直前換人的習慣。"
+    "ko": "메인 딜러입니다. 처형은 파티 전체 버프가 아니라 그 캐릭터의 피해·실버드립(리액터 에너지 약 10)·그 속성 공명 게이지를 줍니다. 가장 센 캐릭터가 가져가야 처형 피해와 공명 기여가 커집니다. 스턴 중 마지막에 교대하는 습관을 들이세요.",
+    "en": "The main damage dealer. The Execution grants no party-wide buff; it lands that character's damage, drops Silverdrip (about 10 Reactor Energy) and fills that attribute's Resonance gauge. Your strongest attacker should take it so the Execution hit and Resonance credit are largest. Get used to swapping near the end of the Stun.",
+    "zh-Hant": "由主輸出施放。處刑不是全隊增益，而是給該角色傷害、Silverdrip（反應爐能量約 10）與該屬性共鳴計量。要讓最強角色施放，處刑傷害與共鳴貢獻才最大。養成在暈眩快結束時換人的習慣。"
    }
   },
   {
@@ -1503,58 +1503,73 @@
  "sources": [
   {
    "label": "엘리멘타 「탐정 실전 매뉴얼 I」 (2026-12-11) — 스턴·취약·처형 공식 정의",
-   "url": "https://silverpalace.elementagames.com/ko-kr/news",
-   "verified_at": "2026-12-16"
+   "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=220",
+   "verified_at": "2026-12-31"
   },
   {
-   "label": "공식 「탐정의 현장 매뉴얼 I」 전투 정리 (2026-12-11)",
-   "url": "https://silverpalace.elementagames.com/ko-kr/news",
-   "verified_at": "2026-12-16"
+   "label": "공식 「탐정 실전 매뉴얼 II」 (2026-12-12) — 황색 패링·적색 회피·청색 끊기·파트너 역할",
+   "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=236",
+   "verified_at": "2026-12-31"
   },
   {
    "label": "Prydwen.gg 전투 시스템 — 공명·스턴·처형",
    "url": "https://www.prydwen.gg/silver-palace/guides/combat-system",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-31"
   },
   {
    "label": "Prydwen.gg 팀 편성 가이드",
-   "url": "https://www.prydwen.gg/silver-palace/guides/team-building",
-   "verified_at": "2026-12-16"
+   "url": "https://www.prydwen.gg/silver-palace/guides/team-building-guide",
+   "verified_at": "2026-12-31"
   },
   {
-   "label": "Silver Palace Codex 스턴·처형 가이드",
-   "url": "https://silverpalacecodex.com/guides/stun-execution",
-   "verified_at": "2026-12-16"
+   "label": "Silver Palace Codex 스턴·처형 가이드 (silverpalaces.wiki · 2026-12-11 — CBT2 시기 서술, 처형 파티 버프·약화 서술은 1.0 확인과 충돌)",
+   "url": "https://silverpalaces.wiki/guides/silver-palace-stun-execution-guide",
+   "verified_at": "2026-12-31"
   },
   {
-   "label": "Game8 최고 조합 가이드 (2026-12-14)",
-   "url": "https://game8.co/games/Silver-Palace/archives/647338",
-   "verified_at": "2026-12-16"
+   "label": "Game8 최고 조합 가이드 (2026-12-23 갱신)",
+   "url": "https://game8.co/games/Silver-Palace/archives/649902",
+   "verified_at": "2026-12-31"
   },
   {
-   "label": "Silver Palace Tools 캐릭터 빌드 가이드 (2026-12-14) — 스킬 우선순위·추천 파티",
+   "label": "Silver Palace Tools 캐릭터 빌드 가이드 (2026-12-30 업데이트) — 스킬 우선순위·추천 파티",
    "url": "https://silverpalacetools.com/ko/characters/detective",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-31"
   },
   {
-   "label": "silverpalacemeta 무과금 팀 7종",
-   "url": "https://www.silverpalacemeta.com/guides/free-teams",
-   "verified_at": "2026-12-16"
+   "label": "Silver Palace Meta 팀 빌딩 — 무과금 팀 7종 (2026-12-14 확인)",
+   "url": "https://www.silverpalacemeta.com/guides/team-building",
+   "verified_at": "2026-12-31"
   },
   {
-   "label": "Silver Palace Meta 장비 시스템 — 촉매 파워 한도",
-   "url": "https://www.silverpalacemeta.com/guides/gear",
-   "verified_at": "2026-12-16"
+   "label": "Silver Palace Meta 장비 시스템 — 촉매 파워 한도 (Equipment & Gear)",
+   "url": "https://www.silverpalacemeta.com/guides/equipment",
+   "verified_at": "2026-12-31"
   },
   {
    "label": "실버 팰리스 공식 사이트 (한국어)",
    "url": "https://silverpalace.elementagames.com/ko-kr/",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-31"
   },
   {
-   "label": "Prydwen.gg 실버 팰리스 캐릭터 DB (2026-12-14 갱신)",
+   "label": "Prydwen.gg 실버 팰리스 캐릭터 DB (2026-12-28 갱신)",
    "url": "https://www.prydwen.gg/silver-palace/characters/",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-31"
+  },
+  {
+   "label": "Silver Palace Meta — 전투 시스템 (2026-12-30 인게임 확인) — 처형은 파티 버프 없음·약화는 호텔 전용",
+   "url": "https://www.silverpalacemeta.com/guides/combat",
+   "verified_at": "2026-12-31"
+  },
+  {
+   "label": "Silver Palace Meta — 전투 메커니즘 (2026-12-30 인게임 확인) — 전 속성 동일 저항·스턴 게이지 4,500/2,250",
+   "url": "https://www.silverpalacemeta.com/guides/combat-mechanics",
+   "verified_at": "2026-12-31"
+  },
+  {
+   "label": "실버 팰리스 공식 스튜디오 편지 (2026-12-19) — [조수 이력서 모음집·5성]·[무심한 수수께끼 모음집·5성] 우편 지급",
+   "url": "https://silverpalace.elementagames.com/ko-kr/newsDetail?id=378",
+   "verified_at": "2026-12-31"
   }
  ]
 }

@@ -9,8 +9,15 @@
 입력(읽기 전용)
   · data/tft/meta.json                      TFT 덱 11종 스냅샷 (patch_version · opgg.patch_label · decks[].stats)
   · site/extra/lol/index.html #lol-data     LoL 증바람 챔피언 24명 (tier · augScores) · dataChecked
-  · data/meta-snapshots/tft-*.json          직전 TFT 스냅샷 (있을 때만 비교)
+  · data/meta-snapshots/tft-*.json          직전 TFT 스냅샷 (오늘 이전 날짜 중 가장 최신 · 있을 때만 비교)
   · data/meta-snapshots/lol-*.json          직전 LoL 스냅샷 (현재 없음 → baseline_required)
+
+247-A 일별 스냅샷 롤링
+  · 스냅샷 날짜 = 스냅샷 `as_of`(KST) 앞 10자리(YYYY-MM-DD) → 없으면 `snapshot_date` → 파일명 `<game>-YYYY-MM-DD…`.
+  · 기준 선택: **오늘(KST, 현재 데이터 `as_of` 의 날짜) 이전** 날짜의 스냅샷 중 가장 최신 하나. 오늘 날짜 스냅샷은
+    오늘자의 기록일 뿐 비교 기준이 아니다(내일이 되면 그 날의 직전 기준이 된다 — 일별 롤링).
+  · 그래서 refresh_tft_live.py 가 오늘자 `tft-YYYY-MM-DD.json` 을 저장해도 그날 델타 기준은 직전 날짜 스냅샷 그대로다.
+  · `delta_baseline_date` = 선택된 기준 스냅샷의 날짜(YYYY-MM-DD) · 기준이 없으면 null(추측 금지).
 
 출력
   data/generated/meta-deltas.json
@@ -136,9 +143,47 @@ def load_lol_current() -> dict:
     }
 
 
-def find_previous(game: str, current_as_of: str | None) -> tuple[dict | None, str | None]:
-    """data/meta-snapshots/<game>-*.json 중 현재와 다른 가장 최근 스냅샷 하나를 읽는다."""
+DATE_PREFIX_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
+
+
+def _rel(path: Path) -> str:
+    try:
+        return str(path.relative_to(ROOT)).replace("\\", "/")
+    except ValueError:  # 테스트처럼 저장소 밖 임시 경로를 쓸 때
+        return str(path)
+
+
+def snapshot_date(snap: dict, path: Path | None = None) -> str | None:
+    """스냅샷의 날짜(YYYY-MM-DD) — as_of(KST) → snapshot_date → 파일명 순으로 읽는다."""
+    as_of = snap.get("as_of")
+    if isinstance(as_of, str) and DATE_PREFIX_RE.match(as_of):
+        return as_of[:10]
+    sd = snap.get("snapshot_date")
+    if isinstance(sd, str) and DATE_PREFIX_RE.match(sd):
+        return sd[:10]
+    if path is not None:
+        name = path.name
+        prefix = f"{snap.get('game') or ''}-"
+        if prefix != "-" and name.startswith(prefix):
+            name = name[len(prefix):]
+        m = DATE_PREFIX_RE.match(name)
+        if m:
+            return m.group(1)
+    return None
+
+
+def find_previous(game: str, current_as_of: str | None,
+                  current_date: str | None = None) -> tuple[dict | None, str | None]:
+    """data/meta-snapshots/<game>-*.json 중 **현재 날짜(오늘 KST) 이전** 날짜의 가장 최신 스냅샷 하나.
+
+    · current_date = 현재 데이터의 날짜(YYYY-MM-DD) — 없으면 current_as_of 앞 10자리.
+    · 같은 날짜(오늘)의 스냅샷은 기록일 뿐 비교 기준이 아니다(내일의 기준이 된다 — 일별 롤링).
+    · 날짜를 알 수 없는 스냅샷은 기준으로 쓰지 않는다(추측 금지).
+    """
     if not SNAPSHOT_DIR.is_dir():
+        return None, None
+    today = current_date or (str(current_as_of)[:10] if current_as_of else None)
+    if not (isinstance(today, str) and DATE_PREFIX_RE.match(today)):
         return None, None
     files = sorted(SNAPSHOT_DIR.glob(f"{game}-*.json"))
     for path in reversed(files):
@@ -148,13 +193,17 @@ def find_previous(game: str, current_as_of: str | None) -> tuple[dict | None, st
             continue
         if snap.get("game") not in (None, game):
             continue
+        snap_day = snapshot_date(snap, path)
+        if snap_day is None or snap_day >= today[:10]:
+            continue
         if current_as_of and snap.get("as_of") == current_as_of:
             continue
         key = "decks" if game == "tft" else "champs"
         if not isinstance(snap.get(key), list) or not snap[key]:
             continue
         snap = dict(snap)
-        snap["_path"] = str(path.relative_to(ROOT)).replace("\\", "/")
+        snap["_path"] = _rel(path)
+        snap["_snapshot_date"] = snap_day
         return snap, snap["_path"]
     return None, None
 
@@ -163,7 +212,7 @@ def find_all_previous(game: str) -> list[str]:
     """스냅샷 파일 목록(문서·체크용)."""
     if not SNAPSHOT_DIR.is_dir():
         return []
-    return [str(p.relative_to(ROOT)).replace("\\", "/") for p in sorted(SNAPSHOT_DIR.glob(f"{game}-*.json"))]
+    return [_rel(p) for p in sorted(SNAPSHOT_DIR.glob(f"{game}-*.json"))]
 
 
 # --------------------------------------------------------------------------- #
@@ -413,6 +462,9 @@ def build_payload(now: datetime | None = None) -> dict:
     lol_cur = load_lol_current()
     tft_prev, tft_prev_path = find_previous("tft", tft_cur["as_of"])
     lol_prev, lol_prev_path = find_previous("lol", lol_cur["as_of"])
+    # 247-A: 델타 기준 날짜 — 선택된 직전 스냅샷의 날짜(YYYY-MM-DD) · 기준 없으면 null
+    tft_delta_baseline_date = (tft_prev or {}).get("_snapshot_date") if tft_prev else None
+    lol_delta_baseline_date = (lol_prev or {}).get("_snapshot_date") if lol_prev else None
 
     # --- TFT
     tft_cur_rank = rank_tft(tft_cur["decks"])
@@ -519,6 +571,7 @@ def build_payload(now: datetime | None = None) -> dict:
             "previous_as_of": (tft_prev or {}).get("as_of"),
             "previous_source": tft_prev_path,
             "previous_provenance": (tft_prev or {}).get("provenance"),
+            "delta_baseline_date": tft_delta_baseline_date,
             "snapshot_files": find_all_previous("tft"),
         },
         "lol": {
@@ -526,6 +579,7 @@ def build_payload(now: datetime | None = None) -> dict:
             "baseline_required": lol_prev is None,
             "previous_as_of": (lol_prev or {}).get("as_of"),
             "previous_source": lol_prev_path,
+            "delta_baseline_date": lol_delta_baseline_date,
             "snapshot_files": find_all_previous("lol"),
             "reason": None if lol_prev else "LoL 증바람 데이터(패치 26.24 · 기준일 %s)는 저장소 이력 전체에서 동일해 비교 가능한 직전 스냅샷이 없습니다 — 추측 비교 대신 trend=\"new\"·baseline_required=true 로 표기" % (lol_cur.get("as_of") or "미상"),
         },
@@ -551,6 +605,8 @@ def build_payload(now: datetime | None = None) -> dict:
             "trend_rule": "직전 스냅샷 없음 → new. TFT: delta_place ±0.01 이상이면 그 방향, 아니면 delta_rank → delta_tier 순. LoL: delta_rank → delta_tier 순(평균 등수 통계 없음).",
             "hotfix_detected": "패치 식별자(patch_version · patch_label · ddragon_version · LoL patch)가 직전 스냅샷과 다를 때만 true",
             "meta_shift_detected": "통계·티어·순위가 직전 스냅샷과 달라 changed_items 가 1건 이상일 때 true",
+            "snapshot_baseline": "오늘(KST · 현재 데이터 as_of 날짜) 이전 날짜의 data/meta-snapshots/<game>-*.json 중 가장 최신 — 오늘 날짜 스냅샷은 기록일 뿐 기준에서 제외(247-A 일별 롤링)",
+            "delta_baseline_date": "선택된 직전 스냅샷의 날짜(YYYY-MM-DD) — 기준이 없으면 null",
         },
         "hotfix_detected": hotfix_detected,
         "meta_shift_detected": meta_shift_detected,
@@ -567,6 +623,7 @@ def build_payload(now: datetime | None = None) -> dict:
             "new": new,
             "as_of": tft_cur["as_of"],
             "baseline_as_of": (tft_prev or {}).get("as_of"),
+            "delta_baseline_date": tft_delta_baseline_date,
         },
         "baseline_status": baseline_status,
         "games": {
@@ -578,6 +635,7 @@ def build_payload(now: datetime | None = None) -> dict:
                 "as_of": tft_cur["as_of"],
                 "previous_as_of": (tft_prev or {}).get("as_of"),
                 "previous_source": tft_prev_path,
+                "delta_baseline_date": tft_delta_baseline_date,
                 "baseline_required": tft_prev is None,
                 "patch_changes": tft_patch_changes,
                 "item_count": len(tft_items),
@@ -590,6 +648,7 @@ def build_payload(now: datetime | None = None) -> dict:
                 "as_of": lol_cur["as_of"],
                 "previous_as_of": (lol_prev or {}).get("as_of"),
                 "previous_source": lol_prev_path,
+                "delta_baseline_date": lol_delta_baseline_date,
                 "baseline_required": lol_prev is None,
                 "patch_changes": lol_patch_changes,
                 "item_count": len(lol_items),
@@ -650,7 +709,7 @@ def print_summary(payload: dict) -> None:
             if it.get("changed") or it.get("trend") == "same":
                 print(f"    - {it['id']:10s} {it['trend']:4s}  {it.get('summary')}")
     bs = payload["baseline_status"]
-    print(f"  baseline: tft previous={bs['tft']['previous_source']} · lol previous={bs['lol']['previous_source']} (baseline_required={bs['lol']['baseline_required']})")
+    print(f"  baseline: tft previous={bs['tft']['previous_source']} · date={bs['tft'].get('delta_baseline_date')} · lol previous={bs['lol']['previous_source']} (baseline_required={bs['lol']['baseline_required']})")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -690,9 +749,10 @@ def main(argv: list[str] | None = None) -> int:
             "tft": payload["games"]["tft"]["trend_counts"],
             "lol": payload["games"]["lol"]["trend_counts"],
             "baseline_status": {
-                "tft": {k: payload["baseline_status"]["tft"][k] for k in ("previous_available", "baseline_required", "previous_source")},
-                "lol": {k: payload["baseline_status"]["lol"][k] for k in ("previous_available", "baseline_required", "previous_source")},
+                "tft": {k: payload["baseline_status"]["tft"][k] for k in ("previous_available", "baseline_required", "previous_source", "delta_baseline_date")},
+                "lol": {k: payload["baseline_status"]["lol"][k] for k in ("previous_available", "baseline_required", "previous_source", "delta_baseline_date")},
             },
+            "delta_baseline_date": payload["games"]["tft"].get("delta_baseline_date"),
         }
         print(json.dumps(summary, ensure_ascii=False))
     elif not args.write or args.check:

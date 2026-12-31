@@ -773,6 +773,98 @@
     "Game8 — 일일·주간 루틴 가이드 (2026-12-19 갱신)": {
       "en": "Game8 — daily and weekly routine guide (updated 2026-12-19)",
       "zh-Hant": "Game8 — 每日與每週例行指南（2026-12-19 更新）"
+    },
+    "SilverPalace.life — 사고 실험 방·보상 DB (2026-12-17 갱신)": {
+      "en": "SilverPalace.life — Thought Experiment rooms and rewards database (updated 17 December 2026)",
+      "zh-Hant": "SilverPalace.life — 思想實驗房間與獎勵資料庫（2026-12-17 更新）"
+    },
+    "Tooltip.gg — 레벨링 비용·레벨 상한 (2026-12-26 갱신)": {
+      "en": "Tooltip.gg — Levelling cost and level cap (updated 26 December 2026)",
+      "zh-Hant": "Tooltip.gg — 練等花費與等級上限（2026-12-26 更新）"
+    },
+    "GachaDex — 사고 실험 가이드 (2026-10-18 갱신 · 출시 전 관측 — 해금·내성 수치는 베타 값)": {
+      "en": "GachaDex — Thought Experiment guide (updated 18 October 2026 · pre-launch observation; unlock and resistance values are beta)",
+      "zh-Hant": "GachaDex — 思想實驗指南（2026-10-18 更新・上市前觀察；解鎖與抗性數值為測試版）"
+    },
+    "실버 팰리스 공식 스튜디오 편지 (2026-12-19) — [조수 이력서 모음집·5성]·[무심한 수수께끼 모음집·5성] 우편 지급": {
+      "en": "Silver Palace official studio letter (19 December 2026) — mail gifts of [Assistant Resume Folder · 5-star] and [Inexorable Mystery Collection · 5-star]",
+      "zh-Hant": "《白銀之城》官方工作室信件（2026-12-19）— 信件發放 [助手履歷合集・5星] 與 [無心謎團合集・5星]"
+    },
+    "Silver Palace Meta — 전투 메커니즘 (2026-12-30 인게임 확인) — 전 속성 동일 저항·스턴 게이지·약화는 호텔 전용": {
+      "en": "Silver Palace Meta — Combat mechanics (checked in game 30 December 2026) — equal resistance for all attributes, Stun meter, Weakened is hotel-only",
+      "zh-Hant": "Silver Palace Meta — 戰鬥機制（2026-12-30 遊戲內確認）— 全屬性抗性相同、暈眩計量、弱化僅限飯店"
+    },
+    "공식 「탐정 실전 매뉴얼 II」 (2026-12-12) — 황색 패링·적색 회피·청색 끊기·파트너 역할": {
+      "en": "Official Detective's Field Manual II (12 December 2026) — yellow parry, red dodge, blue interrupt, partner roles",
+      "zh-Hant": "官方《偵探實戰手冊 II》（2026-12-12）— 黃色格擋・紅色閃避・藍色打斷・夥伴定位"
+    },
+    "Silver Palace Codex 스턴·처형 가이드 (silverpalaces.wiki · 2026-12-11 — CBT2 시기 서술, 처형 파티 버프·약화 서술은 1.0 확인과 충돌)": {
+      "en": "Silver Palace Codex Stun and Execution guide (silverpalaces.wiki · 11 December 2026 — CBT2-era text; its Execution party-buff and Weakened claims conflict with the 1.0 check)",
+      "zh-Hant": "Silver Palace Codex 暈眩・處刑指南（silverpalaces.wiki・2026-12-11 — CBT2 時期敘述，處刑全隊增益與弱化敘述與 1.0 確認衝突）"
+    },
+    "Game8 최고 조합 가이드 (2026-12-23 갱신)": {
+      "en": "Game8 Best Teams guide (updated 23 December 2026)",
+      "zh-Hant": "Game8 最佳組隊指南（2026-12-23 更新）"
+    },
+    "Silver Palace Tools 캐릭터 빌드 가이드 (2026-12-30 업데이트) — 스킬 우선순위·추천 파티": {
+      "en": "Silver Palace Tools character build guide (updated 30 December 2026) — skill priority and recommended parties",
+      "zh-Hant": "Silver Palace Tools 角色配裝指南（2026-12-30 更新）— 技能優先度與推薦隊伍"
+    },
+    "Silver Palace Meta 팀 빌딩 — 무과금 팀 7종 (2026-12-14 확인)": {
+      "en": "Silver Palace Meta team building — seven free-to-play teams (checked 14 December 2026)",
+      "zh-Hant": "Silver Palace Meta 組隊 — 七種無課隊伍（2026-12-14 確認）"
+    },
+    "Silver Palace Meta 장비 시스템 — 촉매 파워 한도 (Equipment & Gear)": {
+      "en": "Silver Palace Meta equipment system — catalyst power limit (Equipment & Gear)",
+      "zh-Hant": "Silver Palace Meta 裝備系統 — 觸媒能量上限（Equipment & Gear）"
+    },
+    "Silver Palace Meta — 전투 시스템 (2026-12-30 인게임 확인) — 처형은 파티 버프 없음·약화는 호텔 전용": {
+      "en": "Silver Palace Meta — Combat system (checked in game 30 December 2026) — Execution gives no party buff, Weakened is hotel-only",
+      "zh-Hant": "Silver Palace Meta — 戰鬥系統（2026-12-30 遊戲內確認）— 處刑沒有全隊增益、弱化僅限飯店"
+    },
+    "Silver Palace Meta — 전투 메커니즘 (2026-12-30 인게임 확인) — 전 속성 동일 저항·스턴 게이지 4,500/2,250": {
+      "en": "Silver Palace Meta — Combat mechanics (checked in game 30 December 2026) — equal resistance for all attributes, Stun meters 4,500 / 2,250",
+      "zh-Hant": "Silver Palace Meta — 戰鬥機制（2026-12-30 遊戲內確認）— 全屬性抗性相同、暈眩計量 4,500／2,250"
+    },
+    "Prydwen.gg 리세마라 가이드 (2026-12-28 갱신)": {
+      "en": "Prydwen.gg reroll guide (updated 28 December 2026)",
+      "zh-Hant": "Prydwen.gg 首抽指南（2026-12-28 更新）"
+    },
+    "StashGG 리세마라 가이드 — 리세 목표·무료 캐릭터 (2026-12-22 갱신)": {
+      "en": "StashGG reroll guide — reroll targets and free characters (updated 22 December 2026)",
+      "zh-Hant": "StashGG 首抽指南 — 首抽目標與免費角色（2026-12-22 更新）"
+    },
+    "Tooltip.gg 리세마라 가이드 (2026-12-30 갱신) — 12-19 우편 5성 선택 반영": {
+      "en": "Tooltip.gg reroll guide (updated 30 December 2026) — includes the 19 December mail 5-star pick",
+      "zh-Hant": "Tooltip.gg 首抽指南（2026-12-30 更新）— 反映 12-19 信件 5 星自選"
+    },
+    "Silver Palace Lab 리세마라·소요 시간·티어 (2026-12-20 검수 · 12-19 5성 선물 반영)": {
+      "en": "Silver Palace Lab reroll, time per attempt and tiers (reviewed 20 December 2026 · includes the 19 December 5-star gift)",
+      "zh-Hant": "Silver Palace Lab 首抽・耗時・強度（2026-12-20 檢核・反映 12-19 5 星贈禮）"
+    },
+    "Game8 리세마라 티어·가이드 (2026-12-23 갱신)": {
+      "en": "Game8 Reroll Tier List and Guide (updated 23 December 2026)",
+      "zh-Hant": "Game8 首抽強度榜與指南（2026-12-23 更新）"
+    },
+    "실버 팰리스 공식 스튜디오 편지 (2026-12-19) — [조수 이력서 모음집·5성]·[무심한 수수께끼 모음집·5성] 우편 지급·공식 확률·천장": {
+      "en": "Silver Palace official studio letter (19 December 2026) — mail gifts of [Assistant Resume Folder · 5-star] and [Inexorable Mystery Collection · 5-star], official rates and pity",
+      "zh-Hant": "《白銀之城》官方工作室信件（2026-12-19）— 信件發放 [助手履歷合集・5星] 與 [無心謎團合集・5星]、官方機率與保底"
+    },
+    "Game8 모티브 획득·천장 (The Furious Speed Mystery 페이지 · 2026-12-20 갱신 — 5성 80회·4성 10회)": {
+      "en": "Game8 Motive acquisition and pity (The Furious Speed Mystery page · updated 20 December 2026 — 5-star at 80, 4-star at 10)",
+      "zh-Hant": "Game8 Motive 取得與保底（The Furious Speed Mystery 頁面・2026-12-20 更新 — 5 星 80 抽、4 星 10 抽）"
+    },
+    "Prydwen.gg 팀 편성 가이드 (2026-12-19 갱신)": {
+      "en": "Prydwen.gg team building guide (updated 19 December 2026)",
+      "zh-Hant": "Prydwen.gg 組隊指南（2026-12-19 更新）"
+    },
+    "Silver Palace Meta — 전투 메커니즘 (2026-12-30 인게임 확인) — 전 속성 동일 저항·처형은 파티 버프 없음": {
+      "en": "Silver Palace Meta — Combat mechanics (checked in game 30 December 2026) — equal resistance for all attributes, Execution gives no party buff",
+      "zh-Hant": "Silver Palace Meta — 戰鬥機制（2026-12-30 遊戲內確認）— 全屬性抗性相同、處刑沒有全隊增益"
+    },
+    "Silver Palace Meta — 촉매 21종 목록 (2026-12-18 갱신)": {
+      "en": "Silver Palace Meta — list of all 21 Catalysts (updated 18 December 2026)",
+      "zh-Hant": "Silver Palace Meta — 21 種觸媒一覽（2026-12-18 更新）"
     }
   }
 }

@@ -286,7 +286,12 @@ class TestMetaDeltaEngine:
         assert bs["tft"]["baseline_required"] is False
         assert bs["tft"]["previous_source"] == "data/meta-snapshots/tft-2026-12-26T1320.json"
         assert bs["tft"]["previous_provenance"]["source_commit"] == "060659c"
-        assert bs["tft"]["snapshot_files"] == ["data/meta-snapshots/tft-2026-12-26T1320.json"]
+        # 247-A 일별 스냅샷 롤링: 오늘자(tft-2026-12-31.json)가 저장돼 있어도 덴타 기준은 "오늘 이전 최신"=12-26 그대로
+        assert bs["tft"]["delta_baseline_date"] == "2026-12-26"
+        assert deltas["games"]["tft"]["delta_baseline_date"] == "2026-12-26"
+        assert bs["tft"]["snapshot_files"] == ["data/meta-snapshots/tft-2026-12-26T1320.json",
+                                               "data/meta-snapshots/tft-2026-12-31.json"]
+        assert bs["lol"]["delta_baseline_date"] is None
         assert bs["lol"]["previous_available"] is False
         assert bs["lol"]["baseline_required"] is True
         assert bs["lol"]["previous_source"] is None and bs["lol"]["snapshot_files"] == ["data/meta-snapshots/lol-2026-12-26.json"]

@@ -7,14 +7,17 @@
      · `--update-hub` 는 **절대 쓰지 않는다**(site/extra/tft/index.html 은 뮤즈 246-B 독점).
      · `--offline` 이면 캐시만으로 재정규화한다(네트워크 없음).
 2) 델타  `scripts/compute_meta_deltas.py --write`       data/generated/meta-deltas.json 재계산
-3) 정규화 `build_live_meta_payload()`                  data/generated/tft-live-meta.json (공통 JSON 계약 v1.0)
-4) 검증  `validate_live_meta_payload()`                계약 스키마·타입·정직 규칙(추측 0건)
+2.5) 스냅샷 `data/meta-snapshots/tft-YYYY-MM-DD.json` 247-A — 오늘자 일별 스냅샷 자동 저장
+     · 오늘(KST) 날짜 스냅샷이 비교 기준은 아니다 — compute_meta_deltas 는 "오늘 이전 날짜의 가장 최신" 스냅샷을 기준으로 삼는다.
+       그래서 오늘 저장된 이 파일은 내일부터 직전 기준이 된다(일별 롤링).
+3) 정규화 `build_live_meta_payload()`                  data/generated/tft-live-meta.json (공통 JSON 계약 v1.1)
+4) 검증  `validate_live_meta_payload()`                계약 스키마·타입·정직 규칙(추측 0건) — v1.0 응답도 하위 호환으로 통과
 5) 원자적 쓰기 `atomic_write_json()`                    같은 디렉터리 임시 파일 → fsync → os.replace
 
 안전장치 (원자성)
 -----------------
-- 1)~4) 중 어느 단계든 실패하면 **시작 전에 백업한 세 파일을 그대로 되돌린다** —
-  data/tft/meta.json · data/generated/meta-deltas.json · data/generated/tft-live-meta.json.
+- 1)~4) 중 어느 단계든 실패하면 **시작 전에 백업한 파일들을 그대로 되돌린다** —
+  data/tft/meta.json · data/generated/meta-deltas.json · data/generated/tft-live-meta.json · 오늘자 스냅샷(있으면).
   즉 실패 시 "기존 파일 무훼손 유지" 이고 종료 코드는 2 다.
 - 수치를 지어내지 않는다. OP.GG 와 매칭되지 않아 sync 가 problems 를 내면 실패로 간주하고 되돌린다.
 - static 스냅샷은 `source: "static-snapshot"`, `is_live: false`, `stale_fallback: false` 로 기록한다.
@@ -32,6 +35,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -42,11 +46,15 @@ ROOT = Path(__file__).resolve().parents[1]
 META_PATH = ROOT / "data" / "tft" / "meta.json"
 DELTAS_PATH = ROOT / "data" / "generated" / "meta-deltas.json"
 LIVE_PATH = ROOT / "data" / "generated" / "tft-live-meta.json"
+SNAPSHOT_DIR = ROOT / "data" / "meta-snapshots"
 SYNC_SCRIPT = ROOT / "scripts" / "sync_tft_meta.py"
 DELTAS_SCRIPT = ROOT / "scripts" / "compute_meta_deltas.py"
 
 KST = timezone(timedelta(hours=9))
-SCHEMA_VERSION = "1.0"
+# 247-A: 계약 v1.1 = v1.0 + delta_baseline_date("YYYY-MM-DD" | null). v1.0 응답 읽기·검증은 그대로 허용(하위 호환 100%).
+SCHEMA_VERSION = "1.1"
+SCHEMA_VERSIONS_SUPPORTED = ("1.0", "1.1")
+SNAPSHOT_SCHEMA_VERSION = "1.0"
 SOURCES = ("riot-api", "opgg-live", "static-snapshot")
 CONFIDENCE_VALUES = ("high", "low")
 DELTA_KINDS = ("avg_up", "avg_down", "tier_up", "tier_down", "new")
@@ -197,6 +205,14 @@ def build_live_meta_payload(
     )
 
     boards = opgg.get("analyzed_boards")
+    # 247-A: 델타 기준 날짜 — compute_meta_deltas 가 고른 직전 스냅샷의 날짜(YYYY-MM-DD). 기준 없으면 null.
+    tft_meta = deltas.get("games", {}).get("tft") or {}
+    if tft_meta.get("delta_baseline_date") is not None:
+        delta_baseline_date = tft_meta.get("delta_baseline_date")
+    elif isinstance(tft_meta.get("previous_as_of"), str) and len(tft_meta["previous_as_of"]) >= 10:
+        delta_baseline_date = tft_meta["previous_as_of"][:10]
+    else:
+        delta_baseline_date = None
     payload = {
         "schema_version": SCHEMA_VERSION,
         "source": source,
@@ -209,6 +225,7 @@ def build_live_meta_payload(
         "as_of": as_of,
         "as_of_kst": as_of_kst(as_of),
         "checked_age_min": age,
+        "delta_baseline_date": delta_baseline_date,
         "boards": int(boards) if isinstance(boards, (int, float)) and not isinstance(boards, bool) else None,
         "tier_counts": tier_counts,
         "decks": decks,
@@ -219,6 +236,67 @@ def build_live_meta_payload(
 
 
 # --------------------------------------------------------------------------- #
+# 247-A 오늘자 일별 스냅샷 (data/meta-snapshots/tft-YYYY-MM-DD.json)
+# --------------------------------------------------------------------------- #
+def snapshot_date_of(as_of: str) -> str:
+    """"2026-12-31T12:57:10+09:00" → "2026-12-31" (KST 날짜)."""
+    return _parse_iso(as_of).astimezone(KST).strftime("%Y-%m-%d")
+
+
+def build_daily_snapshot(meta: dict) -> tuple[str, dict]:
+    """data/tft/meta.json → 오늘자 스냅샷 파일명(tft-YYYY-MM-DD.json)과 내용.
+
+    · compute_meta_deltas.py 가 직전 기준으로 읽을 수 있는 모양(decks[].avg_place·top4_rate·tier …) 그대로 옮긴다.
+    · 원본에 없는 값은 지어내지 않는다 — stats 에 없는 값은 None.
+    """
+    as_of = str(meta.get("updated_at") or "")
+    if not as_of:
+        raise RefreshError("data/tft/meta.json 에 updated_at 이 없습니다")
+    day = snapshot_date_of(as_of)
+    opgg = meta.get("opgg") or {}
+    decks: list[dict] = []
+    for d in meta.get("decks") or []:
+        st = d.get("stats") or {}
+        src = d.get("stats_source") or {}
+        decks.append({
+            "id": d["id"],
+            "name": d.get("name") or d["id"],
+            "tier": d.get("tier"),
+            "avg_place": st.get("avg_place"),
+            "top4_rate": st.get("top4_rate"),
+            "win_rate": st.get("win_rate"),
+            "pick_rate": st.get("pick_rate"),
+            "games": st.get("games"),
+            "comp_id": src.get("comp_id"),
+            "confidence": (src.get("match") or {}).get("confidence"),
+            "provisional": bool((src.get("match") or {}).get("provisional")),
+        })
+    if not decks:
+        raise RefreshError("data/tft/meta.json 에 decks 가 없습니다")
+    payload = {
+        "schema_version": SNAPSHOT_SCHEMA_VERSION,
+        "game": "tft",
+        "kind": "daily-snapshot",
+        "snapshot_date": day,
+        "as_of": as_of,
+        "as_of_kst": as_of_kst(as_of),
+        "patch_version": meta.get("patch_version"),
+        "patch_label": opgg.get("patch_label"),
+        "ddragon_version": meta.get("ddragon_version"),
+        "meta_checked": meta.get("meta_checked"),
+        "source": "data/tft/meta.json",
+        "provenance": {
+            "kind": "auto-daily-snapshot",
+            "generated_by": "scripts/refresh_tft_live.py",
+            "source_file": "data/tft/meta.json",
+            "note": "247-A 일별 스냅샷 롤링 — refresh_tft_live.py 가 data/tft/meta.json 에서 그대로 옮겼습니다(추정 0). 같은 날 재실행하면 그날의 최신 값으로 덮어쓰고, 이 날짜가 다음 날의 델타 기준(delta_baseline_date)이 됩니다.",
+        },
+        "decks": decks,
+    }
+    return f"tft-{day}.json", payload
+
+
+# --------------------------------------------------------------------------- #
 # 공통 JSON 계약 v1.0 — 검증기
 # --------------------------------------------------------------------------- #
 REQUIRED_TOP_KEYS = (
@@ -226,6 +304,9 @@ REQUIRED_TOP_KEYS = (
     "data_dragon_version", "region_tier", "as_of", "as_of_kst", "checked_age_min",
     "boards", "tier_counts", "decks", "deltas", "meta_checked_note",
 )
+# 247-A 계약 v1.1 = v1.0 + delta_baseline_date. v1.0 페이로드는 이 필드가 없어도 유효(하위 호환 100%).
+REQUIRED_TOP_KEYS_V11 = REQUIRED_TOP_KEYS + ("delta_baseline_date",)
+DATE_ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 REQUIRED_DECK_KEYS = (
     "id", "name_ko", "tier", "prev_tier", "avg", "prev_avg", "delta_avg", "delta_rank",
     "games", "pick_rate", "top4_rate", "win_rate", "units", "traits", "items",
@@ -248,10 +329,17 @@ def validate_live_meta_payload(payload: dict) -> list[str]:
         if not cond:
             errs.append(msg)
 
-    for key in REQUIRED_TOP_KEYS:
+    schema_version = payload.get("schema_version")
+    need(schema_version in SCHEMA_VERSIONS_SUPPORTED, f"schema_version 이 허용값이 아님: {schema_version!r}")
+    top_keys = REQUIRED_TOP_KEYS_V11 if schema_version == "1.1" else REQUIRED_TOP_KEYS
+    for key in top_keys:
         need(key in payload, f"최상위 필수 키 누락: {key}")
-
-    need(payload.get("schema_version") == SCHEMA_VERSION, f"schema_version != {SCHEMA_VERSION}")
+    if "delta_baseline_date" in payload:
+        dbd = payload.get("delta_baseline_date")
+        need(dbd is None or (isinstance(dbd, str) and bool(DATE_ISO_RE.match(dbd))),
+             f"delta_baseline_date 는 YYYY-MM-DD 또는 null 이어야 함: {dbd!r}")
+        if dbd == "":
+            errs.append("delta_baseline_date 빈 문자열은 허용되지 않음(null 사용)")
     source = payload.get("source")
     need(source in SOURCES, f"source 가 허용값이 아님: {source!r}")
     for key in ("is_live", "stale_fallback", "is_stale"):
@@ -361,6 +449,8 @@ def atomic_write_json(path: Path, payload: dict) -> None:
             fh.write(text)
             fh.flush()
             os.fsync(fh.fileno())
+        # mkstemp 는 0600 — 커밋되는 데이터 파일이라 보통 파일 권한(0644)으로 맞춘다.
+        os.chmod(tmp_name, 0o644)
         os.replace(tmp_name, path)
     except BaseException:
         try:
@@ -383,11 +473,22 @@ def _read_json(path: Path):
 
 def refresh(*, offline: bool = False, build_only: bool = False, now: datetime | None = None,
             run=_run) -> dict:
-    """수집→검증→델타→live-meta 원자적 갱신. 실패 시 RefreshError(기존 파일 복원 완료 상태)."""
+    """수집→덴타→오늘자 스냅샷→live-meta 원자적 갱신. 실패 시 RefreshError(기존 파일 복원 완료 상태).
+
+    247-A: 같은 날 재실행하면 오늘자 스냅샷 `data/meta-snapshots/tft-YYYY-MM-DD.json` 을 그날의 최신 값으로 덮어쓴다.
+    이 스냅샷은 오늘 덴타 기준이 아니라 **내일의 기준**이다(compute_meta_deltas 는 오늘 이전 날짜 스냅샷만 기준으로 고름).
+    """
     now = now or kst_now()
     targets = [META_PATH, DELTAS_PATH, LIVE_PATH]
     backups = {p: (p.read_bytes() if p.exists() else None) for p in targets}
     notes: list[str] = []
+    snap_path: Path | None = None
+
+    def remember(path: Path) -> None:
+        """새 파일을 원본성 추적 대상에 포함(실패 시 이 파일도 시작 전 상태로 복원)."""
+        if path not in backups:
+            targets.append(path)
+            backups[path] = path.read_bytes() if path.exists() else None
 
     def restore() -> None:
         for p, raw in backups.items():
@@ -416,6 +517,17 @@ def refresh(*, offline: bool = False, build_only: bool = False, now: datetime | 
                 f"sync: patch {sync_summary.get('patch_version')} · 덱 {sync_summary.get('decks')} · "
                 f"OP.GG 조합 {sync_summary.get('opgg_comps')} · 보드 {sync_summary.get('opgg_analyzed_boards')}"
             )
+
+        # 247-A: 오늘자 일별 스냅샷을 먼저 저장한다 — compute_meta_deltas 는 오늘 날짜 스냅샷을 기준에서 제외하므로
+        # (오늘 이전 날짜 중 가장 최신이 기준) 델타“가 이 스냅샷을 “직전”으로 잘못 삼지 않는다.
+        meta = _read_json(META_PATH)
+        snap_name, snap_payload = build_daily_snapshot(meta)
+        snap_path = SNAPSHOT_DIR / snap_name
+        remember(snap_path)
+        atomic_write_json(snap_path, snap_payload)
+        notes.append(f"snapshot: data/meta-snapshots/{snap_name} (오늘자 일별 스냅샷 · 내일의 델타 기준)")
+
+        if not build_only:
             proc2 = run([sys.executable, str(DELTAS_SCRIPT), "--write"])
             if proc2.returncode != 0:
                 raise RefreshError(f"compute_meta_deltas 실패 rc={proc2.returncode}: {(proc2.stdout or proc2.stderr)[:400]}")
@@ -423,7 +535,6 @@ def refresh(*, offline: bool = False, build_only: bool = False, now: datetime | 
         else:
             notes.append("build-only: 수집·델타 재계산 생략")
 
-        meta = _read_json(META_PATH)
         deltas = _read_json(DELTAS_PATH)
         payload = build_live_meta_payload(meta, deltas, now=now)
         errs = validate_live_meta_payload(payload)
@@ -447,6 +558,12 @@ def refresh(*, offline: bool = False, build_only: bool = False, now: datetime | 
             except ValueError:  # 테스트처럼 저장소 밖 임시 경로를 쓸 때
                 rel = str(p)
             changed.append(rel)
+    snapshot_rel = None
+    if snap_path is not None:
+        try:
+            snapshot_rel = str(snap_path.relative_to(ROOT)).replace("\\", "/")
+        except ValueError:
+            snapshot_rel = str(snap_path)
     return {
         "ok": True,
         "as_of": payload["as_of"],
@@ -459,13 +576,16 @@ def refresh(*, offline: bool = False, build_only: bool = False, now: datetime | 
         "boards": payload["boards"],
         "tier_counts": payload["tier_counts"],
         "deltas": len(payload["deltas"]),
+        "schema_version": payload["schema_version"],
+        "delta_baseline_date": payload.get("delta_baseline_date"),
+        "snapshot": snapshot_rel,
         "changed_files": changed,
         "notes": notes,
     }
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="TIERQ TFT 실시간 메타 갱신 파이프라인 (246-A)")
+    ap = argparse.ArgumentParser(description="TIERQ TFT 실시간 메타 갱신 파이프라인 (246-A · 247-A 일별 스냅샷 롤링)")
     ap.add_argument("--offline", action="store_true", help="네트워크 없이 캐시만으로 재정규화")
     ap.add_argument("--build-only", action="store_true", help="수집 없이 현재 meta·deltas 로 live-meta 만 재생성")
     ap.add_argument("--json", action="store_true", help="요약을 JSON 한 줄로 출력")
@@ -500,7 +620,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(summary, ensure_ascii=False))
     else:
         print(f"[live] OK — {summary['as_of_kst']} · patch {summary['patch']} · 덱 {summary['decks']} · "
-              f"보드 {summary['boards']} · tier {summary['tier_counts']} · deltas {summary['deltas']}")
+              f"보드 {summary['boards']} · tier {summary['tier_counts']} · deltas {summary['deltas']} · "
+              f"계약 v{summary.get('schema_version')} · 기준일 {summary.get('delta_baseline_date')}")
         for n in summary["notes"]:
             print(f"  · {n}")
         print(f"  · 변경 파일: {', '.join(summary['changed_files']) or '없음'}")

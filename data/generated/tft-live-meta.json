@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "source": "static-snapshot",
   "is_live": false,
   "stale_fallback": false,
@@ -10,6 +10,7 @@
   "as_of": "2026-12-31T12:57:10+09:00",
   "as_of_kst": "2026-12-31 12:57 KST",
   "checked_age_min": 0,
+  "delta_baseline_date": "2026-12-26",
   "boards": 5507688,
   "tier_counts": {
     "S": 4,

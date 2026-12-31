@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-31T12:57:10+09:00",
+  "generated_at": "2026-12-31T13:45:28+09:00",
   "generator": "scripts/compute_meta_deltas.py",
   "sources": {
     "tft": "data/tft/meta.json",
@@ -22,7 +22,9 @@
     "lol_rank_order": "편집 티어(S+=3 · S=2 · A=1) 내림차순 → 대표 증강 점수(augScores[bestAug]) 내림차순 → #lol-data 원본 순서 (실경기 순위 아님)",
     "trend_rule": "직전 스냅샷 없음 → new. TFT: delta_place ±0.01 이상이면 그 방향, 아니면 delta_rank → delta_tier 순. LoL: delta_rank → delta_tier 순(평균 등수 통계 없음).",
     "hotfix_detected": "패치 식별자(patch_version · patch_label · ddragon_version · LoL patch)가 직전 스냅샷과 다를 때만 true",
-    "meta_shift_detected": "통계·티어·순위가 직전 스냅샷과 달라 changed_items 가 1건 이상일 때 true"
+    "meta_shift_detected": "통계·티어·순위가 직전 스냅샷과 달라 changed_items 가 1건 이상일 때 true",
+    "snapshot_baseline": "오늘(KST · 현재 데이터 as_of 날짜) 이전 날짜의 data/meta-snapshots/<game>-*.json 중 가장 최신 — 오늘 날짜 스냅샷은 기록일 뿐 기준에서 제외(247-A 일별 롤링)",
+    "delta_baseline_date": "선택된 직전 스냅샷의 날짜(YYYY-MM-DD) — 기준이 없으면 null"
   },
   "hotfix_detected": false,
   "meta_shift_detected": true,
@@ -282,7 +284,8 @@
     "down": 6,
     "new": 0,
     "as_of": "2026-12-31T12:57:10+09:00",
-    "baseline_as_of": "2026-12-26T13:20:08+09:00"
+    "baseline_as_of": "2026-12-26T13:20:08+09:00",
+    "delta_baseline_date": "2026-12-26"
   },
   "baseline_status": {
     "tft": {
@@ -298,8 +301,10 @@
         "note": "2026-12-26 13:20 KST 동기화(060659c)가 남긴 직전 값 기록(diff.stats_changes[].before)과 그 시점 decks[].tier_before 를 그대로 옮겨 만든 직전 스냅샷입니다. win_rate·games 는 그 시점 기록이 없어 null 입니다(추정하지 않음). 15:08 KST 동기화(7fa6f39)는 통계 변동이 없어 이 값이 현재 data/tft/meta.json 의 직전 비교 기준입니다.",
         "verified_at": "2026-12-26"
       },
+      "delta_baseline_date": "2026-12-26",
       "snapshot_files": [
-        "data/meta-snapshots/tft-2026-12-26T1320.json"
+        "data/meta-snapshots/tft-2026-12-26T1320.json",
+        "data/meta-snapshots/tft-2026-12-31.json"
       ]
     },
     "lol": {
@@ -307,6 +312,7 @@
       "baseline_required": true,
       "previous_as_of": null,
       "previous_source": null,
+      "delta_baseline_date": null,
       "snapshot_files": [
         "data/meta-snapshots/lol-2026-12-26.json"
       ],
@@ -322,6 +328,7 @@
       "as_of": "2026-12-31T12:57:10+09:00",
       "previous_as_of": "2026-12-26T13:20:08+09:00",
       "previous_source": "data/meta-snapshots/tft-2026-12-26T1320.json",
+      "delta_baseline_date": "2026-12-26",
       "baseline_required": false,
       "patch_changes": [],
       "item_count": 11,
@@ -715,6 +722,7 @@
       "as_of": "2026-12-26",
       "previous_as_of": null,
       "previous_source": null,
+      "delta_baseline_date": null,
       "baseline_required": true,
       "patch_changes": [],
       "item_count": 24,
