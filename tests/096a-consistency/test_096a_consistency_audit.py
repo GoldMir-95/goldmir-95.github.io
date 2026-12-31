@@ -172,10 +172,11 @@ def main() -> int:
 
     # ---------------------------------------------------------------- 2) 쿠폰 상태 정합성
     official = [c for c in active if c.get("s") == "official"]
-    check("공용 데이터: 활성 official 14건(196-A PJ2KEBRAYSRM 만료 후)", len(official) == 14, str(len(official)))
+    # 261-A: 신규 공식 2종(TSARITSA·HAPPYNEWYEAR) 추가 → 활성 official 16건(196-A PJ2KEBRAYSRM 만료 후 · 254-A 10M 만료 후)
+    check("공용 데이터: 활성 official 16건(261-A 신규 공식 2종 반영)", len(official) == 16, str(len(official)))
     keys = [(c["g"], c["code"]) for c in active + expired]
     check("공용 데이터: 활성·만료 (게임,코드) 중복 없음", len(keys) == len(set(keys)))
-    check("codes FAQ: 공식 확인 코드 14건 전부 열거",
+    check("codes FAQ: 공식 확인 코드 16건 전부 열거",
           all(c["code"] in faq for c in official),
           str([c["code"] for c in official if c["code"] not in faq]))
     check("codes FAQ: GS73XOQOTQ(GS73X 묶음) 포함",
@@ -229,20 +230,21 @@ def main() -> int:
           all(x in sr_faq for x in sr_act), str([x for x in sr_act if x not in sr_faq]))
 
     # 원신 허브: 정적 활성 개수 = CODES_OK 중 기한 내 active(official/permanent/event/found)
-    gi_active_n = 8
+    # 261-A: TSARITSA·HAPPYNEWYEAR 추가로 CODES_OK 10개(전부 기한 내) → 10.
+    gi_active_n = 10
     gi_in_date = [c for c in gi_ok_rows
                   if (c.get("src") == "checking")
                   or (c.get("exp") and c["exp"] < NOW)
                   or (c.get("expDate") and c["expDate"] < "2026-12-24")]
     gi_active_calc = len(gi_ok_rows) - len(gi_in_date)
-    check("원신 허브: 정적 활성 개수 8 = CODES_OK 기한 내 항목 수(탭·레일)",
-          '<small id="tabcount-codes">8</small>' in gi_hub
-          and 'id="rail-code-count">8개</span>' in gi_hub
+    check("원신 허브: 정적 활성 개수 10 = CODES_OK 기한 내 항목 수(탭·레일)",
+          '<small id="tabcount-codes">10</small>' in gi_hub
+          and 'id="rail-code-count">10개</span>' in gi_hub
           and gi_active_calc == gi_active_n, str(gi_active_calc))
-    check("원신 허브: 코드 확인일 2026-12-23 표기(노트·FAQ 와 일치)",
-          '<small id="codes-checked">2026-12-23 확인</small>' in gi_hub
-          and "2026년 12월 23일 확인 기준" in gi_hub
-          and all("12-23 확인" in (c.get("note") or "")
+    check("원신 허브: 코드 확인일 2026-12-31 표기(노트·FAQ 와 일치)",
+          '<small id="codes-checked">2026-12-31 확인</small>' in gi_hub
+          and "2026년 12월 31일 확인 기준" in gi_hub
+          and all("12-31 확인(UTC)" in (c.get("note") or "")
                   for c in gi_ok_rows if c.get("src") == "official"))
 
     # ---------------------------------------------------------------- 3) 링크·플레이스홀더

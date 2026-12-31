@@ -9,7 +9,7 @@
      - classifyCodeStatus == "unverified", getEligibleCodes 제외(official_active 아님)
      - 공식 도메인 감사 규칙: 이 레코드는 official 이 아니므로 공식 호스트 요구 없음(reported 는 https URL)
      - 명조 4.0·스타레일 4.8 신규 공식 코드 미추가(기존 활성 목록 그대로) · 중국 서버 한정 ABBYANDAPPLE 미포함
-     - 4.8 방송 코드 3종은 활성에 없고 EXPIRED 에 존재 · 중복 0 · VERIFIED_AT 유지 · localStorage 키 유지
+     - 4.8 방송 코드 3종은 활성에 없고 EXPIRED 에 존재 · 중복 0 · VERIFIED_AT(261-A 2027-01-01 03:00 KST) · localStorage 키 유지
   2) docs/096a-next-seo-data.md
      - 마커 블록(쿠폰 확인·tool-pages 초안·후보 2종 데이터/FAQ) JSON 파싱
      - 공식 출처 URL 은 공식 호스트(hoyoverse.com·hoyolab.com)만, 확인일 2026-12-23
@@ -186,8 +186,8 @@ def main() -> int:
     check("4.8 방송 코드 3종은 EXPIRED 에 존재",
           {"HT4DV8SBYFTB", "7SLDDQTSZESF", "4A5DU8BBHXT3"} <= {c["code"] for c in expired if c["g"] == "starrail"})
 
-    check("데이터셋 VERIFIED_AT 유지(2026-12-21 16:00 KST)",
-          meta["verifiedAt"] == "2026-12-21 16:00 KST" and meta["verifiedDate"] == "2026-12-21",
+    check("데이터셋 VERIFIED_AT = 2027-01-01 03:00 KST (261-A 재점검 갱신)",
+          meta["verifiedAt"] == "2027-01-01 03:00 KST" and meta["verifiedDate"] == "2027-01-01",
           f"{meta['verifiedAt']} / {meta['verifiedDate']}")
     check("localStorage 키 유지(nexa:codes:used · nexa:codes:reportedExpired)",
           meta["usedKey"] == "nexa:codes:used" and meta["reportedKey"] == "nexa:codes:reportedExpired",

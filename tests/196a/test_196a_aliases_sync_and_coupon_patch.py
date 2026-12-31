@@ -46,6 +46,8 @@ AUDIT = ROOT / "scripts" / "coupon_audit.py"
 BASE_SSOT_SHA = "c02c8470eeed093ab33b7d2ad438fb23f30edafa76d65ecab7bbe186afb56edf"
 PATCHED_SSOT_SHA = "eb063335101b8ec4516c4b3890aaa60f69a3bed3e0e4ae34fb082efa04acfb4b"
 PATCHED_BOTH_SSOT_SHA = "2f7f2d185f61a5b19206e5f6be39b2c98646d6eec8378d8a79990993d3b9777f"  # 196-A + 205-A
+# 261-A(2027-01-01 재점검): TSARITSA·HAPPYNEWYEAR 공식 추가 · QYJW 5종 만료 확정으로 SSOT 가 한 번 더 갱신됨.
+SSOT_SHA_261A = "f42837a6b47fa2a998791883c2e93dda354418afa0d1098af59966eeb1a968b1"
 PATCH_DIFF_SHA = "1d1f6e96fe8e5ad0abc72b2fc956c410e53449bc15ba81ffd79c040dd3be78cb"
 EXPECTED_TSV_SHA = "aca6ba75be513e9cbf6bd8d6cc673b526f705afd1d53867185f20ca5d5f0dd66"
 
@@ -304,7 +306,7 @@ def _audit(data_path: pathlib.Path | None, as_of: str, strict: bool = False) -> 
 def test_current_ssot_expired_after_2026_12_30_midnight():
     """#384(2026-12-30 00:00 KST)에서 PJ2KEBRAYSRM 이 ACTIVE→EXPIRED 로 전환됐다 — SSOT eb063335 · ACTIVE 제외 · 12-30 00:00 error 0 · 39/38."""
     live_sha = _sha_bytes(SSOT_JS.read_bytes())
-    assert live_sha in (PATCHED_SSOT_SHA, PATCHED_BOTH_SSOT_SHA), f"SSOT 가 196-A 적용본(eb063335) 계열과 다름: {live_sha}"
+    assert live_sha in (PATCHED_SSOT_SHA, PATCHED_BOTH_SSOT_SHA, SSOT_SHA_261A), f"SSOT 가 196-A 적용본(eb063335) 계열/261-A 재점검본과 다름: {live_sha}"
     js = SSOT_JS.read_text(encoding="utf-8")
     active_block = js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
     expired_block = js.split("var EXPIRED = [", 1)[1].split("];", 1)[0]
@@ -323,7 +325,10 @@ def test_current_ssot_expired_after_2026_12_30_midnight():
     assert r.returncode == 0, r.stdout
     report = json.loads(r.stdout)
     assert report["summary"]["errors"] == 0
-    exp_active, exp_expired = (39, 38) if ten_active else (38, 39)
+    if live_sha == SSOT_SHA_261A:
+        exp_active, exp_expired = 35, 44  # 261-A 재점검 현행
+    else:
+        exp_active, exp_expired = (39, 38) if ten_active else (38, 39)
     assert report["dataset"]["active_total"] == exp_active and report["dataset"]["expired_total"] == exp_expired
     assert not any(f.get("rule") == "R3" and "PJ2KEBRAYSRM" in str(f.get("message", "")) for f in report["findings"])
     assert _audit(None, "2026-12-29 23:59", strict=True).returncode == 0
@@ -335,7 +340,33 @@ def test_coupon_patch_diff_applies_and_audits_clean_after_expiry(tmp_path):
     diff_bytes = PATCH_DIFF.read_bytes()
     assert _sha_bytes(diff_bytes) == PATCH_DIFF_SHA
     live_sha = _sha_bytes(SSOT_JS.read_bytes())
-    assert live_sha in (PATCHED_SSOT_SHA, PATCHED_BOTH_SSOT_SHA)
+    assert live_sha in (PATCHED_SSOT_SHA, PATCHED_BOTH_SSOT_SHA, SSOT_SHA_261A)
+
+    if live_sha == SSOT_SHA_261A:
+        # 261-A(2027-01-01 재점검): 옛 196-A 도는 문맥이 바뀌어 재적용 대상이 아니다.
+        # 현재 SSOT 에서 PJ2KEBRAYSRM 만료 전환 결과(ACTIVE 제외 · EXPIRED dead)와 감사 정합만 확인한다.
+        live_js = SSOT_JS.read_text(encoding="utf-8")
+        active_block = live_js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
+        expired_block = live_js.split("var EXPIRED = [", 1)[1].split("];", 1)[0]
+        assert '"code": "PJ2KEBRAYSRM"' not in active_block
+        dead_lines = [ln for ln in expired_block.splitlines() if '"code": "PJ2KEBRAYSRM"' in ln]
+        assert len(dead_lines) == 1 and '"s": "dead"' in dead_lines[0]
+        for needle in ('"expireDate": "2026-12-29"', '"ends": "2026-12-29"',
+                       '"reward": "원석 60 · 모험가의 경험 5"',
+                       '"src": "https://genshin.hoyoverse.com/ko/gift?code=PJ2KEBRAYSRM"',
+                       "2026-12-30 00:00 KST 만료 처리"):
+            assert needle in dead_lines[0], needle
+        r = _audit(None, "2026-12-30 00:00")
+        report = json.loads(r.stdout)
+        assert report["summary"]["errors"] == 0, [f for f in report["findings"] if f.get("level") == "error"]
+        assert report["dataset"]["active_total"] == 35 and report["dataset"]["expired_total"] == 44
+        assert not any(f.get("rule") == "R3" and "PJ2KEBRAYSRM" in str(f.get("message", "")) for f in report["findings"])
+        assert _audit(None, "2026-12-30 00:00", strict=True).returncode == 0
+        assert json.loads(_audit(None, "2026-12-29 23:59").stdout)["summary"]["errors"] == 0
+        changed_minus = [ln for ln in diff_bytes.decode("utf-8").splitlines() if ln.startswith("-") and not ln.startswith("---")]
+        changed_plus = [ln for ln in diff_bytes.decode("utf-8").splitlines() if ln.startswith("+") and not ln.startswith("+++")]
+        assert len(changed_minus) == 1 and len(changed_plus) == 1
+        return
 
     # 임시 사본에서 역적용(기준본 복원) → 다시 적용(저장소 site/** 무수정)
     target_dir = tmp_path / "site" / "static" / "js"

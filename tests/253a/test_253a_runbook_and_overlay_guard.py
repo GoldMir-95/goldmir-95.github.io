@@ -25,6 +25,8 @@ AUDIT = ROOT / "scripts/coupon_audit.py"
 SSOT_SHA_196A = "eb063335101b8ec4516c4b3890aaa60f69a3bed3e0e4ae34fb082efa04acfb4b"
 PATCH_SHA = "e3a998f973c7e73415c2a24f9d6723039394a524999525e6df40dbed27e8299a"
 SSOT_SHA_AFTER = "2f7f2d185f61a5b19206e5f6be39b2c98646d6eec8378d8a79990993d3b9777f"
+# 261-A(2027-01-01 재점검): SSOT 갱신(TSARITSA·HAPPYNEWYEAR 추가 · QYJW 5종 만료 이동).
+SSOT_SHA_261A = "f42837a6b47fa2a998791883c2e93dda354418afa0d1098af59966eeb1a968b1"
 
 OVERLAY_INPUTS = (
     "scripts/build_overlay_bundle.py",
@@ -93,7 +95,7 @@ def test_runbook_has_required_facts_and_commands():
 def test_ssot_untouched_and_patch_not_applied():
     # 254-A 이중 상태: 만료 전 196-A 적용본(ACTIVE reported) / 205-A 전환 후(EXPIRED dead).
     sha = _sha(SSOT)
-    assert sha in (SSOT_SHA_196A, SSOT_SHA_AFTER)
+    assert sha in (SSOT_SHA_196A, SSOT_SHA_AFTER, SSOT_SHA_261A)
     assert _sha(PATCH) == PATCH_SHA
     js = SSOT.read_text(encoding="utf-8")
     active = js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
@@ -118,7 +120,17 @@ def test_patch_simulation_in_temp_copy(tmp_path):
     copy = target / "nexa-shared-data.js"
     shutil.copyfile(SSOT, copy)
 
-    if _sha(SSOT) == SSOT_SHA_196A:
+    if _sha(SSOT) == SSOT_SHA_261A:
+        # 261-A 이후: 205-A 는 이미 적용 완료된 이력이고, 옛 diff 는 261-A 재점검으로 문맥이 바뀌어 재적용 대상이 아니다.
+        # 현재 SSOT 의 상태(10M1NTRNR = EXPIRED dead · 2027-01-01 00:00 KST 만료 처리)만 검증한다.
+        assert _sha(copy) == SSOT_SHA_261A
+        js = copy.read_text(encoding="utf-8")
+        act = js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
+        exp = js.split("var EXPIRED = [", 1)[1].split("];", 1)[0]
+        assert '"code": "10M1NTRNR"' not in act
+        dead_line = [ln for ln in exp.splitlines() if '"code": "10M1NTRNR"' in ln]
+        assert len(dead_line) == 1 and '"s": "dead"' in dead_line[0] and "2027-01-01 00:00 KST 만료 처리" in dead_line[0]
+    elif _sha(SSOT) == SSOT_SHA_196A:
         chk = subprocess.run(["git", "apply", "--check", str(PATCH)], cwd=tmp_path, capture_output=True, text=True)
         assert chk.returncode == 0, chk.stderr
         ap = subprocess.run(["git", "apply", str(PATCH)], cwd=tmp_path, capture_output=True, text=True)
@@ -130,14 +142,16 @@ def test_patch_simulation_in_temp_copy(tmp_path):
         assert _sha(copy) == SSOT_SHA_196A
         ap = subprocess.run(["git", "apply", str(PATCH)], cwd=tmp_path, capture_output=True, text=True)
         assert ap.returncode == 0, ap.stderr
-    assert _sha(copy) == SSOT_SHA_AFTER
+    if _sha(SSOT) != SSOT_SHA_261A:
+        assert _sha(copy) == SSOT_SHA_AFTER
 
     r = subprocess.run(
         [sys.executable, str(AUDIT), "--data", str(copy), "--as-of", "2027-01-01 00:00", "--strict"],
         capture_output=True, text=True, cwd=ROOT,
     )
     assert r.returncode == 0, r.stdout + r.stderr
-    assert "error 0" in r.stdout and "활성 38 / 만료 39" in r.stdout, r.stdout[:300]
+    expect_counts = "활성 35 / 만료 44" if _sha(SSOT) == SSOT_SHA_261A else "활성 38 / 만료 39"
+    assert "error 0" in r.stdout and expect_counts in r.stdout, r.stdout[:300]
 
 
 # --------------------------------------------------------------------------- 3) check_build 오버레이 번들 가드

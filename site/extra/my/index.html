@@ -1316,7 +1316,7 @@
             <summary>제보·미검증·만료 확인 중 코드 <small id="codes-others-n"></small></summary>
             <ul class="my-list my-list--box" id="codes-others-list"></ul>
           </details>
-          <p class="my-one" id="codes-verified-at">코드 센터와 같은 데이터(2026-12-21 16:00 KST).</p>
+          <p class="my-one" id="codes-verified-at">코드 센터와 같은 데이터(2027-01-01 03:00 KST).</p>
           <details class="my-more my-more--box">
             <summary>코드 상태 · 집계 기준</summary>
             <p class="nx-note" id="codes-note">
@@ -1582,7 +1582,7 @@
         <summary>안내</summary>
       <p class="foot-note">
         MY NEXA는 NEXA가 직접 굴리는 개인 대시보드입니다. 즐겨찾기·최근 방문·숙제 체크·보유 캐릭터·내 파티·코드 사용 기록은
-        모두 이용자 브라우저의 localStorage에만 저장되며 서버로 전송되지 않습니다. 코드 정보는 리딤 코드 전체 점검 시각 <span id="foot-verified-at">2026-12-21 16:00 KST</span> 기준으로(개별 항목은 각 메모·카드의 확인 시점 유지), 일정·숙제는 각 항목의 기준을 따릅니다.
+        모두 이용자 브라우저의 localStorage에만 저장되며 서버로 전송되지 않습니다. 코드 정보는 리딤 코드 전체 점검 시각 <span id="foot-verified-at">2027-01-01 03:00 KST</span> 기준으로(개별 항목은 각 메모·카드의 확인 시점 유지), 일정·숙제는 각 항목의 기준을 따릅니다.
         실버 팰리스·원신·명조·스타레일·포켓몬 챔피언스 허브와 리딤 코드 센터·게임 캘린더를 대조해 정리한 비공식 자료이고,
         게임 이름과 상표는 각 권리자에게 있습니다.
       </p>
@@ -1805,7 +1805,7 @@
   var CODES = CODE_DATA ? CODE_DATA.active.slice(0) : [];
   var EXPIRED_CODES = CODE_DATA ? CODE_DATA.expired.slice(0) : [];
   var CODE_ORDER = CODE_DATA ? CODE_DATA.order.slice(0) : ["silver", "genshin", "wuwa", "starrail", "pokemon"];
-  var CODES_VERIFIED_AT = CODE_DATA ? CODE_DATA.verifiedAt : "2026-12-21 16:00 KST";
+  var CODES_VERIFIED_AT = CODE_DATA ? CODE_DATA.verifiedAt : "2027-01-01 03:00 KST";
   var CODE_STATES = (CODE_DATA && CODE_DATA.states) ? CODE_DATA.states : {
     official_active: { label: "공식 확인" }, user_reported_success: { label: "사용 성공 제보" },
     unverified: { label: "미검증" }, verifying_expiry: { label: "만료 확인 중" }, expired: { label: "만료" }

@@ -10,7 +10,7 @@
 
   · 코드 원본: site/static/js/nexa-shared-data.js (ACTIVE·EXPIRED·GAMES·VERIFIED_AT)만 읽습니다.
     페이지 전용 코드 목록을 새로 복사·보관하지 않습니다.
-  · 초기 HTML: 점검 시각(VERIFIED_AT, 2026-12-21 16:00 KST) 기준으로 유효(공식 확인) /
+  · 초기 HTML: 점검 시각(VERIFIED_AT, 2027-01-01 03:00 KST) 기준으로 유효(공식 확인) /
     미확인(미검증·만료 확인 중·사용 성공 제보) / 만료를 나눠 정적으로 렌더합니다.
     화면(브라우저)에서는 같은 공용 규칙(NEXA_CODES)으로 지금 시각 기준 재판정합니다.
   · 빌드 시 등록:

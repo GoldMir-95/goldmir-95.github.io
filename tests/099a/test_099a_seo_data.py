@@ -503,16 +503,18 @@ def parse_shared():
 
 def check_coupon(coupon: dict) -> None:
     active, expired, vd, va = parse_shared()
-    # 254-A 이중 상태: 205-A 10M1NTRNR 만료 전환(2027-01-01 00:00 KST) 전 39/38 · 후 38/39.
+    # 261-A(2027-01-01 재점검): 신규 공식 2종(TSARITSA·HAPPYNEWYEAR) 추가 · 만료 확정 5종(QYJW…·KHTQ9H12ZRJO) EXPIRED 이동 → 활성 35 / 만료 44.
     ten_active = any(c["code"] == "10M1NTRNR" for c in active)
-    exp_active, exp_expired = (39, 38) if ten_active else (38, 39)
+    exp_active, exp_expired = (35, 44)
     check("쿠폰: checked_at 2026-12-24", coupon.get("checked_at") == CHECKED
           and coupon.get("checked_at_kst") == "2026-12-24 12:00 KST")
     snap = coupon["shared_data_snapshot"]
     # 101-A: 099-A 스냅샷(12-21 활성 37) 이후 스타레일 STARRAILZZZERO 공식 코드 1건, 119-A 에서 미검증 2건(원신 IVYY41SS212I·스타레일 5A5VAMGNBAV3)이 추가돼 활성 40
     # 218-A Q4(#384): PJ2KEBRAYSRM(원신) 2026-12-30 00:00 KST 만료 전환 → 활성 39 · 만료 38
-    check(f"쿠폰: 공용 스냅샷 12-21 16:00 · 활성 37(099-A) → 101-A·119-A 추가 40 → #384 만료 전환 → 현재 활성 {exp_active} · 만료 {exp_expired} · 5게임",
-          snap["verified_date"] == vd == "2026-12-21" and snap["verified_at"] == va == "2026-12-21 16:00 KST"
+    # 261-A: 2027-01-01 재점검 — TSARITSA·HAPPYNEWYEAR 공식 추가, QYJW 묶음 5종 만료 확정 → 활성 35 · 만료 44 · VERIFIED_AT 2027-01-01 03:00 KST
+    check(f"쿠폰: 099-A 스냅샷(12-21 16:00) 보존 · 현재 공용 데이터 2027-01-01 03:00 재점검 → 활성 {exp_active} · 만료 {exp_expired} · 5게임",
+          snap["verified_date"] == "2026-12-21" and snap["verified_at"] == "2026-12-21 16:00 KST"
+          and vd == "2027-01-01" and va == "2027-01-01 03:00 KST"
           and snap["active_total"] == 37 and snap["expired_total"] == 37
           and len(active) == exp_active and len(expired) == exp_expired
           and snap["code_games"] == ["silver", "genshin", "wuwa", "starrail", "pokemon"]
@@ -546,21 +548,25 @@ def check_coupon(coupon: dict) -> None:
     expired_off = Counter(c["g"] for c in expired if c["code"] == "PJ2KEBRAYSRM" and c["s"] == "dead")
     # 254-A: 205-A 만료 전환 후 10M1NTRNR 은 EXPIRED(dead) — 099-A 기록과 비교할 때 active 에서 빠진 만큼 되돌린다.
     expired_rep = Counter(c["g"] for c in expired if c["code"] == "10M1NTRNR" and c["s"] == "dead")
+    # 261-A: 099-A 기록(12-24)과 비교할 때 신규 공식 2종(원신 TSARITSA·HAPPYNEWYEAR)은 빼고,
+    # 만료 확정 이동 5종(원신 reported → EXPIRED dead)은 active 에서 빠진 만큼 되돌린다.
+    added_261_off = Counter(c["g"] for c in active if c["code"] in ("TSARITSA", "HAPPYNEWYEAR") and c["s"] == "official")
+    expired_rep_261 = Counter(c["g"] for c in expired if c["code"] in ("QYJWFB784MFL", "QYJW92K1DS3X", "QYJW21ZVV5Z8", "QYJWQVRI39BE", "KHTQ9H12ZRJO") and c["s"] == "dead")
     pairs = [("silver-palace", "silver"), ("genshin", "genshin"), ("wuwa", "wuwa"),
              ("starrail", "starrail"), ("pokemon", "pokemon")]
     total_off = total_rep = 0
     for slug, key in pairs:
         g = gmap[slug]
-        rep = by[key] - off[key] - added_rep[key] + expired_rep[key]
-        total_off += off[key] - added[key]
+        rep = by[key] - off[key] - added_rep[key] + expired_rep[key] + expired_rep_261[key]
+        total_off += off[key] - added[key] - added_261_off[key]
         total_rep += rep
-        live_off = off[key] - added[key]
+        live_off = off[key] - added[key] - added_261_off[key]
         doc_off = g["active_official"] - expired_off[key]
-        check(f"쿠폰: {slug} 공식 {live_off}·제보 {rep} 099-A 감사 기록과 일치(101-A·119-A 추가분·#384 만료분 제외)",
+        check(f"쿠폰: {slug} 공식 {live_off}·제보 {rep} 099-A 감사 기록과 일치(101-A·119-A·261-A 추가분·#384 만료분 제외)",
               doc_off == live_off and g["reported_active"] == rep)
-    check("쿠폰: 099-A 기록 공식 14건(8+1+5)·제보 23건 합 37 (현재 공식 14·활성 39 — 101-A STARRAILZZZERO · 119-A 2건 · #384 PJ2KEBRAYSRM 만료)",
+    check("쿠폰: 099-A 기록 공식 14건(8+1+5)·제보 23건 합 37 (현재 공식 16·활성 35 — 261-A 신규 공식 2종·만료 확정 5종 반영)",
           total_off == 13 and total_rep == 23 and total_off + total_rep == 36
-          and sum(off.values()) == 14 and sum(by.values()) == exp_active)
+          and sum(off.values()) == 16 and sum(by.values()) == exp_active)
 
     gen = gmap["genshin"]
     # 099-A 기록 스냅샷(12-24)은 D-5 를 그대로 보존하되, 현재 공용 데이터(#384 만료 전환)에서는 EXPIRED 로 옮겨졌다

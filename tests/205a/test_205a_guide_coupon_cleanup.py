@@ -55,6 +55,8 @@ PATCHED_205_ONLY_SHA = "34755696e0506909063e48f4bf733af371463108429f82458fd5bb97
 PATCHED_BOTH_SHA = "2f7f2d185f61a5b19206e5f6be39b2c98646d6eec8378d8a79990993d3b9777f"
 DIFF_205A_SHA = "e3a998f973c7e73415c2a24f9d6723039394a524999525e6df40dbed27e8299a"
 DIFF_196A_SHA = "1d1f6e96fe8e5ad0abc72b2fc956c410e53449bc15ba81ffd79c040dd3be78cb"
+# 261-A(2027-01-01 재점검): SSOT 갱신(TSARITSA·HAPPYNEWYEAR 추가 · QYJW 5종 만료 이동) — 옛 diff 는 문맥이 바뀌어 재적용 대상이 아니다.
+SSOT_SHA_261A = "f42837a6b47fa2a998791883c2e93dda354418afa0d1098af59966eeb1a968b1"
 
 # 코드 바로 뒤 70자 안에 남아 있으면 "아직 활성"으로 읽히는 문구
 ACTIVE_AFTER_CODE = re.compile(
@@ -129,9 +131,9 @@ def _copy_base_ssot(root: Path) -> Path:
 
 
 def _live_ssot_sha() -> str:
-    """현재 SSOT 는 196-A 적용본(205-A 전) 또는 양쪽 적용본(205-A 후) 중 하나여야 한다."""
+    """현재 SSOT 는 196-A 적용본(205-A 전)·양쪽 적용본(205-A 후)·261-A 재점검본 중 하나여야 한다."""
     sha = _sha_bytes(SSOT_JS.read_bytes())
-    assert sha in (PATCHED_196_ONLY_SHA, PATCHED_BOTH_SHA), sha
+    assert sha in (PATCHED_196_ONLY_SHA, PATCHED_BOTH_SHA, SSOT_SHA_261A), sha
     return sha
 
 
@@ -194,17 +196,27 @@ def test_patch_205a_exists_sha_and_clean_apply(tmp_path):
 
     # 205-A 적용 전 상태(196-A 적용본) 기준으로 apply --check (임시 사본에서).
     # 이미 적용된 뒤라면 역적용으로 적용 전 상태를 복원한 뒤 같은 검사를 한다.
-    target = tmp_path / "site" / "static" / "js"
-    target.mkdir(parents=True)
-    shutil.copyfile(SSOT_JS, target / "nexa-shared-data.js")
-    if _live_ssot_sha() == PATCHED_BOTH_SHA:
-        rev = subprocess.run(["git", "apply", "--reverse", str(DIFF_205A)], cwd=tmp_path,
+    live_sha = _live_ssot_sha()
+    if live_sha == SSOT_SHA_261A:
+        # 261-A(2027-01-01 재점검): 205-A 전환은 반영 완료 — 현재 SSOT 상태만 확인한다(옛 diff 재적용 대상 아님).
+        js = SSOT_JS.read_text(encoding="utf-8")
+        active_block = js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
+        expired_block = js.split("var EXPIRED = [", 1)[1].split("];", 1)[0]
+        assert f'"code": "{CODE_10M}"' not in active_block
+        dead_lines = [ln for ln in expired_block.splitlines() if f'"code": "{CODE_10M}"' in ln]
+        assert len(dead_lines) == 1 and '"s": "dead"' in dead_lines[0]
+    else:
+        target = tmp_path / "site" / "static" / "js"
+        target.mkdir(parents=True)
+        shutil.copyfile(SSOT_JS, target / "nexa-shared-data.js")
+        if live_sha == PATCHED_BOTH_SHA:
+            rev = subprocess.run(["git", "apply", "--reverse", str(DIFF_205A)], cwd=tmp_path,
+                                 capture_output=True, text=True)
+            assert rev.returncode == 0, rev.stderr
+            assert _sha_bytes((target / "nexa-shared-data.js").read_bytes()) == PATCHED_196_ONLY_SHA
+        chk = subprocess.run(["git", "apply", "--check", str(DIFF_205A)], cwd=tmp_path,
                              capture_output=True, text=True)
-        assert rev.returncode == 0, rev.stderr
-        assert _sha_bytes((target / "nexa-shared-data.js").read_bytes()) == PATCHED_196_ONLY_SHA
-    chk = subprocess.run(["git", "apply", "--check", str(DIFF_205A)], cwd=tmp_path,
-                         capture_output=True, text=True)
-    assert chk.returncode == 0, chk.stderr
+        assert chk.returncode == 0, chk.stderr
 
     text = diff_bytes.decode("utf-8")
     minus = [ln for ln in text.splitlines() if ln.startswith("-") and not ln.startswith("---")]
@@ -229,6 +241,13 @@ def test_simulation_current_ssot_has_one_error_at_2027_01_01(tmp_path):
     r = _audit(None, "2027-01-01 00:00")
     report = json.loads(r.stdout)
     errs = _errors(report)
+    if live_sha == SSOT_SHA_261A:
+        # 261-A(2027-01-01 재점검) 현행: 10M1NTRNR·PJ2KEBRAYSRM 모두 EXPIRED(dead) → error 0 · 활성 35 / 만료 44.
+        assert report["summary"]["errors"] == 0, [f["message"] for f in errs]
+        assert report["dataset"]["active_total"] == 35 and report["dataset"]["expired_total"] == 44
+        assert _audit(None, "2027-01-01 00:00", strict=True).returncode == 0
+        assert _audit(None, "2026-12-29 23:59", strict=True).returncode == 0
+        return
     if live_sha == PATCHED_196_ONLY_SHA:
         assert report["summary"]["errors"] == 1, [f["message"] for f in errs]
         assert len(errs) == 1 and errs[0]["rule"] == "R3" and CODE_10M in errs[0]["message"]
@@ -252,6 +271,18 @@ def test_simulation_current_ssot_has_one_error_at_2027_01_01(tmp_path):
 
 
 def test_simulation_205a_only_leaves_only_pj2_error(tmp_path):
+    if _live_ssot_sha() == SSOT_SHA_261A:
+        # 261-A(2027-01-01 재점검) 현행: 205-A 전환 결과(10M1NTRNR EXPIRED dead)가 이미 SSOT 에 반영돼 있다.
+        js = SSOT_JS.read_text(encoding="utf-8")
+        active_block = js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
+        expired_block = js.split("var EXPIRED = [", 1)[1].split("];", 1)[0]
+        assert f'"code": "{CODE_10M}"' not in active_block
+        dead_lines = [ln for ln in expired_block.splitlines() if f'"code": "{CODE_10M}"' in ln]
+        assert len(dead_lines) == 1 and '"s": "dead"' in dead_lines[0]
+        report = json.loads(_audit(None, "2027-01-01 00:00").stdout)
+        assert report["summary"]["errors"] == 0
+        assert report["dataset"]["active_total"] == 35 and report["dataset"]["expired_total"] == 44
+        return
     patched = _copy_base_ssot(tmp_path)
     assert _apply_diff(DIFF_205A, tmp_path).returncode == 0
     assert _sha_bytes(patched.read_bytes()) == PATCHED_205_ONLY_SHA
@@ -273,6 +304,15 @@ def test_simulation_205a_only_leaves_only_pj2_error(tmp_path):
 
 def test_simulation_196a_and_205a_both_orders_zero_errors(tmp_path):
     assert DIFF_196A.exists() and _sha_bytes(DIFF_196A.read_bytes()) == DIFF_196A_SHA
+
+    if _live_ssot_sha() == SSOT_SHA_261A:
+        # 261-A(2027-01-01 재점검) 현행: 196-A·205-A 전환이 모두 반영된 SSOT — 12-30 00:00·12-31 23:59·2027-01-01 00:00 모두 error 0.
+        for when in ("2026-12-30 00:00", "2026-12-31 23:59", "2027-01-01 00:00"):
+            r1230 = json.loads(_audit(None, when).stdout)
+            assert r1230["summary"]["errors"] == 0, when
+            assert r1230["dataset"]["active_total"] == 35 and r1230["dataset"]["expired_total"] == 44, when
+        assert _audit(None, "2027-01-01 00:00", strict=True).returncode == 0
+        return
 
     for order in ("196a-then-205a", "205a-then-196a"):
         root = tmp_path / order

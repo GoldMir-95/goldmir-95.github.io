@@ -96,8 +96,8 @@ check("shared: 2BJ64QRZ7RT8 moved to EXPIRED", '"code": "2BJ64QRZ7RT8"' not in a
 check("shared: both marked s=dead with 2026-12-22 사용자 실측", all(('"code": "%s"' % c) in expired_block and '사용자 실측 만료 확인' in expired_block.split('"code": "%s"' % c)[1][:600] for c in ("AZHGG7H2ZQZS", "2BJ64QRZ7RT8")))
 check("shared: both dead entries use s dead", all('"s": "dead"' in expired_block.split('"code": "%s"' % c)[1][:200] for c in ("AZHGG7H2ZQZS", "2BJ64QRZ7RT8")))
 # 12-23 정합: GENSHINGIFT 는 2026-05-20 사용 한도 도달로 만료가 확인돼 EXPIRED 로 이동(13 → 12 종).
-KEEP_ACTIVE_12 = ("GS73XIABBB", "GS73XDGELU", "QYJWFB784MFL", "YSUQJBOHAYII", "QYJW92K1DS3X",
-                  "QYJW21ZVV5Z8", "QYJWQVRI39BE", "KHTQ9H12ZRJO", "GS73XANLRT", "GS73XANALH",
+# 261-A(2027-01-01 재점검): QYJWFB784MFL·QYJW92K1DS3X·QYJW21ZVV5Z8·QYJWQVRI39BE·KHTQ9H12ZRJO 5종이 만료 확정으로 EXPIRED 이동 → 남은 7종.
+KEEP_ACTIVE_12 = ("GS73XIABBB", "GS73XDGELU", "YSUQJBOHAYII", "GS73XANLRT", "GS73XANALH",
                   "QIZSPTZEZGVG", "IVYY6F3FI6ZM")
 check("shared: 12 keep-active codes not marked dead", all(('"code": "%s"' % c) in active_block for c in KEEP_ACTIVE_12))
 check("shared: GENSHINGIFT moved to EXPIRED (2026-05-20 사용 한도 도달)", '"code": "GENSHINGIFT"' not in active_block

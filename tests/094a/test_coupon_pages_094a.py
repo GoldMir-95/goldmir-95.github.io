@@ -66,12 +66,10 @@ def by_code(game: str, code: str) -> dict:
 # =========================================================================== #
 # A. 공용 데이터 원본 검증
 # =========================================================================== #
-# 총량은 만료 전환 상태로 판정한다 — PJ2KEBRAYSRM 전환 후 39/38, 10M1NTRNR(2026-12-31 만료)
-# 전환(205-A)까지 적용되면 38/39. 날짜 경계 전후 어느 상태에서도 같은 총합(77)을 검증한다.
-_10m_active = any(c["code"] == "10M1NTRNR" for c in DATA["active"])
-_exp_totals = (39, 38) if _10m_active else (38, 39)
-check(f"A1 데이터 원본 로드 — ACTIVE {_exp_totals[0]} · EXPIRED {_exp_totals[1]}"
-      f" (10M1NTRNR {'ACTIVE' if _10m_active else 'EXPIRED'})",
+# 261-A(2027-01-01 재점검) 현행 기준 — 10M1NTRNR 만료(205-A) 후 신규 공식 2종(TSARITSA·HAPPYNEWYEAR) 추가,
+# 만료 확정 5종(QYJWFB784MFL·QYJW92K1DS3X·QYJW21ZVV5Z8·QYJWQVRI39BE·KHTQ9H12ZRJO) EXPIRED 이동 → 35/44.
+_exp_totals = (35, 44)
+check(f"A1 데이터 원본 로드 — ACTIVE {_exp_totals[0]} · EXPIRED {_exp_totals[1]} (2027-01-01 261-A 재점검 기준)",
       (len(DATA["active"]), len(DATA["expired"])) == _exp_totals,
       f"{len(DATA['active'])}/{len(DATA['expired'])}")
 try:
@@ -83,7 +81,8 @@ except Exception as exc:  # noqa: BLE001
 check("A2 데이터 계약 검사 통과 (코드 형식·중복·src·note·reward·만료 형식)", ok)
 
 EXPECT = {
-    "genshin": {"valid": 7, "unconf": 13, "expired": 15},  # 119-A: IVYY41SS212I 미검증 추가(12→13) · 196-A: PJ2KEBRAYSRM 만료 전환(유효 8→7·만료 14→15)
+    # 261-A: 신규 공식 2종(TSARITSA·HAPPYNEWYEAR) 추가 · 만료 확정 5종(QYJW…·KHTQ9H12ZRJO) EXPIRED 이동 → 유효 9·미확인 8·만료 20
+    "genshin": {"valid": 9, "unconf": 8, "expired": 20},
     "wuwa": {"valid": 1, "unconf": 1, "expired": 6},
     "starrail": {"valid": 6, "unconf": 4, "expired": 11},  # 103-A: 101-A STARRAILZZERO 공식 추가(5→6) · 119-A: 5A5VAMGNBAV3 추가(3→4)
 }
@@ -261,8 +260,8 @@ check("C1c 날짜 범위(12-16~12-21)만 있는 메모는 날짜로 쓰지 않�
 check("C1d '12-16 공식 X 게시' 는 기준일 12-16",
       cp.code_basis({"note": "12-16 공식 X 게시 · 만료일 미표기"}, VERIFIED_MS, DATA["verified_at"])["date"] == "2026-12-16")
 b_none = cp.code_basis({"note": "날짜 없는 메모"}, VERIFIED_MS, DATA["verified_at"])
-check("C2 메모에 날짜가 없으면 점검 시각(2026-12-21 16:00)을 기준일로",
-      b_none["kind"] == "dataset" and b_none["date"] == "2026-12-21" and "16:00" in b_none["text"], str(b_none))
+check("C2 메모에 날짜가 없으면 점검 시각(2027-01-01 03:00)을 기준일로",
+      b_none["kind"] == "dataset" and b_none["date"] == "2027-01-01" and "03:00" in b_none["text"], str(b_none))
 b0 = {"ms": VERIFIED_MS, "date": "2026-12-21", "kind": "note", "text": "", "title": ""}
 check("C3 기준일에서 정확히 7일은 확인 필요 아님(> 7일부터)",
       cp.is_code_stale(b0, NOW + timedelta(days=7)) is False
@@ -526,7 +525,7 @@ for r in RECORDS:
     check(f"E8d {g} 만료 카드 만료 표기 — KST 만료/시각 미공지/만료일 미상 중 하나",
           all(("KST 만료" in c["expiry"]) or ("시각 미공지" in c["expiry"]) or ("만료일 미상" in c["expiry"])
               for c in expired))
-    check(f"E8e {g} 현재 시각 기준 확인 필요 카드 없음(점검 12-21 기준 7일 이내, 만료 카드 제외)",
+    check(f"E8e {g} 현재 시각 기준 확인 필요 카드 없음(점검 2027-01-01 기준 7일 이내, 만료 카드 제외)",
           all(c["stale"] == "0" for c in valid + unconf + expired))
 
     def _num(el_id: str) -> str:
@@ -568,7 +567,7 @@ _exp_zero = len(parse_cards(html_zero, "cp-list-expired"))
 _unconf_zero = len(parse_cards(html_zero, "cp-list-unconfirmed"))
 check("F4 유효 0개여도 만료 목록으로 코드가 옮겨져 총합은 보존된다",
       _exp_zero == r0["counts"]["expired"] and _exp_zero + _unconf_zero == zero_total
-      and _exp_zero == 22 and _unconf_zero == 13, f"{_exp_zero}+{_unconf_zero} != {zero_total}")
+      and _exp_zero == 29 and _unconf_zero == 8, f"{_exp_zero}+{_unconf_zero} != {zero_total}")
 
 # =========================================================================== #
 print(f"\n결과: {passed} passed · {failed} failed")
