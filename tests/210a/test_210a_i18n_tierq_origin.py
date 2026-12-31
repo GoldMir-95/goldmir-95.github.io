@@ -100,11 +100,10 @@ class SiteOriginCutoverTests(unittest.TestCase):
         self.assertNotIn(OLD_ORIGIN, self.config["site_origin"])
 
     def test_prod_host_guards_follow_site_origin(self):
-        self.assertEqual(builder.ADSENSE_PROD_HOST, "tierq.pages.dev")
+        # 255-A: ADSENSE_PROD_HOST → PROD_HOST 로 이름을 바꿨다(무광고 클린 모드로 광고 로더 제거).
+        self.assertEqual(builder.PROD_HOST, "tierq.pages.dev")
         self.assertEqual(builder.ANALYTICS_PROD_HOST, "tierq.pages.dev")
-        snippet = builder.adsense_loader_snippet("ca-pub-5619557886268899")
-        self.assertIn("location.hostname==='tierq.pages.dev'", snippet)
-        self.assertNotIn("goldmir-95.github.io", snippet)
+        self.assertFalse(hasattr(builder, "adsense_loader_snippet"))
 
     def test_manifest_uses_tierq(self):
         old_dist = builder.DIST

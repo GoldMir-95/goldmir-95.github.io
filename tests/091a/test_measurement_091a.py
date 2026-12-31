@@ -139,11 +139,11 @@ try:
           and snippet.index("nexa:analytics:optout") < snippet.index("gtag/js?id="))
     check("GA4 로더: send_page_view:false · 자동 페이지뷰 끄기",
           "window.gtag('config','G-TEST091A',{send_page_view:false})" in snippet)
-    # analytics_snippet 에도 합쳐진다
-    check("analytics_snippet() 에 GA4 로더 + AdSense 호스트 가드 로더가 함께 나온다",
+    # analytics_snippet 에도 합쳐진다 (255-A: 무광고 클린 모드 — 애드센스 로더 없이 GA4 만)
+    check("analytics_snippet() 에 GA4 로더만 나오고 애드센스 로더는 0",
           "googletagmanager.com/gtag/js?id=G-TEST091A" in site.analytics_snippet()
-          and "adsbygoogle.js" in site.analytics_snippet()
-          and site.analytics_snippet().count("adsbygoogle.js") == 1)
+          and "adsbygoogle" not in site.analytics_snippet()
+          and "googlesyndication" not in site.analytics_snippet())
     # 사이트 운영 호스트가 로컬/테스트면 빌드 단계에서도 넣지 않는다
     for local_host in ("localhost", "127.0.0.1", "::1", "example.test"):
         site.analytics_prod_host = local_host
@@ -202,15 +202,16 @@ try:
             extra_bad.append(f"{slug}:verify")
         if raw.count("googletagmanager.com/gtag/js?id=G-TEST091A") != 1:
             extra_bad.append(f"{slug}:ga4")
-        if "googletagmanager.com/gtag/js" in raw and raw.count("adsbygoogle.js") != 1:
-            extra_bad.append(f"{slug}:adsense-count={raw.count('adsbygoogle.js')}")
+        if slug != "lol" and any(tok in raw for tok in ("adsbygoogle", "googlesyndication", "google-adsense-account", "ca-pub-")):
+            # 255-A: 무광고 클린 모드 — /lol/ 은 뮤즈 251-B 동반 제거 전까지 유예
+            extra_bad.append(f"{slug}:adsense")
         if raw.count("window.__NEXA_ANALYTICS_HOST__") != 1:
             extra_bad.append(f"{slug}:host-marker")
         # 092-A: 스니펫이 길어져(동의 배너 포함) 위치 확인은 마커 이후 </body> 존재 여부로 합니다.
         marker = raw.find("window.__NEXA_ANALYTICS_HOST__")
         if "googletagmanager.com/gtag/js" in raw and (marker < 0 or "</body>" not in raw[marker:]):
             extra_bad.append(f"{slug}:position")
-    check(f"독립 허브 {len(builder.EXTRA_APPS)}종: 소유확인 메타 + GA4 로더 1회 + AdSense 로더 중복 0",
+    check(f"독립 허브 {len(builder.EXTRA_APPS)}종: 소유확인 메타 + GA4 로더 1회 + 애드센스 0건(255-A)",
           not extra_bad, str(extra_bad[:5]))
 
     # 기존 소스에 이미 같은 이름의 메타가 있으면 중복 주입하지 않는다

@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""089 AdSense 운영 호스트 가드 — Playwright E2E.
+"""089 AdSense 가드 E2E → 255-A 무광고 클린 모드 현행화.
 
     LD_LIBRARY_PATH=/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu python3 tests/089/e2e_adsense_guard_089.py
 
+255-A(2026-12-31) 전환: TIERQ 는 무광고 클린 모드다. /lol/ 만 뮤즈 251-B 전까지 유예(검사 제외).
+
 검증 항목
 - 로컬 http://127.0.0.1 · http://localhost · http://[::1] · file: 미리보기에서
-  /ko/ /en/ /zh-hant/ /codes/ /lol/ /tft/ /calendar/ /feed/ /my/ /ko/guides/ /ko/gta-6/ /en/ananta/ 를 열면
-  pagead2.googlesyndication.com · adsbygoogle 요청 0건 · adsbygoogle <script> 태그 0개 · pageerror 0
-  <meta name="google-adsense-account" content="ca-pub-5619557886268899"> 는 정적으로 존재
-  /ads.txt HTTP 200 · "google.com, pub-5619557886268899, DIRECT, f08c47fec0942fa0"
-- 운영 호스트 https://goldmir-95.github.io 시뮬레이션(로컬 라우트 응답):
-  인라인 로더가 <head>에 adsbygoogle.js 스크립트를 넣고 실제 요청이 발생(가드 뒤 동작 확인)
-  /ko/ 와 독립 허브 /lol/ 모두.
+  /ko/ /en/ /zh-hant/ /codes/ /tft/ /calendar/ /feed/ /my/ /ko/guides/ /ko/gta-6/ /en/ananta/ /maplestory/ /ko/privacy/ 를 열면
+  pagead2.googlesyndication.com · adsbygoogle 요청 0건 · 애드센스 <script> 태그 0개 · meta 0개 · pageerror 0
+  /ads.txt HTTP 404 (무광고 클린 모드에서는 ads.txt 를 만들지 않는다)
+- 운영 호스트(tierq.pages.dev · goldmir-95.github.io) 시뮬레이션에서도
+  /ko/ · /codes/ · /tft/ 는 ads 요청 0 · <head> 주입 스크립트 0 · meta 0.
 """
 from __future__ import annotations
 
@@ -25,13 +25,11 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 DIST = ROOT / "dist"
-CLIENT = "ca-pub-5619557886268899"
-HOST = "goldmir-95.github.io"
-ADS_URL = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
 META_SEL = 'meta[name="google-adsense-account"]'
+TOKENS = ("googlesyndication", "adsbygoogle", "ca-pub-")
 
-LOCAL_PAGES = ["/ko/", "/en/", "/zh-hant/", "/codes/", "/lol/", "/tft/", "/calendar/", "/feed/",
-               "/my/", "/ko/guides/", "/ko/gta-6/", "/en/ananta/"]
+LOCAL_PAGES = ["/ko/", "/en/", "/zh-hant/", "/codes/", "/tft/", "/calendar/", "/feed/",
+               "/my/", "/ko/guides/", "/ko/gta-6/", "/en/ananta/", "/maplestory/", "/ko/privacy/"]
 
 passed = failed = 0
 
@@ -60,7 +58,7 @@ def start_server(host="127.0.0.1"):
 
 
 def stub_route(local_base: str):
-    """로컬 서버 외 요청은 빈 스텁으로 응답해 외부 네트워크을 타지 않게 한다."""
+    """로컬 서버 외 요청은 빈 스텁으로 응답해 외부 네트워크를 타지 않게 한다."""
     def handler(route):
         url = route.request.url
         if url.startswith(local_base) or url.startswith(("data:", "blob:")):
@@ -90,9 +88,8 @@ def content_type(path: Path) -> str:
 
 
 def make_host_route(host, ad):
-    """호스트 시뮬레이션 라우트 — host 는 dist 파일로 응답하고
-    adsbygoogle 요청은 기록만 하고 끊는다."""
-    def handler(route, request=None):
+    """호스트 시뮬레이션 라우트 — host 는 dist 파일로 응답하고 ads 요청은 기록만 하고 끊는다."""
+    def handler(route):
         url = route.request.url
         parsed = urlparse(url)
         if parsed.hostname == host:
@@ -116,6 +113,14 @@ def is_ad_request(url: str) -> bool:
     return ("googlesyndication.com" in url or "adsbygoogle" in url or "doubleclick.net" in url)
 
 
+def page_signals(page) -> tuple[int, list[str]]:
+    tags = page.evaluate(
+        "document.querySelectorAll('script[src*=\"adsbygoogle\"],script[src*=\"googlesyndication\"],"
+        "ins.adsbygoogle,[data-ad-client],[data-ad-slot]').length")
+    body = page.evaluate("document.documentElement.outerHTML")
+    return tags, [t for t in TOKENS if t in body]
+
+
 def main() -> int:
     server, port = start_server("127.0.0.1")
     try:
@@ -123,7 +128,7 @@ def main() -> int:
             browser = p.chromium.launch()
 
             # ============================================================
-            # A. 로컬 127.0.0.1 — 요청 0건
+            # A. 로컬 127.0.0.1 — 요청 0건 · 태그 0 · meta 0
             # ============================================================
             base = f"http://127.0.0.1:{port}"
             ctx = browser.new_context(viewport={"width": 1280, "height": 800})
@@ -138,25 +143,20 @@ def main() -> int:
                 listener = lambda r: reqs.append(r.url)  # noqa: E731
                 page.on("request", listener)
                 resp = page.goto(base + rel, wait_until="load")
-                page.wait_for_timeout(250)
+                page.wait_for_timeout(200)
                 page.remove_listener("request", listener)
                 ads = [u for u in reqs if is_ad_request(u)]
-                meta = page.locator(META_SEL).get_attribute("content")
-                tags = page.evaluate(
-                    "document.querySelectorAll('script[src*=\"adsbygoogle\"],script[src*=\"googlesyndication\"]').length")
+                meta_count = page.locator(META_SEL).count()
+                tags, body_tokens = page_signals(page)
                 host = page.evaluate("location.hostname")
-                check(f"127.0.0.1{rel}: HTTP 200 · ads 요청 0 · ads script 태그 0 · meta 있음 · pageerror 0",
+                check(f"127.0.0.1{rel}: HTTP 200 · ads 요청 0 · script/ins 태그 0 · meta 0 · 토큰 0 · pageerror 0",
                       resp is not None and resp.status == 200 and not ads and tags == 0
-                      and meta == CLIENT and not errors and host == "127.0.0.1",
-                      f"status={resp.status if resp else None} ads={ads[:2]} tags={tags} meta={meta} "
-                      f"errors={errors[:2]} host={host}")
+                      and meta_count == 0 and not body_tokens and not errors and host == "127.0.0.1",
+                      f"status={resp.status if resp else None} ads={ads[:2]} tags={tags} meta={meta_count} "
+                      f"tokens={body_tokens} errors={errors[:2]} host={host}")
 
-            # 로컬 /ads.txt
             r = ctx.request.get(base + "/ads.txt")
-            body = r.text() if r.ok else ""
-            check("/ads.txt 200 · 레코드 일치",
-                  r.status == 200 and "google.com, pub-5619557886268899, DIRECT, f08c47fec0942fa0" in body,
-                  f"{r.status} {body[:80]!r}")
+            check("/ads.txt 404 (무광고 클린 모드 — ads.txt 미생성)", r.status == 404, str(r.status))
             ctx.close()
 
             # ============================================================
@@ -170,16 +170,15 @@ def main() -> int:
                 reqs = []
                 page.on("request", lambda r: reqs.append(r.url))
                 resp = page.goto(lbase + "/ko/", wait_until="load")
-                page.wait_for_timeout(250)
+                page.wait_for_timeout(200)
                 ads = [u for u in reqs if is_ad_request(u)]
-                host = page.evaluate("location.hostname")
-                meta = page.locator(META_SEL).get_attribute("content")
-                check("localhost/ko/: ads 요청 0 · meta 있음",
-                      resp is not None and resp.status == 200 and host == "localhost" and not ads and meta == CLIENT,
-                      f"host={host} ads={ads[:2]} meta={meta}")
+                tags, body_tokens = page_signals(page)
+                check("localhost/ko/: ads 요청 0 · 태그 0 · 토큰 0",
+                      resp is not None and resp.status == 200 and not ads and tags == 0 and not body_tokens,
+                      f"ads={ads[:2]} tags={tags} tokens={body_tokens}")
                 ctx.close()
             except Exception as exc:  # noqa: BLE001
-                check("localhost/ko/: ads 요청 0 · meta 있음", False, repr(exc))
+                check("localhost/ko/: ads 요청 0 · 태그 0 · 토큰 0", False, repr(exc))
 
             # ============================================================
             # C. ::1 — 요청 0건 (IPv6 루프백 바인드가 안 되면 라우트로 호스트만 ::1 재현)
@@ -192,16 +191,15 @@ def main() -> int:
                 reqs = []
                 page.on("request", lambda r: reqs.append(r.url))
                 resp = page.goto("http://[::1]:8099/ko/", wait_until="load")
-                page.wait_for_timeout(250)
+                page.wait_for_timeout(200)
                 ads = [u for u in reqs if is_ad_request(u)]
-                host = page.evaluate("location.hostname")
-                meta = page.locator(META_SEL).get_attribute("content")
-                check("[::1]/ko/: ads 요청 0 · meta 있음",
-                      resp is not None and resp.status == 200 and host == "[::1]" and not ads and not ad6
-                      and meta == CLIENT, f"host={host} ads={ads[:2]} meta={meta}")
+                tags, body_tokens = page_signals(page)
+                check("[::1]/ko/: ads 요청 0 · 태그 0 · 토큰 0",
+                      resp is not None and resp.status == 200 and not ads and not ad6 and tags == 0 and not body_tokens,
+                      f"ads={ads[:2]} ad6={ad6[:1]} tags={tags} tokens={body_tokens}")
                 ctx.close()
             except Exception as exc:  # noqa: BLE001
-                check("[::1]/ko/: ads 요청 0 · meta 있음", False, repr(exc))
+                check("[::1]/ko/: ads 요청 0 · 태그 0 · 토큰 0", False, repr(exc))
 
             # ============================================================
             # D. file:// — 요청 0건
@@ -213,43 +211,40 @@ def main() -> int:
                 reqs = []
                 page.on("request", lambda r: reqs.append(r.url))
                 page.goto((DIST / "ko" / "index.html").as_uri(), wait_until="load")
-                page.wait_for_timeout(250)
+                page.wait_for_timeout(200)
                 ads = [u for u in reqs if is_ad_request(u)]
-                host = page.evaluate("location.hostname")
-                meta = page.locator(META_SEL).get_attribute("content")
-                check("file://.../dist/ko/index.html: ads 요청 0 · meta 있음",
-                      host == "" and not ads and meta == CLIENT, f"host={host} ads={ads[:2]} meta={meta}")
+                tags, body_tokens = page_signals(page)
+                check("file://.../dist/ko/index.html: ads 요청 0 · 태그 0 · 토큰 0",
+                      not ads and tags == 0 and not body_tokens, f"ads={ads[:2]} tags={tags} tokens={body_tokens}")
                 ctx.close()
             except Exception as exc:  # noqa: BLE001
-                check("file://.../dist/ko/index.html: ads 요청 0 · meta 있음", False, repr(exc))
+                check("file://.../dist/ko/index.html: ads 요청 0 · 태그 0 · 토큰 0", False, repr(exc))
 
             # ============================================================
-            # E. 운영 호스트 시뮬레이션 — 가드 뒤에서 로더 동작
+            # E. 운영 호스트 시뮬레이션 — 클린 모드에서도 요청 0
             # ============================================================
-            for rel, label in [("/ko/", "홈"), ("/lol/", "독립 허브 LoL"), ("/codes/", "도구 codes")]:
-                ctx = browser.new_context(viewport={"width": 1280, "height": 800})
-                ad_reqs = []
-
-                ctx.route("**/*", make_host_route(HOST, ad_reqs))
-                page = ctx.new_page()
-                page.goto(f"https://{HOST}{rel}", wait_until="load")
-                page.wait_for_timeout(600)
-                meta = page.locator(META_SEL).get_attribute("content")
-                injected = page.evaluate(
-                    "(() => { const s = document.head.querySelector('script[src*=\"adsbygoogle.js\"]');"
-                    " return s ? s.getAttribute('src') : null; })()")
-                expected_src = f"{ADS_URL}?client={CLIENT}"
-                check(f"{HOST}{rel}({label}): adsbygoogle.js 요청 발생 · <head> 스크립트 주입 · meta 있음",
-                      len(ad_reqs) >= 1 and ad_reqs[0].startswith(ADS_URL) and injected == expected_src
-                      and meta == CLIENT,
-                      f"ad_reqs={ad_reqs[:1]} injected={injected} meta={meta}")
-                ctx.close()
+            for host in ("tierq.pages.dev", "goldmir-95.github.io"):
+                for rel, label in [("/ko/", "홈"), ("/codes/", "도구 codes"), ("/tft/", "허브 tft")]:
+                    ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+                    ad_reqs = []
+                    ctx.route("**/*", make_host_route(host, ad_reqs))
+                    page = ctx.new_page()
+                    page.goto(f"https://{host}{rel}", wait_until="load")
+                    page.wait_for_timeout(400)
+                    injected = page.evaluate(
+                        "document.head.querySelectorAll('script[src*=\"adsbygoogle.js\"],script[src*=\"googlesyndication\"]').length")
+                    meta_count = page.locator(META_SEL).count()
+                    tags, body_tokens = page_signals(page)
+                    check(f"{host}{rel}({label}): ads 요청 0 · 주입 0 · meta 0 · 토큰 0",
+                          not ad_reqs and injected == 0 and meta_count == 0 and tags == 0 and not body_tokens,
+                          f"ad_reqs={ad_reqs[:1]} injected={injected} meta={meta_count} tokens={body_tokens}")
+                    ctx.close()
 
             browser.close()
     finally:
         server.shutdown()
 
-    print(f"\n[089 e2e] {passed} passed · {failed} failed")
+    print(f"\n[089 e2e · 255-A clean mode] {passed} passed · {failed} failed")
     return 0 if failed == 0 else 1
 
 

@@ -209,8 +209,9 @@ def test_config_required_keys_and_default_state():
     assert cfg["search_index_path"].startswith("/")
     assert cfg["og_image_path"].startswith("/")
 
+    # 255-A: 무광고 클린 모드 — 광고 설정은 보류(비활성·client 없음)
     ads = cfg["adsense"]
-    assert ads["client"].startswith("ca-pub-") and ads["enabled"] is True
+    assert ads["client"] == "" and ads["enabled"] is False
 
     an = cfg["analytics"]
     assert {"enabled", "ga4_id", "cloudflare_token"} <= set(an)

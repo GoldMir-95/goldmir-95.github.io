@@ -9,7 +9,7 @@ ok(d.patch.sampleVersion==='19.2'&&d.patch.checked==='2026-12-26','19.2 집계 �
 ok(d.decks.length>=9,'덱 9종 이상: '+d.decks.length);
 ok(d.decks.every(x=>x.stats.avg&&x.stats.top4&&x.units.length>=7),'전 덱 평균/순방/유닛');
 ok(d.decks[0].name.includes('애쉬')&&d.decks[0].stats.avg==='4.17','OP.GG 1위 애쉬 4.17');
-ok(!html.includes('과거 덱 티어표')&&html.includes('19.2 메타 덱 티어표'),'과거 표기 제거');
+ok(!html.includes('과거 덱 티어표')&&html.includes('19.2b 메타 덱 티어표'),'과거 표기 제거 · 255-A H1 19.2b 정합');
 ok(html.includes('OP.GG')&&/분석 보드 [\d,]+개/.test(html),'출처·표본 명시');
 ok(apps.includes('19.2 메타 덱 11종')&&i18n.includes('19.2 메타 덱'),'홈/검색 라벨 복원');
 ok(apps.includes('과거 덱'),'검색 별칭 유지');

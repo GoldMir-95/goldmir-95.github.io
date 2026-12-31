@@ -75,8 +75,8 @@ ana = CONFIG.get("analytics") or {}
 ver = CONFIG.get("verification") or {}
 check("analytics 기본 비활성·측정 ID 없음", ana.get("enabled") is False and str(ana.get("ga4_id") or "") == "")
 check("verification.google·naver 실제 값 없음", str(ver.get("google") or "") == "" and str(ver.get("naver") or "") == "")
-check("광고 설정 무변경(AdSense 활성·client 존재)", (CONFIG.get("adsense") or {}).get("enabled") is True
-      and str((CONFIG.get("adsense") or {}).get("client") or "").startswith("ca-pub-"))
+check("광고 설정 보류(255-A 무광고 클린 모드: 비활성·client 빈값)", (CONFIG.get("adsense") or {}).get("enabled") is False
+      and str((CONFIG.get("adsense") or {}).get("client") or "") == "")
 
 print(f"\n[092-A policy] {passed} passed · {failed} failed")
 sys.exit(0 if failed == 0 else 1)

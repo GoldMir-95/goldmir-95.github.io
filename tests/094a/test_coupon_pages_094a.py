@@ -373,11 +373,10 @@ for r in RECORDS:
           and '/assets/img/brand/favicon-32.png' in raw
           and '/assets/img/brand/nexa-logo-light.png' in raw and '/assets/img/brand/nexa-logo-dark.png' in raw
           and 'nx-brand-mark" aria-hidden="true">N<' not in raw)
-    check(f"E2g {g} robots index + AdSense 운영 호스트 가드 로더/메타",
+    # 255-A: 무광고 클린 모드 — 쿠폰 페이지에도 애드센스 스크립트·소유확인 메타가 없어야 합니다.
+    check(f"E2g {g} robots index + 무광고 클린 모드(애드센스 스크립트·메타 0)",
           'name="robots" content="index,follow' in raw
-          and 'google-adsense-account" content="ca-pub-5619557886268899"' in raw
-          and f"location.hostname==='{builder.ADSENSE_PROD_HOST}'" in raw
-          and 'adsbygoogle.js?client=ca-pub-5619557886268899' in raw)
+          and all(tok not in raw for tok in ("google-adsense-account", "adsbygoogle", "googlesyndication", "ca-pub-")))
     check(f"E2h {g} 남은 자리표시자·giscus 없음",
           not re.search(r"\{\{[^}]+\}\}", raw) and all(x not in raw for x in ("giscus", "nx-comments", "<!--CP:GAME-LINKS-->")))
     check(f"E2i {g} JSON-LD 파싱·dateModified=updated·WebApplication url=canonical",
