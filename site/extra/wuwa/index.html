@@ -1389,7 +1389,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
         <div class="nx-card" data-099b-sec="codes">
           <div class="nx-ch">
             <h2>리딤 코드</h2>
-            <small id="codes-checked">2026-12-21 확인</small>
+            <small id="codes-checked">공용 데이터 점검 2027-01-01 03:00 KST</small>
             <span class="nx-sp">누르면 복사</span>
           </div>
           <div class="nx-cb">
@@ -1779,21 +1779,8 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   var BY_ID = {};
   ROSTER.forEach(function (c) { BY_ID[c.id] = c; });
 
-  var CODES_ACTIVE = [
-    { code: "WUTHERINGGIFT", note: "상시 코드 · 계정당 1회 · 만료일 미공지", reward: "별의 소리 50 · 상급 공명 약제 2 · 중급 부활 흡입제 2 · 중급 에너지 주머니 2 · 셸 코인 10,000" }
-  ];
-  /* 만료 확인 중(SSOT verify) — 공식 게시 없음·판정 갈림. 활성 개수·복사 목록에는 넣지 않는다. */
-  var CODES_SOFT = [
-    { code: "DVME2MOHOQJT", note: "만료 확인 중 · 추적기 1곳만 활성 표기(12-16 확인), 다른 추적기는 만료 분류 · 공식 게시 없음 · 만료일 미표기", reward: "별의 소리 20 · 클램 코인 20,000" }
-  ];
-  var CODES_EXPIRED = [
-    { code: "NEWFEDERATION", until: "2026-12-14 00:00 (UTC+8)", note: "4.0 특별 방송 · 별의 소리 100 외" },
-    { code: "CHAPTEROFTHEYEAR", until: "2026-12-14 00:00 (UTC+8)", note: "4.0 특별 방송 · 별의 소리 100 외" },
-    { code: "MECHREADY", until: "2026-12-14 00:00 (UTC+8)", note: "4.0 특별 방송 · 별의 소리 100 외" },
-    { code: "TRAINOFSOULS", until: "2026-11-08 23:59 (UTC+8)", note: "3.8 특별 방송" },
-    { code: "BLOOMINGFLOWERS", until: "2026-11-08 23:59 (UTC+8)", note: "3.8 특별 방송" },
-    { code: "SCHOOLLIFE", until: "2026-11-08 23:59 (UTC+8)", note: "3.8 특별 방송" }
-  ];
+  /* 252-B: 허브 로컬 목록을 두지 않는다. 공용 데이터(NEXA_CODES)를 splitCodes/
+     classifyCodeStatus 로 직접 렌더해 /codes/ 와 같은 집합·판정을 쓴다. */
 
   var ROUTINE = [
     { group: "일일", items: [
@@ -3015,51 +3002,79 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       ' data-hub-redeem="1" data-redeem-game="wuwa" data-redeem-code="' + esc(code) + '" data-redeem-auto="' + (auto ? "1" : "0") + '"' +
       ' title="' + esc(title) + '" onclick="copyCode(\'' + code + '\')">' + esc(label) + '</a>';
   }
-  /* 220-B: 마감 D-day — until 데이터가 있을 때만 계산(없으면 미공지 표기, 날짜 날조 금지) */
-  function codeDeadline220(c) {
-    if (!c.until) return "";
-    var m = String(c.until).match(/(\d{4})-(\d{2})-(\d{2})/);
-    if (!m) return "";
-    var kst = new Date(Date.now() + 9 * 3600000);
-    var days = (Date.UTC(+m[1], +m[2] - 1, +m[3]) -
-      Date.UTC(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate())) / 86400000; /* KST 날짜 차이 */
-    return "<span>마감 " + esc(c.until) + " · " + (days > 0 ? "D-" + days : days === 0 ? "오늘 마감" : "만료") + "</span>";
+  /* 252-B: SSOT 직접 분류 — 공식 확인·사용 성공 제보만 활성으로 센다.
+     마감 표기는 공용 expiryInfo 만 쓴다(날짜 날조 금지). */
+  function hubCodes252(nowOpt) {
+    var now = nowOpt instanceof Date ? nowOpt : new Date();
+    var C = window.NEXA_CODES;
+    var out = { active: [], soft: [], dead: [] };
+    if (!C || !C.splitCodes) return out;
+    var split = C.splitCodes(now);
+    split.active.forEach(function (c) {
+      if (c.g !== "wuwa") return;
+      var st = C.classifyCodeStatus(c, now);
+      var row = Object.assign({}, c, { status: st });
+      if (st === "official_active" || st === "user_reported_success") out.active.push(row);
+      else out.soft.push(row);
+    });
+    out.dead = split.expired.filter(function (c) { return c.g === "wuwa"; })
+      .map(function (c) { return Object.assign({}, c, { status: "expired" }); });
+    return out;
   }
-  function renderCodes() {
-    var act = CODES_ACTIVE.map(function (c) {
+  function codeDeadline252(c, now) {
+    var C = window.NEXA_CODES;
+    if (!C || !C.expiryInfo) return "";
+    var info = C.expiryInfo(c, now || new Date());
+    if (!info.dateLabel) return "<span>마감 미공지</span>";
+    return "<span>마감 " + esc(info.dateLabel) + " · " + esc(info.label) + "</span>";
+  }
+  function renderCodes(nowOpt) {
+    var now = nowOpt instanceof Date ? nowOpt : new Date();
+    var g = hubCodes252(now);
+    var act = g.active.map(function (c) {
       return '<div class="wu-code-row">' +
         '<button type="button" class="wu-code" id="code-' + esc(c.code) + '" onclick="copyCode(\'' + c.code + '\')" aria-label="' + esc(c.code) + ' 복사">' +
         '<span class="wu-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.reward) + "</span>" +
-        (c.note ? "<span>" + esc(c.note) + "</span>" : "") + codeDeadline220(c) + "</span>" +
-        '<span class="wu-code-badge">활성 · 복사</span></button>' + hubRedeemLink(c.code) + '</div>';
+        (c.note ? "<span>" + esc(c.note) + "</span>" : "") + codeDeadline252(c, now) + "</span>" +
+        '<span class="wu-code-badge">' + (c.status === "official_active" ? "공식 확인" : "사용 성공 제보") + ' · 복사</span></button>' + hubRedeemLink(c.code) + '</div>';
     }).join("");
     document.getElementById("code-active").innerHTML = act ||
       '<p class="wu-note">지금 활성 상태인 코드가 없습니다.</p>';
 
     var softBox = document.getElementById("code-soft");
-    if (softBox) softBox.innerHTML = CODES_SOFT.map(function (c) {
+    if (softBox) softBox.innerHTML = g.soft.map(function (c) {
       return '<div class="wu-code-row">' +
         '<button type="button" class="wu-code" id="code-' + esc(c.code) + '" onclick="copyCode(\'' + c.code + '\')" aria-label="' + esc(c.code) + ' 복사">' +
         '<span class="wu-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.reward) + "</span>" +
         (c.note ? "<span>" + esc(c.note) + "</span>" : "") + "</span>" +
-        '<span class="wu-code-badge">만료 확인 중 · 복사</span></button>' + hubRedeemLink(c.code) + '</div>';
+        '<span class="wu-code-badge">' + (c.status === "verifying_expiry" ? "만료 확인 중" : "미검증") + ' · 복사</span></button>' + hubRedeemLink(c.code) + '</div>';
     }).join("");
 
-    var exp = CODES_EXPIRED.map(function (c) {
+    var exp = g.dead.map(function (c) {
+      var C = window.NEXA_CODES;
+      var info = C && C.expiryInfo ? C.expiryInfo(c, now) : null;
+      var until = info && info.dateLabel ? info.dateLabel + " 만료" : "만료일 미표기";
       return '<div class="wu-code is-dead">' +
-        '<span class="wu-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.note) + " · " + esc(c.until) + " 만료</span></span>" +
+        '<span class="wu-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.reward || "") +
+        (c.reward ? " · " : "") + esc(c.note || "") + " · " + esc(until) + "</span></span>" +
         '<span class="wu-code-badge">만료</span></div>';
     }).join("");
     document.getElementById("code-expired").innerHTML = exp;
-    document.getElementById("tabcount-codes").textContent = String(CODES_ACTIVE.length);
+    document.getElementById("tabcount-codes").textContent = String(g.active.length);
+    var quick = document.getElementById("quick-code-count");
+    if (quick) quick.textContent = String(g.active.length);
+    var checked = document.getElementById("codes-checked");
+    if (checked && window.NEXA_CODES && window.NEXA_CODES.verifiedAt)
+      checked.textContent = "공용 데이터 점검 " + window.NEXA_CODES.verifiedAt;
     var sum = document.getElementById("code-summary");
-    if (sum) sum.innerHTML = "<span>활성 <b>" + CODES_ACTIVE.length + "개</b></span>" +
-      "<span>확인일 <b>2026-12-21</b></span><span>마감 <b>" +
-      (CODES_ACTIVE.some(function (c) { return c.until; }) ? "코드별 표기" : "미공지 · 상시") +
-      "</b></span><span>만료 확인 중 <b>" + CODES_SOFT.length + "개</b></span>" +
-      "<span>만료 <b>" + CODES_EXPIRED.length + "개</b> (아래 접힘)</span>";
+    if (sum) sum.innerHTML = "<span>활성 <b>" + g.active.length + "개</b></span>" +
+      "<span>공용 데이터 점검 <b>" + esc((window.NEXA_CODES && window.NEXA_CODES.verifiedAt) || "") + "</b></span><span>마감 <b>" +
+      (g.active.some(function (c) { return c.expireAt || c.expireDate || c.ends; }) ? "코드별 표기" : "미공지 · 상시") +
+      "</b></span><span>확인 중·미검증 <b>" + g.soft.length + "개</b></span>" +
+      "<span>만료 <b>" + g.dead.length + "개</b> (아래 접힘)</span>";
     var esum = document.getElementById("code-expired-summary");
-    if (esum) esum.textContent = "만료된 코드 " + CODES_EXPIRED.length + "개 (참고 · 눌러서 펼치기)";
+    if (esum) esum.textContent = "만료된 코드 " + g.dead.length + "개 (참고 · 눌러서 펼치기)";
+    return g;
   }
 
   /* 219-B: 천장·별의 소리 계산기 — 기준값은 입력으로 수정 가능, 확정 수치로 단정하지 않음
@@ -3462,7 +3477,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     if (q) setTimeout(function () { q.focus(); }, 60);
   };
   window.copyAllCodes = function () {
-    var list = CODES_ACTIVE.map(function (c) { return c.code; });
+    var list = hubCodes252().active.map(function (c) { return c.code; });
     if (!list.length) { showToast("활성 코드가 없어요"); return; }
     copyText(list.join("\n"), "활성 코드 " + list.length + "개를 복사했어요");
   };
@@ -3497,7 +3512,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   };
   function initQuick065() {
     var n = document.getElementById("quick-code-count");
-    if (n) n.textContent = String(CODES_ACTIVE.length);
+    if (n) n.textContent = String(hubCodes252().active.length);
     syncOwnedToggle();
     var m = /[?&]party=([^&#]+)/.exec(location.search || "");
     if (!m) return;

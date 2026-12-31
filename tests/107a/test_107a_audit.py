@@ -102,46 +102,18 @@ def main() -> int:
     check("/codes/ noscript: 공식 확인 코드 전부 열거", not missing_nos, str(missing_nos[:6]))
     check("/codes/ noscript: 10M1NTRNR 미검증 분류 표기", "10M1NTRNR" in noscript and "미검증 분류" in noscript)
 
-    # ------------------------------------------------------------ 3) 게임 허브
-    gi_html = HUBS["genshin"].read_text(encoding="utf-8")
-    gi_ok = js_array(gi_html, "CODES_OK")
-    gi_soft = js_array(gi_html, "CODES_SOFT")
-    gi_dead = js_array(gi_html, "CODES_DEAD")
-    gi_ok_codes = {e["code"] for e in gi_ok}
-    gi_official = {e["code"] for e in gi_ok if e.get("src") in ("official", "permanent")}
-    check("원신 허브: 공식 확인(official) 분류 = 공용 데이터 공식 확인 코드",
-          gi_official == active_by_game.get("genshin", set()) & {c["code"] for c in official}, str(sorted(gi_official ^ ({c["code"] for c in official} & active_by_game.get("genshin", set())))))
-    check("원신 허브: CODES_OK+SOFT = 공용 활성 원신 코드",
-          gi_ok_codes | {e["code"] for e in gi_soft} == active_by_game.get("genshin", set()),
-          str(sorted((gi_ok_codes | {e["code"] for e in gi_soft}) ^ active_by_game.get("genshin", set()))[:6]))
-    check("원신 허브: CODES_DEAD = 공용 만료 원신 코드",
-          {e["code"] for e in gi_dead} == expired_by_game.get("genshin", set()),
-          str(sorted({e["code"] for e in gi_dead} ^ expired_by_game.get("genshin", set()))[:6]))
-    ts = next((e for e in gi_ok if e["code"] == "TSARITSASCALLTOARMS"), None)
-    check("원신 허브: TSARITSASCALLTOARMS src=official(107-A 수정)·확인일 표기(261-A 12-31 확인(UTC))",
-          ts is not None and ts.get("src") == "official" and "12-31 확인(UTC)" in (ts.get("note") or ""), str(ts and ts.get("src")))
-
-    for g, hub_key in (("wuwa", "wuwa"), ("starrail", "starrail")):
+    # ------------------------------------------------------------ 3) 게임 허브 (252-B SSOT 직접 렌더)
+    for g, hub_key in (("genshin", "genshin"), ("wuwa", "wuwa"), ("starrail", "starrail")):
         html = HUBS[hub_key].read_text(encoding="utf-8")
-        hub_act = {e["code"] for e in js_array(html, "CODES_ACTIVE")}
-        hub_exp = {e["code"] for e in js_array(html, "CODES_EXPIRED")}
-        # 119-A: 허브에 미검증(제보) 목록 CODES_SOFT 가 있으면 그 코드도 '허브에 표시됨'으로 본다(원신·스타레일)
-        hub_soft = {e["code"] for e in js_array(html, "CODES_SOFT")} if "var CODES_SOFT" in html else set()
+        check(f"{g} 허브: 로컬 코드 목록 없음 · SSOT 직접 렌더",
+              "var CODES_" not in html and "splitCodes" in html and "classifyCodeStatus" in html)
         official_g = {c["code"] for c in official if c["g"] == g}
-        check(f"{g} 허브: CODES_ACTIVE = 공용 공식 확인 코드", hub_act == official_g, str(sorted(hub_act ^ official_g)))
-        if g == "starrail":
-            # 스타레일 허브 만료 표는 ‘최근 만료된 코드’ 8개만 싣고, 그 밖의 만료 코드는 오래된 4.7 방송 코드 3종뿐입니다.
-            beyond = expired_by_game.get(g, set()) - hub_exp
-            old = {c["code"] for c in expired if c["g"] == g and c["code"] in beyond and "4.7" in (c.get("note") or "")}
-            check(f"{g} 허브: CODES_EXPIRED ⊆ 공용 만료 코드(허브 밖은 4.7 방송 만료 3종)",
-                  hub_exp <= expired_by_game.get(g, set()) and beyond == old, f"{sorted(beyond)} {sorted(old)}")
-        else:
-            check(f"{g} 허브: CODES_EXPIRED = 공용 만료 코드", hub_exp == expired_by_game.get(g, set()),
-                  str(sorted(hub_exp ^ expired_by_game.get(g, set()))))
-        gaps = active_by_game.get(g, set()) - hub_act - hub_exp - hub_soft
-        gap_states = {cp.classify_code(c, now) for c in active if c["g"] == g and c["code"] in gaps}
-        check(f"{g} 허브 밖 공용 활성 코드는 ‘만료 확인 중’뿐(알려진 간극)", gap_states <= {"verifying_expiry"},
-              f"{sorted(gaps)} {sorted(gap_states)}")
+        check(f"{g} 허브: SSOT 공식 확인 코드 존재", bool(official_g), str(sorted(official_g)))
+    gi_html = HUBS["genshin"].read_text(encoding="utf-8")
+    check("원신 허브: 정적 활성 9 = SSOT 공식 확인(261-A TSARITSA·HAPPYNEWYEAR 포함)",
+          '<small id="tabcount-codes">9</small>' in gi_html
+          and 'id="rail-code-count">9개</span>' in gi_html
+          and len([c for c in official if c["g"] == "genshin"]) == 9)
 
     # ------------------------------------------------------------ 4) 실버 팰리스 허브
     sp_html = HUBS["silver-palace"].read_text(encoding="utf-8")

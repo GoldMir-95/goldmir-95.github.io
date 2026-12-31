@@ -107,16 +107,10 @@ check("shared: splitCodes/summarize/getEligibleCodes take reportedMap", "functio
 check("shared: reported status coerced to expired in summarize", 'if (reportedMap && reportedMap[c.g + ":" + c.code] && st !== "expired") st = "expired";' in shared_src)
 check("shared: dist copy matches reported API", "nexa:codes:reportedExpired" in shared_dist and "function loadReportedExpired" in shared_dist)
 
-# ------------------------------------------------------------ genshin hub: two codes no longer active
-hub_ok = genshin_src.split("var CODES_OK = [")[1].split("];")[0]
-hub_soft = genshin_src.split("var CODES_SOFT = [")[1].split("];")[0]
-hub_dead = genshin_src.split("var CODES_DEAD = [")[1].split("];")[0]
-check("genshin hub: AZHGG7H2ZQZS removed from active/soft lists", "AZHGG7H2ZQZS" not in hub_ok and "AZHGG7H2ZQZS" not in hub_soft)
-check("genshin hub: 2BJ64QRZ7RT8 removed from active/soft lists", "2BJ64QRZ7RT8" not in hub_ok and "2BJ64QRZ7RT8" not in hub_soft)
-check("genshin hub: both added to CODES_DEAD with 2026-12-22", all(c in hub_dead and "2026-12-22 사용자 실측 만료 확인" in hub_dead.split(c)[1][:200] for c in ("AZHGG7H2ZQZS", "2BJ64QRZ7RT8")))
+# ------------------------------------------------------------ genshin hub: SSOT 직접 렌더(252-B)
+check("genshin hub: 로컬 코드 목록 없음 · SSOT 직접 렌더", "var CODES_OK" not in genshin_src and "splitCodes" in genshin_src and "classifyCodeStatus" in genshin_src)
 check("genshin hub: FAQ says AZHGG7H2ZQZS 만료 확인", "AZHGG7H2ZQZS는 2026년 12월 22일 사용자 실측으로 만료가 확인됐습니다" in genshin_src)
-check("genshin hub: 12 keep codes still active somewhere in hub lists", all(c in (hub_ok + hub_soft) for c in KEEP_ACTIVE_12))
-check("genshin hub: GENSHINGIFT moved to CODES_DEAD", "GENSHINGIFT" in hub_dead and "2026-05-20" in hub_dead.split("GENSHINGIFT")[1][:200])
+check("genshin hub: 만료 코드는 SSOT EXPIRED 에만", all(('\"code\": \"%s\"' % c) in expired_block for c in ("AZHGG7H2ZQZS", "2BJ64QRZ7RT8", "GENSHINGIFT")))
 
 # ------------------------------------------------------------ /calendar/ Google Calendar
 check("calendar: googleLink TEMPLATE URL order action/text/dates/details", "params.push(\"action=TEMPLATE\")" in cal and "params.push(\"text=\" + encodeURIComponent(\"[게임] \" + ev.title))" in cal and "params.push(\"dates=\" + compactDT(startD)" in cal and "params.push(\"details=\" + encodeURIComponent(" in cal)

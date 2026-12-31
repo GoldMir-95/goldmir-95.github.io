@@ -51,6 +51,9 @@ for (const hub of HUBS) {
     normalizeParty: (ids) => [ids[0] || null, ids[1] || null, ids[2] || null],
     CODES_ACTIVE: [{ code: "AAA" }, { code: "BBB" }],
     CODES_OK: [{ code: "CCC" }],
+    // 252-B: 허브 3곳이 공용 SSOT 직접 렌더로 바뀌어 블록 밖의 분류기(스텁)를 주입한다.
+    hubCodes252: () => ({ active: [{ code: "AAA" }, { code: "BBB" }], soft: [], dead: [] }),
+    classifyCodes: () => ({ active: [{ code: "CCC" }], soft: [], dead: [] }),
     document: { getElementById: (id) => (els[id] = els[id] || mkEl()) },
     location: { origin: "https://example.test", pathname: "/" + hub.slug + "/",
                 search: "?party=b,a,b,zzz", hash: "" },
