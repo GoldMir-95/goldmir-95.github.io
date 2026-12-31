@@ -167,7 +167,10 @@ class AnantaExtraAppGuardTests(unittest.TestCase):
             # 255-A: 무광고 클린 모드 — 계약 표지에서 AdSense 소유확인 메타를 제거했다.
             self.assertNotIn("AdSense", joined)
             self.assertIn("#tab- 앵커 도구", joined)
-            self.assertIn("hub.ananta.card", joined)
+            # 2601-A: hub.ananta.card·desc 3언어 키는 data/i18n.json 에 실재하므로 미충족 목록에 없어야 한다.
+            self.assertNotIn("hub.ananta.card", joined)
+            i18n_strings = json.loads(read(ROOT / "data" / "i18n.json")).get("strings") or {}
+            self.assertIn("hub.ananta.card", i18n_strings)
 
     def test_guard_activates_complete_contract_page(self):
         complete_html = (

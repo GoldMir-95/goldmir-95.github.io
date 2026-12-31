@@ -361,10 +361,12 @@ check(f"dist HTML {len(html_ok)}개(소유확인 파일 제외) 모두 canonical
       f"missing={missing_canonical[:3]} multi={multi_canonical[:3]}")
 check("모든 canonical 이 운영 origin 절대 URL(쿼리·해시 없음)이고 대상 파일 존재", not bad_canonical, str(bad_canonical[:3]))
 check("모든 canonical 페이지의 og:url == canonical", not og_mismatch, str(og_mismatch[:3]))
-check("noindex 페이지(404·루트 리디렉트·바로가기)는 canonical 로 다른 페이지를 가리키되 스스로 noindex 유지",
+check("noindex 페이지(404·바로가기)는 canonical 로 다른 페이지를 가리키되 스스로 noindex 유지",
       len(canon_noindex) > 0, "noindex 페이지가 없음")
 
-# indexable HTML 은 빠짐없이 sitemap 에 있어야 한다 (루트 redirect index.html 제외)
+# indexable HTML 은 빠짐없이 sitemap 에 있어야 한다.
+# 2601-A: 루트 `/` 는 220-A/235-A 부터 index,follow(자기 canonical `/`)이고 sitemap 에도 등재되므로
+#   더 이상 제외하지 않고 다른 indexable HTML 과 같은 규칙으로 검사한다(sitemap 156 = indexable 156).
 locset = set(locs)
 not_in_sitemap = []
 for p in html_ok:
@@ -373,16 +375,14 @@ for p in html_ok:
     head = raw.split("</head>", 1)[0]
     if "noindex" in head:
         continue
-    if rel == "index.html":
-        continue  # 루트는 언어 선택 리디렉트(noindex) — 위에서 이미 제외되지만 방어적으로 둡니다
     url = ORIGIN + "/" + (rel[: -len("index.html")] if rel.endswith("index.html") else rel)
     if url not in locset:
         not_in_sitemap.append(rel)
 check("indexable HTML 은 예외 없이 sitemap.xml 에 등록", not not_in_sitemap, str(not_in_sitemap[:5]))
 check("sitemap 페이지 수와 indexable HTML 수 일치",
       len(locs) == sum(1 for p in html_ok
-                       if "noindex" not in p.read_text(encoding="utf-8").split("</head>", 1)[0]
-                       and p.relative_to(DIST).as_posix() != "index.html"))
+                       if "noindex" not in p.read_text(encoding="utf-8").split("</head>", 1)[0]),
+      f"sitemap={len(locs)} indexable={sum(1 for p in html_ok if 'noindex' not in p.read_text(encoding='utf-8').split('</head>', 1)[0])}")
 
 print(f"\n[091-A static] {passed} passed · {failed} failed")
 raise SystemExit(0 if failed == 0 else 1)
