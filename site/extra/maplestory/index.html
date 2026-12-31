@@ -617,6 +617,10 @@ section[data-seo-related]{contain-intrinsic-size:auto 576px}
 @media (max-width:560px){.job-head{min-height:69px}}
 /* 232-C 최소 수리: 스트립 KPI '–'→'15' 폭 변화 미세 시프트 차단 */
 #job-count-kpi{display:inline-block;min-width:2ch}
+/* 253-A: nexa-chrome.css의 `.prerender-summary { content-visibility: auto; contain-intrinsic-size: auto 320px }` 와
+   위 576px 예약 때문에 화면 밖 요약 카드가 바닥 점프 스크롤 때 실높이로 커져(390 578→681px) 푸터가 밀리는
+   CLS 0.105(390)가 났다 — 이 페이지에서는 처음부터 실높이로 렌더한다(252-A tft · 225-A ARC 와 같은 방식). */
+html[data-nxs-game="maplestory"] .prerender-summary { content-visibility: visible; contain-intrinsic-size: none; }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-202b-parity.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
