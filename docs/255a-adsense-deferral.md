@@ -10,7 +10,7 @@
 - 현재 운영 주소는 `https://tierq.pages.dev`(Cloudflare Pages) — **독립 소유 도메인이 아니다**. AdSense 는 도메인 단위 소유 확인·`ads.txt`(도메인 루트)가 전제라 지금 상태에서는 정상 게재·수익 배분이 안 된다.
 - 방문 규모가 광고 수익이 의미 있는 수준이 되기 전이라, 광고 스크립트로 얻는 것보다 **초기 체감 속도·CLS/LCP·심사(AdSense 정책) 리스크**가 크다.
 - 그래서 **독립 도메인 확보 + 일 1,000명 이상 도달**까지 보류한다. 그때 이 문서 §5 절차로 되살린다.
-- `/lol/` 만은 **뮤즈 251-B 독점 파일**(`site/extra/lol/index.html`)이라 이번 차수에 건드리지 않았고, 251-B 가 같은 방식으로 메타·스크립트를 제거할 예정이다. 그때까지 `/lol/` 은 클린 모드 검사에서 유예한다.
+- `/lol/` 만은 **뮤즈 251-B 독점 파일**(`site/extra/lol/index.html`)이라 255-A 차수에 건드리지 않았고, 251-B 가 같은 방식으로 메타·스크립트를 제거했다(2026-12-31 PR #432). **256-A 에서 유예를 해제해 `/lol/` 포함 162/162 전체 HTML 이 무광고 클린 모드 영구 잠금이다(§4).**
 
 ## 2. 제거한 위치 (정확한 파일/줄)
 
@@ -30,7 +30,7 @@
 - 제거한 두 줄의 형태(예: `tft/index.html` 8~9행):
   - `<meta name="google-adsense-account" content="ca-pub-5619557886268899" />`
   - `<script>(function(){if(location.hostname==='goldmir-95.github.io'){var s=document.createElement('script');s.async=true;s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5619557886268899';s.crossOrigin='anonymous';document.head.appendChild(s);}})();</script>`
-- **`site/extra/lol/index.html` (9~10행) 은 미수정** — 뮤즈 251-B 동반 제거 예정(§4).
+- **`site/extra/lol/index.html` (9~10행) 은 255-A 미수정** — 뮤즈 251-B(PR #432, 2026-12-31)가 같은 2줄을 제거 완료했다(§4).
 
 ### 2-3. 빌드 스크립트 `scripts/build.py`
 
@@ -67,7 +67,7 @@
 
 ### 2-6. 무광고 가드 (재발 방지)
 
-- `scripts/check_build.py > check_no_adsense_clean_mode()`: `dist/**/*.html`(유예 `lol/index.html` 제외)에서
+- `scripts/check_build.py > check_no_adsense_clean_mode()`: `dist/**/*.html`(**유예 없음** — 256-A 부터 `lol/index.html` 포함 전체)에서
   `pagead2.googlesyndication.com` · `google-adsense-account` · `adsbygoogle` · `ca-pub-` **0건**, `dist/ads.txt` 는 **보류 주석만**(게시자 레코드 0)을 강제.
   ci 의 `check_build.py` 단계에서 바로 실패한다.
 - `tests/255a/test_255a_clean_mode.py`: fresh `dist/`(frozen 아님 — 빌드 직후) 가드 + 소스/템플릿/허브/config 검사 + 게이트 동작 시험(임시 사본에 애드센스 주입 시 오류 검출).
@@ -80,13 +80,15 @@
 - 부제·LIVE 바: 정적 초기값(패치 배지 `패치 19.2`, LIVE 바 `패치 19.2 · 2026-12-29 확인`)은 데이터 기준(19.2 덱 집계 · 19.2 공식 패치 노트)이고, 라이브 메타 적용 시 JS 가 `patch: "19.2b"` 로 갱신한다(246-D 계약 — `liveTextParts` 테스트가 19.2b 기대).
 - 246-D / 248-B / 252-A 회귀 가드(`tests/246d`, `tests/248b`, `tests/252a`)는 무수정 통과(CLS 0/0 유지 — H1 문자열만 교체, 레이아웃/CSS 무변경).
 
-## 4. `/lol/` 잔존(뮤즈 251-B 전달 사항)
+## 4. `/lol/` 잔존 → 251-B(PR #432) 제거 완료 · 256-A 유예 해제
 
-- `site/extra/lol/index.html` 9~10행의 애드센스 메타·로더는 아직 남아 있다(**251-B 독점 파일 — 255-A 미수정**).
-- 251-B 가 같은 2줄을 제거하면:
-  1. `scripts/check_build.py` 의 `ADSENSE_CLEAN_EXEMPT = ("lol/index.html",)` 를 비우기
-  2. `tests/255a/test_255a_clean_mode.py` · `tests/089/*` · `tests/091a/*` · `tests/124a/*` 의 `lol` 유예 조건 제거
-  3. `config.json` 은 그대로(이미 `client=""` · `enabled=false`)
+- **완료(2026-12-31)**: 뮤즈 251-B 가 PR **#432**(`4a7170d0` 병합)로 `site/extra/lol/index.html` 의 애드센스 소유확인 메타 + 로더 2줄을 제거했다.
+  라이브 `/lol/` 에서 `googlesyndication` · `ca-pub-5619557886268899` · `google-adsense-account` · `adsbygoogle` **0건** 확인 — 이로써 전 사이트(162 HTML)가 무광고다.
+- **256-A 유예 해제(영구 잠금)**:
+  1. `scripts/check_build.py` — `ADSENSE_CLEAN_EXEMPT = ("lol/index.html",)` → **`()`**(빈 튜플). 이제 `check_no_adsense_clean_mode()` 가 `lol/index.html` 을 포함한 **162/162 전체 HTML** 을 검사한다(면제 0 · 영구 잠금).
+  2. `tests/255a/test_255a_clean_mode.py` — 옛 `test_lol_extra_hub_is_untouched_by_255a`("lol 광고 2줄 그대로" 단언)를 `test_lol_extra_hub_is_clean_mode_locked_256a`("/lol/ 포함 전체 162 HTML 무광고 클린 모드")로 갱신. fresh dist 검사도 `lol/` 제외 → 전체 포함으로 바꿨고, 게이트 주입 시험도 lol 애드센스 메타를 오류로 검출하는지 확인한다. `test_clean_mode_exempt_is_empty_and_lol_is_locked` 로 `ADSENSE_CLEAN_EXEMPT == ()` 를 고정했다.
+  3. `tests/089/*` · `tests/091a/*` · `tests/124a/*` 의 `lol` 유예 조건은 남아 있어도 무해(lol 이 이미 무광고라 통과) — 별건 정리 대상.
+  4. `config.json` 은 그대로(이미 `client=""` · `enabled=false`).
 
 ## 5. 1분 복구 절차 (재연동 조건 충족 시)
 

@@ -45,11 +45,18 @@ def test_global_rule_still_needs_page_override():
     assert ".prerender-summary { content-visibility: auto; contain-intrinsic-size: auto 320px; }" in css
 
 
-def test_lol_page_is_not_touched():
-    # /lol/ 은 뮤즈 251-B 독점(스캔만 · 수정 금지). 253-A 오버라이드가 들어가면 안 된다.
+def test_lol_page_override_is_251b_not_253a():
+    # 253-A 는 /lol/ 은 뮤즈 251-B 독점이라 스냔만 하고 손대지 않았다.
+    # 256-A: 251-B(PR #432)가 같은 오버라이드 1줄을 넣어 lol 점프 CLS 를 닫았으므로,
+    # 옛 "253-A 0건" 단언을 "규칙은 251-B 가 넣었다"로 현행화한다.
     html = LOL_PAGE.read_text(encoding="utf-8")
-    assert "253-A" not in html
-    assert 'html[data-nxs-game="lol"] .prerender-summary { content-visibility: visible; contain-intrinsic-size: none; }' not in html
+    rule = 'html[data-nxs-game="lol"] .prerender-summary { content-visibility: visible; contain-intrinsic-size: none; }'
+    assert rule in html
+    assert "251-B" in html  # lol 오버라이드는 뮤즈 251-B 산출물
+    assert "253-A 메이플과 같은 원인" in html  # 253-A 는 주석의 참조일 뿐(253-A 수정 아님)
+    # 253-A 스캔 문서의 기록(lol 수정 금지 · 0.46086)은 그대로 남아 있다.
+    doc = DOC.read_text(encoding="utf-8")
+    assert "0.46086" in doc and "수정 금지" in doc
 
 
 def test_doc_records_scan_and_repair():
