@@ -403,82 +403,90 @@ export function mergeOpggLive(
   if (!parsed.comps || parsed.comps.length === 0) return null;
 
   const matched: { deck: TftLiveMetaDeck; comp: TftOpggComp; byId: boolean }[] = [];
-  const unmatched: TftLiveMetaDeck[] = [];
   for (const deck of snapshot.decks) {
     const found = findCompForDeck(deck, parsed.comps);
     if (found.comp && Number.isFinite(found.comp.avg)) matched.push({ deck, comp: found.comp, byId: found.byId });
-    else unmatched.push(deck);
   }
   if (matched.length === 0) return null;
   if (matched.length / snapshot.decks.length < TFT_LIVE_MIN_MATCH_RATIO) return null;
 
-  const prevRank = rankDecks(snapshot.decks.map((d) => ({ id: d.id, avg: d.avg, top4_rate: d.top4_rate })));
-  const liveAvg = new Map<string, number>();
-  for (const m of matched) liveAvg.set(m.deck.id, round2(m.comp.avg));
+  // 델타 기준은 정적 스냅샷의 직전 기준그대로 이어간다(정적 폴백 파일과 같은 의미론).
+  //   · 라이브 응답의 prev_avg·prev_tier = 스냅샷의 prev_avg·prev_tier (기준 스냅샷 값)
+  //   · 직전 순위 = 스냅샷 순위 + 스냅샷 delta_rank (delta_rank = prev_rank − rank)
+  const snapshotRank = rankDecks(snapshot.decks.map((d) => ({ id: d.id, avg: d.avg, top4_rate: d.top4_rate })));
+  const prevRankOf = (deck: TftLiveMetaDeck): number | null => {
+    const r = snapshotRank.get(deck.id);
+    if (r === undefined || deck.delta_rank === null || deck.delta_rank === undefined) return null;
+    return r + deck.delta_rank;
+  };
+  const matchedById = new Map(matched.map((m) => [m.deck.id, m]));
   const nextRank = rankDecks(
     snapshot.decks.map((d) => ({
       id: d.id,
-      avg: liveAvg.has(d.id) ? (liveAvg.get(d.id) as number) : d.avg,
-      top4_rate: matched.find((m) => m.deck.id === d.id)
-        ? matched.find((m) => m.deck.id === d.id)!.comp.top4 / 100
-        : d.top4_rate,
+      avg: matchedById.has(d.id) ? round2(matchedById.get(d.id)!.comp.avg) : d.avg,
+      top4_rate: matchedById.has(d.id) ? matchedById.get(d.id)!.comp.top4 / 100 : d.top4_rate,
     })),
   );
 
   const decks: TftLiveMetaDeck[] = [];
-  const deltas: TftLiveMetaDelta[] = [];
   for (const deck of snapshot.decks) {
-    const m = matched.find((x) => x.deck.id === deck.id);
+    const m = matchedById.get(deck.id);
     if (!m) {
-      decks.push({
-        ...deck,
-        prev_tier: null,
-        prev_avg: null,
-        delta_avg: null,
-        delta_rank: null,
-        is_new: false,
-      });
+      // 매칭 실패 덱은 스냅샷 값 그대로(가짜 수치 0)
+      decks.push({ ...deck });
       continue;
     }
     const avg = round2(m.comp.avg);
     const tier = tierFor(avg);
-    const prevAvg = deck.avg;
-    const deltaAvg = prevAvg === null ? null : round2(avg - prevAvg);
-    const dr = prevRank.has(deck.id) && nextRank.has(deck.id)
-      ? (prevRank.get(deck.id) as number) - (nextRank.get(deck.id) as number)
-      : null;
-    const prevTier = deck.tier;
-    const top4 = m.comp.top4 / 100;
-    const next: TftLiveMetaDeck = {
+    const prevAvg = deck.prev_avg;
+    const deltaAvg = prevAvg === null || prevAvg === undefined ? null : round2(avg - prevAvg);
+    const pr = prevRankOf(deck);
+    const nr = nextRank.get(deck.id);
+    const dr = pr !== null && nr !== undefined ? pr - nr : null;
+    decks.push({
       ...deck,
       tier,
-      prev_tier: prevTier,
+      prev_tier: deck.prev_tier,
       avg,
       prev_avg: prevAvg,
       delta_avg: deltaAvg,
       delta_rank: dr,
       games: m.comp.games,
       pick_rate: round4(m.comp.pick / 100),
-      top4_rate: round4(top4),
+      top4_rate: round4(m.comp.top4 / 100),
       win_rate: round4(m.comp.win / 100),
       confidence: m.byId ? deck.confidence : "low",
-      is_new: false,
-    };
-    decks.push(next);
+    });
+  }
 
-    const changed = (deltaAvg !== null && deltaAvg !== 0) || prevTier !== tier || (dr !== null && dr !== 0);
-    if (!changed) continue;
+  const snapshotDeltaById = new Map(snapshot.deltas.map((d) => [d.id, d]));
+  const deltas: TftLiveMetaDelta[] = [];
+  for (const deck of decks) {
+    if (deck.is_new) continue;
+    const deltaAvg = deck.delta_avg;
+    const dr = deck.delta_rank;
+    const prevTier = deck.prev_tier;
+    const measurable = (deltaAvg !== null && deltaAvg !== undefined && deltaAvg !== 0) ||
+      (prevTier !== null && prevTier !== undefined && prevTier !== deck.tier) ||
+      (dr !== null && dr !== undefined && dr !== 0);
+    // 스냅샷 deltas 에 있던 덱은 수치 변동이 없어도(예: top4·pick 만 변동) 유지한다 — 정적 폴백과 같은 목록.
+    if (!measurable && !snapshotDeltaById.has(deck.id)) continue;
     const parts: string[] = [];
-    if (prevAvg !== null && deltaAvg !== null) parts.push(`평균 ${prevAvg.toFixed(2)} → ${avg.toFixed(2)} (${signWord(deltaAvg)})`);
-    const pr = prevRank.get(deck.id);
-    const nr = nextRank.get(deck.id);
-    if (pr !== undefined && nr !== undefined && pr !== nr) parts.push(`${pr}위 → ${nr}위`);
-    if (prevTier !== tier) parts.push(`${prevTier} → ${tier}`);
+    if (deck.prev_avg !== null && deck.prev_avg !== undefined && deltaAvg !== null && deltaAvg !== undefined) {
+      parts.push(`평균 ${deck.prev_avg.toFixed(2)} → ${deck.avg!.toFixed(2)} (${signWord(deltaAvg)})`);
+    }
+    if (dr !== null && dr !== undefined && dr !== 0) {
+      const pr = prevRankOf(deck);
+      const nr = nextRank.get(deck.id);
+      if (pr !== null && nr !== undefined) parts.push(`${pr}위 → ${nr}위`);
+    }
+    if (prevTier && prevTier !== deck.tier) parts.push(`${prevTier} → ${deck.tier}`);
     if (parts.length === 0) parts.push("변동 없음");
+    const fallbackKind = snapshotDeltaById.get(deck.id)?.kind ?? "avg_down";
     deltas.push({
       id: deck.id,
       name_ko: deck.name_ko,
-      kind: deltaKindFor(prevTier, tier, deltaAvg, dr),
+      kind: measurable ? deltaKindFor(prevTier ?? null, deck.tier, deltaAvg ?? null, dr ?? null) : fallbackKind,
       summary: parts.join(" · "),
     });
   }
