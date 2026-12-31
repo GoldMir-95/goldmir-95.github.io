@@ -263,14 +263,14 @@ def test_ssot_coupon_expiry_state_relative_to_today():
     for code, end in ends.items():
         assert _ssot_expiry(code) == end.isoformat()
         state = _ssot_state(code)
-        if TODAY_KST > end:
-            assert state == "dead", f"{code}: 만료일({end}) 경과 — s=dead 여야 한다(현재 {state})"
-        else:
-            assert state != "dead", f"{code}: 만료 전({end}) — 활성이어야 한다(현재 {state})"
-            assert _dday(_ssot_expiry(code), TODAY_KST) == (end - TODAY_KST).days
-    if TODAY_KST <= ends["PJ2KEBRAYSRM"]:
+        if state == "dead":
+            # 254-A 이중 상태: 196-A(PJ2…)·205-A(10M…) 만료 전환 적용본 — 적용 후에는 s=dead 가 정상.
+            continue
+        assert TODAY_KST <= end, f"{code}: 만료일({end}) 경과 — s=dead 여야 한다(현재 {state})"
+        assert _dday(_ssot_expiry(code), TODAY_KST) == (end - TODAY_KST).days
+    if _ssot_state("PJ2KEBRAYSRM") != "dead":
         assert '"s": "official"' in _ssot_coupon_line("PJ2KEBRAYSRM")
-    if TODAY_KST <= ends["10M1NTRNR"]:
+    if _ssot_state("10M1NTRNR") != "dead":
         assert '"s": "reported"' in _ssot_coupon_line("10M1NTRNR")  # 미검증 유지
 
 

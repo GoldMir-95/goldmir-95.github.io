@@ -124,15 +124,26 @@ def main() -> int:
     codes_html = CODES_HTML.read_text(encoding="utf-8")
 
     # ---------------------------------------------------------------- 1) 096-A 반영 대조
-    pk = next((c for c in active if c["g"] == "pokemon" and c["code"] == "10M1NTRNR"), None)
-    check("096-A: pokemon:10M1NTRNR 활성 목록에 존재", pk is not None)
-    if pk:
-        check("096-A: s=reported (공식 웹 출처 미확인)", pk.get("s") == "reported", str(pk.get("s")))
+    # 254-A 이중 상태: 2027-01-01 00:00 KST 만료 전에는 ACTIVE(reported), 205-A 전환 후에는 EXPIRED(dead).
+    pk_act = next((c for c in active if c["g"] == "pokemon" and c["code"] == "10M1NTRNR"), None)
+    pk_exp = next((c for c in expired if c["g"] == "pokemon" and c["code"] == "10M1NTRNR"), None)
+    pk = pk_act or pk_exp
+    check("096-A: pokemon:10M1NTRNR 이 활성 또는 만료 목록에 1건 존재", pk is not None and not (pk_act and pk_exp))
+    if pk_act:
+        check("096-A: s=reported (공식 웹 출처 미확인)", pk_act.get("s") == "reported", str(pk_act.get("s")))
         check("096-A: src=Serebii 시리얼코드 페이지·https",
-              pk.get("src", "").startswith("https://www.serebii.net/"))
-        check("096-A: expireDate 2026-12-31 유지", pk.get("expireDate") == "2026-12-31", str(pk.get("expireDate")))
+              pk_act.get("src", "").startswith("https://www.serebii.net/"))
+        check("096-A: expireDate 2026-12-31 유지", pk_act.get("expireDate") == "2026-12-31", str(pk_act.get("expireDate")))
         check("096-A: note 에 12-24 확인·공식 웹 출처 미확인 기록(103-A 보강으로 확인일 갱신)",
-              "12-24 확인" in pk.get("note", "") and "공식 웹 출처 미확인" in pk.get("note", ""))
+              "12-24 확인" in pk_act.get("note", "") and "공식 웹 출처 미확인" in pk_act.get("note", ""))
+    elif pk_exp:
+        check("096-A(만료 전환 후): s=dead", pk_exp.get("s") == "dead", str(pk_exp.get("s")))
+        check("096-A(만료 전환 후): src=Serebii 시리얼코드 페이지·https",
+              pk_exp.get("src", "").startswith("https://www.serebii.net/"))
+        check("096-A(만료 전환 후): expireDate 2026-12-31 유지", pk_exp.get("expireDate") == "2026-12-31", str(pk_exp.get("expireDate")))
+        check("096-A(만료 전환 후): note 에 12-24 확인·공식 웹 출처 미확인·2027-01-01 00:00 KST 만료 처리 기록",
+              "12-24 확인" in pk_exp.get("note", "") and "공식 웹 출처 미확인" in pk_exp.get("note", "")
+              and "2027-01-01 00:00 KST 만료 처리" in pk_exp.get("note", ""))
     check("096-A: docs/096a-next-seo-data.md 존재", DOC_096A.exists())
     check("096-A: tests/096a/test_096a_seo_data.py 존재", TEST_096A.exists())
 
@@ -142,7 +153,8 @@ def main() -> int:
     check("codes FAQ: 10M1NTRNR 표기 존재", "10M1NTRNR" in faq)
     check("codes FAQ: 10M1NTRNR 은 '미검증(제보만)' 분류로 표기", "미검증(제보만) 코드로 분류" in faq)
     check("codes FAQ: 10M1NTRNR 을 '사용 성공 제보'로 오표기하지 않음", "사용 성공 제보로 분류" not in faq)
-    noscript = codes_html.split("<noscript>")[1].split("</noscript>")[0]
+    # 254-A: 첫 <noscript> 는 부트 CSS 용이라 본문 전체를 합쳐서 확인한다(2026-12-31 페이지 개편 반영).
+    noscript = "\n".join(re.findall(r"<noscript>(.*?)</noscript>", codes_html, re.S))
     check("codes noscript: 10M1NTRNR 미검증 분류", "10M1NTRNR</span>(12-31 표기·공식 원문 미확인이라 미검증 분류)" in noscript)
 
     # 오타 코드(2-Z)는 사용자 화면·데이터에 남아 있지 않아야 한다. (정정 기록 문서·테스트만 허용)
@@ -159,10 +171,10 @@ def main() -> int:
 
     # ---------------------------------------------------------------- 2) 쿠폰 상태 정합성
     official = [c for c in active if c.get("s") == "official"]
-    check("공용 데이터: 활성 official 15건", len(official) == 15, str(len(official)))
+    check("공용 데이터: 활성 official 14건(196-A PJ2KEBRAYSRM 만료 후)", len(official) == 14, str(len(official)))
     keys = [(c["g"], c["code"]) for c in active + expired]
     check("공용 데이터: 활성·만료 (게임,코드) 중복 없음", len(keys) == len(set(keys)))
-    check("codes FAQ: 공식 확인 코드 15건 전부 열거",
+    check("codes FAQ: 공식 확인 코드 14건 전부 열거",
           all(c["code"] in faq for c in official),
           str([c["code"] for c in official if c["code"] not in faq]))
     check("codes FAQ: GS73XOQOTQ(GS73X 묶음) 포함",
@@ -205,8 +217,8 @@ def main() -> int:
           and 'id="code-count">6개 활성</span>' in sr_hub
           and 'id="rail-code-count">6개</span>' in sr_hub
           and len(sr_act) == 6)
-    check("스타레일 허브: 만료 8개 표기 = CODES_EXPIRED 8",
-          'id="code-dead-count">8개</span>' in sr_hub and len(sr_exp) == 8)
+    check("스타레일 허브: 만료 11개 표기 = CODES_EXPIRED 11",
+          'id="code-dead-count">11개</span>' in sr_hub and len(sr_exp) == 11)
     check("스타레일 허브: 코드 확인일 2026-12-24 표기", "2026-12-24 확인 · 계정당 1회" in sr_hub)
     sr_faq_m = re.search(r'"name":"지금 쓸 수 있는 리딤 코드는\?".*?"text":"(.*?)"\}\}', sr_hub, re.S)
     sr_faq = sr_faq_m.group(1) if sr_faq_m else ""
@@ -216,15 +228,15 @@ def main() -> int:
           all(x in sr_faq for x in sr_act), str([x for x in sr_act if x not in sr_faq]))
 
     # 원신 허브: 정적 활성 개수 = CODES_OK 중 기한 내 active(official/permanent/event/found)
-    gi_active_n = 9
+    gi_active_n = 8
     gi_in_date = [c for c in gi_ok_rows
                   if (c.get("src") == "checking")
                   or (c.get("exp") and c["exp"] < NOW)
                   or (c.get("expDate") and c["expDate"] < "2026-12-24")]
     gi_active_calc = len(gi_ok_rows) - len(gi_in_date)
-    check("원신 허브: 정적 활성 개수 9 = CODES_OK 기한 내 항목 수(탭·레일)",
-          '<small id="tabcount-codes">9</small>' in gi_hub
-          and 'id="rail-code-count">9개</span>' in gi_hub
+    check("원신 허브: 정적 활성 개수 8 = CODES_OK 기한 내 항목 수(탭·레일)",
+          '<small id="tabcount-codes">8</small>' in gi_hub
+          and 'id="rail-code-count">8개</span>' in gi_hub
           and gi_active_calc == gi_active_n, str(gi_active_calc))
     check("원신 허브: 코드 확인일 2026-12-23 표기(노트·FAQ 와 일치)",
           '<small id="codes-checked">2026-12-23 확인</small>' in gi_hub

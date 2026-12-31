@@ -82,8 +82,11 @@ def main() -> int:
     keys = [(c["g"], c["code"]) for c in active + expired]
     check("공용 데이터: 활성·만료 (게임,코드) 중복 없음", len(keys) == len(set(keys)), str(len(keys) - len(set(keys))))
     check("공용 데이터: 공식 확인(s=official) 코드 존재", len(official_codes) >= 10, str(len(official_codes)))
-    check("공용 데이터: pokemon:10M1NTRNR 은 reported(미검증·공식 승격 안 함)",
-          any(c["g"] == "pokemon" and c["code"] == "10M1NTRNR" and c.get("s") == "reported" for c in active))
+    # 254-A 이중 상태: 만료 전 ACTIVE(reported) / 205-A 전환 후 EXPIRED(dead).
+    ten_act = any(c["g"] == "pokemon" and c["code"] == "10M1NTRNR" and c.get("s") == "reported" for c in active)
+    ten_exp = any(c["g"] == "pokemon" and c["code"] == "10M1NTRNR" and c.get("s") == "dead" for c in expired)
+    check("공용 데이터: pokemon:10M1NTRNR 은 reported(미검증·공식 승격 안 함) / 만료 후 dead",
+          ten_act != ten_exp, f"active={ten_act} expired={ten_exp}")
 
     # ------------------------------------------------------------ 2) /codes/ FAQ·noscript
     codes_html = CODES.read_text(encoding="utf-8")
@@ -93,7 +96,8 @@ def main() -> int:
     check("/codes/ FAQ: 공식 확인 코드 전부 열거", not missing_faq, str(missing_faq[:6]))
     check("/codes/ FAQ: 10M1NTRNR 미검증(제보만) 분류·사용 성공 제보 오표기 없음",
           "미검증(제보만) 코드로 분류" in faq and "사용 성공 제보로 분류" not in faq)
-    noscript = codes_html.split("<noscript>")[1].split("</noscript>")[0] if "<noscript>" in codes_html else ""
+    # 254-A: 첫 <noscript> 는 부트 CSS 용이라 본문 전체를 합쳐 확인한다.
+    noscript = "\n".join(re.findall(r"<noscript>(.*?)</noscript>", codes_html, re.S))
     missing_nos = sorted(c for c in official_codes if c not in noscript)
     check("/codes/ noscript: 공식 확인 코드 전부 열거", not missing_nos, str(missing_nos[:6]))
     check("/codes/ noscript: 10M1NTRNR 미검증 분류 표기", "10M1NTRNR" in noscript and "미검증 분류" in noscript)
@@ -147,14 +151,16 @@ def main() -> int:
           any(c["g"] == "silver" and c["code"] == "SILVERPALACE1214" and c.get("s") == "dead" for c in expired))
 
     # ------------------------------------------------------------ 5) 캘린더·MY 쿠폰 만료 일정
-    pk = next((c for c in active if c["g"] == "pokemon" and c["code"] == "10M1NTRNR"), None)
+    # 254-A 이중 상태: 10M1NTRNR 은 만료 전 ACTIVE · 전환 후 EXPIRED 어느 쪽에나 1건(expireDate 유지).
+    pk = next((c for c in active + expired if c["g"] == "pokemon" and c["code"] == "10M1NTRNR"), None)
     cal_html = CAL.read_text(encoding="utf-8")
     my_html = MY.read_text(encoding="utf-8")
     m = re.search(r'\{ id: "k-code"[^}]*start: "([^"]+)"', cal_html, re.S)
     check("캘린더 k-code(10M1NTRNR) start = 공용 expireDate",
           bool(m) and pk is not None and m.group(1) == pk.get("expireDate"), f"{m and m.group(1)} vs {pk and pk.get('expireDate')}")
     check("MY g-code2/k-code 이벤트 존재", 'id: "g-code2"' in my_html and 'id: "k-code"' in my_html)
-    gj = next((c for c in active if c["g"] == "genshin" and c["code"] == "PJ2KEBRAYSRM"), None)
+    # 254-A: PJ2KEBRAYSRM 은 196-A 로 EXPIRED 전환됨 — 캘린더 start 비교는 active+expired 에서 찾는다.
+    gj = next((c for c in active + expired if c["g"] == "genshin" and c["code"] == "PJ2KEBRAYSRM"), None)
     mg = re.search(r'\{ id: "g-code2"[^}]*start: "([^"]+)"', cal_html, re.S)
     check("캘린더 g-code2 는 추적기 12-29~30 차이를 note 에 명시(알려진 1일 차이 기록)",
           bool(mg) and gj is not None and mg.group(1) == "2026-12-30" and gj.get("expireDate") == "2026-12-29"

@@ -16,7 +16,12 @@ ok('VERIFIED_AT = "2026-12-21 16:00 KST"' in shared, "점검 시각 16:00")
 ok("14:12" not in shared+codes+cal, "옛 점검 시각 14:12 잔존 없음")
 active = shared.split("var ACTIVE = [")[1].split("];")[0]
 expired = shared.split("var EXPIRED = [")[1].split("];")[0]
-ok(active.count('"code":') == 39, f"활성 39건 (2026-12-30 기준 — 096-A·097-B·101-A·119-A 반영 · #384 PJ2KEBRAYSRM 만료) ({active.count(chr(34)+'code'+chr(34)+':')})")
+# 254-A 이중 상태: 205-A 10M1NTRNR 만료 전환(2027-01-01 00:00 KST) 전 39 / 후 38.
+_n_active = active.count('"code":')
+_ten_expired = '"code": "10M1NTRNR"' in expired and '"code": "10M1NTRNR"' not in active
+ok(_n_active == (38 if _ten_expired else 39),
+   f"활성 {38 if _ten_expired else 39}건 (2026-12-30 기준 — 096-A·097-B·101-A·119-A 반영 · #384 PJ2KEBRAYSRM 만료"
+   + (" · 205-A 10M1NTRNR 만료 전환" if _ten_expired else "") + f") ({_n_active})")
 ok("PJ2KEBRAYSRM" in expired and "PJ2KEBRAYSRM" not in active, "#384 PJ2KEBRAYSRM 만료(2026-12-30 00:00 KST) 반영")
 for c in ["GS73XANLRT","GS73XANALH","QIZSPTZEZGVG","IVYY6F3FI6ZM","DVME2MOHOQJT"]:
     ok(c in active, f"신규 제보 코드 활성 등록 {c}")

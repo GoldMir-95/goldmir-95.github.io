@@ -113,11 +113,18 @@ def main() -> int:
     check("쿠폰 코드 중복 없음", len(ids) == len(set(ids)), f"{len(ids) - len(set(ids))}건 중복")
 
     pk = by_id.get(("pokemon", "10M1NTRNR"))
-    check("pokemon:10M1NTRNR 이 활성 목록에 존재", pk is not None)
-    check("pokemon:10M1NTRNR 이 ACTIVE(활성)에 있음",
-          any(c["g"] == "pokemon" and c["code"] == "10M1NTRNR" for c in active))
+    ten_active = any(c["g"] == "pokemon" and c["code"] == "10M1NTRNR" for c in active)
+    ten_expired = any(c["g"] == "pokemon" and c["code"] == "10M1NTRNR" for c in expired)
+    # 254-A 이중 상태: 2027-01-01 00:00 KST 만료 전에는 ACTIVE(reported), 205-A 전환 후에는 EXPIRED(dead).
+    check("pokemon:10M1NTRNR 이 목록(활성 또는 만료)에 존재", pk is not None)
+    check("pokemon:10M1NTRNR 상태 — 만료 전 ACTIVE(reported) / 만료 후 EXPIRED(dead)",
+          (ten_active and not ten_expired and pk is not None and pk.get("s") == "reported")
+          or (ten_expired and not ten_active and pk is not None and pk.get("s") == "dead"),
+          f"active={ten_active} expired={ten_expired} s={pk and pk.get('s')}")
     if pk:
-        check("pokemon:10M1NTRNR s == reported (공식 웹 출처 미확인 → 강등)", pk.get("s") == "reported", str(pk.get("s")))
+        expect_s = "reported" if ten_active else "dead"
+        check("pokemon:10M1NTRNR s == reported(만료 전·공식 웹 출처 미확인 → 강등) / dead(만료 후)",
+              pk.get("s") == expect_s, str(pk.get("s")))
         check("pokemon:10M1NTRNR src == Serebii 시리얼 코드 페이지",
               pk.get("src") == "https://www.serebii.net/pokemonchampions/serialcode.shtml", str(pk.get("src")))
         check("pokemon:10M1NTRNR src 는 https URL",
@@ -129,6 +136,9 @@ def main() -> int:
         note = str(pk.get("note") or "")
         check("pokemon:10M1NTRNR note 에 12-24 확인·공식 웹 출처 미확인 기록",
               "12-24 확인" in note and "공식" in note and ("미확인" in note or "확인 불가" in note))
+        if ten_expired:
+            check("pokemon:10M1NTRNR 만료 전환 note(2027-01-01 00:00 KST 만료 처리) 기록",
+                  "2027-01-01 00:00 KST 만료 처리" in note, note[-120:])
         check("pokemon:10M1NTRNR note 에 103-A 보강 출처(Blinkit 제휴·Serebii·PokéBase·GameRant·GamesRadar+·Nintendo Life·Game8)",
               "Blinkit" in note and "Serebii" in note and "PokéBase" in note and "GameRant" in note
               and "GamesRadar+" in note and "Nintendo Life" in note and "Game8" in note, note[:200])
@@ -139,11 +149,14 @@ def main() -> int:
         else:
             check("pokemon:10M1NTRNR 은 official 이 아니므로 공식 도메인 요구를 우회하지 않음", True)
 
-        cls = ctx.eval(
-            "(function(){var c=window.NEXA_CODES.active.filter(function(x){return x.g==='pokemon'&&x.code==='10M1NTRNR';})[0];"
-            "return window.NEXA_CODES.classifyCodeStatus(c, new Date('2026-12-23T22:00:00+09:00'));})()"
-        )
-        check("10M1NTRNR 은 공식 확인(official_active)으로 집계되지 않음", cls == "unverified", str(cls))
+        if ten_active:
+            cls = ctx.eval(
+                "(function(){var c=window.NEXA_CODES.active.filter(function(x){return x.g==='pokemon'&&x.code==='10M1NTRNR';})[0];"
+                "return window.NEXA_CODES.classifyCodeStatus(c, new Date('2026-12-23T22:00:00+09:00'));})()"
+            )
+            check("10M1NTRNR 은 공식 확인(official_active)으로 집계되지 않음", cls == "unverified", str(cls))
+        else:
+            check("10M1NTRNR 만료 전환 후 ACTIVE 목록에서 제외(공식 확인 집계 제외)", not ten_active, str(ten_expired))
         elig = json.loads(ctx.eval(
             "JSON.stringify(window.NEXA_CODES.getEligibleCodes({}, new Date('2026-12-23T22:00:00+09:00'))"
             ".map(function(x){return x.code.g+':'+x.code.code;}))"
@@ -164,9 +177,10 @@ def main() -> int:
     sr_active = [c["code"] for c in active if c["g"] == "starrail"]
     # 097-B 통합 기준(096-B 이후): 7B4VU9SSYEVT·AEONAHA 는 12-22 만료 분류로 활성에서 빠짐
     # 101-A: 12-23 HoYoLAB 공식 게시 코드 STARRAILZZZERO 추가
-    expected_sr = {"STARRAILZZZERO", "STARRAILGIFT", "OMEGA", "CREATIONNYMPH", "FAREWELL",
+    # 254-A: 119-A 에서 추가된 미검증 코드 5A5VAMGNBAV3(공식 게시 직후 확인·reported) 반영 — 10종.
+    expected_sr = {"STARRAILZZZERO", "5A5VAMGNBAV3", "STARRAILGIFT", "OMEGA", "CREATIONNYMPH", "FAREWELL",
                    "IFYOUAREREADINGTHIS", "5S6ZHRWTDNJB", "4TKSX77Y58QK", "CTK5DRQVT48F"}
-    check("스타레일 활성 목록 = 101-A 기준(9종)", set(sr_active) == expected_sr, str(sorted(set(sr_active) ^ expected_sr)))
+    check("스타레일 활성 목록 = 101-A + 119-A 기준(10종)", set(sr_active) == expected_sr, str(sorted(set(sr_active) ^ expected_sr)))
     check("4.8 방송 코드 3종은 ACTIVE 가 아님",
           not ({"HT4DV8SBYFTB", "7SLDDQTSZESF", "4A5DU8BBHXT3"} & set(sr_active)))
     check("4.8 방송 코드 3종은 EXPIRED 에 존재",

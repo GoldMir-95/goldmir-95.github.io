@@ -503,15 +503,18 @@ def parse_shared():
 
 def check_coupon(coupon: dict) -> None:
     active, expired, vd, va = parse_shared()
+    # 254-A 이중 상태: 205-A 10M1NTRNR 만료 전환(2027-01-01 00:00 KST) 전 39/38 · 후 38/39.
+    ten_active = any(c["code"] == "10M1NTRNR" for c in active)
+    exp_active, exp_expired = (39, 38) if ten_active else (38, 39)
     check("쿠폰: checked_at 2026-12-24", coupon.get("checked_at") == CHECKED
           and coupon.get("checked_at_kst") == "2026-12-24 12:00 KST")
     snap = coupon["shared_data_snapshot"]
     # 101-A: 099-A 스냅샷(12-21 활성 37) 이후 스타레일 STARRAILZZZERO 공식 코드 1건, 119-A 에서 미검증 2건(원신 IVYY41SS212I·스타레일 5A5VAMGNBAV3)이 추가돼 활성 40
     # 218-A Q4(#384): PJ2KEBRAYSRM(원신) 2026-12-30 00:00 KST 만료 전환 → 활성 39 · 만료 38
-    check("쿠폰: 공용 스냅샷 12-21 16:00 · 활성 37(099-A) → 101-A·119-A 추가 40 → 218-A Q4 만료 전환 39 · 만료 38 · 5게임",
+    check(f"쿠폰: 공용 스냅샷 12-21 16:00 · 활성 37(099-A) → 101-A·119-A 추가 40 → #384 만료 전환 → 현재 활성 {exp_active} · 만료 {exp_expired} · 5게임",
           snap["verified_date"] == vd == "2026-12-21" and snap["verified_at"] == va == "2026-12-21 16:00 KST"
           and snap["active_total"] == 37 and snap["expired_total"] == 37
-          and len(active) == 39 and len(expired) == 38
+          and len(active) == exp_active and len(expired) == exp_expired
           and snap["code_games"] == ["silver", "genshin", "wuwa", "starrail", "pokemon"]
           and snap["not_modified_by_this_pr"] is True
           and sum(1 for c in active if c["code"] == "STARRAILZZZERO") == 1)
@@ -541,12 +544,14 @@ def check_coupon(coupon: dict) -> None:
     added_rep = Counter(c["g"] for c in active if c["code"] in ("IVYY41SS212I", "5A5VAMGNBAV3") and c["s"] == "reported")
     # 218-A Q4(#384)에서 만료된 official 1건(원신 PJ2KEBRAYSRM)은 099-A 감사 기록과 비교할 때 뺀다
     expired_off = Counter(c["g"] for c in expired if c["code"] == "PJ2KEBRAYSRM" and c["s"] == "dead")
+    # 254-A: 205-A 만료 전환 후 10M1NTRNR 은 EXPIRED(dead) — 099-A 기록과 비교할 때 active 에서 빠진 만큼 되돌린다.
+    expired_rep = Counter(c["g"] for c in expired if c["code"] == "10M1NTRNR" and c["s"] == "dead")
     pairs = [("silver-palace", "silver"), ("genshin", "genshin"), ("wuwa", "wuwa"),
              ("starrail", "starrail"), ("pokemon", "pokemon")]
     total_off = total_rep = 0
     for slug, key in pairs:
         g = gmap[slug]
-        rep = by[key] - off[key] - added_rep[key]
+        rep = by[key] - off[key] - added_rep[key] + expired_rep[key]
         total_off += off[key] - added[key]
         total_rep += rep
         live_off = off[key] - added[key]
@@ -555,7 +560,7 @@ def check_coupon(coupon: dict) -> None:
               doc_off == live_off and g["reported_active"] == rep)
     check("쿠폰: 099-A 기록 공식 14건(8+1+5)·제보 23건 합 37 (현재 공식 14·활성 39 — 101-A STARRAILZZZERO · 119-A 2건 · #384 PJ2KEBRAYSRM 만료)",
           total_off == 13 and total_rep == 23 and total_off + total_rep == 36
-          and sum(off.values()) == 14 and sum(by.values()) == 39)
+          and sum(off.values()) == 14 and sum(by.values()) == exp_active)
 
     gen = gmap["genshin"]
     # 099-A 기록 스냅샷(12-24)은 D-5 를 그대로 보존하되, 현재 공용 데이터(#384 만료 전환)에서는 EXPIRED 로 옮겨졌다
@@ -564,9 +569,11 @@ def check_coupon(coupon: dict) -> None:
           and any(c["code"] == "PJ2KEBRAYSRM" and c["ends"] == "2026-12-29" and c["s"] == "dead" for c in expired)
           and not any(c["code"] == "PJ2KEBRAYSRM" for c in active))
     pk = gmap["pokemon"]
-    check("쿠폰: 포켓몬 10M1NTRNR 2026-12-31 D-7 임박(제보)",
+    # 254-A 이중 상태: 만료 전 ACTIVE(reported) / 205-A 전환 후 EXPIRED(dead) — 099-A 기록 near_expiry 는 그대로 보존.
+    check("쿠폰: 포켓몬 10M1NTRNR 2026-12-31 D-7 임박(제보) — 만료 전 ACTIVE reported / 만료 후 EXPIRED dead",
           pk["near_expiry"] == [{"code": "10M1NTRNR", "expire": "2026-12-31", "d_day": "D-7", "status": "reported"}]
-          and any(c["code"] == "10M1NTRNR" and c["ends"] == "2026-12-31" and c["s"] == "reported" for c in active))
+          and (any(c["code"] == "10M1NTRNR" and c["ends"] == "2026-12-31" and c["s"] == "reported" for c in active) if ten_active
+               else any(c["code"] == "10M1NTRNR" and c["ends"] == "2026-12-31" and c["s"] == "dead" for c in expired)))
     check("쿠폰: 그 밖의 게임 near_expiry 비어 있음",
           all(g["near_expiry"] == [] for g in games if g["slug"] not in ("genshin", "pokemon")))
     sr = gmap["starrail"]

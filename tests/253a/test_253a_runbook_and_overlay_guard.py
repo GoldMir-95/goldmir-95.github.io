@@ -91,15 +91,24 @@ def test_runbook_has_required_facts_and_commands():
 
 # --------------------------------------------------------------------------- 2) SSOT·패치 무수정 + 시뮬레이션
 def test_ssot_untouched_and_patch_not_applied():
-    # 253-A 시점: 196-A 적용본 그대로(205-A 미적용) · 10M1NTRNR 은 ACTIVE 의 reported.
-    assert _sha(SSOT) == SSOT_SHA_196A
+    # 254-A 이중 상태: 만료 전 196-A 적용본(ACTIVE reported) / 205-A 전환 후(EXPIRED dead).
+    sha = _sha(SSOT)
+    assert sha in (SSOT_SHA_196A, SSOT_SHA_AFTER)
     assert _sha(PATCH) == PATCH_SHA
     js = SSOT.read_text(encoding="utf-8")
     active = js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
     expired = js.split("var EXPIRED = [", 1)[1].split("];", 1)[0]
-    line = [ln for ln in active.splitlines() if '"code": "10M1NTRNR"' in ln]
-    assert len(line) == 1 and '"s": "reported"' in line[0]
-    assert '"code": "10M1NTRNR"' not in expired
+    if sha == SSOT_SHA_196A:
+        # 253-A 시점: 196-A 적용본 그대로(205-A 미적용) · 10M1NTRNR 은 ACTIVE 의 reported.
+        line = [ln for ln in active.splitlines() if '"code": "10M1NTRNR"' in ln]
+        assert len(line) == 1 and '"s": "reported"' in line[0]
+        assert '"code": "10M1NTRNR"' not in expired
+    else:
+        # 2027-01-01 00:00 KST 이후: 205-A 전환 적용본 · 10M1NTRNR 은 EXPIRED 의 dead.
+        assert '"code": "10M1NTRNR"' not in active
+        line = [ln for ln in expired.splitlines() if '"code": "10M1NTRNR"' in ln]
+        assert len(line) == 1 and '"s": "dead"' in line[0]
+        assert "2027-01-01 00:00 KST 만료 처리" in line[0]
 
 
 def test_patch_simulation_in_temp_copy(tmp_path):
@@ -109,10 +118,18 @@ def test_patch_simulation_in_temp_copy(tmp_path):
     copy = target / "nexa-shared-data.js"
     shutil.copyfile(SSOT, copy)
 
-    chk = subprocess.run(["git", "apply", "--check", str(PATCH)], cwd=tmp_path, capture_output=True, text=True)
-    assert chk.returncode == 0, chk.stderr
-    ap = subprocess.run(["git", "apply", str(PATCH)], cwd=tmp_path, capture_output=True, text=True)
-    assert ap.returncode == 0, ap.stderr
+    if _sha(SSOT) == SSOT_SHA_196A:
+        chk = subprocess.run(["git", "apply", "--check", str(PATCH)], cwd=tmp_path, capture_output=True, text=True)
+        assert chk.returncode == 0, chk.stderr
+        ap = subprocess.run(["git", "apply", str(PATCH)], cwd=tmp_path, capture_output=True, text=True)
+        assert ap.returncode == 0, ap.stderr
+    else:
+        # 254-A 이중 상태: 이미 205-A 적용본이면 역적용으로 만료 전(eb063335) 복원 확인 후 다시 적용한다.
+        rev = subprocess.run(["git", "apply", "--reverse", str(PATCH)], cwd=tmp_path, capture_output=True, text=True)
+        assert rev.returncode == 0, rev.stderr
+        assert _sha(copy) == SSOT_SHA_196A
+        ap = subprocess.run(["git", "apply", str(PATCH)], cwd=tmp_path, capture_output=True, text=True)
+        assert ap.returncode == 0, ap.stderr
     assert _sha(copy) == SSOT_SHA_AFTER
 
     r = subprocess.run(

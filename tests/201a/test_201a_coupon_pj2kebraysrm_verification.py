@@ -27,11 +27,14 @@ SSOT_JS = ROOT / "site" / "static" / "js" / "nexa-shared-data.js"
 AUDIT = ROOT / "scripts" / "coupon_audit.py"
 DIFF = ROOT / "data" / "codes" / "patch-196a-expire-pj2kebraysrm-2026-12-30.diff"
 PATCH_DOC = ROOT / "data" / "codes" / "patch-196a-expire-pj2kebraysrm-2026-12-30.md"
+# 254-A: 205-A 10M1NTRNR 만료 전환(2027-01-01 00:00 KST)이 추가 적용된 이중 상태.
+DIFF_205A = ROOT / "data" / "codes" / "patch-205a-expire-10m1ntrnr-2027-01-01.diff"
 CHECKLIST_1228 = ROOT / "data" / "codes" / "coupon-year-end-checklist-2026-12-28.md"
 CHECKLIST_1229 = ROOT / "data" / "codes" / "coupon-year-end-checklist-2026-12-29.md"
 
 BASE_SSOT_SHA = "c02c8470eeed093ab33b7d2ad438fb23f30edafa76d65ecab7bbe186afb56edf"
 PATCHED_SSOT_SHA = "eb063335101b8ec4516c4b3890aaa60f69a3bed3e0e4ae34fb082efa04acfb4b"
+PATCHED_BOTH_SSOT_SHA = "2f7f2d185f61a5b19206e5f6be39b2c98646d6eec8378d8a79990993d3b9777f"  # 196-A + 205-A
 PATCH_DIFF_SHA = "1d1f6e96fe8e5ad0abc72b2fc956c410e53449bc15ba81ffd79c040dd3be78cb"
 BASE_COMMIT = "308c9b5dfe7c60a6a25186f65b6aec64d905e198"
 
@@ -60,6 +63,12 @@ def patched_ssot(tmp_path_factory) -> pathlib.Path:
     target.mkdir(parents=True)
     shutil.copyfile(SSOT_JS, target / "nexa-shared-data.js")
     subprocess.run(["git", "init", "-q", "."], cwd=tmp, check=True)
+    # 254-A 이중 상태: 205-A 까지 적용된 SSOT(2f7f2d18)면 먼저 205-A 를 역적용해 196-A 적용본(eb063335)으로 만든다.
+    live_sha = _sha_bytes((target / "nexa-shared-data.js").read_bytes())
+    if live_sha == PATCHED_BOTH_SSOT_SHA:
+        r205 = subprocess.run(["git", "apply", "--reverse", str(DIFF_205A)], cwd=tmp, capture_output=True, text=True)
+        assert r205.returncode == 0, r205.stderr
+        assert _sha_bytes((target / "nexa-shared-data.js").read_bytes()) == PATCHED_SSOT_SHA
     rev = subprocess.run(["git", "apply", "--reverse", str(DIFF)], cwd=tmp, capture_output=True, text=True)
     assert rev.returncode == 0, rev.stderr
     assert _sha_bytes((target / "nexa-shared-data.js").read_bytes()) == BASE_SSOT_SHA
@@ -72,7 +81,8 @@ def patched_ssot(tmp_path_factory) -> pathlib.Path:
 # --------------------------------------------------------------------------- 1. 조기 만료 금지 · 현재 유효
 def test_pj2kebraysrm_expired_after_2026_12_30_midnight():
     """#384 로 만료 전환 완료 — SSOT eb063335 · ACTIVE 제외 · EXPIRED 최상단(기존 첫 기록 바로 아래) · s=dead."""
-    assert _sha_bytes(SSOT_JS.read_bytes()) == PATCHED_SSOT_SHA, "SSOT 가 196-A 패치 적용본(eb063335)과 다름 — 219-A 판정 재검토 필요"
+    assert _sha_bytes(SSOT_JS.read_bytes()) in (PATCHED_SSOT_SHA, PATCHED_BOTH_SSOT_SHA), \
+        "SSOT 가 196-A 패치 적용본(eb063335) 계열과 다름 — 219-A 판정 재검토 필요"
     js = SSOT_JS.read_text(encoding="utf-8")
     active = js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
     expired = js.split("var EXPIRED = [", 1)[1].split("];", 1)[0]
@@ -89,16 +99,25 @@ def test_pj2kebraysrm_expired_after_2026_12_30_midnight():
 
 def test_audit_before_midnight_is_clean_and_after_midnight_flags_r3():
     """219-A: 만료 전환 후 SSOT 기준 — 12-29 09:20·23:59·12-30 00:00 모두 error 0 · 활성 39/만료 38.
-    12-29 09:20 R5 에는 남은 임박 10M1NTRNR(D-2)만 있고 PJ2KEBRAYSRM 은 없다(이미 EXPIRED)."""
+    12-29 09:20 R5 에는 남은 임박 10M1NTRNR(D-2)만 있고 PJ2KEBRAYSRM 은 없다(이미 EXPIRED).
+    254-A 이중 상태: 205-A 만료 전환 후에는 활성 38/만료 39 · R5 빈 목록."""
+    js = SSOT_JS.read_text(encoding="utf-8")
+    active_block = js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
+    ten_active = '"code": "10M1NTRNR"' in active_block
+    exp_active, exp_expired = (39, 38) if ten_active else (38, 39)
     for as_of in ("2026-12-29 09:20", "2026-12-29 23:59", "2026-12-30 00:00"):
         rc, report = _audit(as_of)
         assert rc == 0, (as_of, report["summary"])
         assert report["summary"]["errors"] == 0, (as_of, report["summary"])
-        assert report["dataset"]["active_total"] == 39 and report["dataset"]["expired_total"] == 38
+        assert report["dataset"]["active_total"] == exp_active and report["dataset"]["expired_total"] == exp_expired
     _, r = _audit("2026-12-29 09:20")
     r5 = {(f["code"], f["dday"]) for f in r["findings"] if f["rule"] == "R5"}
-    assert ("10M1NTRNR", 2) in r5
-    assert all(code != "PJ2KEBRAYSRM" for code, _ in r5)
+    if ten_active:
+        assert ("10M1NTRNR", 2) in r5
+        assert all(code != "PJ2KEBRAYSRM" for code, _ in r5)
+    else:
+        assert r5 == set(), r5
+        assert all(code != "PJ2KEBRAYSRM" for code, _ in r5)
     # 2026-12-30 00:00 KST → R3 error 없음 (만료 전환 완료)
     rc, report = _audit("2026-12-30 00:00")
     assert rc == 0
@@ -108,10 +127,19 @@ def test_audit_before_midnight_is_clean_and_after_midnight_flags_r3():
 # --------------------------------------------------------------------------- 2. 196-A 패치 정합성
 def test_196a_patch_diff_integrity_and_simulation(patched_ssot):
     assert _sha_bytes(DIFF.read_bytes()) == PATCH_DIFF_SHA
-    assert _sha_bytes(SSOT_JS.read_bytes()) == PATCHED_SSOT_SHA
-    # 저장소는 이미 패치 적용본 — 역방향 dry-run 통과(무수정)
-    check = subprocess.run(["git", "apply", "--reverse", "--check", str(DIFF)], cwd=ROOT, capture_output=True, text=True)
-    assert check.returncode == 0, check.stderr
+    live_sha = _sha_bytes(SSOT_JS.read_bytes())
+    assert live_sha in (PATCHED_SSOT_SHA, PATCHED_BOTH_SSOT_SHA)
+    # 저장소는 이미 패치 적용본 — 역방향 dry-run 통과(무수정).
+    # 254-A: 205-A 까지 적용된 상태면 205-A 역방향 dry-run, 196-A 역방향은 196-A 적용본 사본(patched_ssot)에서 확인한다.
+    if live_sha == PATCHED_SSOT_SHA:
+        check = subprocess.run(["git", "apply", "--reverse", "--check", str(DIFF)], cwd=ROOT, capture_output=True, text=True)
+        assert check.returncode == 0, check.stderr
+    else:
+        check205 = subprocess.run(["git", "apply", "--reverse", "--check", str(DIFF_205A)], cwd=ROOT, capture_output=True, text=True)
+        assert check205.returncode == 0, check205.stderr
+        base_dir = patched_ssot.parents[2]
+        check = subprocess.run(["git", "apply", "--reverse", "--check", str(DIFF)], cwd=base_dir, capture_output=True, text=True)
+        assert check.returncode == 0, check.stderr
     # 임시 사본(역적용→재적용) 결과 해시 = 196-A 예상값
     assert _sha_bytes(patched_ssot.read_bytes()) == PATCHED_SSOT_SHA
     # 패치 후 2026-12-30 00:00 → error 0 · 활성 39 / 만료 38 · strict exit 0
@@ -135,8 +163,15 @@ def test_patch_doc_addendum_and_no_regression(patched_ssot):
 def test_10m1ntrnr_memo_and_next_year_simulation(patched_ssot):
     js = SSOT_JS.read_text(encoding="utf-8")
     active = js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
-    line = next(ln for ln in active.splitlines() if '"code": "10M1NTRNR"' in ln)
-    assert '"s": "reported"' in line and '"ends": "2026-12-31"' in line
+    expired = js.split("var EXPIRED = [", 1)[1].split("];", 1)[0]
+    # 254-A 이중 상태: 만료 전 ACTIVE(reported) / 205-A 전환 후 EXPIRED(dead).
+    if '"code": "10M1NTRNR"' in active:
+        line = next(ln for ln in active.splitlines() if '"code": "10M1NTRNR"' in ln)
+        assert '"s": "reported"' in line and '"ends": "2026-12-31"' in line
+    else:
+        line = next(ln for ln in expired.splitlines() if '"code": "10M1NTRNR"' in ln)
+        assert '"s": "dead"' in line and '"ends": "2026-12-31"' in line
+        assert "2027-01-01 00:00 KST 만료 처리" in line
     # 196-A 패치 적용 후: 2026-12-31 23:59 → error 0 · 2027-01-01 00:00 → error 1 R3 pokemon:10M1NTRNR
     rc, report = _audit("2026-12-31 23:59", patched_ssot)
     assert rc == 0 and report["summary"]["errors"] == 0, report["summary"]
