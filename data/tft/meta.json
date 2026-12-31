@@ -278,6 +278,86 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yorick.png",
           "icon_source": "ddragon-champion"
         }
+      ],
+      "team_code": "023f23f041643044242e44443f000000TFTSet19",
+      "team_code_status": "verified",
+      "team_code_set": "TFTSet19",
+      "playstyle": {
+        "tempo": "리롤",
+        "leveling": "3-2에 6레벨 · 50골드 위 슬로우 롤, 3성 완성 후 레벨업",
+        "carry": "애쉬"
+      },
+      "difficulty": null,
+      "when_to_play": null,
+      "leveling_steps": [
+        {
+          "stage": "2단계",
+          "text": "애쉬·룰루·직스·애니 4인으로 시작. 첫 가고일은 애니, 쇼진 재료는 룰루가 듭니다."
+        },
+        {
+          "stage": "3단계",
+          "text": "3-2에 6레벨, 50골드 위에서 슬로우 롤. 타릭·신드라 합류, 애쉬·룰루·애니 3성이 목표입니다."
+        },
+        {
+          "stage": "4단계",
+          "text": "3성 셋이 완성된 뒤에야 레벨을 올려 요릭·자크를 넣습니다. 4-2에도 애쉬가 2성이면 6레벨 리롤을 계속합니다."
+        }
+      ],
+      "early_board": {
+        "summary": "2단계 애쉬·룰루·직스·애니. 애니 앞줄 가고일, 룰루 쇼진 홀더로 시작합니다.",
+        "units": null
+      },
+      "mid_board": null,
+      "item_alternatives": [
+        {
+          "unit": "애쉬",
+          "alternatives": [
+            "죽음의 검"
+          ],
+          "note": "집계 최종보드는 크라켄 대신 죽음의 검. 두 빌드 모두 확인됨"
+        },
+        {
+          "unit": "애니",
+          "alternatives": [
+            "정령의 형상"
+          ],
+          "note": "집계 표본은 가고일+크라운가드+정령의 형상"
+        }
+      ],
+      "positioning_tip": "애쉬 3-0, 룰루는 바로 옆 3-1에 붙입니다. 애니는 0-3 앞줄 중앙 단독 탱커, 요릭 1-0·자크 1-1은 2열 왼쪽에서 후방을 지킵니다.",
+      "recommended_augments": [
+        {
+          "name": "프리즘 티켓",
+          "reason": "6레벨 슬로우 롤에서 새로고침 비용을 줄여 2코스트 3성 셋을 앞당깁니다."
+        },
+        {
+          "name": "길을 내라",
+          "reason": "골드·아이템을 채워 3-2 6레벨 리롤 구간을 안정시킵니다."
+        },
+        {
+          "name": "파묻힌 보물 III",
+          "reason": "애쉬·애니·룰루 세 명 모두 3템이 필요해 조합 아이템 수급 가치가 큽니다."
+        },
+        {
+          "name": "비치 팝 머리띠",
+          "reason": "비치 팝 상징과 챔피언을 함께 받아 특성 구간을 올릴 때."
+        },
+        {
+          "name": "흐르는 눈물",
+          "reason": "룰루의 쇼진·푸른 파수꾼·대천사 재료인 눈물을 보충합니다."
+        },
+        {
+          "name": "추가 선물",
+          "reason": "아이템이 많이 필요한 덱이라 완성 아이템 수급이 그대로 전력입니다."
+        },
+        {
+          "name": "판도라의 아이템",
+          "reason": "곡궁·눈물·조끼 위주 재료로 바꿔 코어를 맞출 때."
+        },
+        {
+          "name": "사이버네틱 통신",
+          "reason": "아이템 장착 유닛이 많은 덱과 맞습니다."
+        }
       ]
     },
     {
@@ -480,6 +560,63 @@
           "pos_estimated": true,
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Mel.png",
           "icon_source": "ddragon-champion"
+        }
+      ],
+      "team_code": "0240843243a41544a400411419000000TFTSet19",
+      "team_code_status": "verified",
+      "team_code_set": "TFTSet19",
+      "playstyle": {
+        "tempo": "표준형",
+        "leveling": "3-5에 7레벨 · 4-1에 8레벨",
+        "carry": "진"
+      },
+      "difficulty": null,
+      "when_to_play": null,
+      "leveling_steps": [
+        {
+          "stage": "2단계",
+          "text": "릴리아·레나타 글라스크·나서스·사미라 2성으로 시작. 첫 장착은 탱커의 가고일 돌갑옷이고, 대검과 장갑은 진을 위해 남겨 둡니다."
+        },
+        {
+          "stage": "3단계",
+          "text": "3-5 즈음 7레벨, 골드는 최소 30은 남깁니다. 쓰레쉬가 정령의 형상·크라운가드·가고일로 앞줄을 잡고 블라디미르가 뒤에 섭니다."
+        },
+        {
+          "stage": "4단계",
+          "text": "4-1에 8레벨을 찍고 진 2성까지 골드를 씁니다. 다음은 블라디미르 2성. 4-5까지 진 2성이 안 나오면 리롤을 멈추고 레벨을 올립니다."
+        }
+      ],
+      "early_board": {
+        "summary": "2-1은 릴리아·나서스·사미라·레나타 글라스크 2성으로 버팁니다. 첫 장착은 탱커의 가고일 돌갑옷이고, 대검·장갑·곡궁은 진 몫으로 남겨 둡니다. 3-5에 7레벨, 4-1에 8레벨을 찍는 계산으로 골드를 30 이상 유지합니다.",
+        "units": null
+      },
+      "mid_board": null,
+      "item_alternatives": [],
+      "positioning_tip": "진은 3-6 코너에 고정하고 쓰레쉬가 0-4로 앞줄 왼쪽을 잡습니다. 블라디미르는 진 바로 앞칸에서 스킬을 맞으며 마나를 모읍니다.",
+      "recommended_augments": [
+        {
+          "name": "탐사",
+          "reason": "2-1에 기물·템 방향을 잡아 주는 초반 증강. 진 라인을 굳힐 때 고릅니다."
+        },
+        {
+          "name": "남작의 소굴",
+          "reason": "진 한 명에게 딜이 몰리는 덱이라 8초 뒤 성장이 그대로 진의 화력이 됩니다."
+        },
+        {
+          "name": "길을 내라",
+          "reason": "8레벨 리롤 전에 골드와 아이템을 채워 4-1 타이밍을 앞당깁니다."
+        },
+        {
+          "name": "클래식 왕관",
+          "reason": "클래식 특성을 쓰는 진·쓰레쉬 보드에서 특성 구간을 한 칸 올립니다."
+        },
+        {
+          "name": "치명적인 칼날",
+          "reason": "무한의 대검·최후의 속삭임과 겹쳐 치명타 피해를 더 키웁니다."
+        },
+        {
+          "name": "서사적 새로고침",
+          "reason": "4-1 8레벨에서 진 2성을 찾는 골드를 아껴 줍니다."
         }
       ]
     },
@@ -700,6 +837,63 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Bard.png",
           "icon_source": "ddragon-champion"
         }
+      ],
+      "team_code": "0240d43f42a41941440044742d3f4000TFTSet19",
+      "team_code_status": "verified",
+      "team_code_set": "TFTSet19",
+      "playstyle": {
+        "tempo": "패스트 8",
+        "leveling": "6레벨 경유 · 4-1에 8레벨",
+        "carry": "케일"
+      },
+      "difficulty": null,
+      "when_to_play": null,
+      "leveling_steps": [
+        {
+          "stage": "2단계",
+          "text": "올라프·카서스·나르·애니로 시작. 첫 격노검은 나르가, 첫 가고일은 애니가 들고 나중에 넘겨줍니다."
+        },
+        {
+          "stage": "3단계",
+          "text": "6레벨에 카밀·바드·갈리오·스웨인이 들어옵니다. 바드가 격노검과 보석 건틀릿을 임시로 들고, 30골드 위를 유지합니다."
+        },
+        {
+          "stage": "4단계",
+          "text": "4-1에 8레벨, 케일 2성까지 리롤(게임의 93%가 케일 2성으로 끝남). 9레벨에 스미치가 합류합니다."
+        }
+      ],
+      "early_board": {
+        "summary": "올라프·카서스·나르·애니로 2-1을 열고, 첫 격노검은 나르가, 첫 가고일은 애니가 듭니다. 3-2에 6레벨을 찍으면서 바드에게 격노검과 보석 건틀릿을 넘길 준비를 하고, 그때까지 30골드 위를 유지합니다.",
+        "units": null
+      },
+      "mid_board": null,
+      "item_alternatives": [],
+      "positioning_tip": "케일은 3-6 코너에서 각도를 만들고 요릭·스미치가 1열 양쪽으로 벌어져 케일 쪽으로 오는 적을 막습니다. 멜은 케일 옆칸에서 같이 딜합니다.",
+      "recommended_augments": [
+        {
+          "name": "큰 꾸러미",
+          "reason": "4-1 8레벨까지 골드를 모으는 덱이라 즉시 골드가 그대로 타이밍이 됩니다."
+        },
+        {
+          "name": "서사적 새로고침",
+          "reason": "케일 2성을 찾는 8레벨 리롤에 무료 새로고침이 몰립니다."
+        },
+        {
+          "name": "넘치는 지팡이",
+          "reason": "격노검이 곡궁+지팡이라 지팡이 4개가 곧 케일 재료입니다."
+        },
+        {
+          "name": "초월",
+          "reason": "레벨업마다 스탯이 붙어 6→8레벨 구간이 강해집니다."
+        },
+        {
+          "name": "도둑 무리 II+",
+          "reason": "8레벨에 유닛과 골드를 같이 채워 9번째 자리를 빨리 만듭니다."
+        },
+        {
+          "name": "가지 뻗기",
+          "reason": "케일·요릭 주변에 특성 상징을 붙여 6구간을 노릴 때."
+        }
       ]
     },
     {
@@ -904,6 +1098,63 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Graves.png",
           "icon_source": "ddragon-champion"
         }
+      ],
+      "team_code": "0242144a4253f63fc3fa40f449000000TFTSet19",
+      "team_code_status": "verified",
+      "team_code_set": "TFTSet19",
+      "playstyle": {
+        "tempo": "리롤",
+        "leveling": "3-2에 6레벨 · 50골드 위 리롤",
+        "carry": "키아나"
+      },
+      "difficulty": null,
+      "when_to_play": null,
+      "leveling_steps": [
+        {
+          "stage": "2단계",
+          "text": "케넨·키아나·사미라·에코를 2성으로 시작. 정의의 손길이 먼저이고, 남는 검은 사미라의 죽음의 검으로 갑니다."
+        },
+        {
+          "stage": "3단계",
+          "text": "3-2에 6레벨을 찍고 50골드 위의 돈으로 키아나·사미라·나서스 3성을 노립니다. 순서는 키아나부터."
+        },
+        {
+          "stage": "4단계",
+          "text": "3성이 뜨면 7·8레벨로 올려 드레이븐·브라움·그레이브즈를 넣습니다. 케넨 자리에 트위스티드 페이트나 크산테를 넣어도 됩니다."
+        }
+      ],
+      "early_board": {
+        "summary": "케넨·키아나·사미라·에코를 2성으로 시작하고 정의의 손길을 가장 먼저 만듭니다. 3-2에 6레벨을 찍은 뒤 50골드 위의 돈으로 키아나·사미라·나서스 3성을 노립니다.",
+        "units": null
+      },
+      "mid_board": null,
+      "item_alternatives": [],
+      "positioning_tip": "키아나를 1열 측면에 세워 적 후방으로 파고들게 하고 나서스가 정면을 받습니다. 사미라는 3-6 코너에서 안전하게 딜합니다.",
+      "recommended_augments": [
+        {
+          "name": "길을 내라",
+          "reason": "6레벨 리롤에 필요한 골드를 채워 3성 타이밍을 앞당깁니다."
+        },
+        {
+          "name": "무법자 머리띠",
+          "reason": "키아나·사미라가 쓰는 무법자 특성을 한 칸 올립니다."
+        },
+        {
+          "name": "고독한 방패",
+          "reason": "나서스가 혼자 앞을 버티는 구도라 방어 증강이 그대로 값이 됩니다."
+        },
+        {
+          "name": "능력치 더하기 능력치 II",
+          "reason": "정의의 손길처럼 두 스탯을 같이 쓰는 캐리에 곱해집니다."
+        },
+        {
+          "name": "넘치는 대검",
+          "reason": "죽음의 검·무한의 대검·최후의 속삭임까지 대검 소모가 많은 덱입니다."
+        },
+        {
+          "name": "검 제작자 II",
+          "reason": "대검을 완성 아이템으로 바꿔 사미라 3템을 빨리 맞춥니다."
+        }
       ]
     },
     {
@@ -1100,6 +1351,67 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Viego.png",
           "icon_source": "ddragon-champion"
         }
+      ],
+      "team_code": "0244b40d43f40b4144474023f0439000TFTSet19",
+      "team_code_status": "verified",
+      "team_code_set": "TFTSet19",
+      "playstyle": {
+        "tempo": "패스트 8",
+        "leveling": "3-5에 7레벨 · 4-1에 8레벨",
+        "carry": "모데카이저 · 케일"
+      },
+      "difficulty": null,
+      "when_to_play": null,
+      "leveling_steps": [
+        {
+          "stage": "2단계",
+          "text": "올라프·나르·애니·카서스 2성이 초반을 버팁니다. 첫 구인수의 격노검은 나르가 잠시 맡아 둡니다."
+        },
+        {
+          "stage": "3단계",
+          "text": "3-5에 7레벨. 케일이 올 때까지 보석 건틀릿과 공허의 지팡이는 카서스가 들고, 요릭은 탱커 3템을 맞춥니다."
+        },
+        {
+          "stage": "4단계",
+          "text": "4-1에 패스트 8, 2성 모데카이저 3템을 완성하고 케일 2성을 찾습니다. 4-2가 지나도 케일이 1성이라면 9레벨로 올려 마지막 자리를 채웁니다."
+        }
+      ],
+      "early_board": {
+        "summary": "올라프·나르·애니·카서스 2성으로 초반을 버티고, 첫 구인수의 격노검은 나르가 잠시 맡습니다. 3-5에 7레벨, 4-1에 8레벨로 모데카이저 2성과 케일 2성을 함께 찾습니다.",
+        "units": null
+      },
+      "mid_board": null,
+      "item_alternatives": [],
+      "positioning_tip": "모데카이저는 2-0 측면에서 케일과 각도를 맞추고 요릭이 1열 중앙을 잡습니다. 케일은 3-0에서 모데카이저 뒤를 봅니다.",
+      "recommended_augments": [
+        {
+          "name": "큰 꾸러미",
+          "reason": "4-1 패스트 8이라 초반 골드가 곧 레벨 타이밍입니다."
+        },
+        {
+          "name": "서사적 새로고침",
+          "reason": "모데카이저·케일 2성을 찾는 8레벨 리롤에 붙습니다."
+        },
+        {
+          "name": "넘치는 지팡이",
+          "reason": "격노검(곡궁+지팡이)과 케일 AP 코어에 그대로 쓰입니다."
+        },
+        {
+          "name": "남작의 소굴",
+          "reason": "모데카이저 한 명에게 딜이 몰리는 덱이라 8초 뒤 성장이 크게 남습니다."
+        },
+        {
+          "name": "경호대 훈련",
+          "reason": "요릭 앞줄이 오래 버텨야 모데카이저가 중첩을 쌓습니다."
+        },
+        {
+          "name": "파묻힌 보물 III",
+          "reason": "모데카이저 3템과 요릭 탱커 템을 동시에 맞춥니다."
+        },
+        {
+          "name": "펜타킬 왕관",
+          "reason": "펜타킬 특성 구간을 올려 모데카이저·케일 화력을 키웁니다."
+        }
       ]
     },
     {
@@ -1292,6 +1604,92 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Olaf.png",
           "icon_source": "ddragon-champion"
         }
+      ],
+      "team_code": "023fa40a3f642d437405447000000000TFTSet19",
+      "team_code_status": "verified",
+      "team_code_set": "TFTSet19",
+      "playstyle": {
+        "tempo": "리롤",
+        "leveling": "3-5에 7레벨 · 30골드 위 슬로우 롤, 3성 완성 후 8레벨",
+        "carry": "드레이븐"
+      },
+      "difficulty": null,
+      "when_to_play": null,
+      "leveling_steps": [
+        {
+          "stage": "2단계",
+          "text": "나르·엘리스·일라오이·드레이븐 등으로 시작. 무한의 대검은 드레이븐이 바로 들어도 됩니다. 드레이븐 3템에 대검이 4개, 카이사 템마다 곡궁이 필요합니다."
+        },
+        {
+          "stage": "3단계",
+          "text": "6레벨에 에코·브라움·스웨인·카이사 합류. 3-5에 7레벨을 찍고 30골드 위에서 드레이븐·카이사·브라움 3성을 노립니다."
+        },
+        {
+          "stage": "4단계",
+          "text": "3성 셋이 끝나면 8레벨로 올려 베인·트위스티드 페이트를 넣습니다. 9레벨 유미는 유연 카드입니다."
+        }
+      ],
+      "early_board": {
+        "summary": "나르·엘리스·일라오이·드레이븐 4인 축. 대검·곡궁 재료를 우선 모읍니다.",
+        "units": null
+      },
+      "mid_board": null,
+      "item_alternatives": [
+        {
+          "unit": "드레이븐",
+          "alternatives": [
+            "타격대의 철퇴"
+          ],
+          "note": null
+        },
+        {
+          "unit": "브라움",
+          "alternatives": [
+            "정령의 형상",
+            "태양불꽃 망토",
+            "워모그의 갑옷"
+          ],
+          "note": "기존 NEXA 값은 가고일+정령+태양불꽃"
+        }
+      ],
+      "positioning_tip": "브라움 0-4 앞줄 중앙, 드레이븐 3-5·카이사 3-6 후방 오른쪽. 반대쪽 코너에는 미끼 유닛을 둬 광역·암살 시선을 분산합니다.",
+      "recommended_augments": [
+        {
+          "name": "무장한 관대함",
+          "reason": "데이터상 이 덱 S급 증강으로 분류됩니다."
+        },
+        {
+          "name": "복제 생성",
+          "reason": "3코스트 3성 셋(드레이븐·카이사·브라움)의 카피를 직접 채웁니다."
+        },
+        {
+          "name": "동료 제작",
+          "reason": "데이터상 이 덱 S급 증강으로 분류됩니다."
+        },
+        {
+          "name": "거래 중심지",
+          "reason": "7레벨 리롤 물량을 늘려 3성 셋 완성을 앞당깁니다."
+        },
+        {
+          "name": "프리즘 티켓",
+          "reason": "새로고침 무료 확률로 7레벨 슬로우 롤 비용을 줄입니다."
+        },
+        {
+          "name": "교환의 장",
+          "reason": "라운드마다 무료 새로고침이 붙어 이자를 유지하며 굴립니다."
+        },
+        {
+          "name": "일류 비트 머리띠",
+          "reason": "일류 비트 상징과 드레이븐을 함께 받아 구간과 카피를 동시에 채웁니다."
+        },
+        {
+          "name": "넘치는 허리띠",
+          "reason": "브라움 탱커템 재료가 부족할 때."
+        },
+        {
+          "name": "길을 내라",
+          "reason": "3-5 7레벨 타이밍과 아이템을 앞당깁니다."
+        }
       ]
     },
     {
@@ -1471,6 +1869,63 @@
           "pos_estimated": true,
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/KSante.png",
           "icon_source": "ddragon-champion"
+        }
+      ],
+      "team_code": "0240742744a40f413412438411000000TFTSet19",
+      "team_code_status": "verified",
+      "team_code_set": "TFTSet19",
+      "playstyle": {
+        "tempo": "슬로우 롤",
+        "leveling": "3-2에 6레벨 · 50골드 위 리롤",
+        "carry": "잭스"
+      },
+      "difficulty": null,
+      "when_to_play": null,
+      "leveling_steps": [
+        {
+          "stage": "2단계",
+          "text": "잭스·세라핀·케넨·나서스로 4레벨 전장. 잭스는 처음부터 거인의 결의와 피바라기를 들어도 되고, 둘 다 끝까지 잭스 몫입니다."
+        },
+        {
+          "stage": "3단계",
+          "text": "3-2에 6레벨을 찍고 50골드 위로 슬로우 롤. 크산테·릴리아가 합류하고 나서스는 정령의 형상, 세라핀은 공허의 지팡이를 듭니다."
+        },
+        {
+          "stage": "4단계",
+          "text": "3성이 다 모이면 8레벨로 올려 레오나·바이를 넣습니다. 바이는 아이템 없이 뛰고, 유연 카드(제리·야스오 등)가 9번째 자리를 채웁니다."
+        }
+      ],
+      "early_board": {
+        "summary": "2-1에 잭스·세라핀·나서스·케넨 네 명으로 시작합니다. 재료는 거인의 결의(곡궁+사슬 조끼)와 피바라기(B.F.+망토) 쪽으로 모으고, 잭스가 안 나오면 릴리아가 임시로 받아 둡니다. 3-2 전까지 50골드를 만드는 것이 이 덱의 첫 목표입니다.",
+        "units": null
+      },
+      "mid_board": null,
+      "item_alternatives": [],
+      "positioning_tip": "잭스는 2열 중앙에서 혼자 딜을 받아내고 나서스·케넨이 1열에서 시선을 끕니다. 세라핀은 반대쪽 코너에 두어 광역이 넓게 들어가게 합니다.",
+      "recommended_augments": [
+        {
+          "name": "교환의 장",
+          "reason": "3성 다섯을 노리는 슬로우 롤이라 상점 새로고침 1회가 곧 카피 한 장입니다."
+        },
+        {
+          "name": "교환의 장+",
+          "reason": "같은 이유로 두 배. 2-1에 뜨면 이 덱에서 가장 크게 이깁니다."
+        },
+        {
+          "name": "요리용 냄비",
+          "reason": "잭스·나서스가 3성까지 보드에 남아 체력 성장을 끝까지 받습니다."
+        },
+        {
+          "name": "초월",
+          "reason": "6레벨에서 3성 다섯을 맞추는 동안 레벨당 스탯이 얹힙니다."
+        },
+        {
+          "name": "남작의 소굴",
+          "reason": "캐리가 하나인 덱이라 8초 뒤 성장이 잭스에게 몰립니다."
+        },
+        {
+          "name": "권투 교습",
+          "reason": "앞줄에 서는 잭스에게 방어력과 공격력을 같이 주는 근접 증강입니다."
         }
       ]
     },
@@ -1656,6 +2111,63 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Yasuo.png",
           "icon_source": "ddragon-champion"
         }
+      ],
+      "team_code": "024393f73ef43e4013f840e43d000000TFTSet19",
+      "team_code_status": "verified",
+      "team_code_set": "TFTSet19",
+      "playstyle": {
+        "tempo": "리롤",
+        "leveling": "3-5에 7레벨 · 30골드 위 리롤",
+        "carry": "비에고"
+      },
+      "difficulty": null,
+      "when_to_play": null,
+      "leveling_steps": [
+        {
+          "stage": "2단계",
+          "text": "케인·엘리스·세트 2성이 오프닝을 끌고, 거인의 허리띠와 연습용 장갑은 먼저 템을 들 유닛에게 줍니다."
+        },
+        {
+          "stage": "3단계",
+          "text": "3-5 즈음 7레벨을 찍고 30골드 위로 슬로우 롤. 3코스트 3성 셋(비에고·브라이어·아무무)이 목표입니다."
+        },
+        {
+          "stage": "4단계",
+          "text": "완성형은 학살자 6. 30골드인데 비에고 3성이 없으면 8레벨로 올려 가렌과 야스오를 넣습니다."
+        }
+      ],
+      "early_board": {
+        "summary": "케인·엘리스·세트 2성으로 2-1을 시작합니다. 허리띠와 장갑은 먼저 템을 들 유닛에게 주고, 3-5에 7레벨을 찍은 뒤 30골드 위로 슬로우 롤해 3코스트 3성 셋을 노립니다.",
+        "units": null
+      },
+      "mid_board": null,
+      "item_alternatives": [],
+      "positioning_tip": "비에고와 브라이어를 2열 양쪽에 두어 서로 다른 대상에게 붙게 하고, 아무무가 1열 중앙에서 CC를 받아냅니다. 요네는 3열 측면.",
+      "recommended_augments": [
+        {
+          "name": "복제 생성",
+          "reason": "3코스트 3성을 세 개 노리는 덱이라 복사본이 그대로 한 카피입니다."
+        },
+        {
+          "name": "전사 출격",
+          "reason": "비에고·브라이어가 앞에서 싸우는 전사 계열이라 근접 전투 증강이 잘 맞습니다."
+        },
+        {
+          "name": "길을 내라",
+          "reason": "7레벨 리롤에 필요한 골드와 아이템을 보충합니다."
+        },
+        {
+          "name": "역전의 서막",
+          "reason": "체력이 낮을 때 뒤집는 덱이라 순방을 노릴 때 안전한 선택입니다."
+        },
+        {
+          "name": "사이버네틱 이식술",
+          "reason": "아이템을 낀 유닛이 강해지는 증강 — 3성 셋에 템이 몰린 이 덱에 맞습니다."
+        },
+        {
+          "name": "특별 맞춤 설정",
+          "reason": "조합 아이템을 원하는 대로 바꿔 비에고·아무무 코어를 정확히 맞춥니다."
+        }
       ]
     },
     {
@@ -1823,6 +2335,92 @@
           "pos_estimated": true,
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Neeko.png",
           "icon_source": "ddragon-champion"
+        }
+      ],
+      "team_code": "024183ef3ee3fc3f641741c000000000TFTSet19",
+      "team_code_status": "verified",
+      "team_code_set": "TFTSet19",
+      "playstyle": {
+        "tempo": "리롤",
+        "leveling": "3-5에 7레벨 · 30골드 위 슬로우 롤, 말자하 완성 후 8레벨",
+        "carry": "말자하"
+      },
+      "difficulty": null,
+      "when_to_play": null,
+      "leveling_steps": [
+        {
+          "stage": "2단계",
+          "text": "케넨·니코·릴리아·말자하로 시작. 말자하는 보석 건틀릿, 릴리아는 나중에 에코로 넘길 가고일을 듭니다."
+        },
+        {
+          "stage": "3단계",
+          "text": "6레벨에 브라움·아무무·에코·럭스 합류. 3-5에 7레벨, 30골드 위에서 말자하 3성을 찾습니다(우선순위 말자하>에코>아무무/브라움)."
+        },
+        {
+          "stage": "4단계",
+          "text": "말자하가 완성되면 8레벨로 올려 알룬을 찾고 내셔 남작으로 마무리합니다. 4-2에도 말자하 2성이면 레벨보다 7레벨 리롤을 계속합니다."
+        }
+      ],
+      "early_board": {
+        "summary": "케넨·니코·릴리아·말자하. 지팡이를 먼저 모으고 가고일은 임시 홀더가 듭니다.",
+        "units": null
+      },
+      "mid_board": null,
+      "item_alternatives": [
+        {
+          "unit": "말자하",
+          "alternatives": [
+            "라바돈의 죽음모자",
+            "대천사의 지팡이"
+          ],
+          "note": null
+        },
+        {
+          "unit": "아무무",
+          "alternatives": [
+            "가고일 돌갑옷",
+            "정령의 형상"
+          ],
+          "note": "신동 상징 보유 시 방어템과 함께 장착하는 변형이 있음"
+        },
+        {
+          "unit": "알룬",
+          "alternatives": [
+            "보석 건틀릿",
+            "라바돈의 죽음모자"
+          ],
+          "note": null
+        }
+      ],
+      "positioning_tip": "에코 0-3 단독 탱커, 말자하 3-3 후방에서 아이템 없는 상대 탱커를 먼저 노리도록 좌우를 맞춥니다. 알룬 3-0 반대 코너.",
+      "recommended_augments": [
+        {
+          "name": "복제 생성",
+          "reason": "말자하 3성 카피를 직접 채우는 S급 선택입니다."
+        },
+        {
+          "name": "문제가 두 배",
+          "reason": "이 덱에서 S급으로 분류되는 리롤 증강입니다."
+        },
+        {
+          "name": "넘치는 지팡이",
+          "reason": "말자하·알룬 AP 코어 재료인 지팡이를 한 번에 채웁니다."
+        },
+        {
+          "name": "남작의 소굴",
+          "reason": "탱커템 1개와 8초 뒤 전원 성장이 긴 전투와 맞습니다."
+        },
+        {
+          "name": "파묻힌 보물 III",
+          "reason": "말자하·알룬·에코 세 세트가 모두 필요해 아이템 수급 가치가 큽니다."
+        },
+        {
+          "name": "요리용 냄비",
+          "reason": "상징 제작으로 신동 구간을 올릴 때."
+        },
+        {
+          "name": "판도라의 아이템",
+          "reason": "지팡이·장갑 위주 재료로 바꿀 때."
         }
       ]
     },
@@ -2029,6 +2627,63 @@
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Leona.png",
           "icon_source": "ddragon-champion"
         }
+      ],
+      "team_code": "023e93ee40143e411439418412000000TFTSet19",
+      "team_code_status": "verified",
+      "team_code_set": "TFTSet19",
+      "playstyle": {
+        "tempo": "패스트 8",
+        "leveling": "3-5에 7레벨 · 4-1에 8레벨",
+        "carry": "아리 · 알룬"
+      },
+      "difficulty": null,
+      "when_to_play": null,
+      "leveling_steps": [
+        {
+          "stage": "2단계",
+          "text": "카서스가 나르·올라프·애니 옆에서 보석 건틀릿과 쇼진의 창을 임시로 듭니다. 지금 줄 만한 탱커 아이템은 가고일 하나."
+        },
+        {
+          "stage": "3단계",
+          "text": "6레벨에는 말자하가 AP 아이템을 들고 니코·럭스가 옆에, 크산테·그라가스·에코가 앞에 섭니다. 3-5에 7레벨, 50골드를 향해 모읍니다."
+        },
+        {
+          "stage": "4단계",
+          "text": "4-1에 8레벨, 아리 2성과 알룬 2성을 찾습니다. 20골드까지 아리가 없으면 AP 템을 알룬에게 넘기고 아리는 1성 예비로 둡니다."
+        }
+      ],
+      "early_board": {
+        "summary": "2-1은 카서스가 나르·올라프·애니 옆에서 보석 건틀릿과 쇼진의 창을 임시로 듭니다. 3-2에 6레벨(말자하 합류), 3-5에 7레벨을 찍고 4-1 8레벨을 위해 50골드를 모읍니다.",
+        "units": null
+      },
+      "mid_board": null,
+      "item_alternatives": [],
+      "positioning_tip": "아리는 3-6, 알룬은 반대편 3-0에 두어 두 AP 캐리가 서로 다른 각도를 봅니다. 가렌·크산테가 1열, 요네는 2열 측면에서 진입합니다.",
+      "recommended_augments": [
+        {
+          "name": "큰 꾸러미",
+          "reason": "4-1 8레벨을 찍는 덱이라 초반 골드가 그대로 레벨 타이밍이 됩니다."
+        },
+        {
+          "name": "흐르는 눈물",
+          "reason": "쇼진·보석 건틀릿 재료인 눈물을 채워 아리 코어를 맞춥니다."
+        },
+        {
+          "name": "진형 유지",
+          "reason": "앞줄 가렌·크산테 숫자만큼 아리·알룬 주문력이 올라 두 캐리에 같이 붙습니다."
+        },
+        {
+          "name": "넘치는 지팡이",
+          "reason": "아리와 알룬 둘 다 지팡이 조합이 코어입니다."
+        },
+        {
+          "name": "작은 꾸러미",
+          "reason": "8레벨 리롤 전에 골드와 재료를 조금씩 보충합니다."
+        },
+        {
+          "name": "안무가 머리띠",
+          "reason": "아리·비에고가 쓰는 안무가 특성을 한 칸 올려 특성 구간을 맞춥니다."
+        }
       ]
     },
     {
@@ -2232,6 +2887,63 @@
           "pos_estimated": true,
           "icon": "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/champion/Olaf.png",
           "icon_source": "ddragon-champion"
+        }
+      ],
+      "team_code": "0243744244940243043f420447000000TFTSet19",
+      "team_code_status": "verified",
+      "team_code_set": "TFTSet19",
+      "playstyle": {
+        "tempo": "패스트 8",
+        "leveling": "3-5에 7레벨 · 4-1에 8레벨",
+        "carry": "베인"
+      },
+      "difficulty": null,
+      "when_to_play": null,
+      "leveling_steps": [
+        {
+          "stage": "2단계",
+          "text": "올라프·타릭 2성이 앞을 맡습니다. 구인수의 격노검은 생기는 즉시 장착하고, 베인이 올 때까지 나르가 크라켄과 함께 임시로 듭니다."
+        },
+        {
+          "stage": "3단계",
+          "text": "가장 강한 전장으로 연승을 이어 갑니다. 자크가 수호자의 맹세·가고일·태양불꽃을 원하니 쇠사슬 조끼와 허리띠는 자크 몫."
+        },
+        {
+          "stage": "4단계",
+          "text": "4-1에 8레벨, 베인 2성과 그레이브즈를 찾아 리롤. 골드가 남으면 9레벨 파이크로 마무리합니다."
+        }
+      ],
+      "early_board": {
+        "summary": "2-1은 올라프·타릭 2성으로 앞줄을 세우고 구인수의 격노검은 나오는 즉시 장착합니다. 베인이 오기 전까지 나르가 크라켄의 분노를 임시로 들고, 가장 강한 전장으로 연승을 이어 골드를 모읍니다.",
+        "units": null
+      },
+      "mid_board": null,
+      "item_alternatives": [],
+      "positioning_tip": "베인은 3-6 코너, 자크와 타릭은 1열 중앙입니다. 그레이브즈는 2열에서 베인과 각도를 달리해 광역에 같이 맞지 않게 둡니다.",
+      "recommended_augments": [
+        {
+          "name": "경호대 훈련",
+          "reason": "자크·타릭 앞줄이 버텨야 베인이 딜하므로 방어 쪽이 먼저입니다."
+        },
+        {
+          "name": "추가 선물",
+          "reason": "격노검·크라켄 재료를 더 받아 베인 3템을 일찍 맞춥니다."
+        },
+        {
+          "name": "추가 선물+",
+          "reason": "같은 이유로 더 많이. 3-2에 뜨면 4-1 베인 완성이 한 라운드 빨라집니다."
+        },
+        {
+          "name": "넘치는 대검",
+          "reason": "죽음의 검·최후의 속삭임까지 대검 조합이 많은 덱입니다."
+        },
+        {
+          "name": "검 제작자 II",
+          "reason": "B.F. 대검을 완성 아이템으로 바꿔 베인 코어를 앞당깁니다."
+        },
+        {
+          "name": "초월",
+          "reason": "레벨 우위로 8레벨 파워 스파이크를 만드는 덱입니다."
         }
       ]
     }
@@ -3955,5 +4667,69 @@
       "vayne",
       "viego"
     ]
+  },
+  "tftacademy_ssot": {
+    "team_code": {
+      "schema_version": "1.0",
+      "set": "TFTSet19",
+      "format": "02 + 10×(3-hex team_planner_code, empty=000) + TFTSet19",
+      "provider": "communitydragon-teamplanner",
+      "source_url": "https://raw.communitydragon.org/latest/cdragon/tft/teamplanner.json",
+      "source_file_sha256": "ee724bd06a075b90f052b806cb2d66a6f1d4e2594870378034505828845a2e5e",
+      "snapshot": "data/tft/sources/teamplanner_TFTSet19.json",
+      "fetched_at": "2027-01-01T02:12:38+09:00",
+      "cross_checked_against_riot_sets": [
+        "TFTSet17",
+        "TFTSet18"
+      ],
+      "generator": "scripts/tft_team_code.py"
+    },
+    "schema_version": "1.0",
+    "contract": "docs/257a-tftacademy-ssot-contract.md",
+    "generator": "scripts/tft_academy_ssot.py",
+    "source": "site/extra/tft/index.html#tft-data decks[] + data/tft/meta.json",
+    "guide_checked": [
+      "2026-12-29"
+    ],
+    "augment_patch": "19.1",
+    "fields": [
+      "playstyle",
+      "difficulty",
+      "when_to_play",
+      "leveling_steps",
+      "early_board",
+      "mid_board",
+      "item_alternatives",
+      "positioning_tip",
+      "recommended_augments"
+    ],
+    "field_sources": {
+      "playstyle": "hub:#tft-data decks[].{tempo,lv} + decks[].carry",
+      "difficulty": null,
+      "when_to_play": null,
+      "leveling_steps": "hub:#tft-data decks[].plan[]",
+      "early_board": "hub:#tft-data decks[].early (summary only · units null)",
+      "mid_board": null,
+      "item_alternatives": "hub:#tft-data decks[].units[].itemAlt(+note)",
+      "positioning_tip": "hub:#tft-data decks[].boardTip",
+      "recommended_augments": "hub:#tft-data decks[].augs[] (augment 19.1 기준)"
+    },
+    "unverified_reasons": {
+      "difficulty": "덱 난이도 평가 출처 없음 — 기존 SSOT·허브 어디에도 난이도 필드가 없다",
+      "when_to_play": "조건부 진입 지침 출처 없음 — 허브 note 는 일반 메모라 when_to_play 로 매핑하지 않는다",
+      "mid_board": "중반 보드 유닛 목록 출처 없음 — 허브 plan 3단계 서술은 보드 유닛 목록이 아니다"
+    },
+    "fill_counts": {
+      "total_decks": 11,
+      "playstyle": 11,
+      "difficulty": 0,
+      "when_to_play": 0,
+      "leveling_steps": 11,
+      "early_board": 11,
+      "mid_board": 0,
+      "item_alternatives": 3,
+      "positioning_tip": 11,
+      "recommended_augments": 11
+    }
   }
 }

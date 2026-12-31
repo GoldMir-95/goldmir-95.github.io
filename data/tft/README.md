@@ -87,3 +87,20 @@ python3 scripts/sync_tft_meta.py --check             # 오프라인 검증(meta 
 - `items`: 허브 편집 목록 보존(OP.GG 표시에는 `펜타킬 상징` 같은 상징 엠블럼이 섞여 있어 덮어쓰지 않음).
 - `qiyana`: OP.GG `무법자 키아나 리롤` 과 로스터 4/8 일치(`low`) — 로컬 `True Damage 키아나 리롤` 변형이라 OP.GG 수치를 잠정 적용. `traits_meta[*].provisional=true`.
 - (133-A) 시너지 개수 `traits_meta[].count` 는 매칭된 OP.GG 조합 특성 표기에서 가져온 값 — 조합에 없는 `qiyana` 일류 비트는 `count=null`(짧은 라벨은 이름 폴백). `viego` 안무가는 2026-12-29 라이브 OP.GG(같은 조합 id, 로스터 8/8·`2 안무가`)로 `count=2` 확인 완료(`meta.audit.traits_count_reverified`). 시너지 매핑·연동 명세는 `docs/133a-tft-trait-ssot.md`.
+
+## 257-A: TFTAcademy 9대 기능 SSOT + Riot 팀 플래너 코드
+
+계약 전문은 `docs/257a-tftacademy-ssot-contract.md`. 덱 11개에 아래가 추가됐다.
+
+- `team_code` · `team_code_status` · `team_code_set` — Riot TFT 팀 플래너 코드(`02` + 3자리 hex × 10칸 + `TFTSet19`, 빈 칸 `000`). 출처는 `sources/teamplanner_TFTSet19.json`(cdragon `teamplanner.json` `TFTSet19` 94유닛 스냅샷 · 세트 17·18 은 Riot 자체 목록과 100% 일치 확인 · 외부 예시 코드 2건 교차 확인). 매핑 1:1 이 검증되지 않는 덱은 `null` + `"unverified"`(가짜 코드 금지). 현재 11/11 `verified`.
+- `playstyle` · `difficulty` · `when_to_play` · `leveling_steps` · `early_board` · `mid_board` · `item_alternatives` · `positioning_tip` · `recommended_augments` — 허브 `#tft-data` 가이드와 `meta.json` 에서만 정규화. 출처 없는 `difficulty`·`when_to_play`·`mid_board`·`early_board.units` 는 `null`, 나머지는 덱별 값 또는 `[]`.
+- `tftacademy_ssot`(top-level) — 스키마 버전 · 필드별 출처 · 미채움 사유 · `fill_counts` · 팀 코드 스냅샷 출처.
+
+```bash
+python3 scripts/tft_team_code.py --apply     # 팀 코드 생성·기록
+python3 scripts/tft_academy_ssot.py --apply  # 9개 필드 정규화
+python3 scripts/tft_team_code.py --check && python3 scripts/tft_academy_ssot.py --check
+python3 -m pytest tests/257a -q
+```
+
+> `sync_tft_meta.py` 실행 뒤에는 덱 객체가 새로 조립되므로 위 `--apply` 두 줄을 다시 실행한다. `updated_at` 은 동기화 시각이라 이 정규화에서 바꾸지 않는다(오버레이 번들 etag 불변).

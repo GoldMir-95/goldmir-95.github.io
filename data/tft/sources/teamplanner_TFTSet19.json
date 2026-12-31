@@ -1,0 +1,716 @@
+{
+  "schema_version": "1.0",
+  "set": "TFTSet19",
+  "source": "communitydragon",
+  "source_url": "https://raw.communitydragon.org/latest/cdragon/tft/teamplanner.json",
+  "source_file_sha256": "ee724bd06a075b90f052b806cb2d66a6f1d4e2594870378034505828845a2e5e",
+  "fetched_at": "2027-01-01T02:12:38+09:00",
+  "unit_count": 94,
+  "units": [
+    {
+      "character_id": "DA_Elise19",
+      "display_name": "Elise",
+      "team_planner_code": 1021,
+      "code_hex": "3fd",
+      "tier": 1
+    },
+    {
+      "character_id": "DA_Gnar19",
+      "display_name": "Gnar",
+      "team_planner_code": 1026,
+      "code_hex": "402",
+      "tier": 1
+    },
+    {
+      "character_id": "DA_Katarina19",
+      "display_name": "Katarina",
+      "team_planner_code": 1036,
+      "code_hex": "40c",
+      "tier": 1
+    },
+    {
+      "character_id": "DA_Kayn19",
+      "display_name": "Kayn",
+      "team_planner_code": 1038,
+      "code_hex": "40e",
+      "tier": 1
+    },
+    {
+      "character_id": "DA_Kennen19",
+      "display_name": "Kennen",
+      "team_planner_code": 1039,
+      "code_hex": "40f",
+      "tier": 1
+    },
+    {
+      "character_id": "DA_Kobuko19",
+      "display_name": "Kobuko",
+      "team_planner_code": 1040,
+      "code_hex": "410",
+      "tier": 1
+    },
+    {
+      "character_id": "DA_Lillia19",
+      "display_name": "Lillia",
+      "team_planner_code": 1043,
+      "code_hex": "413",
+      "tier": 1
+    },
+    {
+      "character_id": "DA_Neeko19",
+      "display_name": "Neeko",
+      "team_planner_code": 1052,
+      "code_hex": "41c",
+      "tier": 1
+    },
+    {
+      "character_id": "DA_Olaf19",
+      "display_name": "Olaf",
+      "team_planner_code": 1095,
+      "code_hex": "447",
+      "tier": 1
+    },
+    {
+      "character_id": "DA_Sett19",
+      "display_name": "Sett",
+      "team_planner_code": 1064,
+      "code_hex": "428",
+      "tier": 1
+    },
+    {
+      "character_id": "DA_Taric19",
+      "display_name": "Taric",
+      "team_planner_code": 1072,
+      "code_hex": "430",
+      "tier": 1
+    },
+    {
+      "character_id": "DA_Varus19",
+      "display_name": "Varus",
+      "team_planner_code": 1078,
+      "code_hex": "436",
+      "tier": 1
+    },
+    {
+      "character_id": "DA_Yunara19",
+      "display_name": "Yunara",
+      "team_planner_code": 1088,
+      "code_hex": "440",
+      "tier": 1
+    },
+    {
+      "character_id": "DA_Ziggs19",
+      "display_name": "Ziggs",
+      "team_planner_code": 1092,
+      "code_hex": "444",
+      "tier": 1
+    },
+    {
+      "character_id": "DA_Zoe19",
+      "display_name": "Zoe",
+      "team_planner_code": 1093,
+      "code_hex": "445",
+      "tier": 1
+    },
+    {
+      "character_id": "DA_Annie19",
+      "display_name": "Annie",
+      "team_planner_code": 1008,
+      "code_hex": "3f0",
+      "tier": 2
+    },
+    {
+      "character_id": "DA_Ashe19",
+      "display_name": "Ashe",
+      "team_planner_code": 1010,
+      "code_hex": "3f2",
+      "tier": 2
+    },
+    {
+      "character_id": "DA_Camille19",
+      "display_name": "Camille",
+      "team_planner_code": 1016,
+      "code_hex": "3f8",
+      "tier": 2
+    },
+    {
+      "character_id": "DA_Ezreal19",
+      "display_name": "Ezreal",
+      "team_planner_code": 1023,
+      "code_hex": "3ff",
+      "tier": 2
+    },
+    {
+      "character_id": "DA_Gragas19",
+      "display_name": "Gragas",
+      "team_planner_code": 1027,
+      "code_hex": "403",
+      "tier": 2
+    },
+    {
+      "character_id": "DA_Illaoi19",
+      "display_name": "Illaoi",
+      "team_planner_code": 1029,
+      "code_hex": "405",
+      "tier": 2
+    },
+    {
+      "character_id": "DA_Jax19",
+      "display_name": "Jax",
+      "team_planner_code": 1031,
+      "code_hex": "407",
+      "tier": 2
+    },
+    {
+      "character_id": "DA_Karthus19",
+      "display_name": "Karthus",
+      "team_planner_code": 1035,
+      "code_hex": "40b",
+      "tier": 2
+    },
+    {
+      "character_id": "DA_Lucian19",
+      "display_name": "Lucian",
+      "team_planner_code": 1045,
+      "code_hex": "415",
+      "tier": 2
+    },
+    {
+      "character_id": "DA_Lulu19",
+      "display_name": "Lulu",
+      "team_planner_code": 1046,
+      "code_hex": "416",
+      "tier": 2
+    },
+    {
+      "character_id": "DA_Lux19",
+      "display_name": "Lux",
+      "team_planner_code": 1047,
+      "code_hex": "417",
+      "tier": 2
+    },
+    {
+      "character_id": "DA_Nasus19",
+      "display_name": "Nasus",
+      "team_planner_code": 1098,
+      "code_hex": "44a",
+      "tier": 2
+    },
+    {
+      "character_id": "DA_Qiyana19",
+      "display_name": "Qiyana",
+      "team_planner_code": 1057,
+      "code_hex": "421",
+      "tier": 2
+    },
+    {
+      "character_id": "DA_RenataGlasc19",
+      "display_name": "Renata Glasc",
+      "team_planner_code": 1059,
+      "code_hex": "423",
+      "tier": 2
+    },
+    {
+      "character_id": "DA_Renekton19",
+      "display_name": "Renekton",
+      "team_planner_code": 1060,
+      "code_hex": "424",
+      "tier": 2
+    },
+    {
+      "character_id": "DA_Samira19",
+      "display_name": "Samira",
+      "team_planner_code": 1061,
+      "code_hex": "425",
+      "tier": 2
+    },
+    {
+      "character_id": "DA_Seraphine19_Indie",
+      "display_name": "Seraphine",
+      "team_planner_code": 1063,
+      "code_hex": "427",
+      "tier": 2
+    },
+    {
+      "character_id": "DA_Tristana19",
+      "display_name": "Tristana",
+      "team_planner_code": 1076,
+      "code_hex": "434",
+      "tier": 2
+    },
+    {
+      "character_id": "DA_Amumu19",
+      "display_name": "Amumu",
+      "team_planner_code": 1007,
+      "code_hex": "3ef",
+      "tier": 3
+    },
+    {
+      "character_id": "DA_Bard19",
+      "display_name": "Bard",
+      "team_planner_code": 1012,
+      "code_hex": "3f4",
+      "tier": 3
+    },
+    {
+      "character_id": "DA_Braum19",
+      "display_name": "Braum",
+      "team_planner_code": 1014,
+      "code_hex": "3f6",
+      "tier": 3
+    },
+    {
+      "character_id": "DA_Briar19",
+      "display_name": "Briar",
+      "team_planner_code": 1015,
+      "code_hex": "3f7",
+      "tier": 3
+    },
+    {
+      "character_id": "DA_Draven19",
+      "display_name": "Draven",
+      "team_planner_code": 1018,
+      "code_hex": "3fa",
+      "tier": 3
+    },
+    {
+      "character_id": "DA_Ekko19",
+      "display_name": "Ekko",
+      "team_planner_code": 1020,
+      "code_hex": "3fc",
+      "tier": 3
+    },
+    {
+      "character_id": "DA_Evelynn19",
+      "display_name": "Evelynn",
+      "team_planner_code": 1022,
+      "code_hex": "3fe",
+      "tier": 3
+    },
+    {
+      "character_id": "DA_Galio19",
+      "display_name": "Galio",
+      "team_planner_code": 1024,
+      "code_hex": "400",
+      "tier": 3
+    },
+    {
+      "character_id": "DA_Kaisa19",
+      "display_name": "Kai'Sa",
+      "team_planner_code": 1034,
+      "code_hex": "40a",
+      "tier": 3
+    },
+    {
+      "character_id": "DA_KSante19",
+      "display_name": "K'Sante",
+      "team_planner_code": 1041,
+      "code_hex": "411",
+      "tier": 3
+    },
+    {
+      "character_id": "DA_Malzahar19",
+      "display_name": "Malzahar",
+      "team_planner_code": 1048,
+      "code_hex": "418",
+      "tier": 3
+    },
+    {
+      "character_id": "DA_Senna19",
+      "display_name": "Senna",
+      "team_planner_code": 1062,
+      "code_hex": "426",
+      "tier": 3
+    },
+    {
+      "character_id": "DA_Swain19",
+      "display_name": "Swain",
+      "team_planner_code": 1069,
+      "code_hex": "42d",
+      "tier": 3
+    },
+    {
+      "character_id": "DA_Syndra19",
+      "display_name": "Syndra",
+      "team_planner_code": 1070,
+      "code_hex": "42e",
+      "tier": 3
+    },
+    {
+      "character_id": "DA_Tibbers19",
+      "display_name": "Tibbers",
+      "team_planner_code": 1075,
+      "code_hex": "433",
+      "tier": 3
+    },
+    {
+      "character_id": "DA_Viego19",
+      "display_name": "Viego",
+      "team_planner_code": 1081,
+      "code_hex": "439",
+      "tier": 3
+    },
+    {
+      "character_id": "DA_19_Ahri",
+      "display_name": "Ahri",
+      "team_planner_code": 1001,
+      "code_hex": "3e9",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Alistar19",
+      "display_name": "Alistar",
+      "team_planner_code": 1005,
+      "code_hex": "3ed",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Alune19",
+      "display_name": "Alune",
+      "team_planner_code": 1006,
+      "code_hex": "3ee",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Aurora19",
+      "display_name": "Aurora",
+      "team_planner_code": 1011,
+      "code_hex": "3f3",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Garen19",
+      "display_name": "Garen",
+      "team_planner_code": 1025,
+      "code_hex": "401",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Graves19",
+      "display_name": "Graves",
+      "team_planner_code": 1097,
+      "code_hex": "449",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Jhin19",
+      "display_name": "Jhin",
+      "team_planner_code": 1032,
+      "code_hex": "408",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Jinx19",
+      "display_name": "Jinx",
+      "team_planner_code": 1033,
+      "code_hex": "409",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Kayle19",
+      "display_name": "Kayle",
+      "team_planner_code": 1037,
+      "code_hex": "40d",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Leona19",
+      "display_name": "Leona",
+      "team_planner_code": 1042,
+      "code_hex": "412",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Locke19",
+      "display_name": "Locke",
+      "team_planner_code": 1044,
+      "code_hex": "414",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Mel19",
+      "display_name": "Mel",
+      "team_planner_code": 1049,
+      "code_hex": "419",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Shyvana19",
+      "display_name": "Shyvana",
+      "team_planner_code": 1065,
+      "code_hex": "429",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Thresh19",
+      "display_name": "Thresh",
+      "team_planner_code": 1074,
+      "code_hex": "432",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Vayne19",
+      "display_name": "Vayne",
+      "team_planner_code": 1079,
+      "code_hex": "437",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Wukong19",
+      "display_name": "Wukong",
+      "team_planner_code": 1083,
+      "code_hex": "43b",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Xayah19",
+      "display_name": "Xayah",
+      "team_planner_code": 1084,
+      "code_hex": "43c",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Yasuo19",
+      "display_name": "Yasuo",
+      "team_planner_code": 1085,
+      "code_hex": "43d",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Yone19",
+      "display_name": "Yone",
+      "team_planner_code": 1086,
+      "code_hex": "43e",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Yorick19",
+      "display_name": "Yorick",
+      "team_planner_code": 1087,
+      "code_hex": "43f",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Yuumi19",
+      "display_name": "Yuumi",
+      "team_planner_code": 1089,
+      "code_hex": "441",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Zac19",
+      "display_name": "Zac",
+      "team_planner_code": 1090,
+      "code_hex": "442",
+      "tier": 4
+    },
+    {
+      "character_id": "DA_Akali_TrueDamage19",
+      "display_name": "Akali",
+      "team_planner_code": 1002,
+      "code_hex": "3ea",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_AkaliKDA19",
+      "display_name": "Akali",
+      "team_planner_code": 1004,
+      "code_hex": "3ec",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_Aphelios19",
+      "display_name": "Aphelios",
+      "team_planner_code": 1009,
+      "code_hex": "3f1",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_BaronNashor19",
+      "display_name": "Baron Nashor",
+      "team_planner_code": 1013,
+      "code_hex": "3f5",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_DrMundo19",
+      "display_name": "Dr. Mundo",
+      "team_planner_code": 1019,
+      "code_hex": "3fb",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_Gwen19",
+      "display_name": "Gwen",
+      "team_planner_code": 1028,
+      "code_hex": "404",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_Janna19",
+      "display_name": "Janna",
+      "team_planner_code": 1030,
+      "code_hex": "406",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_LeeSin19",
+      "display_name": "Lee Sin",
+      "team_planner_code": 1103,
+      "code_hex": "44f",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_MissFortune19",
+      "display_name": "Miss Fortune",
+      "team_planner_code": 1050,
+      "code_hex": "41a",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_Mordekaiser19",
+      "display_name": "Mordekaiser",
+      "team_planner_code": 1099,
+      "code_hex": "44b",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_Nidalee19",
+      "display_name": "Nidalee",
+      "team_planner_code": 1053,
+      "code_hex": "41d",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_Nunu19",
+      "display_name": "Nunu & Willump",
+      "team_planner_code": 1054,
+      "code_hex": "41e",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_Pyke19",
+      "display_name": "Pyke",
+      "team_planner_code": 1056,
+      "code_hex": "420",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_Rakan19",
+      "display_name": "Rakan",
+      "team_planner_code": 1096,
+      "code_hex": "448",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_Rell19",
+      "display_name": "Rell",
+      "team_planner_code": 1058,
+      "code_hex": "422",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_Smeech19",
+      "display_name": "Smeech",
+      "team_planner_code": 1066,
+      "code_hex": "42a",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_Sona19",
+      "display_name": "Sona",
+      "team_planner_code": 1068,
+      "code_hex": "42c",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_Taliyah19",
+      "display_name": "Taliyah",
+      "team_planner_code": 1071,
+      "code_hex": "42f",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_Teemo19",
+      "display_name": "Teemo",
+      "team_planner_code": 1073,
+      "code_hex": "431",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_TwistedFate19",
+      "display_name": "Twisted Fate",
+      "team_planner_code": 1077,
+      "code_hex": "435",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_Vi19",
+      "display_name": "Vi",
+      "team_planner_code": 1080,
+      "code_hex": "438",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_Vladimir19",
+      "display_name": "Vladimir",
+      "team_planner_code": 1082,
+      "code_hex": "43a",
+      "tier": 5
+    },
+    {
+      "character_id": "DA_Zeri19",
+      "display_name": "Zeri",
+      "team_planner_code": 1091,
+      "code_hex": "443",
+      "tier": 5
+    }
+  ],
+  "cross_check": {
+    "riot_official_url": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/tftchampions-teamplanner.json",
+    "riot_file_sha256": "0cdb14f5e271b88000ec90a0f1934d7cdb54381dff0020e0ebef21c6654c93d4",
+    "riot_sets_present": [
+      "TFTSet17",
+      "TFTSet18"
+    ],
+    "matches": {
+      "TFTSet17": {
+        "units": 64,
+        "riot_units": 64,
+        "same_ids": true,
+        "code_match": 64
+      },
+      "TFTSet18": {
+        "units": 65,
+        "riot_units": 65,
+        "same_ids": true,
+        "code_match": 65
+      }
+    },
+    "note": "Riot 공식 목록(tftchampions-teamplanner.json)은 세트 18까지 수록 — 세트 17·18 전 유닛 team_planner_code 가 cdragon teamplanner.json 과 100% 일치함을 확인하고 세트 19 도 같은 형식·같은 필드로 수록된 cdragon 값을 사용한다.",
+    "external_vectors": [
+      {
+        "code": "023fd3e9000000000000000000000000TFTSet19",
+        "expect_character_ids": [
+          "DA_Elise19",
+          "DA_19_Ahri"
+        ],
+        "source": "https://www.communitydragon.org/docs/games/tft (Team planner codes 예시)"
+      },
+      {
+        "code": "023fe4493f33fc41142140340f000000TFTSet19",
+        "expect_character_ids": [
+          "DA_Evelynn19",
+          "DA_Graves19",
+          "DA_Aurora19",
+          "DA_Ekko19",
+          "DA_KSante19",
+          "DA_Qiyana19",
+          "DA_Gragas19",
+          "DA_Kennen19"
+        ],
+        "source": "https://www.pivottft.com/guides/tft-team-planner-guide/ (K/DA Evelynn Reroll 코드)"
+      }
+    ]
+  }
+}
