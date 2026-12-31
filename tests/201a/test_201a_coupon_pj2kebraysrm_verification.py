@@ -35,6 +35,8 @@ CHECKLIST_1229 = ROOT / "data" / "codes" / "coupon-year-end-checklist-2026-12-29
 BASE_SSOT_SHA = "c02c8470eeed093ab33b7d2ad438fb23f30edafa76d65ecab7bbe186afb56edf"
 PATCHED_SSOT_SHA = "eb063335101b8ec4516c4b3890aaa60f69a3bed3e0e4ae34fb082efa04acfb4b"
 PATCHED_BOTH_SSOT_SHA = "2f7f2d185f61a5b19206e5f6be39b2c98646d6eec8378d8a79990993d3b9777f"  # 196-A + 205-A
+# 261-A(2027-01-01 재점검): TSARITSA·HAPPYNEWYEAR 공식 추가 · QYJW 5종 만료 확정으로 SSOT 가 한 번 더 갱신됨.
+SSOT_SHA_261A = "f42837a6b47fa2a998791883c2e93dda354418afa0d1098af59966eeb1a968b1"
 PATCH_DIFF_SHA = "1d1f6e96fe8e5ad0abc72b2fc956c410e53449bc15ba81ffd79c040dd3be78cb"
 BASE_COMMIT = "308c9b5dfe7c60a6a25186f65b6aec64d905e198"
 
@@ -62,6 +64,10 @@ def patched_ssot(tmp_path_factory) -> pathlib.Path:
     target = tmp / "site" / "static" / "js"
     target.mkdir(parents=True)
     shutil.copyfile(SSOT_JS, target / "nexa-shared-data.js")
+    if _sha_bytes((target / "nexa-shared-data.js").read_bytes()) == SSOT_SHA_261A:
+        # 261-A(2027-01-01 재점검): 196-A·205-A 전환은 이미 반영 완료 · 옛 diff 는 문맥이 바뀌어 재적용 대상이 아니다.
+        # 현재 SSOT 사본을 그대로 '전환 완료 상태'로 제공한다.
+        return target / "nexa-shared-data.js"
     subprocess.run(["git", "init", "-q", "."], cwd=tmp, check=True)
     # 254-A 이중 상태: 205-A 까지 적용된 SSOT(2f7f2d18)면 먼저 205-A 를 역적용해 196-A 적용본(eb063335)으로 만든다.
     live_sha = _sha_bytes((target / "nexa-shared-data.js").read_bytes())
@@ -81,8 +87,8 @@ def patched_ssot(tmp_path_factory) -> pathlib.Path:
 # --------------------------------------------------------------------------- 1. 조기 만료 금지 · 현재 유효
 def test_pj2kebraysrm_expired_after_2026_12_30_midnight():
     """#384 로 만료 전환 완료 — SSOT eb063335 · ACTIVE 제외 · EXPIRED 최상단(기존 첫 기록 바로 아래) · s=dead."""
-    assert _sha_bytes(SSOT_JS.read_bytes()) in (PATCHED_SSOT_SHA, PATCHED_BOTH_SSOT_SHA), \
-        "SSOT 가 196-A 패치 적용본(eb063335) 계열과 다름 — 219-A 판정 재검토 필요"
+    assert _sha_bytes(SSOT_JS.read_bytes()) in (PATCHED_SSOT_SHA, PATCHED_BOTH_SSOT_SHA, SSOT_SHA_261A), \
+        "SSOT 가 196-A 패치 적용본(eb063335) 계열/261-A 재점검본과 다름 — 판정 재검토 필요"
     js = SSOT_JS.read_text(encoding="utf-8")
     active = js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
     expired = js.split("var EXPIRED = [", 1)[1].split("];", 1)[0]
@@ -104,7 +110,10 @@ def test_audit_before_midnight_is_clean_and_after_midnight_flags_r3():
     js = SSOT_JS.read_text(encoding="utf-8")
     active_block = js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
     ten_active = '"code": "10M1NTRNR"' in active_block
-    exp_active, exp_expired = (39, 38) if ten_active else (38, 39)
+    if _sha_bytes(SSOT_JS.read_bytes()) == SSOT_SHA_261A:
+        exp_active, exp_expired = 35, 44  # 261-A 재점검 현행
+    else:
+        exp_active, exp_expired = (39, 38) if ten_active else (38, 39)
     for as_of in ("2026-12-29 09:20", "2026-12-29 23:59", "2026-12-30 00:00"):
         rc, report = _audit(as_of)
         assert rc == 0, (as_of, report["summary"])
@@ -128,7 +137,19 @@ def test_audit_before_midnight_is_clean_and_after_midnight_flags_r3():
 def test_196a_patch_diff_integrity_and_simulation(patched_ssot):
     assert _sha_bytes(DIFF.read_bytes()) == PATCH_DIFF_SHA
     live_sha = _sha_bytes(SSOT_JS.read_bytes())
-    assert live_sha in (PATCHED_SSOT_SHA, PATCHED_BOTH_SSOT_SHA)
+    assert live_sha in (PATCHED_SSOT_SHA, PATCHED_BOTH_SSOT_SHA, SSOT_SHA_261A)
+    if live_sha == SSOT_SHA_261A:
+        # 261-A(2027-01-01 재점검): 196-A 전환은 반영 완료 — 현재 SSOT 사본의 상태·감사 결과만 확인한다.
+        js = SSOT_JS.read_text(encoding="utf-8")
+        active = js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
+        expired = js.split("var EXPIRED = [", 1)[1].split("];", 1)[0]
+        assert '"code": "PJ2KEBRAYSRM"' not in active
+        assert len([ln for ln in expired.splitlines() if '"code": "PJ2KEBRAYSRM"' in ln]) == 1
+        assert _sha_bytes(patched_ssot.read_bytes()) == SSOT_SHA_261A
+        rc, report = _audit("2026-12-30 00:00", patched_ssot)
+        assert rc == 0 and report["summary"]["errors"] == 0, report["summary"]
+        assert report["dataset"]["active_total"] == 35 and report["dataset"]["expired_total"] == 44
+        return
     # 저장소는 이미 패치 적용본 — 역방향 dry-run 통과(무수정).
     # 254-A: 205-A 까지 적용된 상태면 205-A 역방향 dry-run, 196-A 역방향은 196-A 적용본 사본(patched_ssot)에서 확인한다.
     if live_sha == PATCHED_SSOT_SHA:
@@ -175,10 +196,15 @@ def test_10m1ntrnr_memo_and_next_year_simulation(patched_ssot):
     # 196-A 패치 적용 후: 2026-12-31 23:59 → error 0 · 2027-01-01 00:00 → error 1 R3 pokemon:10M1NTRNR
     rc, report = _audit("2026-12-31 23:59", patched_ssot)
     assert rc == 0 and report["summary"]["errors"] == 0, report["summary"]
-    rc, report = _audit("2027-01-01 00:00", patched_ssot)
-    assert rc == 2
-    errs = [f for f in report["findings"] if f["level"] == "error"]
-    assert len(errs) == 1 and errs[0]["rule"] == "R3" and "10M1NTRNR" in errs[0]["message"]
+    if _sha_bytes(SSOT_JS.read_bytes()) == SSOT_SHA_261A:
+        # 261-A(2027-01-01 재점검): 10M1NTRNR 은 205-A 로 이미 EXPIRED(dead) → 2027-01-01 00:00 에도 error 0.
+        rc, report = _audit("2027-01-01 00:00", patched_ssot)
+        assert rc == 0 and report["summary"]["errors"] == 0, report["summary"]
+    else:
+        rc, report = _audit("2027-01-01 00:00", patched_ssot)
+        assert rc == 2
+        errs = [f for f in report["findings"] if f["level"] == "error"]
+        assert len(errs) == 1 and errs[0]["rule"] == "R3" and "10M1NTRNR" in errs[0]["message"]
     # 219-A: 현재 SSOT 도 196-A 적용본 — 2026-12-31 23:59 에는 error 0 (PJ2KEBRAYSRM 은 이미 EXPIRED)
     rc, report = _audit("2026-12-31 23:59")
     assert rc == 0 and report["summary"]["errors"] == 0, report["summary"]

@@ -185,8 +185,10 @@ def test_10m1ntrnr_dryrun_rehearsal_recorded_and_ssot_frozen():
     assert "git apply --check" in text and "적용 안 함" in text
     sha = hashlib.sha256(COUPON_JS.read_bytes()).hexdigest()
     # 254-A 이중 상태: 만료 전 동결본(eb063335) · 205-A 적용 후(2f7f2d18) 둘 다 통과.
-    assert sha in (SSOT_SHA, "2f7f2d185f61a5b19206e5f6be39b2c98646d6eec8378d8a79990993d3b9777f"), \
-        "site/static/js/nexa-shared-data.js 가 동결본(eb063335)/205-A 적용본(2f7f2d18) 어느 쪽도 아님"
+    # 261-A(2027-01-01 재점검)에서 SSOT 갱신(TSARITSA·HAPPYNEWYEAR 추가 · QYJW 5종 만료 이동) → 2768cc82… 도 허용.
+    assert sha in (SSOT_SHA, "2f7f2d185f61a5b19206e5f6be39b2c98646d6eec8378d8a79990993d3b9777f",
+                   "f42837a6b47fa2a998791883c2e93dda354418afa0d1098af59966eeb1a968b1"), \
+        "site/static/js/nexa-shared-data.js 가 동결본(eb063335)/205-A 적용본(2f7f2d18)/261-A 재점검본(2768cc82) 어느 쪽도 아님"
     # 패치 파일도 기준 그대로
     assert hashlib.sha256(PATCH_DIFF.read_bytes()).hexdigest() == \
         "e3a998f973c7e73415c2a24f9d6723039394a524999525e6df40dbed27e8299a"

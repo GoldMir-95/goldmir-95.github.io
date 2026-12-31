@@ -532,7 +532,7 @@
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
   function verifiedMs() {
     var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(String(VERIFIED_AT));
-    if (!m) return Date.parse("2026-12-21T16:00:00+09:00");
+    if (!m) return Date.parse("2027-01-01T03:00:00+09:00");
     return Date.parse(m[1] + "-" + m[2] + "-" + m[3] + "T" + m[4] + ":" + m[5] + ":00+09:00");
   }
   function noteDateMs(c) {

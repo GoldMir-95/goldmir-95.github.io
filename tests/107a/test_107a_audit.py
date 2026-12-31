@@ -118,8 +118,8 @@ def main() -> int:
           {e["code"] for e in gi_dead} == expired_by_game.get("genshin", set()),
           str(sorted({e["code"] for e in gi_dead} ^ expired_by_game.get("genshin", set()))[:6]))
     ts = next((e for e in gi_ok if e["code"] == "TSARITSASCALLTOARMS"), None)
-    check("원신 허브: TSARITSASCALLTOARMS src=official(107-A 수정)·확인일 표기",
-          ts is not None and ts.get("src") == "official" and "12-23 확인" in (ts.get("note") or ""), str(ts and ts.get("src")))
+    check("원신 허브: TSARITSASCALLTOARMS src=official(107-A 수정)·확인일 표기(261-A 12-31 확인(UTC))",
+          ts is not None and ts.get("src") == "official" and "12-31 확인(UTC)" in (ts.get("note") or ""), str(ts and ts.get("src")))
 
     for g, hub_key in (("wuwa", "wuwa"), ("starrail", "starrail")):
         html = HUBS[hub_key].read_text(encoding="utf-8")

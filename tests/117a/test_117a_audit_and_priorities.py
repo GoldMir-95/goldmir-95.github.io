@@ -256,6 +256,12 @@ def test_real_shared_data_as_of_2026_12_30():
         exp_state = (14, 1, 18, 6, 0)
         exp_summary = {"errors": 0, "warnings": 49, "info": 0}
         exp_unverified, exp_unofficial = 18, 24
+    elif len(data_["active"]) == 35:
+        # 261-A(2027-01-01 재점검): TSARITSA·HAPPYNEWYEAR 공식 추가 · QYJW 5종 만료 확정 → 활성 35 / 만료 44.
+        exp_active, exp_expired = 35, 44
+        exp_state = (16, 1, 12, 6, 0)
+        exp_summary = {"errors": 0, "warnings": 36, "info": 0}
+        exp_unverified, exp_unofficial = 12, 18
     else:
         exp_active, exp_expired = 38, 39
         exp_state = (14, 1, 17, 6, 0)
@@ -389,8 +395,13 @@ def test_doc_snapshots_match():
         snap = _json_block(doc, "<!-- 117A-AUDIT -->")
         assert snap["dataset"]["active_total"] == 39 and snap["dataset"]["expired_total"] == 38
         assert live["summary"]["errors"] == 0
-        assert live["dataset"]["active_total"] == 38 and live["dataset"]["expired_total"] == 39
-        assert live["dataset"]["active_by_state"]["unverified"] == 17
+        if live["dataset"]["active_total"] == 35:
+            # 261-A(2027-01-01 재점검) 현재 기준 — 활성 35 / 만료 44 · 미검증 12.
+            assert live["dataset"]["expired_total"] == 44
+            assert live["dataset"]["active_by_state"]["unverified"] == 12
+        else:
+            assert live["dataset"]["active_total"] == 38 and live["dataset"]["expired_total"] == 39
+            assert live["dataset"]["active_by_state"]["unverified"] == 17
     # priority 스냅샷
     prio = _json_block(doc, "<!-- 117A-PRIORITY -->")
     top = prio["top20"]

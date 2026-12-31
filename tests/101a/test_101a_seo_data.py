@@ -520,10 +520,10 @@ def check_code_sync(rec: dict) -> None:
 
     codes_html = CODES_HTML.read_text(encoding="utf-8")
     noscript = codes_html.split("<noscript>")[1].split("</noscript>")[0]
-    check("codes 페이지: noscript ↑ STARRAILZZZERO · 2026-12-24 재점검", "STARRAILZZZERO" in noscript
-          and "2026-12-24 재점검 기준" in noscript)
-    check("codes 페이지: JSON-LD FAQ 에 STARRAILZZZERO · 2026-12-24",
-          "STARRAILZZZERO" in codes_html and "2026-12-24 재점검 기준" in codes_html)
+    check("codes 페이지: noscript ↑ STARRAILZZZERO · 2027-01-01 재점검", "STARRAILZZZERO" in noscript
+          and "2027-01-01 재점검 기준" in noscript)
+    check("codes 페이지: JSON-LD FAQ 에 STARRAILZZZERO · 2027-01-01",
+          "STARRAILZZZERO" in codes_html and "2027-01-01 재점검 기준" in codes_html)
     check("codes 페이지: 오타 코드 STARRAILZZERO 없음", "STARRAILZZERO" not in codes_html)
 
     for f in rec["files_synced"]:

@@ -50,6 +50,8 @@ BASE_SSOT_SHA = "c02c8470eeed093ab33b7d2ad438fb23f30edafa76d65ecab7bbe186afb56ed
 PATCHED_SSOT_SHA = "eb063335101b8ec4516c4b3890aaa60f69a3bed3e0e4ae34fb082efa04acfb4b"
 # 196-A + 205-A(10M1NTRNR, 2027-01-01 전환) 양쪽 적용본 — 경계 이후 상태도 허용한다.
 PATCHED_BOTH_SSOT_SHA = "2f7f2d185f61a5b19206e5f6be39b2c98646d6eec8378d8a79990993d3b9777f"
+# 261-A(2027-01-01 재점검)에서 SSOT 가 한 번 더 갱신됨(TSARITSA·HAPPYNEWYEAR 추가 · QYJW 5종 만료 이동).
+SSOT_SHA_261A = "f42837a6b47fa2a998791883c2e93dda354418afa0d1098af59966eeb1a968b1"
 PATCH_DIFF_SHA = "1d1f6e96fe8e5ad0abc72b2fc956c410e53449bc15ba81ffd79c040dd3be78cb"
 
 ALLOWED_ORIGIN = "https://goldmir-95.github.io/"
@@ -523,7 +525,7 @@ def test_coupon_transition_checklist_complete_and_consistent():
     else:
         # 12-30 이후 전환 적용 상태라면 적용 후 예상 해시와 같아야 한다(문서 재검증 신호).
         # 2027-01-01 이후 205-A 까지 적용된 상태(PATCHED_BOTH)도 같은 전환의 연장으로 허용한다.
-        assert ssot_sha in (BASE_SSOT_SHA, PATCHED_SSOT_SHA, PATCHED_BOTH_SSOT_SHA), \
+        assert ssot_sha in (BASE_SSOT_SHA, PATCHED_SSOT_SHA, PATCHED_BOTH_SSOT_SHA, SSOT_SHA_261A), \
             f"unexpected SSOT sha after transition: {ssot_sha}"
 
 

@@ -454,6 +454,9 @@ def test_nexa_shared_data_frozen_sha256():
     js = p.read_text(encoding="utf-8")
     active = js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
     ten_active = '"code": "10M1NTRNR"' in active
-    expected = ("eb063335101b8ec4516c4b3890aaa60f69a3bed3e0e4ae34fb082efa04acfb4b" if ten_active
-                else "2f7f2d185f61a5b19206e5f6be39b2c98646d6eec8378d8a79990993d3b9777f")
-    assert digest == expected, f"{digest} (10M1NTRNR {'ACTIVE' if ten_active else 'EXPIRED'})"
+    # 261-A(2027-01-01 재점검): 205-A 적용본(2f7f2d18)에 이어 SSOT 가 한 번 더 갱신(2768cc82 — TSARITSA·HAPPYNEWYEAR 추가 · QYJW 5종 만료 이동).
+    allowed = (("eb063335101b8ec4516c4b3890aaa60f69a3bed3e0e4ae34fb082efa04acfb4b",
+                "2f7f2d185f61a5b19206e5f6be39b2c98646d6eec8378d8a79990993d3b9777f") if ten_active
+               else ("2f7f2d185f61a5b19206e5f6be39b2c98646d6eec8378d8a79990993d3b9777f",
+                     "f42837a6b47fa2a998791883c2e93dda354418afa0d1098af59966eeb1a968b1"))
+    assert digest in allowed, f"{digest} (10M1NTRNR {'ACTIVE' if ten_active else 'EXPIRED'})"
