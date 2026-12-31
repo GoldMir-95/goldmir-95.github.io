@@ -294,10 +294,11 @@ def test_overlay_bundles_check_and_under_50kb():
         bundle = json.loads(raw)
         assert bundle["game_slug"] == slug and bundle["checksum"].startswith("sha256:")
         sizes[slug] = len(raw)
-    # TFT 번들은 덱 11개를 그대로 싣는다(추가 필드는 미포함 = 크기 영향 0)
+    # TFT 번들은 덱 11개를 그대로 싣는다(259-A 부터 team_code·team_code_status 포함 · 9필드는 미포함).
     tft = json.loads((BUNDLE_DIR / "tft.json").read_text(encoding="utf-8"))
     assert len(tft["data"]["decks"]) == 11
-    assert "team_code" not in tft["data"]["decks"][0]
+    assert sum(1 for d in tft["data"]["decks"] if d.get("team_code")) == 11
+    assert all(d.get("team_code_status") == "verified" for d in tft["data"]["decks"])
     assert sizes["tft"] < MAX_BUNDLE_BYTES
 
 

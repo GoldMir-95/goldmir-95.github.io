@@ -1279,6 +1279,40 @@ def copy_tft_live_meta_json(root: Path = ROOT, dist: Path = DIST) -> dict:
 
 
 # --------------------------------------------------------------------------- #
+# 259-A: TFT 메타 SSOT(data/tft/meta.json) → dist/assets/data/tft/meta.json 정적 공개
+# --------------------------------------------------------------------------- #
+TFT_META_REL = "data/tft/meta.json"
+TFT_META_DIST_REL = "assets/data/tft/meta.json"
+
+
+def copy_tft_meta_json(root: Path = ROOT, dist: Path = DIST) -> dict:
+    """259-A: data/tft/meta.json 을 JSON 검증 후 dist/assets/data/tft/meta.json 으로 복사한다.
+
+    - 고정 공개 주소 https://tierq.pages.dev/assets/data/tft/meta.json 로 전 11덱 team_code·9개 SSOT 필드를 노출한다.
+    - 235-A copy_maple_data_json 과 같은 패턴: 원본이 없으면 빌드를 멈추지 않고 missing 으로 남기고 건너뛴다.
+    - 최상위 객체(JSON) 검증에 성공한 파일만 복사하고, 손상된 JSON 이면 die() 로 빌드를 멈춘다.
+    - copy_static() 이 dist/assets 를 통째로 다시 쓰므로 반드시 그 뒤에 호출한다.
+    """
+    src = root / TFT_META_REL
+    if not src.is_file():
+        print(f"[build] 안내: TFT 메타 SSOT 없음 — 건너뜀 ({TFT_META_REL})")
+        return {"copied": False, "missing": True, "dist_rel": None}
+    try:
+        parsed = json.loads(src.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        die(f"TFT 메타 JSON 검증 실패 — {TFT_META_REL}: {exc}")
+        return {"copied": False, "missing": False, "dist_rel": None}
+    if not isinstance(parsed, dict):
+        die(f"TFT 메타 JSON 검증 실패 — {TFT_META_REL}: 최상위가 객체가 아닙니다")
+        return {"copied": False, "missing": False, "dist_rel": None}
+    dst = dist / TFT_META_DIST_REL
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, dst)
+    print(f"[build] 안내: TFT 메타 SSOT 복사 → dist/{TFT_META_DIST_REL}")
+    return {"copied": True, "missing": False, "dist_rel": TFT_META_DIST_REL}
+
+
+# --------------------------------------------------------------------------- #
 # 다국어 문자열
 # --------------------------------------------------------------------------- #
 class Strings:
@@ -8059,6 +8093,8 @@ def main() -> int:
     copy_maple_data_json(ROOT, DIST)
     # 246-A: TFT 실시간 메타 정적 폴백 → dist/assets/data/tft/live-meta.json · meta-deltas.json.
     copy_tft_live_meta_json(ROOT, DIST)
+    # 259-A: TFT 메타 SSOT → dist/assets/data/tft/meta.json (공개 fetch 주소로 team_code·9필드 노출).
+    copy_tft_meta_json(ROOT, DIST)
     generated = site.build_generated_data()
     # 168-B: 데이터 매니페스트(dist/data/manifest.json) — 168-A 스크립트 병합 전에는 건너뛴다.
     if importlib.util.find_spec("build_data_manifest") is not None:
