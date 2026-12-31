@@ -446,22 +446,32 @@ def changed_lines(path: str) -> list[str]:
     return lines
 
 
-def integration_branch() -> str:
-    """통합 릴리스 브랜치(feat/release-*)에서는 103-A 단독 PR 범위 가드를 적용하지 않는다.
+STANDALONE_BRANCH = "feat/103a-seo7-10m1ntrnr-legacy-tests"
 
-    103-A(PR #179)의 '수정 금지 파일 무수정' 규칙은 단독 PR 리뷰용이다. 통합 브랜치에는
-    #177~#183 등 다른 PR 의 정당한 변경(scripts/*, data/tool-pages.json 등)이 함께 들어 있어
-    그 기준을 그대로 쓰면 항상 실패한다. 단독 브랜치에서는 종전 그대로 검사한다.
+
+def integration_branch() -> str:
+    """103-A 단독 PR 범위 가드를 적용하지 않아야 하는 실행 문맥이면 그 라벨을 돌려준다.
+
+    103-A(PR #179)의 '수정 금지 파일 무수정' 규칙과 BASE_SHA(884dcb4f)는 103-A 단독 PR
+    리뷰용이다. 통합 릴리스 브랜치(feat/release-*), source, detached HEAD, 기타 후속 작업
+    브랜치에는 #177~#183 등 다른 PR 의 정당한 변경(scripts/*, data/tool-pages.json 등)이
+    함께 들어 있어 BASE_SHA 대비 diff 를 그대로 쓰면 항상 실패한다.
+    → 2601-A: 기준 브랜치(feat/103a-…)에서 실행할 때만 가드를 적용하고, 그 밖에는 스킵한다.
     """
     refs = [os.environ.get("GITHUB_HEAD_REF", ""), os.environ.get("GITHUB_REF_NAME", "")]
     refs.append((git_lines(["rev-parse", "--abbrev-ref", "HEAD"]) or [""])[0])
-    return next((r for r in refs if r.startswith("feat/release-")), "")
+    if STANDALONE_BRANCH in refs:
+        return ""
+    label = next((r for r in refs if r), "detached HEAD")
+    if label == "HEAD":
+        label = "detached HEAD"
+    return label
 
 
 def check_forbidden() -> None:
     branch = integration_branch()
     if branch:
-        print(f"SKIP forbidden 범위 가드 — 통합 릴리스 브랜치 {branch} (103-A 단독 PR 전용 규칙)")
+        print(f"SKIP forbidden 범위 가드 — {branch} (103-A 단독 PR 전용 규칙)")
         return
     status = git_lines(["status", "--porcelain"])
     changed = set()

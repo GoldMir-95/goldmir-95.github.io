@@ -5,7 +5,7 @@
 
 - docs/092-privacy-and-integration.md 에 ko/en/zh-Hant 3언어 변경안과 운영자 확인 항목이 분리돼 있는지.
 - data/pages.json `pages.privacy` 의 모든 문구에 ko/en/zh-Hant 3개 언어 키가 있는지(기존 방침 무손상).
-- 실제 인증값·측정 ID 가 저장소 기본값에 없는지.
+- 측정 ID·google 인증값이 저장소 기본값에 없고, 네이버 소유확인 값만 정상 형식으로 있는지.
 """
 from __future__ import annotations
 
@@ -74,7 +74,11 @@ check("개인정보 문의 이메일 = config.contact_email",
 ana = CONFIG.get("analytics") or {}
 ver = CONFIG.get("verification") or {}
 check("analytics 기본 비활성·측정 ID 없음", ana.get("enabled") is False and str(ana.get("ga4_id") or "") == "")
-check("verification.google·naver 실제 값 없음", str(ver.get("google") or "") == "" and str(ver.get("naver") or "") == "")
+# 2601-A: 네이버 소유확인 값만 입력됨(config.verification.naver, 40자리 hex) · google 은 빈 값 유지.
+_naver = str(ver.get("naver") or "")
+check("verification.google 없음(빈 값) · naver 만 입력됨(40자리 hex)",
+      str(ver.get("google") or "") == "" and len(_naver) == 40
+      and all(c in "0123456789abcdef" for c in _naver))
 check("광고 설정 보류(255-A 무광고 클린 모드: 비활성·client 빈값)", (CONFIG.get("adsense") or {}).get("enabled") is False
       and str((CONFIG.get("adsense") or {}).get("client") or "") == "")
 

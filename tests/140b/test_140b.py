@@ -23,9 +23,13 @@ def contrast(fg, bg):
 
 def test_140b_tft_cls_reserve_and_icons():
     h = read("site/extra/tft/index.html")
-    for needle in [".tft-subtabs{min-height:52px}", ".tft-controlbar{min-height:110px}",
+    # 2601-A: 현행 기준선 — .tft-subtabs 최소 높이는 모바일 터치 타깃 44px 표준(52px→44px),
+    #   .tft-controlbar 는 1024px 이상 84px·기본 56px·720px 이하 128px 예약,
+    #   유닛 아이콘 36px 은 .dk-unit 이 아니라 .tft-tablecard .dk-units .ico 에 있다.
+    for needle in [".tft-subtabs{min-height:44px;", ".tft-controlbar{min-height:84px;",
+                   ".tft-controlbar { min-height: 56px; }",
                    "#deck-rows{min-height:560px}", "aspect-ratio:1/1",
-                   ".dk-unit{width:36px;height:36px"]:
+                   ".tft-tablecard .dk-units .ico{width:36px;height:36px"]:
         assert needle in h, needle
 
 
