@@ -998,9 +998,22 @@
       !!(data.as_of || data.as_of_kst) && !!data.patch;
   }
 
+  function liveStatText(deck) {
+    /* 247-B 델타2: 덱 행 통계 라이브 교체 — null 지표는 정적값 유지(가짜 채움 금지).
+       표기 자릿수는 정적 SSR과 동일(평균 2자리·픽/1등 2자리%·순방 1자리%). */
+    if (!deck) return {};
+    var out = {};
+    if (deck.avg != null && isFinite(deck.avg)) out.avg = Number(deck.avg).toFixed(2);
+    if (deck.pick_rate != null && isFinite(deck.pick_rate)) out.pick = (Number(deck.pick_rate) * 100).toFixed(2) + "%";
+    if (deck.win_rate != null && isFinite(deck.win_rate)) out.win = (Number(deck.win_rate) * 100).toFixed(2) + "%";
+    if (deck.top4_rate != null && isFinite(deck.top4_rate)) out.top4 = (Number(deck.top4_rate) * 100).toFixed(1) + "%";
+    if (deck.tier === "S" || deck.tier === "A") out.tier = deck.tier;
+    return out;
+  }
   var live = { API_URL: API_URL, STATIC_URL: STATIC_URL, TIMEOUT_MS: TIMEOUT_MS,
     COOLDOWN_MS: COOLDOWN_MS, ageMinutes: ageMinutes, ageLabel: ageLabel,
-    badgeFor: badgeFor, deltaBadgeText: deltaBadgeText, validLive: validLive };
+    badgeFor: badgeFor, deltaBadgeText: deltaBadgeText, validLive: validLive,
+    liveStatText: liveStatText };
   global.TIERQ246B_TFT_LIVE = live;
   if (typeof module !== "undefined" && module.exports) module.exports.live246 = live;
   if (typeof document === "undefined" || typeof fetch === "undefined") return;
@@ -1022,6 +1035,20 @@
     lastData.decks.forEach(function (d) { if (d && d.id) byId[d.id] = d; });
     document.querySelectorAll("#deck-rows .deck[data-id]").forEach(function (row) {
       var deck = byId[row.getAttribute("data-id")];
+      /* 덱 행 통계·티어를 라이브 값으로 교체(열 순서 avg·pick·win·top4 고정 계약) */
+      var st = liveStatText(deck);
+      var keys = ["avg", "pick", "win", "top4"];
+      row.querySelectorAll(".dk-stats .dk-stat b").forEach(function (b, i) {
+        if (st[keys[i]] && b.textContent !== st[keys[i]]) b.textContent = st[keys[i]];
+      });
+      if (st.tier) {
+        row.setAttribute("data-tier", st.tier);
+        var tierEl = row.querySelector(".tier");
+        if (tierEl && tierEl.textContent !== st.tier) {
+          tierEl.textContent = st.tier;
+          tierEl.className = "tier t-" + st.tier.toLowerCase();
+        }
+      }
       var text = deltaBadgeText(deck);
       var old = row.querySelector(".tft-delta-badge");
       if (!text) { if (old) old.remove(); return; }

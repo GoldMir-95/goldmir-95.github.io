@@ -23,6 +23,14 @@ def test_manual_refresh_uses_fresh_param():
 def test_frozen_and_forbidden_untouched_markers():
     assert "nexa-shared-data" not in JS
 
+def test_deck_row_stats_live_replacement():
+    assert "function liveStatText(deck)" in JS
+    assert 'var keys = ["avg", "pick", "win", "top4"]' in JS
+    assert "liveStatText: liveStatText" in JS
+    # null 지표는 교체하지 않음: isFinite 가드 4종
+    for f in ("deck.avg", "deck.pick_rate", "deck.win_rate", "deck.top4_rate"):
+        assert f"{f} != null && isFinite({f})" in JS
+
 def main():
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for fn in fns:
