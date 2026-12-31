@@ -5,7 +5,7 @@ def test_220b_codes():
     c=read('site/extra/codes/index.html')
     assert c.count('2026-12-30 만료됨')>=2
     assert '12-29 만료 표기' not in c
-    assert '10M1NTRNR(12월 31일까지 표기)' in c  # 조기 만료 금지
+    assert '10M1NTRNR(12월 31일까지 표기)' in c and '2027-01-01 00:00 KST 만료 처리됐습니다' in c  # 205-A 만료 전환 후 표기
 def test_220b_maple():
     m=read('site/extra/maplestory/index.html')
     assert 'sf-safeguard' in m and 'nexa:maple:boss:v1' not in m
