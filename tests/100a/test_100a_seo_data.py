@@ -276,22 +276,18 @@ def check_arc(data: dict, faq: list) -> None:
 
     table = data["weapon_table"]
     check(f"{cid}: weapon_table 26행", len(table) == 26 and {r["n"] for r in table} == set(wby))
-    # 250-A: docs/100a-next-seo-data.md(100A-DATA 스냅샷)는 이번 작업의 독점 수정 허용 범위 밖이라 고치지 않는다.
-    #   대신 123-A 최소 수정으로 허브가 먼저 올린 Stiletto range(51.8, 스냅샷은 null)만 명시적 드리프트로 정합한다.
-    SNAPSHOT_RANGE_DRIFT = {"Stiletto": 51.8}
+    # 251-A: docs/100a-next-seo-data.md(100A-DATA 스냅샷)의 Stiletto range 를 허브 실값 51.8 로 갱신했다.
+    #   250-A 의 임시 드리프트 예외(null 허용)는 제거 — 문서 스냅샷과 허브가 완전 일치해야 통과한다.
     for row in table:
         w = wby[row["n"]]
-        range_ok = row["range"] == w.get("range")
-        if not range_ok and row["range"] is None and SNAPSHOT_RANGE_DRIFT.get(row["n"]) == w.get("range"):
-            range_ok = True
         ok = (row["cls"] == w["cls"] and row["ammo"] == w["ammo"] and row["rar"] == w["rar"]
               and row["pvp"] == w["pvp"] and row["pve"] == w["pve"]
               and row["dmg"] == w["dmg"] and row["rpm"] == w["rpm"] and row["mag"] == w["mag"]
-              and range_ok
+              and row["range"] == w.get("range")
               and row["dps"] == dps_of(w) and row["magdmg"] == magdmg_of(w))
         check(f"{cid}: weapon_table {row['n']} 허브·dpsOf·magDmgOf 일치", ok, json.dumps(row, ensure_ascii=False)[:200])
-    check(f"{cid}: 스냅샷 드리프트 명시 — Stiletto range 문서 null·허브 51.8(123-A 최소 수정, docs/100a 스냅샷 미수정)",
-          next(r for r in table if r["n"] == "Stiletto")["range"] is None and wby["Stiletto"].get("range") == 51.8)
+    check(f"{cid}: Stiletto range 문서·허브 51.8 일치(드리프트 예외 제거)",
+          next(r for r in table if r["n"] == "Stiletto")["range"] == 51.8 and wby["Stiletto"].get("range") == 51.8)
     tby = {r["n"]: r for r in table}
     check(f"{cid}: Torrente DPS 106.7 · Bobcat 100.0 · Anvil magdmg 240 · Renegade 280",
           tby["Torrente"]["dps"] == 106.7 and tby["Bobcat"]["dps"] == 100.0

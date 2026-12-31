@@ -432,7 +432,7 @@
       "dmg": "19",
       "rpm": "175",
       "mag": "10",
-      "range": null,
+      "range": 51.8,
       "dps": 55.4,
       "magdmg": 190.0
     },

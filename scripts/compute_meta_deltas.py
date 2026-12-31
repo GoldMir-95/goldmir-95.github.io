@@ -10,14 +10,21 @@
   · data/tft/meta.json                      TFT 덱 11종 스냅샷 (patch_version · opgg.patch_label · decks[].stats)
   · site/extra/lol/index.html #lol-data     LoL 증바람 챔피언 24명 (tier · augScores) · dataChecked
   · data/meta-snapshots/tft-*.json          직전 TFT 스냅샷 (오늘 이전 날짜 중 가장 최신 · 있을 때만 비교)
-  · data/meta-snapshots/lol-*.json          직전 LoL 스냅샷 (현재 없음 → baseline_required)
+  · data/meta-snapshots/lol-*.json          직전 LoL 스냅샷 (251-A 일별 롤링 — 오늘 이전 날짜 중 가장 최신)
 
-247-A 일별 스냅샷 롤링
-  · 스냅샷 날짜 = 스냅샷 `as_of`(KST) 앞 10자리(YYYY-MM-DD) → 없으면 `snapshot_date` → 파일명 `<game>-YYYY-MM-DD…`.
-  · 기준 선택: **오늘(KST, 현재 데이터 `as_of` 의 날짜) 이전** 날짜의 스냅샷 중 가장 최신 하나. 오늘 날짜 스냅샷은
-    오늘자의 기록일 뿐 비교 기준이 아니다(내일이 되면 그 날의 직전 기준이 된다 — 일별 롤링).
-  · 그래서 refresh_tft_live.py 가 오늘자 `tft-YYYY-MM-DD.json` 을 저장해도 그날 델타 기준은 직전 날짜 스냅샷 그대로다.
+247-A 일별 스냅샷 롤링 (TFT) · 251-A 일별 스냅샷 롤링 (LoL)
+  · 스냅샷 날짜 = 스냅샷 `snapshot_date`(기록한 날) → 없으면 `as_of`(KST) 앞 10자리 → 파일명 `<game>-YYYY-MM-DD…`.
+    (251-A: LoL 은 `snapshot_date`=기록한 날과 `as_of`=데이터 기준일(dataChecked.date)이 다를 수 있어 `snapshot_date` 를 먼저 읽는다.)
+  · 기준 선택: 기준 날짜(today = 가장 늦은 스냅샷 날짜와 현재 데이터 as_of 날짜 중 더 늦은 날 — 파일 내용으로만 정해져
+    실행 시각과 무관하게 결정적) 이전 날짜의 스냅샷 중 가장 최신 하나. 오늘 날짜 스냅샷은 오늘자의
+    기록일 뿐 비교 기준이 아니다(내일이 되면 그 날의 직전 기준이 된다 — 일별 롤링).
+  · 그래서 refresh_tft_live.py 가 오늘자 `tft-YYYY-MM-DD.json` 을 저장해도, compute_meta_deltas.py --write 가
+    오늘자 `lol-YYYY-MM-DD.json` 을 저장해도 그날 델타 기준은 직전 날짜 스냅샷 그대로다.
   · `delta_baseline_date` = 선택된 기준 스냅샷의 날짜(YYYY-MM-DD) · 기준이 없으면 null(추측 금지).
+  · 251-A: 같은 `as_of`(데이터 기준일)라는 이유로 스냅샷을 건너뛰지 않는다 — 어제의 기록은 데이터 기준일이 같아도
+    정직한 기준이다(값이 그대로면 delta 0 · trend "same").
+  · `--write` 는 오늘자 LoL 일별 스냅샷 `data/meta-snapshots/lol-YYYY-MM-DD.json` 도 함께 저장한다(현재 #lol-data 에서
+    그대로 옮김 · 추정 0 · 같은 날 재실행이면 그날의 최신 값으로 덮어쓰기).
 
 출력
   data/generated/meta-deltas.json
@@ -34,8 +41,8 @@
     동률은 top4_rate 내림차순 → id 순.
   · LoL 증바람은 평균 등수 통계가 원본에 없다(편집 티어 S+·S·A 만). avg_place=null · delta_place=null 로 두고,
     derived_rank 만 편집 티어(S+=3 · S=2 · A=1) → 대표 증강 점수 내림차순 → 원본 순서로 매긴다.
-  · LoL 직전 스냅샷이 없으므로(26.24 데이터는 git 이력 전체에서 동일) 모든 LoL 챔피언은 trend="new" ·
-    baseline_required=true 이다. 다음 패치부터 이 엔진이 loL 스냅샷을 받으면 비교가 시작된다.
+  · LoL 직전 스냅샷이 없으면 trend="new" · baseline_required=true(추측 금지). 251-A 부터는 오늘 이전 날짜 스냅샷
+    (2026-12-26 → 2026-12-31 …)이 직전 기준이 되어 파생 순위·티어 변동이 자동 계산된다.
 """
 from __future__ import annotations
 
@@ -143,6 +150,56 @@ def load_lol_current() -> dict:
     }
 
 
+# --------------------------------------------------------------------------- #
+# 251-A LoL 오늘자 일별 스냅샷 (data/meta-snapshots/lol-YYYY-MM-DD.json)
+# --------------------------------------------------------------------------- #
+def lol_snapshot_name(day: str) -> str:
+    """오늘자 LoL 일별 스냅샷 파일명 — `lol-YYYY-MM-DD.json`."""
+    return f"lol-{day}.json"
+
+
+def build_lol_daily_snapshot(lol_cur: dict, day: str) -> tuple[str, dict]:
+    """현재 LoL 증바람(#lol-data 를 load_lol_current 로 정규화한 것) → 오늘자 스냅샷 파일명·내용.
+
+    · 247-A TFT 일별 스냅샷과 같은 모양 — compute_meta_deltas.py 가 직전 기준으로 읽을 수 있는 champs[] 그대로 옮긴다.
+    · 원본에 없는 값은 지어내지 않는다(평균 등수 avg_place 는 #lol-data 에 없다 — 넣지 않음).
+    · `snapshot_date` = 기록한 날(day, 오늘 KST) · `as_of` = 데이터 기준일(#lol-data dataChecked.date) — 다를 수 있다.
+    · 같은 날 재실행하면 그날의 최신 값으로 덮어쓰고, 이 날짜가 다음 날의 델타 기준(delta_baseline_date)이 된다.
+    """
+    champs = lol_cur.get("champs") or []
+    if not champs:
+        raise ValueError("LoL #lol-data 에 champs 가 없습니다")
+    as_of = lol_cur.get("as_of")
+    payload = {
+        "schema_version": SCHEMA_VERSION,
+        "game": "lol",
+        "kind": "daily-snapshot",
+        "snapshot_date": day,
+        "as_of": as_of,
+        "as_of_kst": f"{as_of} (데이터 기준일 · hub dataChecked.date)",
+        "patch": lol_cur.get("patch"),
+        "ddragon_version": lol_cur.get("ddragon_version"),
+        "source": "site/extra/lol/index.html#lol-data",
+        "provenance": {
+            "kind": "auto-daily-snapshot",
+            "generated_by": "scripts/compute_meta_deltas.py",
+            "source_file": "site/extra/lol/index.html#lol-data",
+            "fields": "champs[].id·name·role·tier + tier_score(편집 티어 S+=3·S=2·A=1) + bestAug→best_augment + augScores[bestAug]→best_augment_score (원본 순서 유지)",
+            "note": "251-A LoL 일별 스냅샷 롤링 — compute_meta_deltas.py --write 가 현재 #lol-data 에서 그대로 옮겼습니다(추정 0 · 평균 등수 avg_place 는 원본에 없어 넣지 않음). snapshot_date 는 기록한 날, as_of 는 데이터 기준일(dataChecked.date)입니다. 같은 날 재실행하면 그날의 최신 값으로 덮어쓰고, 이 날짜가 다음 날의 델타 기준(delta_baseline_date)이 됩니다.",
+        },
+        "champs": champs,
+    }
+    return lol_snapshot_name(day), payload
+
+
+def write_lol_daily_snapshot(day: str) -> Path:
+    """오늘자 LoL 스냅샷을 data/meta-snapshots/lol-<day>.json 으로 저장하고 경로를 돌려준다."""
+    name, snapshot = build_lol_daily_snapshot(load_lol_current(), day)
+    path = SNAPSHOT_DIR / name
+    _write_json(path, snapshot)
+    return path
+
+
 DATE_PREFIX_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})")
 
 
@@ -154,13 +211,18 @@ def _rel(path: Path) -> str:
 
 
 def snapshot_date(snap: dict, path: Path | None = None) -> str | None:
-    """스냅샷의 날짜(YYYY-MM-DD) — as_of(KST) → snapshot_date → 파일명 순으로 읽는다."""
-    as_of = snap.get("as_of")
-    if isinstance(as_of, str) and DATE_PREFIX_RE.match(as_of):
-        return as_of[:10]
+    """스냅샷의 날짜(YYYY-MM-DD) — snapshot_date(기록한 날) → as_of(KST) → 파일명 순으로 읽는다.
+
+    251-A: LoL 일별 스냅샷은 snapshot_date(기록한 날)와 as_of(데이터 기준일 dataChecked.date)가 다르다
+    (예: lol-2026-12-31.json → snapshot_date 2026-12-31 · as_of 2026-12-26). 롤링 기준은 기록한 날이므로
+    명시적 snapshot_date 를 먼저 읽는다. TFT 스냅샷은 snapshot_date 가 없거나 as_of 와 같은 날이다.
+    """
     sd = snap.get("snapshot_date")
     if isinstance(sd, str) and DATE_PREFIX_RE.match(sd):
         return sd[:10]
+    as_of = snap.get("as_of")
+    if isinstance(as_of, str) and DATE_PREFIX_RE.match(as_of):
+        return as_of[:10]
     if path is not None:
         name = path.name
         prefix = f"{snap.get('game') or ''}-"
@@ -174,19 +236,24 @@ def snapshot_date(snap: dict, path: Path | None = None) -> str | None:
 
 def find_previous(game: str, current_as_of: str | None,
                   current_date: str | None = None) -> tuple[dict | None, str | None]:
-    """data/meta-snapshots/<game>-*.json 중 **현재 날짜(오늘 KST) 이전** 날짜의 가장 최신 스냅샷 하나.
+    """data/meta-snapshots/<game>-*.json 중 **오늘 이전** 날짜의 가장 최신 스냅샷 하나.
 
-    · current_date = 현재 데이터의 날짜(YYYY-MM-DD) — 없으면 current_as_of 앞 10자리.
-    · 같은 날짜(오늘)의 스냅샷은 기록일 뿐 비교 기준이 아니다(내일의 기준이 된다 — 일별 롤링).
+    기준 날짜(today) = 아래 둘 중 더 늦은 날짜 — 파일 내용(스냅샷 날짜·현재 데이터 as_of)으로만 정해져
+    같은 파일이면 언제 돌려도 같은 기준을 고른다(실행 시각 now 에 의존하지 않음 · --check 결정성 유지).
+      1) 이 게임 스냅샷 중 가장 늦은 날짜 — 오늘(또는 마지막으로) 저장된 기록
+      2) 현재 데이터의 as_of 앞 10자리 (TFT: meta.updated_at · LoL: dataChecked.date)
+    · current_date 를 주면 그 날짜를 today 로 쓴다(테스트·시뮬레이션용).
+    · 같은 날짜(today)의 스냅샷은 기록일 뿐 비교 기준이 아니다(내일의 기준이 된다 — 일별 롤링).
     · 날짜를 알 수 없는 스냅샷은 기준으로 쓰지 않는다(추측 금지).
+    · 251-A: 같은 as_of(데이터 기준일)라는 이유로 스냅샷을 건너뛰지 않는다. LoL 은 데이터 기준일
+      (dataChecked.date)이 오늘보다 이전인 날이 흔하고, 그 기록은 정직한 직전 기준이다(값이 같으면 delta 0 · same).
     """
     if not SNAPSHOT_DIR.is_dir():
         return None, None
-    today = current_date or (str(current_as_of)[:10] if current_as_of else None)
-    if not (isinstance(today, str) and DATE_PREFIX_RE.match(today)):
-        return None, None
     files = sorted(SNAPSHOT_DIR.glob(f"{game}-*.json"))
-    for path in reversed(files):
+    key = "decks" if game == "tft" else "champs"
+    loaded: list[tuple[str, Path, dict]] = []
+    for path in files:
         try:
             snap = _read_json(path)
         except (OSError, json.JSONDecodeError):
@@ -194,11 +261,21 @@ def find_previous(game: str, current_as_of: str | None,
         if snap.get("game") not in (None, game):
             continue
         snap_day = snapshot_date(snap, path)
-        if snap_day is None or snap_day >= today[:10]:
+        if snap_day is None:
             continue
-        if current_as_of and snap.get("as_of") == current_as_of:
+        loaded.append((snap_day, path, snap))
+    if current_date and DATE_PREFIX_RE.match(str(current_date)):
+        today = str(current_date)[:10]
+    else:
+        newest_snap = max((day for day, _, _ in loaded), default=None)
+        as_of_day = str(current_as_of)[:10] if current_as_of and DATE_PREFIX_RE.match(str(current_as_of)) else None
+        candidates = [d for d in (newest_snap, as_of_day) if d]
+        today = max(candidates) if candidates else None
+    if not today:
+        return None, None
+    for snap_day, path, snap in sorted(loaded, key=lambda item: (item[0], item[1].name), reverse=True):
+        if snap_day >= today:
             continue
-        key = "decks" if game == "tft" else "champs"
         if not isinstance(snap.get(key), list) or not snap[key]:
             continue
         snap = dict(snap)
@@ -727,6 +804,12 @@ def main(argv: list[str] | None = None) -> int:
             now = now.replace(tzinfo=KST)
 
     try:
+        snap_path = None
+        if args.write:
+            # 251-A: 오늘자 LoL 일별 스냅샷을 먼저 저장한다 — 이 기록이 있으면 이번 델타 기준은 직전 날짜 스냅샷이고,
+            # 오늘자 스냅샷 자체는 내일의 기준이 된다(247-A TFT 일별 롤링과 같은 순서).
+            today_kst = (now or datetime.now(KST)).astimezone(KST).date().isoformat()
+            snap_path = write_lol_daily_snapshot(today_kst)
         payload = build_payload(now)
     except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
         print(f"[deltas] ERROR: {exc}", file=sys.stderr)
@@ -735,7 +818,9 @@ def main(argv: list[str] | None = None) -> int:
     rc = 0
     if args.write:
         _write_json(OUT_PATH, payload)
-        print(f"[deltas] wrote {OUT_PATH.relative_to(ROOT)}")
+        if snap_path is not None:
+            print(f"[deltas] wrote {_rel(snap_path)} (오늘자 LoL 일별 스냅샷 · 내일의 델타 기준)")
+        print(f"[deltas] wrote {_rel(OUT_PATH)}")
     if args.check:
         rc = cmd_check(payload)
 
