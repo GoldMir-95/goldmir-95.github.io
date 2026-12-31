@@ -890,27 +890,6 @@ def _substitute(template: str, values: dict[str, str]) -> str:
     return out
 
 
-def _adsense_parts(site) -> tuple[str, str]:
-    config = _site_attr(site, "config", {}) or {}
-    ads = config.get("adsense") or {}
-    client = str(ads.get("client") or "").strip()
-    enabled = bool(ads.get("enabled")) and bool(client)
-    if not client:
-        return "", ""
-    meta = f'<meta name="google-adsense-account" content="{_esc(client)}" />'
-    if not enabled:
-        return meta, ""
-    host = str(_site_attr(site, "adsense_prod_host", "") or "").strip()
-    if not host:
-        host = re.sub(r"^https?://", "", str(config.get("site_origin") or "")).split("/")[0]
-    script = (
-        "<script>(function(){if(location.hostname==='%s'){var s=document.createElement('script');s.async=true;"
-        "s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%s';"
-        "s.crossOrigin='anonymous';document.head.appendChild(s);}})();</script>" % (host, client)
-    )
-    return meta, script
-
-
 def _guide_html(cfg: dict, verified_at: str) -> str:
     steps = "".join(f"<li>{step}</li>" for step in cfg["guide"])
     return (f'<ol>{steps}</ol>'
@@ -1028,7 +1007,6 @@ def render_coupon_page(site, record: dict, data: dict, cfg: dict) -> str:
         "valid": len(parts["valid"]), "unconf": len(parts["unconf"]), "expired": len(parts["expired"]),
         "eligible": len(parts["valid"]), "soon": soon,
     }
-    ads_meta, ads_script = _adsense_parts(site)
     nav = ""
     if callable(getattr(site, "nav", None)):
         nav = site.nav("ko", "codes", None)
@@ -1043,8 +1021,6 @@ def render_coupon_page(site, record: dict, data: dict, cfg: dict) -> str:
         "CP:OG_ALT": _esc(record["og_title"]),
         "CP:CANONICAL": _esc(record["abs_url"]),
         "CP:RSS": _esc(f"{origin}{base}/ko/feed.xml"),
-        "CP:ADSENSE_META": ads_meta,
-        "CP:ADSENSE_SCRIPT": ads_script,
         "CP:SITE_NAME": _esc(site_name),
         "CP:BASE": base,
         "CP:BUILD_ID": _esc(str(_site_attr(site, "build_id", "") or "")),

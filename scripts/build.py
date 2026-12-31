@@ -38,7 +38,7 @@
     dist/{lang}/about/ · contact/ · privacy/ · terms/   소개·문의·개인정보처리방침·이용약관
     dist/{game}/                                  언어 자동 선택 바로가기
     dist/silver-palace/                          실버 팰리스 공략 허브 (site/extra/ 사본)
-    dist/sitemap.xml · robots.txt · feed.xml · 404.html · _headers · _redirects · ads.txt · .nojekyll
+    dist/sitemap.xml · robots.txt · feed.xml · 404.html · _headers · _redirects · .nojekyll
     dist/google<토큰>.html                        검색엔진 소유확인 파일 (config.json verification.google_html_file)
     dist/assets/data/search.json                  통합 검색 인덱스
     dist/data/...                                 PR #274(149-A) 데이터 산출물 6종 복사·JSON 검증 (154-A ·
@@ -122,15 +122,12 @@ def empty_home_alerts_banner(reason: str, build_date: str) -> dict:
         "guardrails": {"fallback": True},
     }
 
-# 089: AdSense 스크립트는 운영 호스트에서만 로드합니다.
-# 로컬 미리보기(127.0.0.1 · localhost · ::1 · file:)에서 adsbygoogle.js 가 로드되면
-# AdSense 보고서에 로컬 페이지뷰가 섞입니다(2026-12 127.0.0.1 페이지뷰 14,288회).
-# 소유권 확인용 <meta name="google-adsense-account"> 와 ads.txt 는 호스트와 무관하게 정적으로 둡니다.
-# P1-5: 호스트는 config.json 의 site_origin 에서 뽑습니다(도메인을 config 한 곳에서 바꾸면
-#   canonical·sitemap·이 가드·독립 허브 인라인 로더가 함께 따라갑니다). site_origin 이 없을 때만
+# P1-5: 운영 호스트는 config.json 의 site_origin 에서 뽑습니다(도메인을 config 한 곳에서 바꾸면
+#   canonical·sitemap·독립 허브 호스트 가드가 함께 따라갑니다). site_origin 이 없을 때만
 #   운영 기본 호스트를 씁니다.
+# 255-A: 무광고 클린 모드 — 애드센스 스크립트·소유확인 메타·ads.txt 생성을 제거했습니다.
+#   되살리지 않으려면 docs/255a-adsense-deferral.md 를 참고하세요.
 DEFAULT_ORIGIN = "https://goldmir-95.github.io"
-ADSENSE_SCRIPT_URL = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
 
 
 def origin_hostname(origin: str) -> str:
@@ -148,22 +145,10 @@ def _boot_config() -> dict:
         return {}
 
 
-ADSENSE_PROD_HOST = origin_hostname(str(_boot_config().get("site_origin") or DEFAULT_ORIGIN))
+PROD_HOST = origin_hostname(str(_boot_config().get("site_origin") or DEFAULT_ORIGIN))
 
 
-def adsense_loader_snippet(client: str, host: str | None = None) -> str:
-    """운영 호스트(config site_origin 의 호스트)일 때만 adsbygoogle.js 를 <head>에 넣는 인라인 로더(089)."""
-    prod_host = host if host is not None else ADSENSE_PROD_HOST
-    src = f"{ADSENSE_SCRIPT_URL}?client={esc(client)}"
-    return (
-        f"<script>(function(){{if(location.hostname==='{prod_host}'){{"
-        "var s=document.createElement('script');s.async=true;"
-        f"s.src='{src}';s.crossOrigin='anonymous';document.head.appendChild(s);"
-        "}})();</script>"
-    )
-
-
-# 091-A: GA4 도 '운영 호스트(config site_origin 의 호스트)'에서만 로드합니다(089 AdSense 가드와 같은 원칙).
+# 091-A: GA4 도 '운영 호스트(config site_origin 의 호스트)'에서만 로드합니다(같은 운영 호스트 원칙).
 # 로컬·미리보기·테스트 주소(127.0.0.1 · localhost · [::1] · 사설 IP · file: · *.local/*.test 등)에서는
 # GA4 ID 가 설정되어 있어도 로더 스크립트도 수집 요청도 0건이어야 합니다.
 GA4_SCRIPT_URL = "https://www.googletagmanager.com/gtag/js"
@@ -696,7 +681,6 @@ STATIC_PAGES = {
     "privacy": "privacy/",
     "terms": "terms/",
 }
-GOOGLE_ADS_TXT_AUTHORITY = "f08c47fec0942fa0"
 
 # page id -> 하위 경로 (게임 루트 기준)
 PAGES = {
@@ -780,7 +764,6 @@ EXTRA_APP_PENDING_CONTRACT: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("hreflang", (r'hreflang="{lang}"',)),
     ("JSON-LD", (r'<script type="application/ld\+json">',)),
     ("JSON-LD dateModified", (r'"dateModified"',)),
-    ("AdSense 소유확인 메타", (r'<meta name="google-adsense-account"',)),
     ("허브 홈 링크", (r'href="\{\{BASE\}\}/{lang}/"',)),
     ("탭 앵커(id=\"tab-…\")", (r'id="tab-[A-Za-z0-9_-]+"',)),
 )
@@ -1663,9 +1646,8 @@ class Site:
              else self.config.get("base_path"))
         )
         self.contact_email = (self.config.get("contact_email") or "").strip()
-        # P1-5: AdSense 운영 호스트 가드도 config.json site_origin 의 호스트를 따릅니다(089 가드 유지).
-        #   TIERQ 컷오버 때는 config.json site_origin 도 새 도메인으로 바꿔야 광고·분석 로더가 새 호스트에서 켜집니다.
-        self.adsense_prod_host = origin_hostname(str(self.config.get("site_origin") or self.origin))
+        # P1-5: 독립 허브 호스트 가드 치환에 쓰는 운영 호스트 — config.json site_origin 에서 파생합니다.
+        self.prod_host = origin_hostname(str(self.config.get("site_origin") or self.origin))
         # 091-A: GA4 도 같은 운영 호스트에서만 — 로컬·미리보기·테스트 주소에서는 로더·수집 0건.
         self.analytics_prod_host = origin_hostname(str(self.config.get("site_origin") or self.origin))
         # 246-A: build_date 기본값을 UTC → KST(UTC+9)로 전환(066-G DateModified↔sitemap lastmod 타임존 불일치 영구 해소).
@@ -2528,7 +2510,6 @@ class Site:
             ])),
             "JSONLD": self.jsonld_tag(jsonld) if jsonld else "",
             "VERIFY": self.verify_tags(),
-            "ADSENSE_META": self.adsense_account_meta(),
             # 069-A: 색인 페이지는 큰 이미지·긴 스니펫 미리보기를 허용합니다.
             "NOINDEX": ('<meta name="robots" content="noindex,follow">' if noindex else
                         '<meta name="robots" content="index,follow,max-image-preview:large,'
@@ -2646,20 +2627,8 @@ class Site:
                 '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" '
                 f'data-cf-beacon=\'{{"token":"{esc(cf)}"}}\'></script>'
             )
-        ads = self.config.get("adsense", {})
-        client = (ads.get("client") or "").strip()
-        if ads.get("enabled") and client:
-            # 089: 정적 <script src> 대신 호스트 가드 인라인 로더 — 로컬 미리보기에서는 요청 0건.
-            bits.append(adsense_loader_snippet(client, self.adsense_prod_host))
+        # 255-A: 무광고 클린 모드 — 애드센스 로더를 넣지 않습니다.
         return "\n".join(bits)
-
-    def adsense_account_meta(self) -> str:
-        """089: AdSense 소유권 확인 메타 — 호스트와 무관하게 정적으로 <head>에 둡니다."""
-        ads = self.config.get("adsense", {}) or {}
-        client = (ads.get("client") or "").strip()
-        if not client:
-            return ""
-        return f'<meta name="google-adsense-account" content="{esc(client)}">'
 
     # ---------------- 검색 ---------------- #
     def search_actions(self, lang: str) -> str:
@@ -6126,30 +6095,16 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
                    f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {self.origin}{self.base_path}/sitemap.xml\n")
 
     def build_ads_txt(self) -> None:
-        """ads.txt — config.json 의 adsense.client 가 채워지면 실제 레코드를 씁니다.
+        """ads.txt — 255-A 무광고 클린 모드: 보류 상태(주석만).
 
-        주의: ads.txt 는 도메인 루트(https://도메인/ads.txt)에서만 효력이 있습니다.
-        서브패스(예: /Partner/)에 배포하면 이 파일은 참고용이며,
-        애드센스 승인 뒤에는 루트 도메인에 같은 내용을 두어야 합니다.
+        CI(deploy-pages.yml)가 dist/ads.txt 존재를 요구하므로(워크플로 무수정),
+        게시자 레코드 없이 보류 주석만 있는 파일을 만든다.
+        재연동 시 docs/255a-adsense-deferral.md §5 를 참고한다.
         """
-        ads = self.config.get("adsense", {}) or {}
-        client = (ads.get("client") or "").strip()
-        if ads.get("enabled") and client:
-            publisher = client
-            if publisher.startswith("ca-"):
-                publisher = publisher[3:]
-            if re.fullmatch(r"pub-\d{16}", publisher):
-                self.write("ads.txt", 
-                           f"google.com, {publisher}, DIRECT, {GOOGLE_ADS_TXT_AUTHORITY}\n")
-                return
-            warn(f"adsense.client 형식이 이상합니다: {client!r} — ads.txt 는 주석 상태로 둡니다.")
         self.write("ads.txt", (
-            f"# {self.site_name} — ads.txt\n"
-            "# config.json 의 adsense.client(예: ca-pub-0000000000000000)를 넣고\n"
-            "# adsense.enabled 를 true 로 바꾸면 이 파일이\n"
-            f"#   google.com, pub-<16 digits>, DIRECT, {GOOGLE_ADS_TXT_AUTHORITY}\n"
-            "# 로 자동 생성됩니다. 광고 승인 전에는 주석만 있는 상태가 정상입니다.\n"
-            "# ads.txt 는 도메인 루트(/ads.txt)에서만 효력이 있습니다.\n"
+            f"# {self.site_name} — ads.txt (255-A 무광고 클린 모드 · 보류)\n"
+            "# 광고를 싣지 않는 동안 게시자 레코드는 없습니다.\n"
+            "# 독립 도메인 확보 + 일 1,000명 이상 도달 후 docs/255a-adsense-deferral.md 절차로 재연동합니다.\n"
         ))
 
     def build_nojekyll(self) -> None:
@@ -7461,13 +7416,13 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
 
         site/extra/ 파일은 다른 작업이 함께 쓰므로 직접 고치지 않습니다.
         여기서 바꾸는 것은 빌드 결과(dist/)뿐입니다.
-        P1-5: 로고 alt 브랜드명과 AdSense 호스트 가드는 config.json 값을 따릅니다.
+        P1-5: 로고 alt 브랜드명과 독립 허브 호스트 가드는 config.json 값을 따릅니다.
         """
         text = text.replace(BRAND_MARK_OLD, brand_mark_new(self.site_name))
         text = text.replace(ICON_LINK_OLD, ICON_LINK_NEW)
-        # 089 가드 호스트를 config site_origin 의 호스트로 맞춥니다(도메인 일괄 변경 대비).
+        # 독립 허브의 호스트 가드를 config site_origin 의 호스트로 맞춥니다(도메인 일괄 변경 대비).
         text = re.sub(r"location\.hostname==='[^']*'",
-                      f"location.hostname==='{self.adsense_prod_host}'", text)
+                      f"location.hostname==='{self.prod_host}'", text)
         # OG 대표 이미지 — 옛 주소(og.png)를 쓰는 허브도 새 공용 이미지를 가리키게 합니다.
         for old in (f"{{{{BASE}}}}{OG_IMAGE_LEGACY_ALIAS}", f"{{{{ORIGIN}}}}{{{{BASE}}}}{OG_IMAGE_LEGACY_ALIAS}"):
             text = text.replace(old, old.replace(OG_IMAGE_LEGACY_ALIAS, OG_IMAGE_DEFAULT))

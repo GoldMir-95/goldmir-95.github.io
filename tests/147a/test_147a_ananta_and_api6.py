@@ -87,7 +87,8 @@ class AnantaExtraAppGuardTests(unittest.TestCase):
         if EXTRA_ANANTA.is_file():
             self.assertNotIn("index.html 없음", joined)
             self.assertIn("공통 크롬", joined)
-            self.assertIn("AdSense", joined)
+            # 255-A: 무광고 클린 모드 — 계약 표지에서 AdSense 소유확인 메타가 빠졌다.
+            self.assertNotIn("AdSense", joined)
         else:
             self.assertIn("site/extra/ananta/index.html 없음", missing[0])
 
@@ -163,7 +164,8 @@ class AnantaExtraAppGuardTests(unittest.TestCase):
             self.assertIn("공통 크롬", joined)
             self.assertIn("hreflang", joined)
             self.assertIn("JSON-LD", joined)
-            self.assertIn("AdSense", joined)
+            # 255-A: 무광고 클린 모드 — 계약 표지에서 AdSense 소유확인 메타를 제거했다.
+            self.assertNotIn("AdSense", joined)
             self.assertIn("#tab- 앵커 도구", joined)
             self.assertIn("hub.ananta.card", joined)
 
@@ -173,7 +175,6 @@ class AnantaExtraAppGuardTests(unittest.TestCase):
             '<link rel="canonical" href="{{ORIGIN}}{{BASE}}/ananta/">'
             '<link rel="alternate" hreflang="ko" href="{{ORIGIN}}{{BASE}}/ananta/">'
             '<meta property="og:title" content="ANANTA 허브"><meta property="og:image" content="{{ORIGIN}}{{BASE}}/assets/img/og.png">'
-            '<meta name="google-adsense-account" content="ca-pub-000">'
             '<script type="application/ld+json">{"@type":"WebApplication","dateModified":"2026-12-26"}</script>'
             "</head><body><header>{{NAV}}<button data-nx-nav-toggle>메뉴</button></header>"
             '<main><a id="tab-calc" href="{{BASE}}/#main">계산기</a><a href="{{BASE}}/ko/">홈</a></main></body></html>'

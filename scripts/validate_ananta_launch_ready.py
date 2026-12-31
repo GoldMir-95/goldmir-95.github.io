@@ -109,7 +109,6 @@ _COMPLETE_HUB_HTML = (
     '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
     '<title>ANANTA(무한대) 허브 | NEXA</title>'
     '<meta name="description" content="ANANTA(무한대) 계산기·지도·캐릭터 허브.">'
-    '<meta name="google-adsense-account" content="ca-pub-5619557886268899">'
     '<link rel="canonical" href="{{ORIGIN}}{{BASE}}/ananta/">'
     '<link rel="alternate" hreflang="ko" href="{{ORIGIN}}{{BASE}}/ananta/">'
     '<link rel="alternate" hreflang="x-default" href="{{ORIGIN}}{{BASE}}/ananta/">'
@@ -557,7 +556,6 @@ def check_ananta_hub(root: Path, build_mod, config: dict) -> list[dict]:
             ("og:image", r'<meta property="og:image"'),
             ("hreflang", r'hreflang="ko"'),
             ("JSON-LD dateModified", r'"dateModified"'),
-            ("AdSense 소유확인 메타", r'<meta name="google-adsense-account"'),
             ("탭 앵커 id=\"tab-…\"", r'id="tab-[A-Za-z0-9_-]+"'),
         ):
             if not re.search(pattern, html):

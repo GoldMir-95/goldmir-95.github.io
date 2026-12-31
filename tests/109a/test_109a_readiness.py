@@ -82,7 +82,7 @@ check("config verification.naver 형식(빈값 또는 토큰)",
       _naver_token == "" or re.fullmatch(r"[0-9a-f]{16,64}", _naver_token) is not None, repr(_naver_token))
 check("config verification.bing 빈값", str(ver.get("bing") or "").strip() == "")
 check("config verification.google_html_file 토큰", ver.get("google_html_file") == "googlee88fcb860325bbc7", repr(ver.get("google_html_file")))
-check("config adsense 무변경(활성·client)", ads.get("enabled") is True and str(ads.get("client", "")).startswith("ca-pub-"))
+check("config adsense 보류(255-A 무광고 클린 모드: 비활성·client 빈값)", ads.get("enabled") is False and str(ads.get("client", "")) == "")
 # 211-A: site_origin 하드코딩 폐기 — https 호스트 형식(끝슬래시 없음)이면 통과.
 _site_origin = str(CONFIG.get("site_origin") or "")
 check("config site_origin 운영 호스트(https 형식)",

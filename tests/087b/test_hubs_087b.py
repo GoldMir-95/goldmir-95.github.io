@@ -105,7 +105,7 @@ check("lol: 핵심 JS 함수 유지(renderFilters/renderChampGrid/setTab/pickCha
 
 # ================================================================== 7. TFT — 126-B 보존·접근성
 check("tft: CSS 글자 하한 11.5px", floor(tft) >= 11.5, f"min={floor(tft)}")
-check("tft: '19.2 메타 덱 티어표' 문자열 유지", "19.2 메타 덱 티어표" in tft)
+check("tft: '19.2b 메타 덱 티어표' 문자열 유지(255-A H1 정합)", "19.2b 메타 덱 티어표" in tft)
 check("tft: 핵심 JS 함수 유지", all(f"function {fn}(" in tft for fn in ("renderDecks","toggleCompare","openDeck","toggleDeckExpand","renderDeckToolbar","renderTraits")))
 # 140-B 가 탭바 메타를 제거(티어표 우선) — 메타 부재 + 본문 확인일 표기 유지로 검증
 check("tft: 탭바 메타 제거(140-B)", "nx-tabbar-meta" not in tft)
