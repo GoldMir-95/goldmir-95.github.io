@@ -15,7 +15,7 @@ name: TFT Live Meta Refresh (3h)
 # 하는 일
 #   1) scripts/refresh_tft_live.py --json
 #        sync_tft_meta.py --write (Data Dragon + OP.GG 라이브 · --update-hub 절대 미사용 — site/extra/tft/index.html 은 뮤즈 독점)
-#        → compute_meta_deltas.py --write → data/generated/tft-live-meta.json (공통 JSON 계약 v1.0 · 원자적 교체)
+#        → 오늘자 data/meta-snapshots/tft-YYYY-MM-DD.json 저장(247-A) → compute_meta_deltas.py --write → data/generated/tft-live-meta.json (공통 JSON 계약 v1.1 · 원자적 교체)
 #        실패하면 기존 파일을 그대로 복원한다(원자성).
 #   2) build.py --clean · check_build.py · run_js_tests.py · pytest tests/246a tests/149a_meta 로 검증
 #   3) 변경(data/tft · data/generated)이 있으면 auto/tft-live-YYYYMMDD-HHMM 브랜치에 커밋하고 PR 생성
@@ -78,7 +78,7 @@ jobs:
         id: diff
         run: |
           set -euo pipefail
-          git add -A -- data/tft data/generated/tft-live-meta.json data/generated/meta-deltas.json
+          git add -A -- data/tft data/generated/tft-live-meta.json data/generated/meta-deltas.json data/meta-snapshots
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "::notice::TFT 메타 변동 없음 — PR 을 만들지 않습니다."
@@ -103,7 +103,7 @@ jobs:
             echo
             echo "- 실행: \`${{ github.event_name }}\` · $(date -u +%Y-%m-%dT%H:%MZ)"
             echo "- 파이프라인: \`scripts/refresh_tft_live.py\` (sync_tft_meta --write → compute_meta_deltas --write → tft-live-meta.json)"
-            echo "- 커밋 파일: \`data/tft/**\` · \`data/generated/meta-deltas.json\` · \`data/generated/tft-live-meta.json\` (dist/** 없음)"
+            echo "- 커밋 파일: \`data/tft/**\` · \`data/generated/meta-deltas.json\` · \`data/generated/tft-live-meta.json\` · \`data/meta-snapshots/tft-YYYY-MM-DD.json\` (dist/** 없음)"
             echo
             echo "### 갱신 요약"
             echo '```json'

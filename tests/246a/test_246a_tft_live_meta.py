@@ -92,6 +92,8 @@ def test_contract_doc_covers_schema_fallback_cache_riot():
         "s-maxage=1800, stale-while-revalidate=3600", "?fresh=1", "5분", "tierq.pages.dev",
         "tierq-api.vercel.app", "RIOT_API_KEY", "Vercel", "Environment Variables",
         "/assets/data/tft/live-meta.json", "refresh_tft_live.py", "0 */3 * * *",
+        # 247-A 계약 v1.1
+        "delta_baseline_date", "schema_version", "\"1.1\"", "v1.0", "tft-YYYY-MM-DD.json",
     ):
         assert token in text, f"계약 문서 누락 토큰: {token}"
     # 비밀값·실제 키 없음
@@ -109,7 +111,7 @@ def test_workflow_doc_is_3h_cron_and_never_updates_hub():
     run_lines = [ln.strip() for ln in text.splitlines()
                  if "--update-hub" in ln and not ln.lstrip().startswith("#")]
     assert run_lines == [], run_lines
-    assert "git add -A -- data/tft data/generated/tft-live-meta.json data/generated/meta-deltas.json" in text
+    assert "git add -A -- data/tft data/generated/tft-live-meta.json data/generated/meta-deltas.json data/meta-snapshots" in text
     assert "dist/" not in "\n".join(ln for ln in text.splitlines()
                                     if ln.strip().startswith("git add"))
 
@@ -119,7 +121,9 @@ def test_live_meta_matches_contract_schema(refresh_mod, live):
     assert refresh_mod.validate_live_meta_payload(live) == []
     for key in REQUIRED_TOP:
         assert key in live, key
-    assert live["schema_version"] == "1.0"
+    assert live["schema_version"] == "1.1"
+    assert "delta_baseline_date" in live
+    assert live["delta_baseline_date"] is None or re.fullmatch(r"\d{4}-\d{2}-\d{2}", live["delta_baseline_date"])
     assert live["source"] == "static-snapshot"
     assert live["is_live"] is False
     assert live["stale_fallback"] is False
@@ -223,12 +227,15 @@ def tmp_refresh(refresh_mod, tmp_path):
     meta_p.write_bytes(META_PATH.read_bytes())
     deltas_p.write_bytes(DELTAS_PATH.read_bytes())
     live_p.write_bytes(LIVE_PATH.read_bytes())
-    saved = (refresh_mod.META_PATH, refresh_mod.DELTAS_PATH, refresh_mod.LIVE_PATH)
+    snap_dir = tmp_path / "meta-snapshots"
+    snap_dir.mkdir()
+    saved = (refresh_mod.META_PATH, refresh_mod.DELTAS_PATH, refresh_mod.LIVE_PATH, refresh_mod.SNAPSHOT_DIR)
     refresh_mod.META_PATH, refresh_mod.DELTAS_PATH, refresh_mod.LIVE_PATH = meta_p, deltas_p, live_p
+    refresh_mod.SNAPSHOT_DIR = snap_dir
     try:
         yield refresh_mod, meta_p, deltas_p, live_p
     finally:
-        refresh_mod.META_PATH, refresh_mod.DELTAS_PATH, refresh_mod.LIVE_PATH = saved
+        refresh_mod.META_PATH, refresh_mod.DELTAS_PATH, refresh_mod.LIVE_PATH, refresh_mod.SNAPSHOT_DIR = saved
 
 
 def test_refresh_build_only_rewrites_live_meta_atomically(tmp_refresh):
@@ -240,7 +247,18 @@ def test_refresh_build_only_rewrites_live_meta_atomically(tmp_refresh):
     assert mod.validate_live_meta_payload(payload) == []
     assert payload["checked_age_min"] == round((now - datetime.fromisoformat(payload["as_of"])).total_seconds() / 60)
     assert summary["source"] == "static-snapshot" and summary["is_live"] is False
+    # 247-A: 계약 v1.1 — delta_baseline_date 는 직전 스냅샷 날짜, 오늘자 일별 스냅샷이 자동 저장된다
+    assert payload["schema_version"] == "1.1"
+    assert payload["delta_baseline_date"] is None or re.fullmatch(r"\d{4}-\d{2}-\d{2}", payload["delta_baseline_date"])
+    assert summary["delta_baseline_date"] == payload["delta_baseline_date"]
+    day = payload["as_of"][:10]
+    snap_files = [p.name for p in mod.SNAPSHOT_DIR.iterdir() if p.name.endswith(".json")]
+    assert f"tft-{day}.json" in snap_files, snap_files
+    snap = json.loads((mod.SNAPSHOT_DIR / f"tft-{day}.json").read_text(encoding="utf-8"))
+    assert snap["kind"] == "daily-snapshot" and snap["snapshot_date"] == day
+    assert len(snap["decks"]) == 11
     # 임시 파일이 남지 않는다
+    assert [p.name for p in mod.SNAPSHOT_DIR.iterdir() if p.name.endswith(".tmp")] == []
     assert [p.name for p in live_p.parent.iterdir() if p.name.endswith(".tmp")] == []
 
 
@@ -259,6 +277,8 @@ def test_refresh_validation_failure_keeps_previous_files(tmp_refresh):
     assert deltas_p.read_bytes() == before_deltas
     assert live_p.read_bytes() == before_live
     assert before_meta != broken_bytes
+    # 247-A: 실패 시 오늘자 스냅샷도 시작 전 상태로 돌아간다(없었으면 지운다)
+    assert list(mod.SNAPSHOT_DIR.glob("tft-*.json")) == []
 
 
 def test_refresh_restores_files_when_sync_or_deltas_fail(tmp_refresh):
@@ -285,6 +305,7 @@ def test_refresh_restores_files_when_sync_or_deltas_fail(tmp_refresh):
     assert meta_p.read_bytes() == before_meta, "sync 가 바꾼 meta.json 이 원복되지 않았다"
     assert deltas_p.read_bytes() == before_deltas
     assert live_p.read_bytes() == before_live
+    assert list(mod.SNAPSHOT_DIR.glob("tft-*.json")) == [], "실패 시 오늘자 스냅샷도 원복돼야 한다"
 
 
 def test_refresh_sync_failure_restores(tmp_refresh):
@@ -383,6 +404,8 @@ def test_lib_contract_constants_and_fallback_policy():
         "is_live: true", "is_live: false", "stale_fallback",
         "TFT_LIVE_META_REL = \"generated/tft-live-meta.json\"",
         ".generated-search-data",
+        "TFT_LIVE_META_SCHEMA_VERSION = \"1.1\"",
+        "delta_baseline_date", "TFT_LIVE_META_SCHEMA_VERSIONS",
     ):
         assert token in lib, f"tft-live-meta.ts 누락: {token}"
     # 유닛 테스트식 네트워크 호출은 허용(collectFrom*) — 라우트 본체·모듈에 console 로깅 없음
