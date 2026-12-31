@@ -9,7 +9,7 @@
 - 로컬 http://127.0.0.1 · http://localhost · http://[::1] · file: 미리보기에서
   /ko/ /en/ /zh-hant/ /codes/ /tft/ /calendar/ /feed/ /my/ /ko/guides/ /ko/gta-6/ /en/ananta/ /maplestory/ /ko/privacy/ 를 열면
   pagead2.googlesyndication.com · adsbygoogle 요청 0건 · 애드센스 <script> 태그 0개 · meta 0개 · pageerror 0
-  /ads.txt HTTP 404 (무광고 클린 모드에서는 ads.txt 를 만들지 않는다)
+  /ads.txt HTTP 200 · 보류 주석만(게시자 레코드·ca-pub 0 — CI 산출물 검사가 존재를 요구해 보류 파일 유지)
 - 운영 호스트(tierq.pages.dev · goldmir-95.github.io) 시뮬레이션에서도
   /ko/ · /codes/ · /tft/ 는 ads 요청 0 · <head> 주입 스크립트 0 · meta 0.
 """
@@ -156,7 +156,10 @@ def main() -> int:
                       f"tokens={body_tokens} errors={errors[:2]} host={host}")
 
             r = ctx.request.get(base + "/ads.txt")
-            check("/ads.txt 404 (무광고 클린 모드 — ads.txt 미생성)", r.status == 404, str(r.status))
+            body = r.text() if r.ok else ""
+            check("/ads.txt 200 · 보류 주석만(게시자 레코드·ca-pub 0)",
+                  r.status == 200 and "보류" in body and "google.com," not in body and "ca-pub-" not in body,
+                  f"{r.status} {body[:80]!r}")
             ctx.close()
 
             # ============================================================

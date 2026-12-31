@@ -43,7 +43,8 @@
 | `Site.__init__` 의 `self.adsense_prod_host` | `self.prod_host` 로 이름 변경 |
 | `render_page()` 의 `"ADSENSE_META": self.adsense_account_meta()` | 제거 |
 | `analytics_snippet()` 의 adsense 로더 블록 · `adsense_account_meta()` | 제거(GA4 로더만 남음) |
-| `GOOGLE_ADS_TXT_AUTHORITY` 상수 · `build_ads_txt()` · `main()` 의 `site.build_ads_txt()` | 제거 → **`dist/ads.txt` 를 생성하지 않는다** |
+| `GOOGLE_ADS_TXT_AUTHORITY` 상수 | 제거(게시자 레코드용) |
+| `build_ads_txt()` · `main()` 의 `site.build_ads_txt()` | **보류(주석 전용)로 축소** — 게시자 레코드는 쓰지 않는다(아래 §2-5) |
 | 모듈 docstring 의 `ads.txt` 목록 | 제거 |
 
 ### 2-4. 검사 · 쿠폰 · 검증 스크립트
@@ -54,17 +55,20 @@
 | `scripts/coupon_pages.py` | `_adsense_parts()` 제거, `values` 의 `CP:ADSENSE_META` · `CP:ADSENSE_SCRIPT` 제거 |
 | `scripts/validate_ananta_launch_ready.py` | `_COMPLETE_HUB_HTML` 의 애드센스 메타 한 줄, 계약 항목 `("AdSense 소유확인 메타", …)` 제거 |
 
-### 2-5. `ads.txt` 처리
+### 2-5. `ads.txt` 처리 — 보류(주석 전용)
 
-- **소스 저장소에는 `site/ads.txt` 가 없다**(원래도 없었고 빌드가 `dist/ads.txt` 를 생성하던 구조).
-- `build_ads_txt()` 를 제거해 **fresh 빌드 산출물에 `dist/ads.txt` 가 생기지 않는다**(라이브 `GET /ads.txt` → 404).
-- 커밋된 미러 `dist/ads.txt` 는 이번 PR 에서 건드리지 않았다(`dist/**` 수정 금지 · 원복). 다음 `build.py --clean` 재빌드 때 사라진다(배포는 CI·CF Pages·Vercel 이 소스에서 매번 새로 빌드한다).
+- 실제 존재: 소스 저장소에는 `site/ads.txt` 가 없다. `dist/ads.txt` 는 `scripts/build.py` 가 생성하던 산출물이며,
+  **CI(`.github/workflows/deploy-pages.yml` 84·152행)가 `dist/ads.txt` 존재를 요구한다**(워크플로는 수정 금지).
+- 그래서 **제거가 아니라 보류 처리**로 확정했다: `build_ads_txt()` 가 **게시자 레코드 없이 보류 주석만 있는 `dist/ads.txt`**(`# TIERQ — ads.txt (255-A 무광고 클린 모드 · 보류)`)를 쓴다.
+  - `google.com, pub-…, DIRECT, …` 레코드 0 · `ca-pub-` 0 · `pub-<16자리>` 0. 라이브 `GET /ads.txt` 는 **200 · 주석 전용**.
+  - `check_build.py > check_no_adsense_clean_mode()` 가 `dist/ads.txt` 의 레코드(`^google\.com,`)·`ca-pub-`·`pub-\d{16}` 존재를 오류로 막는다.
+- 커밋된 미러 `dist/**` 는 이번 PR 에서 건드리지 않았다(`dist/**` 수정 금지 · 원복). 다음 빌드에서 보류 주석본으로 대체된다(배포는 CI·CF Pages·Vercel 이 소스에서 매번 새로 빌드).
 - 광고 슬롯(`<ins class="adsbygoogle">` · `data-ad-client` · `data-ad-slot` · `adsbygoogle.push`)은 저장소 전체에 **0건**이라 제거할 빈 슬롯은 없었다.
 
 ### 2-6. 무광고 가드 (재발 방지)
 
 - `scripts/check_build.py > check_no_adsense_clean_mode()`: `dist/**/*.html`(유예 `lol/index.html` 제외)에서
-  `pagead2.googlesyndication.com` · `google-adsense-account` · `adsbygoogle` · `ca-pub-` **0건**, `dist/ads.txt` **없음**을 강제.
+  `pagead2.googlesyndication.com` · `google-adsense-account` · `adsbygoogle` · `ca-pub-` **0건**, `dist/ads.txt` 는 **보류 주석만**(게시자 레코드 0)을 강제.
   ci 의 `check_build.py` 단계에서 바로 실패한다.
 - `tests/255a/test_255a_clean_mode.py`: fresh `dist/`(frozen 아님 — 빌드 직후) 가드 + 소스/템플릿/허브/config 검사 + 게이트 동작 시험(임시 사본에 애드센스 주입 시 오류 검출).
 - 기존 089·090·091a·092a·094a·107a·109a·114a·124a·147a·210a 시험의 "애드센스 존재" 단언을 무광고 정책으로 현행화했다.
@@ -107,7 +111,7 @@ git push -u origin feat/adsense-restore && gh pr create --base source --fill
    - `ADSENSE_SCRIPT_URL = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"` + `adsense_loader_snippet(client, host)`(089 가드 인라인 로더)
    - `analytics_snippet()` 에 `if ads.get("enabled") and client: bits.append(adsense_loader_snippet(client, self.prod_host))`
    - `adsense_account_meta()` → `render_page` 의 `"ADSENSE_META": self.adsense_account_meta()`
-   - `build_ads_txt()` + `main()` 의 `site.build_ads_txt()` → `dist/ads.txt` `google.com, pub-<16자리>, DIRECT, f08c47fec0942fa0`
+   - `build_ads_txt()` 의 보류 주석을 게시자 레코드로 바꿔 `dist/ads.txt` 에 `google.com, pub-<16자리>, DIRECT, f08c47fec0942fa0` 를 쓴다.
 3. `site/templates/base.html` → `{{VERIFY}}` 다음 줄 `{{ADSENSE_META}}` · `site/templates/coupon-page.html` → `{{CP:ADSENSE_META}}` · `{{CP:ADSENSE_SCRIPT}}` + `scripts/coupon_pages.py` 의 `_adsense_parts(site)` 복원
 4. `site/extra/*/index.html` 13종 + `lol` → `<head>` 에 소유확인 메타 + 호스트 가드 로더 한 줄씩 추가(또는 방법 A 로 일괄 복원)
 5. `scripts/check_build.py` 의 `check_no_adsense_clean_mode()` 를 089 `check_adsense_host_guard()` 로 되돌리고, 테스트(089·255a 등)도 원복.

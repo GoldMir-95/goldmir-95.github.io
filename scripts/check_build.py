@@ -211,8 +211,14 @@ def check_no_adsense_clean_mode() -> None:
         for token in ADSENSE_FORBIDDEN_TOKENS:
             if token in raw:
                 errors.append(f"{rel}: 무광고 클린 모드 위반 — {token!r} 잔존 (255-A)")
-    if (DIST / "ads.txt").exists():
-        errors.append("dist/ads.txt 가 남아 있음 — 무광고 클린 모드에서는 ads.txt 를 생성하지 않습니다 (255-A)")
+    # 255-A: ads.txt 는 CI 산출물 검사(deploy-pages.yml)가 존재를 요구하므로 '보류 주석만' 상태로 둔다.
+    ads_txt = DIST / "ads.txt"
+    if not ads_txt.exists():
+        errors.append("dist/ads.txt 가 없음 — 255-A 보류(주석 전용) ads.txt 를 유지합니다")
+    else:
+        body = read(ads_txt)
+        if re.search(r"^\s*google\.com\s*,", body, re.M) or "ca-pub-" in body or re.search(r"pub-\d{16}", body):
+            errors.append("dist/ads.txt 에 게시자 레코드가 있음 — 무광고 클린 모드에서는 주석만 있어야 합니다 (255-A)")
 
 
 def check_extra_apps(site: "builder.Site") -> None:

@@ -467,8 +467,9 @@ def test_config_matches_build_artifacts():
     gfile = DIST / f"{cfg['verification']['google_html_file']}.html"
     assert gfile.is_file() and gfile.stat().st_size > 0
     assert f"google-site-verification: {cfg['verification']['google_html_file']}.html" in gfile.read_text(encoding="utf-8")
-    # 255-A: 무광고 클린 모드 — ads.txt 는 만들지 않고, lol/ 을 뺀 dist HTML 에 애드센스 토큰이 없어야 한다
-    assert not (DIST / "ads.txt").exists(), "무광고 클린 모드인데 dist/ads.txt 가 있습니다"
+    # 255-A: 무광고 클린 모드 — ads.txt 는 CI 산출물 검사가 존재를 요구해 보류 주석만 두고, lol/ 을 뺀 dist HTML 에 애드센스 토큰이 없어야 한다
+    ads_txt = (DIST / "ads.txt").read_text(encoding="utf-8") if (DIST / "ads.txt").exists() else ""
+    assert ads_txt and "보류" in ads_txt and "google.com," not in ads_txt and "ca-pub-" not in ads_txt, ads_txt
     for path in DIST.rglob("*.html"):
         if path.relative_to(DIST).as_posix() == "lol/index.html":
             continue  # 뮤즈 251-B 동반 제거 전까지 유예

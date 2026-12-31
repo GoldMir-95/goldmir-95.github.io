@@ -210,9 +210,11 @@ if dist.exists():
     check("기본 dist: 로더·동의 배너·동의 키 0건 (HTML 전체)", not leaks, str(leaks[:3]))
     # 255-A: 무광고 클린 모드 — 광고 설정은 보류(비활성·client 없음), dist 에 애드센스 0건
     ads = CONFIG.get("adsense") or {}
-    check("광고 설정 보류(255-A 무광고 클린 모드): adsense.enabled=false·client 빈값·ads.txt 없음·로더 0",
+    ads_txt = (dist / "ads.txt").read_text(encoding="utf-8") if (dist / "ads.txt").exists() else ""
+    check("광고 설정 보류(255-A 무광고 클린 모드): adsense.enabled=false·client 빈값·ads.txt 보류 주석만·로더 0",
           ads.get("enabled") is False and str(ads.get("client") or "") == ""
-          and not (dist / "ads.txt").exists() and "adsbygoogle" not in CHROME
+          and bool(ads_txt) and "보류" in ads_txt and "google.com," not in ads_txt and "ca-pub-" not in ads_txt
+          and "adsbygoogle" not in CHROME
           and "adsbygoogle" not in (dist / "ko/index.html").read_text(encoding="utf-8"))
 else:
     check("dist 존재(먼저 build.py 실행)", False)

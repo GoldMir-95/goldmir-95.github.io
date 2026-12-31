@@ -69,9 +69,12 @@ def test_config_adsense_is_deferred():
 
 def test_build_py_adsense_code_removed():
     src = (SCRIPTS / "build.py").read_text(encoding="utf-8")
-    for dead in ("def adsense_loader_snippet", "def adsense_account_meta", "def build_ads_txt",
+    for dead in ("def adsense_loader_snippet", "def adsense_account_meta",
                  "ADSENSE_PROD_HOST", "ADSENSE_SCRIPT_URL", "ADSENSE_META", "GOOGLE_ADS_TXT_AUTHORITY"):
         assert dead not in src, dead
+    # build_ads_txt 는 CI 산출물 검사(deploy-pages.yml)가 dist/ads.txt 존재를 요구하므로 보류(주석 전용)로만 유지한다.
+    assert "def build_ads_txt" in src and "무광고 클린 모드 · 보류" in src
+    assert "google.com, {publisher}" not in src and "google.com, pub-" not in src
     assert "def check_no_adsense_clean_mode" in (SCRIPTS / "check_build.py").read_text(encoding="utf-8")
 
 
@@ -94,38 +97,54 @@ def test_fresh_dist_has_zero_adsense_except_lol():
     assert (DIST / "lol/index.html").exists()
 
 
-def test_fresh_dist_has_no_ads_txt():
-    assert not (DIST / "ads.txt").exists(), "무광고 클린 모드인데 dist/ads.txt 가 생성됨"
+def test_fresh_dist_ads_txt_is_deferred_comment_only():
+    # CI(deploy-pages.yml)가 dist/ads.txt 존재를 요구하므로(워크플로 무수정) 보류 주석만 있는 파일을 유지한다.
+    ads_txt = DIST / "ads.txt"
+    assert ads_txt.exists() and ads_txt.stat().st_size > 0, "보류 ads.txt 가 없습니다"
+    body = ads_txt.read_text(encoding="utf-8")
+    assert "보류" in body and "255-A" in body
+    assert not re.search(r"^\s*google\.com\s*,", body, re.M), body
+    assert not re.search(r"pub-\d{16}", body) and "ca-pub-" not in body, body
 
 
 def test_check_build_clean_mode_gate_detects_adsense():
     cb = _load_check_build()
     old_dist, old_errors = cb.DIST, cb.errors
+
+    def gate() -> list[str]:
+        cb._text_cache.clear()  # check_build.read() 캐시 — 같은 경로를 다시 쓰므로 비운다
+        cb.errors = []
+        cb.check_no_adsense_clean_mode()
+        return list(cb.errors)
+
     try:
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             (d / "index.html").write_text("<html><head></head><body>ok</body></html>", encoding="utf-8")
+            (d / "ads.txt").write_text("# TIERQ — ads.txt (255-A 보류)\n", encoding="utf-8")
             (d / "lol").mkdir()
             (d / "lol/index.html").write_text(
                 "<meta name=\"google-adsense-account\" content=\"ca-pub-1\">", encoding="utf-8")
             cb.DIST = d
-            cb.errors = []
-            cb.check_no_adsense_clean_mode()
-            assert cb.errors == [], cb.errors  # lol 유예 + 깨끗한 페이지 → 오류 0
+            assert gate() == [], cb.errors  # lol 유예 + 깨끗한 페이지 + 보류 ads.txt → 오류 0
 
             (d / "ko").mkdir()
             (d / "ko/index.html").write_text(
                 "<script src=\"https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js\"></script>",
                 encoding="utf-8")
-            cb.errors = []
-            cb.check_no_adsense_clean_mode()
-            assert any("255-A" in e and "ko/index.html" in e for e in cb.errors), cb.errors
+            errs = gate()
+            assert any("255-A" in e and "ko/index.html" in e for e in errs), errs
 
             (d / "ko/index.html").write_text("<html><body>ok</body></html>", encoding="utf-8")
             (d / "ads.txt").write_text("google.com, pub-1, DIRECT, f08c47fec0942fa0\n", encoding="utf-8")
-            cb.errors = []
-            cb.check_no_adsense_clean_mode()
-            assert any("ads.txt" in e for e in cb.errors), cb.errors
+            errs = gate()
+            assert any("ads.txt" in e for e in errs), errs
+
+            (d / "ads.txt").write_text("# TIERQ — ads.txt (255-A 보류)\n", encoding="utf-8")
+            assert gate() == [], cb.errors
+            (d / "ads.txt").unlink()
+            errs = gate()
+            assert any("ads.txt" in e for e in errs), errs
     finally:
         cb.DIST, cb.errors = old_dist, old_errors
 
@@ -169,7 +188,7 @@ def main() -> int:
         test_config_adsense_is_deferred,
         test_build_py_adsense_code_removed,
         test_fresh_dist_has_zero_adsense_except_lol,
-        test_fresh_dist_has_no_ads_txt,
+        test_fresh_dist_ads_txt_is_deferred_comment_only,
         test_check_build_clean_mode_gate_detects_adsense,
         test_tft_h1_is_19_2b,
         test_deferral_doc_has_reason_restore_and_lol_note,

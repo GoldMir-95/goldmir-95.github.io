@@ -4,16 +4,17 @@
     python3 tests/089/test_adsense_guard_089.py
 
 255-A(2026-12-31) 전환: TIERQ 는 무광고 클린 모드다. 089 가 단언하던 AdSense
-로더·소유확인 메타·ads.txt·게시자 ID 는 소스와 빌드 산출물(dist/)에서 모두 제거됐다.
+로더·소유확인 메타·게시자 ID 는 소스와 빌드 산출물(dist/)에서 모두 제거됐고, ads.txt 는 CI 산출물 검사가
+존재를 요구하므로 보류(주석 전용) 파일로만 남긴다.
 `/lol/` 만 뮤즈 251-B 동반 제거 전까지 유예하므로(이 테스트는 검사 대상에서 제외)다.
 
 검증 항목
 - 소스: build.py · coupon_pages.py · base.html · coupon-page.html · config.json · site/extra 13종에
   애드센스 토큰(pagead2.googlesyndication.com · google-adsense-account · adsbygoogle · ca-pub-) 0건.
-- build.py: adsense_loader_snippet · adsense_account_meta · build_ads_txt · ADSENSE_PROD_HOST 코드 제거.
+- build.py: adsense_loader_snippet · adsense_account_meta · ADSENSE_PROD_HOST 코드 제거, build_ads_txt 는 보류 주석만.
 - base.html: {{ADSENSE_META}} 자리표시자 0개, coupon-page.html: {{CP:ADSENSE_*}} 0개.
 - check_build.py: check_no_adsense_clean_mode 게이트 연결.
-- dist: lol/ 을 뺀 HTML 전체에서 애드센스 토큰 0건 · dist/ads.txt 없음.
+- dist: lol/ 을 뺀 HTML 전체에서 애드센스 토큰 0건 · dist/ads.txt 는 보류 주석만(게시자 레코드 0).
 """
 import re
 from pathlib import Path
@@ -62,10 +63,12 @@ for slug in EXTRA:
     found = tokens_in(src)
     check(f"site/extra/{slug}/index.html: 애드센스 메타·스크립트 0건", not found, str(found))
 
-check("build.py: adsense_loader_snippet·adsense_account_meta·build_ads_txt·ADSENSE_PROD_HOST 제거",
+check("build.py: adsense_loader_snippet·adsense_account_meta·ADSENSE_PROD_HOST 제거 · build_ads_txt 는 보류 주석만",
       all(name not in BUILD_PY for name in (
-          "def adsense_loader_snippet", "def adsense_account_meta", "def build_ads_txt",
-          "ADSENSE_PROD_HOST", "ADSENSE_SCRIPT_URL", "ADSENSE_META", "GOOGLE_ADS_TXT_AUTHORITY")))
+          "def adsense_loader_snippet", "def adsense_account_meta",
+          "ADSENSE_PROD_HOST", "ADSENSE_SCRIPT_URL", "ADSENSE_META", "GOOGLE_ADS_TXT_AUTHORITY"))
+      and "def build_ads_txt" in BUILD_PY and "무광고 클린 모드 · 보류" in BUILD_PY
+      and "google.com, {publisher}" not in BUILD_PY and "google.com, pub-" not in BUILD_PY)
 check("base.html: {{ADSENSE_META}} 자리표시자 0개", "ADSENSE" not in BASE_HTML and "{{ADSENSE_META}}" not in BASE_HTML)
 check("coupon-page.html: {{CP:ADSENSE_*}} 자리표시자 0개", "ADSENSE" not in COUPON_HTML)
 check("config.json: adsense 보류 상태(enabled=false · client 빈값)",
@@ -80,7 +83,11 @@ non_lol = [p for p in html_files if p.relative_to(DIST).as_posix() != "lol/index
 bad = [(p.relative_to(DIST).as_posix(), tokens_in(p.read_text(encoding="utf-8")))
        for p in non_lol if tokens_in(p.read_text(encoding="utf-8"))]
 check(f"dist: HTML {len(html_files)}개 중 lol/ 제외 {len(non_lol)}개 애드센스 토큰 0건", not bad, str(bad[:3]))
-check("dist/ads.txt 없음", not (DIST / "ads.txt").exists())
+ads_txt = (DIST / "ads.txt").read_text(encoding="utf-8") if (DIST / "ads.txt").exists() else ""
+check("dist/ads.txt: 보류 주석만 (게시자 레코드·ca-pub·pub-16자리 0)",
+      bool(ads_txt) and "보류" in ads_txt
+      and not re.search(r"^\s*google\.com\s*,", ads_txt, re.M)
+      and "ca-pub-" not in ads_txt and re.search(r"pub-\d{16}", ads_txt) is None, repr(ads_txt[:80]))
 check("dist/lol/index.html: 251-B 전까지 유예(존재)", (DIST / "lol/index.html").exists())
 
 print(f"\n[089 static · 255-A clean mode] {passed} passed · {failed} failed")

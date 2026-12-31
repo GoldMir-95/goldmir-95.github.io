@@ -222,9 +222,10 @@ def main() -> int:
             h = (DIST / rel).read_text(encoding="utf-8", errors="ignore")
             check(f"dist: {rel} — title·description·canonical·og·JSON-LD 존재",
                   all(re.search(pat, h) for pat in core.values()) and "application/ld+json" in h)
-        check("dist: robots.txt·sitemap.xml 존재 · ads.txt 없음(255-A 무광고 클린 모드)",
+        ads_txt = (DIST / "ads.txt").read_text(encoding="utf-8") if (DIST / "ads.txt").is_file() else ""
+        check("dist: robots.txt·sitemap.xml 존재 · ads.txt 보류 주석만(255-A 무광고 클린 모드)",
               all((DIST / f).is_file() and (DIST / f).stat().st_size > 0 for f in ("robots.txt", "sitemap.xml"))
-              and not (DIST / "ads.txt").exists())
+              and bool(ads_txt) and "보류" in ads_txt and "google.com," not in ads_txt and "ca-pub-" not in ads_txt)
 
     print()
     print(f"[107-A audit] {passed} passed · {failed} failed · {skipped} skipped")

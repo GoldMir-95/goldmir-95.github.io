@@ -6094,6 +6094,19 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
         self.write("robots.txt",
                    f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {self.origin}{self.base_path}/sitemap.xml\n")
 
+    def build_ads_txt(self) -> None:
+        """ads.txt — 255-A 무광고 클린 모드: 보류 상태(주석만).
+
+        CI(deploy-pages.yml)가 dist/ads.txt 존재를 요구하므로(워크플로 무수정),
+        게시자 레코드 없이 보류 주석만 있는 파일을 만든다.
+        재연동 시 docs/255a-adsense-deferral.md §5 를 참고한다.
+        """
+        self.write("ads.txt", (
+            f"# {self.site_name} — ads.txt (255-A 무광고 클린 모드 · 보류)\n"
+            "# 광고를 싣지 않는 동안 게시자 레코드는 없습니다.\n"
+            "# 독립 도메인 확보 + 일 1,000명 이상 도달 후 docs/255a-adsense-deferral.md 절차로 재연동합니다.\n"
+        ))
+
     def build_nojekyll(self) -> None:
         """GitHub Pages 가 Jekyll 처리를 거치지 않도록 빈 표지 파일을 만듭니다."""
         (DIST / ".nojekyll").write_text("", encoding="utf-8")
@@ -8027,6 +8040,7 @@ def main() -> int:
     site.build_404()
     site.build_headers()
     site.build_redirects()
+    site.build_ads_txt()
     site.build_nojekyll()
     verification_file = site.build_google_verification_file()
     assets = site.copy_static()
