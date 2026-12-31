@@ -70,8 +70,8 @@ INTENT_FAQ = {
     "maplestory": ["메이플스토리 5차 코강·6차 HEXA 우선순위는 어디서 보나요?",
                    "메이플스토리 스타포스 확률은 어떤 기준인가요?"],
 }
-# 감사에서 남긴 알려진 한계(둘 다 title 이 브랜드 접미 포함 60자 초과 — 문구 원본이 docs·site/extra 동결 범위라 수정 보류)
-KNOWN_LONG_TOOL_TITLES = {"arc-raiders/weapon-loadout-tier": 61, "maplestory/boss-crystal-calculator": 65}
+# 243-B에서 arc 61→58자·maple 65→59자로 마감해 알려진 한계 0건
+KNOWN_LONG_TOOL_TITLES: dict[str, int] = {}
 LABEL = {"lol": "리그 오브 레전드", "tft": "전략적 팀 전투", "arc-raiders": "아크 레이더스",
          "maplestory": "메이플스토리", "wuwa": "명조", "pokemon": "포켓몬 챔피언스", "silver-palace": "실버 팰리스"}
 

@@ -21,7 +21,7 @@
 
 | # | 후보 | 독립 URL(예정) | 허브 · 앵커(실존) | 검색 의도(예) | 원본 데이터(SSOT, 현재 위치) | 공식 출처(확인일 2026-12-24) |
 |---|---|---|---|---|---|---|
-| 1 | 아크 레이더스 무기·장비 티어/로드아웃 비교 | `/arc-raiders/weapon-loadout-tier/` | `arc-raiders` · `#tab-weapons` (로드아웃 플래너는 `#tab-planner`) | 아크 레이더스 무기 티어 · 무기 티어표 · 로드아웃 · Anvil · DPS | `site/extra/arc-raiders/index.html` `#arc-data` weapons 26종·arc 26종·maps 7종, AUGS 10종·SHIELDS 3종·QUICK 10종, `dpsOf()`·`magDmgOf()`·`cmpWinner()`·`renderPlanSum()` | `arcraiders.com/news/live-update-2-9-0`(12-08) · `/store-update-2-10-0`(12-15) · `/store-update-2-11-0`(12-22) · `/pve-returns-as-map-condition`(11-30) |
+| 1 | 아크 레이더스 무기·장비 티어/로드아웃 비교 | `/arc-raiders/weapon-loadout-tier/` | `arc-raiders` · `#tab-weapons` (로드아웃 플래너는 `#tab-planner`) | 아크 레이더스 무기 티어 · 무기 티어표 · 로드아웃 · Anvil · DPS | `site/extra/arc-raiders/index.html` `#arc-data` weapons 26종·arc 26종·maps 7종, AUGS 10종·SHIELDS 3종·QUICK 10종, `dpsOf()`·`magDmgOf()`·`cmpWinner()`·`renderPlanSum()` | `arcraiders.com/news/live-update-2-9-0`(12-08) · `/store-update-2-10-0`(12-15) · `/store-update-2-11-0`(12-22) · `/store-update-2-12-0`(12-29) · `/pve-returns-as-map-condition`(11-30) |
 | 2 | 슬레이 더 스파이어 2 카드·캐릭터 도감/티어 | `/sts2/card-character-tier/` | `sts2` · `#tab-cards` | 스파이어 2 카드 티어 · 슬레이 더 스파이어 2 캐릭터 · 더 풀 · 덱 빌드 | `site/extra/sts2/index.html` `#st-data` meta·chars 5명·fool(베타)·cards 71항목·relics 48항목·arche 22종, `selectChar()`·`renderCards()`·`renderBuilder()` | 스팀 공지 `Major Update #3 - v0.111.1`(11-17) · `Beta Patch Notes - v0.113.0`(11-13) · `v0.114.0`(11-25) · `v0.115.0`(12-11) · 스팀 상점(EA 2026-03-05) |
 
 - **수요 근거의 한계**: 키워드 도구·서치 콘솔 검색량을 연결하지 못해 월간 검색량 수치는 **미확인**입니다. 두 후보 모두 게임별 상시 소비 정보(무기 티어·로드아웃 / 캐릭터·카드 티어)라는 정성 판단만 둡니다.
@@ -42,10 +42,10 @@
     "status": "draft",
     "lang": "ko",
     "title": {
-      "ko": "아크 레이더스 무기 티어·로드아웃 비교 — 26종 DPS·장갑 관통·탄약 무게"
+      "ko": "아크 레이더스 무기 티어·로드아웃 — 26종 DPS·장갑 관통·탄약 무게"
     },
     "description": {
-      "ko": "아크 레이더스 무기 26종의 PvP·PvE 티어와 DPS, 장갑 관통, 탄약 무게 한도를 비교합니다. 증강·방패 호환과 120발 탄약 무게를 계산하는 로드아웃 플래너를 함께 담았습니다. 2.11.0 기준."
+      "ko": "아크 레이더스 무기 26종의 PvP·PvE 티어와 DPS, 장갑 관통, 탄약 무게 한도를 비교합니다. 증강·방패 호환과 120발 탄약 무게를 계산하는 로드아웃 플래너를 함께 담았습니다. 2.12.0 기준."
     },
     "lede": {
       "ko": "아크 레이더스 무기 26종을 PvP·PvE 참고 티어와 이론 DPS, 장갑 관통 등급으로 정리했습니다. 예를 들어 Torrente의 이론 DPS는 106.7로 Bobcat(100.0)보다 높고, 한 탄창 피해는 Renegade(280)가 Anvil(240)보다 큽니다. 로드아웃 플래너에서 증강·방패·주무기를 고르면 탄약 120발의 무게(예: Ferro 6.0)와 한도·호환 경고를 보여줍니다."
@@ -116,8 +116,8 @@
   "checked_at": "2026-12-24",
   "hub_source": "site/extra/arc-raiders/index.html — <script id=\"arc-data\"> weapons 26종(n·cls·ammo·rar·mode·dmg·rpm·mag·head·range·pvp·pve·slots), arc 26종, maps 7종 · AUGS 10종·SHIELDS 3종·QUICK 10종·CHECK 3그룹 · dpsOf()·magDmgOf()·cmpWinner() · localStorage nexa:arc:planner:v1·nexa:arc:plan-slots:v1·nexa:arc:cmp:v1·nexa:arc:owned:v1·nexa:arc:checks:v1",
   "data_meta": {
-    "hub_basis_version": "2.11.0",
-    "hub_basis_date": "2026-12-22",
+    "hub_basis_version": "2.12.0",
+    "hub_basis_date": "2026-12-29",
     "hub_tier_basis": "2.9.0",
     "weapon_count": 26,
     "arc_count": 26,
@@ -213,6 +213,13 @@
         "https://arcraiders.com/news/store-update-2-11-0"
       ]
     },
+    "store_update_2_12_0": {
+      "value": "2026-12-29",
+      "official": true,
+      "sources": [
+        "https://arcraiders.com/news/store-update-2-12-0"
+      ]
+    },
     "ceasefire_pve_returns": {
       "value": {
         "announced": "2026-11-30",
@@ -238,14 +245,15 @@
         "https://arcraiders.com/news/live-update-2-9-0"
       ]
     },
-    "no_weapon_damage_rpm_changes_2_9_to_2_11": {
+    "no_weapon_damage_rpm_changes_2_9_to_2_12": {
       "value": true,
       "official": true,
-      "basis_note": "2.9.0·2.10.0·2.11.0 공식 패치 노트에 무기 피해·연사 수치 변경 항목 없음(2.9.0 Weapons 항목은 원거리 외형 개선 1건).",
+      "basis_note": "2.9.0·2.10.0·2.11.0·2.12.0 공식 패치 노트에 무기 피해·연사 수치 변경 항목 없음(2.9.0 Weapons 항목은 원거리 외형 개선 1건, 2.12.0은 스토어·UI·연구 과제 성격).",
       "sources": [
         "https://arcraiders.com/news/live-update-2-9-0",
         "https://arcraiders.com/news/store-update-2-10-0",
-        "https://arcraiders.com/news/store-update-2-11-0"
+        "https://arcraiders.com/news/store-update-2-11-0",
+        "https://arcraiders.com/news/store-update-2-12-0"
       ]
     },
     "weapon_list_26_editorial": {
@@ -1136,15 +1144,16 @@
     "checked": "2026-12-24"
   },
   {
-    "q": "최신 패치 2.9.0~2.11.0에서 무기 밸런스가 바뀌었나요?",
-    "a": "공식 패치 노트 기준 2.9.0(2026-12-08)·2.10.0(2026-12-15)·2.11.0(2026-12-22)에 무기 피해·연사 수치 변경은 없습니다. 2.9.0의 Weapons 항목은 원거리 무기 모델 외형 개선 1건이고, 같은 업데이트 유료 보상 패스에 Renegade 무기 스텐실이 포함됐습니다.",
+    "q": "최신 패치 2.9.0~2.12.0에서 무기 밸런스가 바뀌었나요?",
+    "a": "공식 패치 노트 기준 2.9.0(2026-12-08)·2.10.0(2026-12-15)·2.11.0(2026-12-22)·2.12.0(2026-12-29)에 무기 피해·연사 수치 변경은 없습니다. 2.12.0은 스토어·UI·연구 과제 성격의 업데이트입니다. 2.9.0의 Weapons 항목은 원거리 무기 모델 외형 개선 1건이고, 같은 업데이트 유료 보상 패스에 Renegade 무기 스텐실이 포함됐습니다.",
     "official": true,
     "sources": [
       "https://arcraiders.com/news/live-update-2-9-0",
       "https://arcraiders.com/news/store-update-2-10-0",
-      "https://arcraiders.com/news/store-update-2-11-0"
+      "https://arcraiders.com/news/store-update-2-11-0",
+      "https://arcraiders.com/news/store-update-2-12-0"
     ],
-    "checked": "2026-12-24"
+    "checked": "2026-12-29"
   },
   {
     "q": "PvE 휴전(Ceasefire)은 무엇이고 무기 선택에 어떤 영향이 있나요?",
@@ -1161,9 +1170,9 @@
 
 **공식/참고 구분 요약(후보 1)**
 
-- `official: true`: 2.9.0(2026-12-08)·2.10.0(2026-12-15)·2.11.0(2026-12-22) 일자와 주요 내용, PvE Ceasefire 복귀(2026-12-08), 2.9.0 유료 패스 Renegade 무기 스텐실, 2.9.0 원거리 무기 모델 외형 개선, 2.9.0~2.11.0 무기 피해·연사 수치 변경 없음.
+- `official: true`: 2.9.0(2026-12-08)·2.10.0(2026-12-15)·2.11.0(2026-12-22)·2.12.0(2026-12-29) 일자와 주요 내용, PvE Ceasefire 복귀(2026-12-08), 2.9.0 유료 패스 Renegade 무기 스텐실, 2.9.0 원거리 무기 모델 외형 개선, 2.9.0~2.12.0 무기 피해·연사 수치 변경 없음.
 - `official: false`: 무기 26종 목록·수치(피해·연사·탄창·사거리·관통 등급), PvP/PvE 티어, 증강 10종·방패 3종 수치, 로드아웃 무게 한도 규칙 — 커뮤니티 위키(arcraiders.wiki)와 편집 집계 기준입니다.
-- **미검증·보류(후보 1)**: 무기·방패·증강 수치는 게임 내 실측이 아니며 게임 내 표기가 우선입니다. 티어는 2.9.0 기준 편집 집계라 2.10.0·2.11.0에서 바뀐 공식 변경은 없지만 커뮤니티 재집계는 시점마다 다를 수 있습니다.
+- **미검증·보류(후보 1)**: 무기·방패·증강 수치는 게임 내 실측이 아니며 게임 내 표기가 우선입니다. 티어는 2.9.0 기준 편집 집계라 2.10.0·2.11.0·2.12.0에서 바뀐 공식 변경은 없지만 커뮤니티 재집계는 시점마다 다를 수 있습니다.
 
 ### 1.4 후보 2 — 슬레이 더 스파이어 2 카드·캐릭터 도감/티어 (`/sts2/card-character-tier/`)
 
