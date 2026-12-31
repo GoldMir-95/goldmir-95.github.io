@@ -446,9 +446,9 @@ def test_config_json_schema_and_no_secrets():
     assert naver_v == "" or re.fullmatch(r"[0-9a-f]{40}", naver_v), "naver 소유확인 값 형식(40자 hex)"
     assert verification.get("bing") == ""
     assert re.fullmatch(r"google[0-9a-f]+", verification.get("google_html_file", "")), "google_html_file 형식"
-    # 공개해도 되는 AdSense 게시자 ID 만 존재
-    assert re.fullmatch(r"ca-pub-\d{16}", cfg["adsense"].get("client", ""))
-    assert cfg["adsense"].get("enabled") is True
+    # 255-A: 무광고 클린 모드 — 애드센스 게시자 ID 는 제거하고 설정은 보류(비활성·빈값) 상태다
+    assert cfg["adsense"].get("client", "") == ""
+    assert cfg["adsense"].get("enabled") is False
     # 비밀값스러운 키가 비어 있지 않은 값으로 들어오지 않았는지
     flat = json.dumps(cfg, ensure_ascii=False).lower()
     for bad in ("api_key", "apikey", "password", "secret_key"):
@@ -467,10 +467,15 @@ def test_config_matches_build_artifacts():
     gfile = DIST / f"{cfg['verification']['google_html_file']}.html"
     assert gfile.is_file() and gfile.stat().st_size > 0
     assert f"google-site-verification: {cfg['verification']['google_html_file']}.html" in gfile.read_text(encoding="utf-8")
-    # ads.txt — AdSense 게시자 ID
-    ads = (DIST / "ads.txt").read_text(encoding="utf-8")
-    pub_id = cfg["adsense"]["client"].replace("ca-", "")
-    assert pub_id in ads
+    # 255-A: 무광고 클린 모드 — ads.txt 는 CI 산출물 검사가 존재를 요구해 보류 주석만 두고, lol/ 을 뺀 dist HTML 에 애드센스 토큰이 없어야 한다
+    ads_txt = (DIST / "ads.txt").read_text(encoding="utf-8") if (DIST / "ads.txt").exists() else ""
+    assert ads_txt and "보류" in ads_txt and "google.com," not in ads_txt and "ca-pub-" not in ads_txt, ads_txt
+    for path in DIST.rglob("*.html"):
+        if path.relative_to(DIST).as_posix() == "lol/index.html":
+            continue  # 뮤즈 251-B 동반 제거 전까지 유예
+        text = path.read_text(encoding="utf-8", errors="replace")
+        for tok in ("googlesyndication", "adsbygoogle", "google-adsense-account", "ca-pub-"):
+            assert tok not in text, f"무광고 클린 모드 위반({tok}): {path}"
     # 기본 빌드에는 GA4 로더가 없다(시크릿 주입은 source 배포 빌드에서만).
     # 210-A: 네이버 소유확인 메타는 config.json verification.naver 에 공개 값이 있어 기본 빌드에도
     # 포함된다(리디렉트 스텁 4개·소유확인 HTML 파일은 제외). 값이 비어 있으면 메타가 없어야 하고,
