@@ -3,11 +3,12 @@
 
     LD_LIBRARY_PATH=/workspace/.deblibs/root/usr/lib/x86_64-linux-gnu python3 tests/089/e2e_adsense_guard_089.py
 
-255-A(2026-12-31) 전환: TIERQ 는 무광고 클린 모드다. /lol/ 만 뮤즈 251-B 전까지 유예(검사 제외).
+255-A(2026-12-31) 전환: TIERQ 는 무광고 클린 모드다. 258-A: 256-A(PR #432)로 /lol/ 유예가 해제돼
+162/162 전체 HTML(=/lol/ 포함)이 검사 대상이다.
 
 검증 항목
 - 로컬 http://127.0.0.1 · http://localhost · http://[::1] · file: 미리보기에서
-  /ko/ /en/ /zh-hant/ /codes/ /tft/ /calendar/ /feed/ /my/ /ko/guides/ /ko/gta-6/ /en/ananta/ /maplestory/ /ko/privacy/ 를 열면
+  /ko/ /en/ /zh-hant/ /codes/ /tft/ /lol/ /calendar/ /feed/ /my/ /ko/guides/ /ko/gta-6/ /en/ananta/ /maplestory/ /ko/privacy/ 를 열면
   pagead2.googlesyndication.com · adsbygoogle 요청 0건 · 애드센스 <script> 태그 0개 · meta 0개 · pageerror 0
   /ads.txt HTTP 200 · 보류 주석만(게시자 레코드·ca-pub 0 — CI 산출물 검사가 존재를 요구해 보류 파일 유지)
 - 운영 호스트(tierq.pages.dev · goldmir-95.github.io) 시뮬레이션에서도
@@ -28,7 +29,7 @@ DIST = ROOT / "dist"
 META_SEL = 'meta[name="google-adsense-account"]'
 TOKENS = ("googlesyndication", "adsbygoogle", "ca-pub-")
 
-LOCAL_PAGES = ["/ko/", "/en/", "/zh-hant/", "/codes/", "/tft/", "/calendar/", "/feed/",
+LOCAL_PAGES = ["/ko/", "/en/", "/zh-hant/", "/codes/", "/tft/", "/lol/", "/calendar/", "/feed/",
                "/my/", "/ko/guides/", "/ko/gta-6/", "/en/ananta/", "/maplestory/", "/ko/privacy/"]
 
 passed = failed = 0
@@ -227,7 +228,7 @@ def main() -> int:
             # E. 운영 호스트 시뮬레이션 — 클린 모드에서도 요청 0
             # ============================================================
             for host in ("tierq.pages.dev", "goldmir-95.github.io"):
-                for rel, label in [("/ko/", "홈"), ("/codes/", "도구 codes"), ("/tft/", "허브 tft")]:
+                for rel, label in [("/ko/", "홈"), ("/codes/", "도구 codes"), ("/tft/", "허브 tft"), ("/lol/", "허브 lol")]:
                     ctx = browser.new_context(viewport={"width": 1280, "height": 800})
                     ad_reqs = []
                     ctx.route("**/*", make_host_route(host, ad_reqs))

@@ -20,6 +20,9 @@
    traits_meta{<시너지 이름>: {id, name, icon, icon_url, icon_source, decks}} (133-A)
 3) 허브 반영(--update-hub) → site/extra/tft/index.html 의 #tft-data 와 표시 확인일 갱신
    214-A: --write --update-hub 시 data/tool-pages.json 의 tft-item-combiner.updated 도 meta.checked 날짜로 자동 갱신
+3-B) 257-A 산출물 자동 재적용(258-A) — build_snapshot 직후 scripts/tft_team_code.py · scripts/tft_academy_ssot.py 의
+   apply_to_meta 를 그대로 실행한다. 덱 객체를 허브에서 새로 조립하므로 이 단계가 없으면 team_code 11덱과
+   9개 SSOT 필드가 다음 OP.GG 동기화에서 증발한다(적용 순서는 계약 §3 과 동일 — 팀 코드 → 9필드).
 4) 검증(--check) → 오프라인 일관성 검사(스키마·4대 지표·좌표·아이콘 매핑·허브 일치)
 
 안전장치
@@ -1261,6 +1264,57 @@ def cmd_check(args) -> int:
     return 0 if not errs else 1
 
 
+def _load_sibling_module(filename: str, modname: str):
+    """scripts/ 형제 스크립트를 모듈로 읽는다(같은 이름 충돌을 피하려고 modname 을 따로 받는다)."""
+    import importlib.util
+
+    path = Path(__file__).resolve().parent / filename
+    spec = importlib.util.spec_from_file_location(modname, path)
+    if spec is None or spec.loader is None:
+        raise SyncError(f"{filename} 모듈을 불러올 수 없습니다")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def apply_257a_ssot(meta: dict) -> dict:
+    """258-A: 새로 조립한 meta 에 257-A 산출물(팀 코드 · 9필드 SSOT)을 자동 재적용한다.
+
+    `scripts/tft_team_code.py --apply` → `scripts/tft_academy_ssot.py --apply` 순서(계약 §3)와 같은
+    apply_to_meta 를 직접 호출해, `--write` 로 data/tft/meta.json 을 다시 쓸 때도
+    · 덱 11개 team_code · team_code_status · team_code_set
+    · 덱 9개 필드(playstyle … recommended_augments) + meta.tftacademy_ssot 블록
+    이 증발하지 않게 한다. 스냅샷·허브가 없거나 형식이 깨지면 SyncError 로 멈춘다(부분 저장 금지).
+    """
+    try:
+        team_code = _load_sibling_module("tft_team_code.py", "_tft_team_code_258a")
+        index = team_code.build_index(team_code.load_snapshot())
+        tc = team_code.apply_to_meta(meta, index)
+        results = tc["results"]
+        verified = sum(1 for r in results if r.get("team_code_status") == "verified")
+        ssot = _load_sibling_module("tft_academy_ssot.py", "_tft_academy_ssot_258a")
+        hub_decks = ssot.load_hub_decks()
+        applied = ssot.apply_to_meta(meta, hub_decks)
+    except (SyncError, OSError, ValueError, KeyError) as exc:
+        raise SyncError(f"257-A SSOT 재적용 실패: {exc}") from exc
+
+    counts = applied["fill_counts"]
+    notes = [
+        f"257-A 자동 재적용: tft_team_code {len(results)}덱 · verified {verified} · null {len(results) - verified}",
+        "257-A 자동 재적용: tft_academy_ssot 9필드 · "
+        + " ".join(f"{k} {counts[k]}" for k in ("playstyle", "leveling_steps", "early_board", "item_alternatives",
+                                                  "positioning_tip", "recommended_augments")),
+    ]
+    return {
+        "applied": ["scripts/tft_team_code.py", "scripts/tft_academy_ssot.py"],
+        "team_code_total": len(results),
+        "team_code_verified": verified,
+        "team_code_null": len(results) - verified,
+        "fill_counts": counts,
+        "notes": notes,
+    }
+
+
 def cmd_sync(args) -> int:
     hub_text, hub_data, sources, notes = gather(args)
     dd, opgg = sources["dd"], sources["opgg"]
@@ -1273,6 +1327,11 @@ def cmd_sync(args) -> int:
     before_checked = (hub_data.get("patch") or {}).get("checked")
 
     meta, problems = build_snapshot(hub_data, dd, opgg, now, overrides, before_checked)
+
+    # 258-A: build_snapshot 직후 257-A 산출물(팀 코드 11덱 · 9필드 SSOT)을 자동 재적용한다.
+    #   드라이런·--write 모두 같은 meta 를 쓰므로, 요약의 ssot_applied 로 적용 결과를 확인할 수 있다.
+    ssot_applied = apply_257a_ssot(meta)
+    notes.extend(ssot_applied["notes"])
 
     # --write: sources 캐시 + meta.json → (--update-hub) 허브 반영 → 저장 후 재검증
     validation_errors: list[str] = []
@@ -1317,6 +1376,7 @@ def cmd_sync(args) -> int:
         "validation_errors": validation_errors,
         "hub_updated": bool(args.write and args.update_hub),
         "meta_written": bool(args.write),
+        "ssot_applied": {k: v for k, v in ssot_applied.items() if k != "notes"},
     }
     if validation_errors:
         summary["ok"] = False

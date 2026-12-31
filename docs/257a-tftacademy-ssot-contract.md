@@ -138,7 +138,7 @@ python3 -m pytest tests/257a -q
 python3 tests/257a/test_257a_tftacademy_ssot.py
 ```
 
-- **`scripts/sync_tft_meta.py` 는 덱 객체를 허브에서 새로 조립하므로 실행 후 위 `--apply` 두 줄을 다시 실행해야 한다**(257-A 범위 밖 파일이라 수정하지 않음 · 허브 `#tft-data` 가이드가 바뀌면 9개 필드도 이때 갱신된다).
+- **`scripts/sync_tft_meta.py` 는 덱 객체를 허브에서 새로 조립한 직후 위 `--apply` 두 줄을 자동으로 실행한다(258-A 연결)** — `apply_257a_ssot()` 가 `tft_team_code.apply_to_meta()` → `tft_academy_ssot.apply_to_meta()` 를 같은 순서로 호출하므로, 다음 OP.GG 동기화(`--write`) 뒤에도 `team_code` 11덱 · 9개 필드 · `tftacademy_ssot` 블록이 증발하지 않는다. 요약 JSON 의 `ssot_applied` 에 결과(`team_code_verified`·`fill_counts`)가 실린다. 수동 `--apply` 두 줄은 허브 `#tft-data` 가이드만 바뀌었고 동기화는 돌리지 않을 때 여전히 유효하다(같은 `apply_to_meta` 라 멱등). 스냅샷·허브가 없거나 깨지면 동기화는 exit 2 로 멈추고 `meta.json` 을 쓰지 않는다.
 - 스냅샷 갱신(새 세트·패치)은 `data/tft/sources/teamplanner_TFTSet19.json` 을 새 cdragon `teamplanner.json` 에서 같은 스키마로 재생성하고 `--apply` → `--check`.
 - `data/tft/meta.json` 의 `updated_at` 은 이 정규화에서 변경하지 않는다(OP.GG 동기화 시각 의미 유지 · 오버레이 번들 etag 불변).
 

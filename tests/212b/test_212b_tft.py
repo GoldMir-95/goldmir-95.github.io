@@ -89,7 +89,7 @@ def test_fallback_without_contract():
     assert P["fallbackAlias"] == 0  # 별칭은 계약 없으면 안 됨(하드코딩 금지)
     assert P["fallbackName"] == "여신의 눈물"
     assert P["rankNoContract"] > 0  # 211-B 추천 그대로
-    assert "미연결" in JS and "이름·초성 검색만" in JS  # 정직 표기
+    assert "미연결" in JS and "이름·초성만" in JS  # 정직 표기(258-A 현행화: JS 문구 "별칭 미연결 · 이름·초성만")
 
 
 def test_no_hardcoded_alias_data():
@@ -125,7 +125,7 @@ def test_board_and_cost_border_kept():
     assert re.search(r"\.tq212-hit\s*\{[^}]*min-height:\s*44px", CSS)
 
 
-if __name__ == "__main__":
+def main() -> None:
     passed = 0
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):
@@ -133,3 +133,7 @@ if __name__ == "__main__":
             passed += 1
             print(f"PASS {name}")
     print(f"212b: {passed} passed")
+
+
+if __name__ == "__main__":
+    main()

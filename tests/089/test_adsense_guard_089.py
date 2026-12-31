@@ -6,7 +6,7 @@
 255-A(2026-12-31) 전환: TIERQ 는 무광고 클린 모드다. 089 가 단언하던 AdSense
 로더·소유확인 메타·게시자 ID 는 소스와 빌드 산출물(dist/)에서 모두 제거됐고, ads.txt 는 CI 산출물 검사가
 존재를 요구하므로 보류(주석 전용) 파일로만 남긴다.
-`/lol/` 만 뮤즈 251-B 동반 제거 전까지 유예하므로(이 테스트는 검사 대상에서 제외)다.
+258-A: 256-A(PR #432)로 `/lol/` 유예도 해제됐다 — 162/162 전체 HTML 이 무광고 클린 모드다(제외 없음).
 
 검증 항목
 - 소스: build.py · coupon_pages.py · base.html · coupon-page.html · config.json · site/extra 13종에
@@ -14,7 +14,7 @@
 - build.py: adsense_loader_snippet · adsense_account_meta · ADSENSE_PROD_HOST 코드 제거, build_ads_txt 는 보류 주석만.
 - base.html: {{ADSENSE_META}} 자리표시자 0개, coupon-page.html: {{CP:ADSENSE_*}} 0개.
 - check_build.py: check_no_adsense_clean_mode 게이트 연결.
-- dist: lol/ 을 뺀 HTML 전체에서 애드센스 토큰 0건 · dist/ads.txt 는 보류 주석만(게시자 레코드 0).
+- dist: 전체 HTML(/lol/ 포함)에서 애드센스 토큰 0건 · dist/ads.txt 는 보류 주석만(게시자 레코드 0).
 """
 import re
 from pathlib import Path
@@ -78,17 +78,19 @@ check("check_build.py: check_no_adsense_clean_mode 게이트 연결",
       and "ADSENSE_CLEAN_EXEMPT" in CHECK_PY)
 
 # ================================================================== 2. dist
+# 258-A: 유예 해제 — /lol/ 포함 전체 HTML 을 검사한다(162/162 무광고 클린 모드 · 제외 0).
 html_files = sorted(DIST.rglob("*.html"))
-non_lol = [p for p in html_files if p.relative_to(DIST).as_posix() != "lol/index.html"]
 bad = [(p.relative_to(DIST).as_posix(), tokens_in(p.read_text(encoding="utf-8")))
-       for p in non_lol if tokens_in(p.read_text(encoding="utf-8"))]
-check(f"dist: HTML {len(html_files)}개 중 lol/ 제외 {len(non_lol)}개 애드센스 토큰 0건", not bad, str(bad[:3]))
+       for p in html_files if tokens_in(p.read_text(encoding="utf-8"))]
+check(f"dist: HTML {len(html_files)}개 전체(/lol/ 포함) 애드센스 토큰 0건", bool(html_files) and not bad, str(bad[:3]))
 ads_txt = (DIST / "ads.txt").read_text(encoding="utf-8") if (DIST / "ads.txt").exists() else ""
 check("dist/ads.txt: 보류 주석만 (게시자 레코드·ca-pub·pub-16자리 0)",
       bool(ads_txt) and "보류" in ads_txt
       and not re.search(r"^\s*google\.com\s*,", ads_txt, re.M)
       and "ca-pub-" not in ads_txt and re.search(r"pub-\d{16}", ads_txt) is None, repr(ads_txt[:80]))
-check("dist/lol/index.html: 251-B 전까지 유예(존재)", (DIST / "lol/index.html").exists())
+check("dist/lol/index.html: 무광고 클린 모드에 포함(존재 · 토큰 0)",
+      (DIST / "lol/index.html").exists()
+      and not tokens_in((DIST / "lol/index.html").read_text(encoding="utf-8")))
 
 print(f"\n[089 static · 255-A clean mode] {passed} passed · {failed} failed")
 raise SystemExit(0 if failed == 0 else 1)

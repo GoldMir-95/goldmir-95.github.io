@@ -10,6 +10,7 @@
   4) 9필드 값 전부가 허브 #tft-data 원문에 그대로 존재(날조 0건) · 미확인 필드는 null/[]
   5) 오버레이 번들 --check 통과 · 3게임 모두 < 50KB
   6) 계약 문서(docs/257a-tftacademy-ssot-contract.md) 커버리지
+  7) 258-A: sync_tft_meta.py 가 새 덱을 조립한 직후 257-A 산출물을 자동 재적용해 보존한다(보존 가드)
 """
 from __future__ import annotations
 
@@ -320,6 +321,77 @@ def test_contract_doc_covers_schema_and_rules():
         assert deck["team_code"] in doc, deck["id"]
 
 
+# --------------------------------------------------------------------------- #
+# 5) 258-A: sync_tft_meta 자동 재적용 보존 가드
+# --------------------------------------------------------------------------- #
+def test_sync_tft_meta_reapplies_257a_ssot_preservation_guard():
+    """OP.GG 동기화가 덱을 새로 조립해도 team_code 11덱 · 9필드 · tftacademy_ssot 가 증발하지 않는다."""
+    import argparse
+    import contextlib
+    import datetime
+    import io
+    import shutil
+    import tempfile
+
+    sync = _load_module("scripts/sync_tft_meta.py", "sync_tft_meta_258a_guard")
+    committed = _meta()
+    hub_text, hub_data = sync.read_hub()
+    dd = sync.read_json(sync.latest_cached_ddragon())
+    opgg = sync.read_json(sync.latest_cached_opgg())
+
+    # 1) 동기화가 만드는 날 meta — 보호가 없으면 덱에서 257-A 필드가 사라진다.
+    rebuilt, problems = sync.build_snapshot(
+        hub_data, dd, opgg, datetime.datetime.fromisoformat(committed["updated_at"]), None,
+        committed.get("meta_checked_before"))
+    assert problems == []
+    assert all("team_code" not in d for d in rebuilt["decks"])
+    assert "tftacademy_ssot" not in rebuilt
+
+    # 2) 자동 연결 지점(apply_257a_ssot)이 257-A 산출물을 커밋된 meta 와 똑같이 되돌려 놓는다.
+    applied = sync.apply_257a_ssot(rebuilt)
+    assert applied["team_code_total"] == 11 and applied["team_code_verified"] == 11
+    assert applied["team_code_null"] == 0
+    assert applied["fill_counts"] == committed["tftacademy_ssot"]["fill_counts"]
+    for got, want in zip(rebuilt["decks"], committed["decks"]):
+        assert got["id"] == want["id"]
+        for key in ("team_code", "team_code_status", "team_code_set") + FIELDS:
+            assert got[key] == want[key], (got["id"], key)
+    assert rebuilt["tftacademy_ssot"] == committed["tftacademy_ssot"]
+
+    # 3) 실제 --write 경로를 임시 데이터 폴더에서 끝까지 실행 — 저장된 meta.json 도 보존 상태다.
+    with tempfile.TemporaryDirectory() as td:
+        tmp = pathlib.Path(td)
+        data = tmp / "data"
+        (data / "sources").mkdir(parents=True)
+        for f in (ROOT / "data" / "tft" / "sources").glob("*.json"):
+            shutil.copy2(f, data / "sources" / f.name)
+        (data / "meta.json").write_text(json.dumps(committed, ensure_ascii=False, indent=2), encoding="utf-8")
+        old = (sync.DATA_DIR, sync.META_PATH, sync.SOURCES_DIR, sync.TOOL_PAGES_PATH)
+        try:
+            sync.DATA_DIR, sync.META_PATH, sync.SOURCES_DIR, sync.TOOL_PAGES_PATH = (
+                data, data / "meta.json", data / "sources", tmp / "tool-pages.json")
+            args = argparse.Namespace(write=True, update_hub=False, offline=True, json=True, check=False,
+                                      with_hub=False, audit_links=False, as_of=None, map=None)
+            with contextlib.redirect_stdout(io.StringIO()):  # cmd_sync 요약 출력은 테스트 로그에 남기지 않는다
+                assert sync.cmd_sync(args) == 0
+        finally:
+            sync.DATA_DIR, sync.META_PATH, sync.SOURCES_DIR, sync.TOOL_PAGES_PATH = old
+        written = json.loads((data / "meta.json").read_text(encoding="utf-8"))
+        assert len(written["decks"]) == 11
+        assert written["tftacademy_ssot"] == committed["tftacademy_ssot"]
+        for got, want in zip(written["decks"], committed["decks"]):
+            for key in ("team_code", "team_code_status", "team_code_set") + FIELDS:
+                assert got[key] == want[key], (got["id"], key)
+
+    # 4) CLI 드라이런 요약 JSON 에도 ssot_applied 가 실린다(배선 증거).
+    res = subprocess.run([sys.executable, "scripts/sync_tft_meta.py", "--offline", "--json"],
+                         cwd=ROOT, capture_output=True, text=True)
+    assert res.returncode == 0, res.stderr
+    summary = json.loads(res.stdout)
+    assert summary["ssot_applied"]["team_code_verified"] == 11
+    assert summary["ssot_applied"]["fill_counts"] == committed["tftacademy_ssot"]["fill_counts"]
+
+
 def main() -> None:
     test_schema_all_11_decks_have_9_fields_and_team_code_fields()
     test_team_code_snapshot_trust_anchors()
@@ -330,6 +402,7 @@ def main() -> None:
     test_cli_check_scripts_pass()
     test_overlay_bundles_check_and_under_50kb()
     test_contract_doc_covers_schema_and_rules()
+    test_sync_tft_meta_reapplies_257a_ssot_preservation_guard()
     print("257a ok")
 
 
