@@ -693,6 +693,14 @@ html{scrollbar-gutter:stable}
 @media (max-width:619px){.pk-gift-row:empty{min-height:84px}}
 @media (max-width:499px){.pk-gift-row:empty{min-height:91px}}
 @media (max-width:399px){.pk-gift-row:empty{min-height:115px}}
+/* 2601-A: 활성 포켓몬 코드 0개 빈 상태 안내 — :empty 예약과 같은 폭별 높이를 유지해 CLS 0. */
+.pk-gift-empty-msg{font-size:13px;line-height:1.5;color:var(--text-2)}
+.pk-gift-empty-msg a{color:var(--gold);font-weight:800;text-decoration:underline}
+.pk-gift-row.pk-gift-empty{min-height:68px}
+@media (max-width:719px){.pk-gift-row.pk-gift-empty{min-height:94px}}
+@media (max-width:619px){.pk-gift-row.pk-gift-empty{min-height:84px}}
+@media (max-width:499px){.pk-gift-row.pk-gift-empty{min-height:91px}}
+@media (max-width:399px){.pk-gift-row.pk-gift-empty{min-height:115px}}
 .pk-cmp-tray:empty{display:block;min-height:38px;box-sizing:border-box}
 @media (max-width:369px){.pk-cmp-tray:empty{min-height:63px}}
 #quick-weak:empty{min-height:65px;box-sizing:border-box}
@@ -2048,8 +2056,14 @@ function toggleTheme() {
     var end=c.expireDate||c.ends; if(!end) return false;
     return new Date(end+'T23:59:59+09:00').getTime()>=now;
   }).sort(function(a,b){return String(a.expireDate||a.ends).localeCompare(String(b.expireDate||b.ends));});
-  /* 2601-A: 활성 포켓몬 코드가 0개이면 제목만 남은 빈 상자 대신 카드를 숨깁니다. */
-  if(!items.length){ card.hidden=true; return; }
+  /* 2601-A: 활성 포켓몬 코드가 0개이면 제목만 남은 빈 상자 대신 한 줄 안내(+ 리딤 코드 링크)를 보여줍니다.
+     .pk-gift-empty 는 :empty 예약 높이와 같은 폭별 min-height 를 유지해 채워도 CLS 가 생기지 않습니다. */
+  if(!items.length){
+    row.classList.add('pk-gift-empty');
+    row.innerHTML='<span class="pk-gift-empty-msg">현재 활성화된 포켓몬 챔피언스 선물 코드가 없어요. 만료 기록은 <a href="/codes/">리딤 코드 페이지</a>에서 확인할 수 있어요.</span>';
+    card.hidden=false;
+    return;
+  }
   var c=items[0], end=c.expireDate||c.ends;
   /* 148-B: 마감 당일은 D-0(오늘 마감) — KST 달력일 차이로 계산 */
   function pkGiftDday148(endStr, nowMs){
