@@ -945,7 +945,9 @@
 
 /* 246-B: TFT 실시간 메타 하이드레이션 — API → 정적 폴백 → SSR(#tft-data) 3단.
  * 브라우저가 외부 집계 사이트를 직접 호출하지 않는다(서버 API 1회 수집+캐시 계약).
- * 수집 실패·미제공 지표는 가짜로 채우지 않고 스냅샷/지연으로 정직하게 표시한다. */
+ * 수집 실패·미제공 지표는 가짜로 채우지 않고 스냅샷/지연으로 정직하게 표시한다.
+ * 246-D: 같은 decks[]로 덱 행 통계·티어·상단 패치 표시까지 함께 맞추고(중복 숫자 해소),
+ *         "오늘 바뀐 메타" 칩에 덱 이름을 붙여 누르면 해당 덱 행으로 이동시킨다. */
 (function (global) {
   "use strict";
   var API_URL = "https://tierq-api.vercel.app/api/tft/meta";
@@ -953,6 +955,7 @@
   var TIMEOUT_MS = 4500;
   var COOLDOWN_MS = 30000;
   var VISIBILITY_REFETCH_MS = 5 * 60 * 1000;
+  var KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -960,10 +963,12 @@
     });
   }
   function ageMinutes(data, nowMs) {
-    if (data && isFinite(data.checked_age_min)) return Math.max(0, Math.round(data.checked_age_min));
+    /* 247-B 델타 흡수(246-D): as_of 기준이 우선 — checked_age_min 은 서버 캐시(s-maxage) 응답에서
+       캐시 생성 시점 값으로 남아 실제보다 젊게 보인다. as_of 가 없을 때만 checked_age_min 폴백. */
     var t = data && data.as_of ? Date.parse(data.as_of) : NaN;
-    if (!isFinite(t)) return null;
-    return Math.max(0, Math.round(((nowMs || Date.now()) - t) / 60000));
+    if (isFinite(t)) return Math.max(0, Math.round(((nowMs || Date.now()) - t) / 60000));
+    if (data && isFinite(data.checked_age_min)) return Math.max(0, Math.round(data.checked_age_min));
+    return null;
   }
   function ageLabel(min) {
     if (min == null) return "";
@@ -995,22 +1000,126 @@
     return !!data && typeof data === "object" && Array.isArray(data.decks) &&
       !!(data.as_of || data.as_of_kst) && !!data.patch;
   }
+  /* 247-B 델타 흡수(246-D): 빈 decks[] 응답은 LIVE 로 표시하지 않고 실패로 보아 폴백시킨다 */
+  function usableLive(data) {
+    return validLive(data) && data.decks.length > 0;
+  }
+
+  /* ---------------- 246-D: 표시 문자열 순수 함수 (DOM 없음 — node 검증) ---------------- */
+  function kstParts(data) {
+    if (!data) return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(data.as_of_kst || ""));
+    if (m) return { date: m[1] + "-" + m[2] + "-" + m[3], time: m[4] + ":" + m[5] };
+    var t = data.as_of ? Date.parse(data.as_of) : NaN;
+    if (!isFinite(t)) return null;
+    var d = new Date(t + KST_OFFSET_MS);
+    function p2(n) { return (n < 10 ? "0" : "") + n; }
+    return {
+      date: d.getUTCFullYear() + "-" + p2(d.getUTCMonth() + 1) + "-" + p2(d.getUTCDate()),
+      time: p2(d.getUTCHours()) + ":" + p2(d.getUTCMinutes())
+    };
+  }
+  function clockKst(data) {
+    var p = kstParts(data);
+    return p ? p.time + " KST" : "";
+  }
+  function dateKst(data) {
+    var p = kstParts(data);
+    return p ? p.date : "";
+  }
+  /* LIVE 바 문구를 두 구간으로: a = 패치·갱신 나이, b = 시각(압축 13:24 KST)·분석 보드 수.
+     390px에서는 두 줄로 쌓여 잘림 없이 전부 보인다. */
+  function liveTextParts(data) {
+    var patch = data && data.patch ? String(data.patch) : "";
+    var age = ageLabel(ageMinutes(data));
+    var clock = clockKst(data);
+    var boards = (data && isFinite(data.boards) && Number(data.boards) > 0)
+      ? "분석 보드 " + Number(data.boards).toLocaleString("ko-KR") + "건" : "";
+    var a = [], b = [];
+    if (patch) a.push("패치 " + patch);
+    if (age) a.push(age);
+    if (clock) b.push(clock);
+    if (boards) b.push(boards);
+    return { a: a.join(" · "), b: b.join(" · ") };
+  }
+  function pct100(rate, digits) {
+    var n = Number(rate);
+    if (!isFinite(n)) return "";
+    var f = Math.pow(10, digits);
+    return (Math.round(n * 100 * f + 1e-9) / f).toFixed(digits) + "%";
+  }
+  /* 라이브 decks[] → 덱 행 지표 문자열(SSR #tft-data.stats 와 같은 단위·자릿수) */
+  function liveStatMap(deck) {
+    var out = {};
+    if (!deck) return out;
+    var avg = parseFloat(deck.avg);
+    if (isFinite(avg)) out["평균 등수"] = avg.toFixed(2);
+    if (deck.pick_rate != null && isFinite(Number(deck.pick_rate))) out["픽률"] = pct100(deck.pick_rate, 2);
+    if (deck.win_rate != null && isFinite(Number(deck.win_rate))) out["1등"] = pct100(deck.win_rate, 2);
+    if (deck.top4_rate != null && isFinite(Number(deck.top4_rate))) out["순방"] = pct100(deck.top4_rate, 1);
+    return out;
+  }
+  /* "오늘 바뀐 메타" 칩: 덱 이름을 맨 앞에 — "키아나 ▲3위 · 4.27→4.12" */
+  function deltaChipText(delta, deck, name) {
+    var d = deck || {};
+    var parts = [];
+    if (d.is_new) parts.push("NEW");
+    if (d.prev_tier && d.tier && d.prev_tier !== d.tier) parts.push(d.prev_tier + "→" + d.tier);
+    if (isFinite(d.delta_rank) && Number(d.delta_rank) !== 0) {
+      parts.push((d.delta_rank > 0 ? "▲" : "▼") + Math.abs(Number(d.delta_rank)) + "위");
+    }
+    if (isFinite(d.prev_avg) && isFinite(d.avg) && Number(d.prev_avg) !== Number(d.avg)) {
+      parts.push(Number(d.prev_avg).toFixed(2) + "→" + Number(d.avg).toFixed(2));
+    }
+    if (!parts.length && delta && delta.summary) parts.push(String(delta.summary));
+    var label = parts.join(" · ");
+    return name ? (label ? name + " " + label : name) : label;
+  }
+  function shortDeckName(deck, pageDeck) {
+    var carry = pageDeck && pageDeck.carry ? String(pageDeck.carry).split(/\s*·\s*/)[0].trim() : "";
+    if (carry.length >= 2) return carry;
+    var raw = (deck && deck.name_ko) || (pageDeck && pageDeck.name) || carry || "";
+    var out = String(raw).replace(/\s*(리롤|패스트\s*8|슬로우\s*롤|표준형)\s*$/, "").trim();
+    return out || String(raw);
+  }
+  function cooldownLabel(remainingSec, ok) {
+    var s = Math.max(0, Math.ceil(Number(remainingSec) || 0));
+    return (ok ? "✓ 최신" : "↻ 대기") + " (" + s + "초)";
+  }
 
   var live = { API_URL: API_URL, STATIC_URL: STATIC_URL, TIMEOUT_MS: TIMEOUT_MS,
     COOLDOWN_MS: COOLDOWN_MS, ageMinutes: ageMinutes, ageLabel: ageLabel,
-    badgeFor: badgeFor, deltaBadgeText: deltaBadgeText, validLive: validLive };
+    badgeFor: badgeFor, deltaBadgeText: deltaBadgeText, validLive: validLive,
+    usableLive: usableLive,
+    clockKst: clockKst, dateKst: dateKst, liveTextParts: liveTextParts,
+    liveStatMap: liveStatMap, deltaChipText: deltaChipText,
+    shortDeckName: shortDeckName, cooldownLabel: cooldownLabel };
   global.TIERQ246B_TFT_LIVE = live;
   if (typeof module !== "undefined" && module.exports) module.exports.live246 = live;
   if (typeof document === "undefined" || typeof fetch === "undefined") return;
 
-  var lastFetchAt = 0, lastData = null, cooling = false;
+  var lastFetchAt = 0, lastData = null, cooling = false, coolTimer = null, pageCache = null;
+
+  function pageData() {
+    if (pageCache) return pageCache;
+    var el = document.getElementById("tft-data");
+    if (!el) return null;
+    try { pageCache = JSON.parse(el.textContent); } catch (e) { pageCache = null; }
+    return pageCache;
+  }
+  function pageDeck(id) {
+    var pd = pageData();
+    if (!pd || !Array.isArray(pd.decks) || !id) return null;
+    for (var i = 0; i < pd.decks.length; i++) if (pd.decks[i] && pd.decks[i].id === id) return pd.decks[i];
+    return null;
+  }
 
   function fetchJson(url) {
     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS) : null;
     return fetch(url, { headers: { Accept: "application/json" }, signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
-      .then(function (d) { if (timer) clearTimeout(timer); if (!validLive(d)) throw new Error("schema"); return d; })
+      .then(function (d) { if (timer) clearTimeout(timer); if (!usableLive(d)) throw new Error("schema"); return d; })
       .catch(function (e) { if (timer) clearTimeout(timer); throw e; });
   }
 
@@ -1034,6 +1143,74 @@
     });
   }
 
+  /* 246-D: 라이브 decks[]로 덱 행 통계·티어·순위 동기화.
+     1순위 — 페이지 인라인 스크립트의 TIERQ_TFT_APPLY_LIVE(payload): D(#tft-data)를 같은 실데이터로
+     갱신해 행 지표·티어 뱃지·순번·필터·정렬·상세 모달까지 한 번에 맞춘다.
+     2순위 — 훅이 없는 삽입 환경에선 행 DOM의 지표·티어만 직접 갱신한다. */
+  function applyDeckStats(data) {
+    if (!data || !Array.isArray(data.decks)) return 0;
+    var hook = global.TIERQ_TFT_APPLY_LIVE;
+    if (typeof hook === "function") {
+      var n = 0;
+      try { n = hook(data) | 0; } catch (e) { n = 0; }
+      if (n > 0) {
+        /* 보유 재료 도구는 같은 D(window.TIERQ_TFT_DATA)를 보므로 현재 선택 재료로 다시 그린다 */
+        try {
+          var api = global.TIERQ211B_TFT;
+          var inst = api && api.getInstance ? api.getInstance() : null;
+          if (inst && inst.getOwned && inst.setOwned) inst.setOwned(inst.getOwned());
+        } catch (e2) { /* 도구 재렌더 실패가 표 동기화를 막지 않는다 */ }
+        return n;
+      }
+    }
+    return applyDeckStatsDom(data.decks);
+  }
+
+  function applyDeckStatsDom(decks) {
+    var byId = {};
+    (decks || []).forEach(function (d) { if (d && d.id) byId[d.id] = d; });
+    var n = 0;
+    var rows = document.querySelectorAll("#deck-rows .deck[data-id]");
+    Array.prototype.forEach.call(rows, function (row) {
+      var L = byId[row.getAttribute("data-id")];
+      if (!L) return;
+      if (L.tier) {
+        var tierEl = row.querySelector(".tier");
+        if (tierEl) { tierEl.textContent = L.tier; tierEl.className = "tier t-" + String(L.tier).toLowerCase(); }
+        row.setAttribute("data-tier", L.tier);
+      }
+      var vals = liveStatMap(L);
+      var cells = row.querySelectorAll(".dk-stats .dk-stat");
+      Array.prototype.forEach.call(cells, function (cell) {
+        var label = cell.querySelector("span"), b = cell.querySelector("b");
+        if (!label || !b) return;
+        var v = vals[String(label.textContent || "").trim()];
+        if (v && b.textContent !== v) { b.textContent = v; n++; }
+      });
+    });
+    return n;
+  }
+
+  /* 246-D: 상단 헤더도 같은 실데이터로 — 패치 배지(19.2b·확인일)를 동기화하고
+     보드 수는 LIVE 바에만 남겨 중복 문구를 줄인다. */
+  function applyHeader(data) {
+    if (!data) return;
+    var patch = data.patch ? String(data.patch) : "";
+    var badge = document.querySelector(".tft-slimhead .tft-patch-badge");
+    if (badge && patch) badge.textContent = "패치 " + patch;
+    var sum = document.getElementById("tft-sum");
+    if (sum) {
+      var day = dateKst(data);
+      var pd = pageData();
+      var bits = [];
+      if (pd && Array.isArray(pd.decks)) bits.push("덱 " + pd.decks.length + "종");
+      if (pd && Array.isArray(pd.items)) bits.push("아이템 " + pd.items.length + "종");
+      if (pd && Array.isArray(pd.augments)) bits.push("증강 " + pd.augments.length + "종");
+      var head = day ? day + " 확인" : "실시간 확인";
+      sum.textContent = bits.length ? head + " · " + bits.join(" · ") : head;
+    }
+  }
+
   function apply(data) {
     lastData = data;
     var badge = document.getElementById("tft-live-badge");
@@ -1042,33 +1219,71 @@
     var b = badgeFor(data);
     if (badge) { badge.textContent = b.text; badge.className = "tft-live-badge" + (b.cls ? " " + b.cls : ""); }
     if (text) {
-      var parts = ["패치 " + data.patch];
-      var age = ageLabel(ageMinutes(data));
-      if (age) parts.push(age + (data.as_of_kst ? " (" + data.as_of_kst + ")" : ""));
-      else if (data.as_of_kst) parts.push(data.as_of_kst + " 확인");
-      if (isFinite(data.boards) && data.boards > 0) parts.push("분석 보드 " + Number(data.boards).toLocaleString("ko-KR") + "건");
-      text.textContent = parts.join(" · ");
+      var tp = liveTextParts(data);
+      if (tp.a || tp.b) {
+        text.innerHTML = '<span class="tft-live-line">' + esc(tp.a) + '</span>' +
+          (tp.b ? '<span class="tft-live-line">' + esc(tp.b) + '</span>' : '');
+      }
     }
     if (box) {
       var deltas = Array.isArray(data.deltas) ? data.deltas.slice(0, 5) : [];
+      var byId = {};
+      (Array.isArray(data.decks) ? data.decks : []).forEach(function (d) { if (d && d.id) byId[d.id] = d; });
       var html = '<span class="tft-live-deltas-label">오늘 바뀐 메타</span>';
       if (deltas.length) {
         html += deltas.map(function (d) {
+          var deck = d && byId[d.id];
           var down = d && (d.kind === "avg_down" || d.kind === "tier_down");
-          var label = (d && (d.summary || d.name_ko)) || "";
-          return '<span class="tft-live-chip' + (down ? " is-down" : "") + '">' + esc(label) + "</span>";
+          var name = shortDeckName(deck || { name_ko: d && d.name_ko }, pageDeck(d && d.id));
+          var label = deltaChipText(d, deck, name) || (d && (d.name_ko || d.summary)) || "";
+          var full = ((d && d.name_ko) || name) + ((d && d.summary) ? " — " + d.summary : "");
+          var attr = d && d.id ? ' data-live-deck="' + esc(d.id) + '"' : '';
+          return '<button type="button" class="tft-live-chip' + (down ? " is-down" : "") + '"' + attr +
+            ' title="' + esc(full) + '" aria-label="' + esc(label + " — 해당 덱 행으로 이동") + '">' +
+            esc(label) + "</button>";
         }).join("");
       } else {
         html += '<span class="tft-live-deltas-empty">전일 대비 변동 데이터가 아직 없어요</span>';
       }
       box.innerHTML = html;
     }
+    applyDeckStats(data);
     applyDeckBadges();
+    applyHeader(data);
   }
 
   function applyFailure() {
     var empty = document.getElementById("tft-live-deltas-empty");
     if (empty) empty.textContent = "실시간 변동은 아직 확인되지 않았어요 · 아래 스냅샷 기준";
+  }
+
+  /* 246-D: 수동 갱신 버튼 — 요청 중엔 "↻ 갱신 중…", 완료 뒤 30초 쿨다운은 "✓ 최신 (N초)",
+     실패 뒤 쿨다운은 "↻ 대기 (N초)"로 1초씩 내려가 무한 로딩처럼 보이지 않는다. */
+  function startCooldown(ok) {
+    var btn = document.getElementById("tft-live-refresh");
+    cooling = true;
+    if (btn) btn.disabled = true;
+    var endAt = Date.now() + COOLDOWN_MS;
+    function tick() {
+      var remain = Math.ceil((endAt - Date.now()) / 1000);
+      if (remain <= 0) {
+        if (coolTimer) { clearInterval(coolTimer); coolTimer = null; }
+        cooling = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "↻ 지금 갱신";
+          btn.setAttribute("aria-label", "최신 메타 지금 갱신");
+        }
+        return;
+      }
+      if (btn) {
+        btn.textContent = cooldownLabel(remain, ok);
+        btn.setAttribute("aria-label", (ok ? "최신 메타로 갱신됨. " : "갱신하지 못했어요. ") + remain + "초 후 다시 시도");
+      }
+    }
+    tick();
+    if (coolTimer) clearInterval(coolTimer);
+    coolTimer = setInterval(tick, 1000);
   }
 
   function refresh(manual) {
@@ -1078,18 +1293,41 @@
     var btn = document.getElementById("tft-live-refresh");
     if (manual && btn) {
       cooling = true; btn.disabled = true; btn.textContent = "↻ 갱신 중…";
-      setTimeout(function () { cooling = false; btn.disabled = false; btn.textContent = "↻ 지금 갱신"; }, COOLDOWN_MS);
+      btn.setAttribute("aria-label", "최신 메타 갱신 중");
     }
-    return fetchJson(API_URL)
+    return fetchJson(manual ? API_URL + "?fresh=1" : API_URL)
       .catch(function () { return fetchJson(STATIC_URL); })
-      .then(function (d) { apply(d); return true; })
-      .catch(function () { if (!lastData) applyFailure(); return false; });
+      .then(function (d) { apply(d); if (manual) startCooldown(true); return true; })
+      .catch(function () { if (!lastData) applyFailure(); if (manual) startCooldown(false); return false; });
+  }
+
+  /* 246-D: 변동 칩 클릭 → 해당 덱 행으로 부드럽게 이동 (필터에 가려져 없으면 필터 해제까지) */
+  function focusDeckRow(id) {
+    if (!id) return false;
+    var safe = String(id).replace(/["\\]/g, "");
+    var row = null;
+    try { row = document.querySelector('#deck-rows .deck[data-id="' + safe + '"]'); } catch (e) { row = null; }
+    if (!row) {
+      if (typeof global.gotoDeckRow === "function") { global.gotoDeckRow(id); return true; }
+      return false;
+    }
+    if (row.scrollIntoView) row.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (row.classList) {
+      row.classList.add("is-flash");
+      setTimeout(function () { row.classList.remove("is-flash"); }, 1800);
+    }
+    return true;
   }
 
   function boot() {
     if (!document.getElementById("tft-live")) return;
     var btn = document.getElementById("tft-live-refresh");
     if (btn) btn.addEventListener("click", function () { refresh(true); });
+    var deltasBox = document.getElementById("tft-live-deltas");
+    if (deltasBox) deltasBox.addEventListener("click", function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest("[data-live-deck]") : null;
+      if (t) focusDeckRow(t.getAttribute("data-live-deck"));
+    });
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden && Date.now() - lastFetchAt >= VISIBILITY_REFETCH_MS) refresh(false);
     });
