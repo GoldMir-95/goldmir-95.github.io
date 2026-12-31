@@ -142,8 +142,8 @@ class TestQueue2Guides1216:
     def test_distribution_docs(self):
         t228 = _read(DOC_228)
         t229 = _read(DOC_229)
-        assert "2026-12-16: 0편" in t228 and "출처 합계 263곳" in t228 and "247-A 갱신" in t228
-        for tok in ("2026-12-15 0편", "2026-12-16 0편", "2026-12-24 3편", "2026-12-30 21편", "2026-12-31 4편"):
+        assert "2026-12-16: 0편" in t228 and "출처 합계 265곳" in t228 and "247-A 갱신" in t228 and "250-A 갱신" in t228
+        for tok in ("2026-12-15 0편", "2026-12-16 0편", "2026-12-24 0편", "2026-12-30 21편", "2026-12-31 7편"):
             assert tok in t229, tok
         rows = [ln for ln in t228.splitlines() if re.match(r"^\|\s*\d+\s*\|\s*`", ln)]
         assert len(rows) == 28

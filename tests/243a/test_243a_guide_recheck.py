@@ -186,21 +186,22 @@ def test_priority_docs_recomputed():
     rows.sort(key=lambda r: (r["lastmod"], r["minv"], -r["n"], r["slug"]))
     from collections import Counter
     dist = Counter(r["lastmod"] for r in rows)
-    # 247-A: 12-16 마지막 4편이 12-31 로 올라 0·0·3·21·4편
-    assert dist["2026-12-15"] == 0 and dist["2026-12-16"] == 0 and dist["2026-12-24"] == 3
-    assert dist["2026-12-30"] == 21 and dist["2026-12-31"] == 4
-    assert [r["slug"] for r in rows[24:]] == [
-        "silver-palace-party-synergy-guide", "silver-palace-thinking-experiment-guide",
-        "silver-palace-weapons-implements-guide", "silver-palace-reroll-tier-guide"]
+    # 250-A: 12-24 마지막 3편이 12-31 로 올라 0·0·0·21·7편 (28/28편 100% 최신화)
+    assert dist["2026-12-15"] == 0 and dist["2026-12-16"] == 0 and dist["2026-12-24"] == 0
+    assert dist["2026-12-30"] == 21 and dist["2026-12-31"] == 7
+    assert [r["slug"] for r in rows[21:]] == [
+        "genshin-starrail-wuwa-stamina-routine-guide", "silver-palace-party-synergy-guide",
+        "silver-palace-thinking-experiment-guide", "silver-palace-weapons-implements-guide",
+        "silver-palace-reroll-tier-guide", "maplestory-weekly-boss-crystal-guide",
+        "lol-aram-mayhem-augment-guide"]
     assert [r["slug"] for r in rows[:3]] == [
-        "genshin-starrail-wuwa-stamina-routine-guide", "maplestory-weekly-boss-crystal-guide", "lol-aram-mayhem-augment-guide"]
-    assert [r["slug"] for r in rows[18:23]] == [
-        "ananta-beginner-guide", SLUG_PRE, "ananta-characters-explained", SLUG_TEAM, SLUG_DMG]
-    assert rows[23]["slug"] == "ananta-nova-city-map-guide"
-    assert sum(r["n"] for r in rows) == 263
+        "silver-palace-equipment-build-guide", "gta-6-release-map-characters-guide",
+        "silver-palace-district-exploration-guide"]
+    assert [r["slug"] for r in rows[17:20]] == [SLUG_CHAR, SLUG_TEAM, SLUG_DMG]
+    assert sum(r["n"] for r in rows) == 265
 
     t229 = _read(DOC_229A)
-    for tok in ("2026-12-15 0편", "2026-12-16 0편", "2026-12-24 3편", "2026-12-30 21편", "2026-12-31 4편"):
+    for tok in ("2026-12-15 0편", "2026-12-16 0편", "2026-12-24 0편", "2026-12-30 21편", "2026-12-31 7편"):
         assert tok in t229, tok
     assert "12-15 잔여 0편" in t229
     sec = t229.split("### TOP 10", 1)[1].split("\n---", 1)[0]
@@ -213,29 +214,30 @@ def test_priority_docs_recomputed():
     t228 = _read(DOC_228A)
     t228_rows = [ln for ln in t228.splitlines() if re.match(r"^\|\s*\d+\s*\|", ln)]
     assert len(t228_rows) == 28
-    # 247-A: 마지막 4편(25~28순위)이 12-31 갱신으로 이동
-    assert "`silver-palace-reroll-tier-guide`" in t228_rows[-1] and "2026-12-31" in t228_rows[-1]
-    assert "`silver-palace-weapons-implements-guide`" in t228_rows[-2]
-    assert "`silver-palace-thinking-experiment-guide`" in t228_rows[-3]
-    assert "`silver-palace-party-synergy-guide`" in t228_rows[-4]
-    assert "`ananta-nova-city-map-guide`" in t228_rows[-5] and "2026-12-30" in t228_rows[-5]
+    assert "`lol-aram-mayhem-augment-guide`" in t228_rows[-1] and "2026-12-31" in t228_rows[-1]
+    assert "`maplestory-weekly-boss-crystal-guide`" in t228_rows[-2]
+    assert "`silver-palace-reroll-tier-guide`" in t228_rows[-3]
+    assert "`silver-palace-weapons-implements-guide`" in t228_rows[-4]
+    assert "`silver-palace-thinking-experiment-guide`" in t228_rows[-5]
+    assert "`silver-palace-party-synergy-guide`" in t228_rows[-6]
+    assert "`genshin-starrail-wuwa-stamina-routine-guide`" in t228_rows[-7]
+    assert "`ananta-nova-city-map-guide`" in t228_rows[-8] and "2026-12-30" in t228_rows[-8]
     for ln, exp in zip(t228_rows[:10], rows[:10]):
         c = [x.strip() for x in ln.strip("|").split("|")]
         assert c[1].strip("`") == exp["slug"] and c[3] == exp["lastmod"] and int(c[5]) == exp["n"]
     heads = [ln for ln in t228.splitlines() if re.match(r"^\*\*\d+\. `", ln)]
     assert len(heads) == 28
-    assert heads[0].startswith("**1. `genshin-starrail-wuwa-stamina-routine-guide`")
-    assert heads[14].startswith("**15. `silver-palace-beginner-progression-guide`")
-    assert heads[18].startswith("**19. `ananta-beginner-guide`")
-    assert heads[19].startswith(f"**20. `{SLUG_PRE}`")
-    assert heads[23].startswith("**24. `ananta-nova-city-map-guide`")
-    assert heads[24].startswith("**25. `silver-palace-party-synergy-guide`")
-    assert heads[25].startswith("**26. `silver-palace-thinking-experiment-guide`")
-    assert heads[26].startswith("**27. `silver-palace-weapons-implements-guide`")
-    assert heads[27].startswith("**28. `silver-palace-reroll-tier-guide`")
-    # 228a 243-A·244-A 노트 · 기준선
-    assert "243-A 갱신" in t228 and "244-A 갱신" in t228 and "245-A 갱신" in t228 and "2026-12-15: 0편" in t228 and "출처 합계 263곳" in t228
-
+    assert heads[0].startswith("**1. `silver-palace-equipment-build-guide`")
+    assert heads[14].startswith("**15. `silver-palace-launch-platform-checklist`")
+    assert heads[18].startswith(f"**19. `{SLUG_TEAM}`")
+    assert heads[19].startswith(f"**20. `{SLUG_DMG}`")
+    assert heads[20].startswith("**21. `ananta-nova-city-map-guide`")
+    assert heads[21].startswith("**22. `genshin-starrail-wuwa-stamina-routine-guide`")
+    assert heads[23].startswith("**24. `silver-palace-thinking-experiment-guide`")
+    assert heads[26].startswith("**27. `maplestory-weekly-boss-crystal-guide`")
+    assert heads[27].startswith("**28. `lol-aram-mayhem-augment-guide`")
+    assert "243-A 갱신" in t228 and "244-A 갱신" in t228 and "245-A 갱신" in t228 and "250-A 갱신" in t228
+    assert "출처 합계 265곳" in t228 and "2026-12-15: 0편" in t228 and "2026-12-24: 0편" in t228
 
 if __name__ == "__main__":
     import sys

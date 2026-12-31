@@ -2,7 +2,7 @@
   "slug": "maplestory-weekly-boss-crystal-guide",
   "game": null,
   "published_at": "2026-12-24",
-  "updated_at": "2026-12-24",
+  "updated_at": "2026-12-31",
   "tags": [
     "maplestory",
     "boss-crystal",
@@ -1134,9 +1134,9 @@
         {
           "type": "note",
           "text": {
-            "ko": "파티 분배와 최대 인원은 허브·커뮤니티 표 기준이고 게임 내 보스 UI로 직접 확인하지 않았습니다. 입장 전 게임 UI의 입장 인원을 함께 확인하세요.",
-            "en": "Party split and max party sizes follow hub and community tables and were not verified in the in-game boss UI. Check the in-game entry limit before entering.",
-            "zh-Hant": "組隊分配與人數上限依網站與社群資料，未經遊戲內頭目介面直接確認。入場前請一併確認遊戲介面的入場人數。"
+            "ko": "파티 분배와 최대 인원은 허브·커뮤니티 표 기준이고 게임 내 보스 UI로 직접 확인하지 않았습니다. 입장 전 게임 UI의 입장 인원을 함께 확인하세요. 2026-11-19(1.2.421) 보스 UI 개편으로 같은 그룹 월드의 용사와 보스 파티를 모집할 수 있게 됐습니다(1그룹 스카니아·베라 등 12개 월드, 2그룹 에오스·핼리오스).",
+            "en": "Party split and max party sizes follow hub and community tables and were not verified in the in-game boss UI. Check the in-game entry limit before entering. With the 2026-11-19 (1.2.421) boss UI update, boss parties can be recruited across worlds in the same group (group 1: Scania, Bera and 10 more; group 2: Eos, Helios).",
+            "zh-Hant": "組隊分配與人數上限依網站與社群資料，未經遊戲內頭目介面直接確認。入場前請一併確認遊戲介面的入場人數。2026-11-19（1.2.421）頭目介面改版後，可與同組世界的勇士募集頭目隊伍（第 1 組：史卡尼亞、貝拉等 12 個世界；第 2 組：艾歐斯、赫利歐斯）。"
           }
         }
       ]
@@ -1294,9 +1294,9 @@
         {
           "type": "p",
           "text": {
-            "ko": "NEXA의 주간 보스 결정석 계산기(/maplestory/boss-crystal-calculator/)는 메이플 허브의 #tab-boss(주간 54종·월간 2종)를 독립 페이지로 쓴 것입니다. 확인일 2026-12-24, 허브 데이터 기준 1.2.421·확인 2026-12-23이며 현재 패치는 1.2.422(4)(2026-12-22)입니다.",
-            "en": "NEXA's weekly boss crystal calculator (/maplestory/boss-crystal-calculator/) turns the Maple hub #tab-boss (54 weekly, 2 monthly) into a standalone page. Checked 2026-12-24; hub data basis 1.2.421 checked 2026-12-23, current patch 1.2.422(4) (2026-12-22).",
-            "zh-Hant": "NEXA 每週頭目結晶計算器（/maplestory/boss-crystal-calculator/）將楓之谷館的 #tab-boss（每週 54 種、每月 2 種）做成獨立頁。確認日 2026-12-24；網站資料基準 1.2.421、確認 2026-12-23，目前版本 1.2.422(4)（2026-12-22）。"
+            "ko": "NEXA의 주간 보스 결정석 계산기(/maplestory/boss-crystal-calculator/)는 메이플 허브의 #tab-boss(주간 54종·월간 2종)를 독립 페이지로 쓴 것입니다. 확인일 2026-12-31, 허브 데이터 기준 1.2.421·확인 2026-12-23이며 현재 패치는 1.2.422(5)(2026-12-26)입니다. 1.2.422(2026-12-17~22) 업데이트에서는 결정 판매 가격 변경이 없었습니다.",
+            "en": "NEXA's weekly boss crystal calculator (/maplestory/boss-crystal-calculator/) turns the Maple hub #tab-boss (54 weekly, 2 monthly) into a standalone page. Checked 2026-12-31; hub data basis 1.2.421 checked 2026-12-23, current patch 1.2.422(5) (2026-12-26). The 1.2.422 updates (2026-12-17 to 22) did not change crystal sale prices.",
+            "zh-Hant": "NEXA 每週頭目結晶計算器（/maplestory/boss-crystal-calculator/）將楓之谷館的 #tab-boss（每週 54 種、每月 2 種）做成獨立頁。確認日 2026-12-31；網站資料基準 1.2.421、確認 2026-12-23，目前版本 1.2.422(5)（2026-12-26）。1.2.422（2026-12-17~22）更新沒有變更結晶販售價格。"
           }
         },
         {
@@ -1388,37 +1388,42 @@
     {
       "label": "메이플스토리 공식 — 1.2.419 업데이트 안내 (2026-09-17, 보스 리워드 개편)",
       "url": "https://maplestory.nexon.com/news/update/813",
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-31"
     },
     {
       "label": "메이플스토리 공식 — 1.2.420 업데이트 안내 (2026-10-22)",
       "url": "https://maplestory.nexon.com/news/update/815",
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-31"
     },
     {
       "label": "메이플스토리 공식 — 1.2.421 업데이트 안내 (2026-11-19, 결정 판매 제한)",
       "url": "https://maplestory.nexon.com/news/update/816",
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-31"
+    },
+    {
+      "label": "메이플스토리 공식 — 1.2.422 업데이트 안내 (2026-12-17, 결정 가격 변경 없음)",
+      "url": "https://maplestory.nexon.com/news/update/818",
+      "verified_at": "2026-12-31"
     },
     {
       "label": "나무위키 — 강렬한 힘의 결정",
       "url": "https://namu.wiki/w/%EA%B0%95%EB%A0%AC%ED%95%9C%20%ED%9E%98%EC%9D%98%20%EA%B2%B0%EC%A0%95",
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-31"
     },
     {
       "label": "겜스닥 — 메이플스토리 주간 보스 결정석",
       "url": "https://gamesdaq.com/info/g/%EB%A9%94%EC%9D%B4%ED%94%8C%EC%8A%A4%ED%86%A0%EB%A6%AC/guides/maple-weekly-boss-crystals",
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-31"
     },
     {
       "label": "메이플스캐너 — 보스 결정석",
       "url": "https://maplescanner.com/boss/crystal",
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-31"
     },
     {
       "label": "NEXA — 메이플스토리 주간 보스 결정석 계산기 (/maplestory/boss-crystal-calculator/)",
       "url": "https://goldmir-95.github.io/maplestory/boss-crystal-calculator/",
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-31"
     }
   ]
 }

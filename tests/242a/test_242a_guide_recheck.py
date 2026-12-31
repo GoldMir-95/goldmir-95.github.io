@@ -206,19 +206,22 @@ def test_priority_docs_recomputed():
         lm = max([str(d.get("updated_at"))[:10]] + vs)
         rows.append({"slug": d["slug"], "lastmod": lm, "minv": min(vs), "n": len(d["sources"])})
     rows.sort(key=lambda r: (r["lastmod"], r["minv"], -r["n"], r["slug"]))
-    # 243-A 로 12-15 4편이 12-30 으로 올라가 현행 최하위 4편은 캐릭터 정리·속성·전투 수치·노바시티 지도다.
-    assert [r["slug"] for r in rows[-4:]] == ["ananta-characters-explained",
-                                               "silver-palace-team-attributes-stamina",
-                                               "ananta-combat-damage-basics",
-                                               "ananta-nova-city-map-guide"]
+    # 250-A: 12-24 마지막 3편이 12-31 로 올라 분포 0·0·0·21·7편 (28/28편 100% 최신화)
+    assert [r["slug"] for r in rows[-7:]] == ["genshin-starrail-wuwa-stamina-routine-guide",
+                                              "silver-palace-party-synergy-guide",
+                                              "silver-palace-thinking-experiment-guide",
+                                              "silver-palace-weapons-implements-guide",
+                                              "silver-palace-reroll-tier-guide",
+                                              "maplestory-weekly-boss-crystal-guide",
+                                              "lol-aram-mayhem-augment-guide"]
     from collections import Counter
     dist = Counter(r["lastmod"] for r in rows)
-    # 245-A: 12-16 TOP 4편이 12-30 으로 올라 12-15 잔여 0편 · 12-16 4편 · 12-24 3편 · 12-30 21편
-    assert dist["2026-12-15"] == 0 and dist["2026-12-16"] == 4 and dist["2026-12-24"] == 3
-    assert dist["2026-12-30"] == 21 and "2026-12-31" not in dist
+    assert dist["2026-12-15"] == 0 and dist["2026-12-16"] == 0 and dist["2026-12-24"] == 0
+    assert dist["2026-12-30"] == 21 and dist["2026-12-31"] == 7
+    assert sum(r["n"] for r in rows) == 265
 
     t229 = _read(DOC_229A)
-    for tok in ("2026-12-15 0편", "2026-12-16 4편", "2026-12-24 3편", "2026-12-30 21편"):
+    for tok in ("2026-12-15 0편", "2026-12-16 0편", "2026-12-24 0편", "2026-12-30 21편", "2026-12-31 7편"):
         assert tok in t229, tok
     sec = t229.split("### TOP 10", 1)[1].split("\n---", 1)[0]
     tbl = [[c.strip() for c in ln.strip("|").split("|")] for ln in sec.splitlines() if re.match(r"^\|\s*\d+\s*\|", ln)]
@@ -230,22 +233,24 @@ def test_priority_docs_recomputed():
     t228 = _read(DOC_228A)
     t228_rows = [ln for ln in t228.splitlines() if re.match(r"^\|\s*\d+\s*\|\s*`", ln)]
     assert len(t228_rows) == 28
-    assert "`ananta-nova-city-map-guide`" in t228_rows[-1] and "2026-12-30" in t228_rows[-1]
-    assert "`ananta-combat-damage-basics`" in t228_rows[-2] and "2026-12-30" in t228_rows[-2]
-    assert "`silver-palace-team-attributes-stamina`" in t228_rows[-3] and "2026-12-30" in t228_rows[-3]
-    assert "`ananta-characters-explained`" in t228_rows[-4] and "2026-12-30" in t228_rows[-4]
+    assert "`lol-aram-mayhem-augment-guide`" in t228_rows[-1] and "2026-12-31" in t228_rows[-1]
+    assert "`maplestory-weekly-boss-crystal-guide`" in t228_rows[-2] and "2026-12-31" in t228_rows[-2]
+    assert "`silver-palace-reroll-tier-guide`" in t228_rows[-3] and "2026-12-31" in t228_rows[-3]
+    assert "`genshin-starrail-wuwa-stamina-routine-guide`" in t228_rows[-7] and "2026-12-31" in t228_rows[-7]
     for ln, exp in zip(t228_rows[:10], rows[:10]):
         c = [x.strip() for x in ln.strip("|").split("|")]
         assert c[1].strip("`") == exp["slug"] and c[3] == exp["lastmod"] and int(c[5]) == exp["n"]
-    # 상세 순서 헤더: 24=사전예약 · 25=캐릭터 정리 · 26=속성 · 27=전투 수치 · 28=노바시티 지도 (243-A 이후 현행)
+    # 상세 순서 헤더: 22=genshin · 23=party-synergy · 24=thinking-experiment · 25=weapons · 26=reroll-tier · 27=maplestory · 28=lol (250-A 현행)
     heads = [ln for ln in t228.splitlines() if re.match(r"^\*\*\d+\. `", ln)]
     assert len(heads) == 28
-    assert heads[23].startswith("**24. `ananta-preregistration-guide`")
-    assert heads[24].startswith("**25. `ananta-characters-explained`")
-    assert heads[25].startswith("**26. `silver-palace-team-attributes-stamina`")
-    assert heads[26].startswith("**27. `ananta-combat-damage-basics`")
-    assert heads[-1].startswith("**28. `ananta-nova-city-map-guide`")
-
+    assert heads[21].startswith("**22. `genshin-starrail-wuwa-stamina-routine-guide`")
+    assert heads[22].startswith("**23. `silver-palace-party-synergy-guide`")
+    assert heads[23].startswith("**24. `silver-palace-thinking-experiment-guide`")
+    assert heads[24].startswith("**25. `silver-palace-weapons-implements-guide`")
+    assert heads[25].startswith("**26. `silver-palace-reroll-tier-guide`")
+    assert heads[26].startswith("**27. `maplestory-weekly-boss-crystal-guide`")
+    assert heads[-1].startswith("**28. `lol-aram-mayhem-augment-guide`")
+    assert "250-A 갱신" in t228
 
 if __name__ == "__main__":
     import sys

@@ -2,7 +2,7 @@
   "slug": "lol-aram-mayhem-augment-guide",
   "game": "lol",
   "published_at": "2026-12-24",
-  "updated_at": "2026-12-24",
+  "updated_at": "2026-12-31",
   "tags": [
     "lol",
     "aram-mayhem",
@@ -59,9 +59,9 @@
               "zh-Hant": "英雄範例：艾希的寶石手套與雙手並用同為 96 分並列第一；吉茵珂絲的雙手並用 98 分；布蘭德的魔法飛彈 99 分。"
             },
             {
-              "ko": "26.24 공식 패치 노트는 아수라장 증강 9종을 조정했고 방출 역장을 새 효과로 바꿨습니다. 공식 표기와 허브(공개 통계 기준) 증강 목록은 일부 다릅니다.",
-              "en": "The official 26.24 patch notes adjusted nine ARAM Mayhem augments and reworked Surge Field. Official names and the hub list (based on public augment stats) differ for a few augments.",
-              "zh-Hant": "26.24 官方改版說明調整了 9 種大混戰強化，並重做了「釋放力場」。官方名稱與網站收錄（依 public augment stats）的名單有部分差異。"
+              "ko": "26.24 공식 패치 노트는 아수라장 증강 9종을 조정했고 원 히트 원더와 방출 역장을 신규 효과로 바꿨습니다. 공식 표기와 허브(공개 통계 기준) 증강 목록은 일부 다릅니다.",
+              "en": "The official 26.24 patch notes adjusted nine ARAM Mayhem augments and gave One-Hit Wonder and Surge Field new effects. Official names and the hub list (based on public augment stats) differ for a few augments.",
+              "zh-Hant": "26.24 官方改版說明調整了 9 種大混戰強化，並為「一擊必殺」與「釋放力場」換上新效果。官方名稱與網站收錄（依 public augment stats）的名單有部分差異。"
             }
           ]
         },
@@ -1018,9 +1018,9 @@
         {
           "type": "p",
           "text": {
-            "ko": "방출 역장은 새 효과로 바뀌었습니다. 소환사 주문을 얻고, 10초 동안 영역을 만들어 이동 속도 40%·스킬 가속 150을 얻으며 적에게 입힌 피해의 30%를 미사일로 쏩니다(재사용 60초).",
-            "en": "Surge Field was reworked: gain a summoner spell, and for 10 seconds create a zone granting 40% move speed and 150 ability haste while firing missiles for 30% of damage dealt to enemies (60-second cooldown).",
-            "zh-Hant": "釋放力場改為新效果：獲得召喚師技能，並在 10 秒內形成領域，提供 40% 移動速度與 150 技能急速，同時以飛射物造成對敵人傷害的 30%（冷卻 60 秒）。"
+            "ko": "원 히트 원더와 방출 역장은 신규 효과로 바뀌었습니다. 원 히트 원더는 스킬 가속에 더해 스킬별 스킬 가속도 변환합니다. 방출 역장은 소환사 주문을 얻고, 10초 동안 영역을 만들어 이동 속도 40%·스킬 가속 150을 얻으며 적에게 입힌 피해의 30%를 미사일로 쏩니다(재사용 60초).",
+            "en": "One-Hit Wonder and Surge Field became NEW effects. One-Hit Wonder now converts Ability Haste per slot in addition to Ability Haste. Surge Field gains a summoner spell and creates a 10-second zone granting 40% move speed and 150 ability haste while firing missiles for 30% of damage dealt to enemies (60-second cooldown).",
+            "zh-Hant": "「一擊必殺」與「釋放力場」改為新效果。「一擊必殺」除技能急速外，也轉換各技能的技能急速；「釋放力場」獲得召喚師技能，並在 10 秒內形成領域，提供 40% 移動速度與 150 技能急速，同時以飛射物造成對敵人傷害的 30%（冷卻 60 秒）。"
           }
         },
         {
@@ -1100,9 +1100,9 @@
         {
           "type": "note",
           "text": {
-            "ko": "확인일 2026-12-24 · 허브 증강 데이터 확인일 2026-12-15(패치 26.24). 픽률·티어는 커뮤니티 집계이고 패치마다 바뀌므로 게임 내 증강 설명을 우선합니다.",
-            "en": "Checked 2026-12-24; hub augment data checked 2026-12-15 (patch 26.24). Pick rates and tiers are community aggregates that shift each patch, so the in-game augment text takes priority.",
-            "zh-Hant": "確認日 2026-12-24；網站強化資料確認日 2026-12-15（26.24 版本）。選取率與階級為社群統計且每版變動，請以遊戲內強化說明為優先。"
+            "ko": "확인일 2026-12-31 · 허브 증강 데이터 확인일 2026-12-15(패치 26.24). 픽률·티어는 커뮤니티 집계이고 패치마다 바뀌므로 게임 내 증강 설명을 우선합니다. 증바GG는 2026-12-31 집계로 갱신됐는데(239종), 허브 83종 스냅샷과 비교하면 픽률이 조금 움직였습니다(보석 건틀릿 7.3→7.4%, 되풀이 8.0% 유지, 붐 앤 베이스 6.1% 유지, 벌이다!!! 5.8→5.6%, 운명의 무기 5.4→5.5%, 무한 반복 3.2→3.3%, 탱크 엔진 3.8→4.0%, 장갑 충격 2.7→2.5%, 궁극의 히드라 1.6→1.5%). 또 최신 실버 S에는 그림자 질주(2.1%)가 추가됐습니다. 이 글의 등급·픽률 표는 허브 83종 스냅샷 기준입니다.",
+            "en": "Checked 2026-12-31; hub augment data checked 2026-12-15 (patch 26.24). Pick rates and tiers are community aggregates that shift each patch, so the in-game augment text takes priority. jeungba.gg (JeungbaGG) refreshed its stats on 2026-12-31 (239 augments), and against the hub's 83 snapshot a few pick rates moved (Jeweled Gauntlet 7.3 to 7.4%, Repeat 8.0% unchanged, Boom and Bass 6.1% unchanged, BEES!!! 5.8 to 5.6%, Weapon of Destiny 5.4 to 5.5%, Infinite Recursion 3.2 to 3.3%, Tank Engine 3.8 to 4.0%, Armored Impact 2.7 to 2.5%, Ultra Hydra 1.6 to 1.5%). The live Silver S tier also adds Shadow Dash (2.1%). The grade and pick-rate tables in this article follow the hub's 83-augment snapshot.",
+            "zh-Hant": "確認日 2026-12-31；網站強化資料確認日 2026-12-15（26.24 版本）。選取率與階級為社群統計且每版變動，請以遊戲內強化說明為優先。jeungba.gg（JeungbaGG） 於 2026-12-31 更新統計（239 種），與網站 83 種快照相比部分選取率略有變動（寶石護手 7.3→7.4%、重複 8.0% 不變、 Boom and Bass 6.1% 不變、BEES!!! 5.8→5.6%、命運之器 5.4→5.5%、無限重複 3.2→3.3%、坦克引擎 3.8→4.0%、裝甲衝擊 2.7→2.5%、終極九頭蛇 1.6→1.5%）。最新白銀 S 另加入了「暗影疾走」（2.1%）。本文的等級與選取率表依網站 83 種快照。"
           }
         }
       ]
@@ -1152,9 +1152,9 @@
         "zh-Hant": "26.24 版本變動的大混戰強化有哪些？"
       },
       "a": {
-        "ko": "Riot 공식 26.24 패치 노트는 아수라장 증강 9종을 조정했습니다: 아티스트 보호·트럼펫 폭발·갈라진 하늘 업그레이드·궁극의 히드라·전부 다 무너뜨려·거인의 결의·묵직한 한 방·원 히트 원더·방출 역장. 방출 역장은 소환사 주문 획득, 10초 영역에서 이동 속도 40%·스킬 가속 150·적에게 입힌 피해의 30% 미사일(재사용 60초)로 바뀌었습니다.",
-        "en": "The official 26.24 notes adjusted nine ARAM Mayhem augments: Artist Protection, Trumpet Blast, Shattered Sky Upgrade, Ultimate Hydra, Bring It All Down, Giant's Resolve, Heavy Blow, One Hit Wonder and Surge Field. Surge Field now grants a summoner spell and creates a 10-second zone with 40% move speed, 150 ability haste and missiles for 30% of damage dealt to enemies (60-second cooldown).",
-        "zh-Hant": "Riot 官方 26.24 改版說明調整了 9 種大混戰強化：藝術家保護、小號爆發、破碎天空升級、終極九頭蛇、全部弄垮、巨人之志、沉重一擊、一擊必殺、釋放力場。釋放力場改為獲得召喚師技能，10 秒領域內提供 40% 移動速度、150 技能急速，並以飛射物造成對敵人傷害的 30%（冷卻 60 秒）。"
+        "ko": "Riot 공식 26.24 패치 노트는 아수라장 증강 9종을 조정했습니다: 아티스트 보호·트럼펫 폭발·갈라진 하늘 업그레이드·궁극의 히드라·전부 다 무너뜨려·거인의 결의·묵직한 한 방·원 히트 원더·방출 역장. 이 중 원 히트 원더(스킬 가속에 더해 스킬별 스킬 가속도 변환)와 방출 역장(소환사 주문 획득, 10초 영역에서 이동 속도 40%·스킬 가속 150·적에게 입힌 피해의 30% 미사일, 재사용 60초)이 신규 효과로 바뀌었습니다.",
+        "en": "The official 26.24 notes adjusted nine ARAM Mayhem augments: Artist Protection, Trumpet Blast, Shattered Sky Upgrade, Ultimate Hydra, Bring It All Down, Giant's Resolve, Heavy Blow, One Hit Wonder and Surge Field. Of these, One-Hit Wonder (converts Ability Haste per slot in addition to Ability Haste) and Surge Field (grants a summoner spell and creates a 10-second zone with 40% move speed, 150 ability haste and missiles for 30% of damage dealt to enemies, 60-second cooldown) became new effects.",
+        "zh-Hant": "Riot 官方 26.24 改版說明調整了 9 種大混戰強化：藝術家保護、小號爆發、破碎天空升級、終極九頭蛇、全部弄垮、巨人之志、沉重一擊、一擊必殺、釋放力場。其中「一擊必殺」（除技能急速外也轉換各技能的技能急速）與「釋放力場」（獲得召喚師技能，10 秒領域內提供 40% 移動速度、150 技能急速，並以飛射物造成對敵人傷害的 30%，冷卻 60 秒）改為新效果。"
       }
     },
     {
@@ -1186,32 +1186,32 @@
     {
       "label": "Riot Games — 리그 오브 레전드 26.24 패치 노트 (한국어)",
       "url": "https://www.leagueoflegends.com/ko-kr/news/game-updates/league-of-legends-patch-26-24-notes/",
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-31"
     },
     {
       "label": "Riot Games — League of Legends Patch 26.24 Notes (English)",
       "url": "https://www.leagueoflegends.com/en-us/news/game-updates/league-of-legends-patch-26-24-notes/",
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-31"
     },
     {
       "label": "증바GG — 증바람 증강 도감 (패치 26.24, 한국 서버)",
       "url": "https://jeungba.gg/augments/",
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-31"
     },
     {
       "label": "ARAM Mayhem — 아수라장 증강 목록 (26.24)",
       "url": "https://arammayhem.com/ko-kr/augments/",
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-31"
     },
     {
       "label": "League of Legends Wiki — ARAM: Mayhem/Augments",
       "url": "https://wiki.leagueoflegends.com/en-us/ARAM:_Mayhem/Augments",
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-31"
     },
     {
       "label": "NEXA — 롤 증바람 증강 티어·3택 비교 (/lol/aram-augment-tier/)",
       "url": "https://goldmir-95.github.io/lol/aram-augment-tier/",
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-31"
     }
   ]
 }
