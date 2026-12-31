@@ -2325,10 +2325,9 @@ def run_ux_regressions() -> int:
     if "현재 1.2.422" not in maple_html or "패치 미리보기" in maple_html:
         problems.append("045-C 메이플 1.2.422 적용 표기 누락/미리보기 잔존")
     genshin_html = (ROOT / "site" / "extra" / "genshin" / "index.html").read_text(encoding="utf-8")
-    ok_block = genshin_html.split("var CODES_OK = [")[1].split("];")[0]
-    dead_block = genshin_html.split("var CODES_DEAD = [")[1].split("];")[0]
-    if "POYMANSXF877" in ok_block or "POYMANSXF877" not in dead_block:
-        problems.append("045-C 원신 만료 코드 POYMANSXF877 강등 실패")
+    # 252-B: 허브 로컬 목록 제거 — POYMANSXF877 강등은 SSOT EXPIRED 가 담당한다.
+    if "var CODES_OK" in genshin_html or "splitCodes" not in genshin_html:
+        problems.append("252-B 원신 허브 SSOT 직접 렌더 실패")
     apps = json.loads((ROOT / "data" / "apps.json").read_text(encoding="utf-8"))
     for slug, expected in (("tft", "2026-12-29"), ("arc-raiders", "2026-12-29"),
                            ("silver-palace", "2026-12-28"), ("wuwa", "2026-12-24"),

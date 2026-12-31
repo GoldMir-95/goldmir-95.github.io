@@ -513,9 +513,8 @@ def check_code_sync(rec: dict) -> None:
           all(c["code"] != "STARRAILZZERO" for c in active))
 
     sr_hub = SR_HUB.read_text(encoding="utf-8")
-    sr_active = sr_hub.split("var CODES_ACTIVE = [")[1].split("];")[0]
-    check("starrail 허브: CODES_ACTIVE 에 STARRAILZZZERO", "STARRAILZZZERO" in sr_active)
-    check("starrail 허브: 코드 탭 2026-12-24 확인 표기", "2026-12-24 확인 · 계정당 1회" in sr_hub)
+    check("starrail 허브: 로컬 목록 없음 · SSOT 직접 렌더(252-B)", "var CODES_ACTIVE" not in sr_hub and "splitCodes" in sr_hub)
+    check("starrail 허브: 코드 탭 공용 데이터 점검 표기", "공용 데이터 점검 2026-12-21 16:00 KST · 계정당 1회" in sr_hub)
     check("starrail 허브: 오타 코드 STARRAILZZERO 없음", "STARRAILZZERO" not in sr_hub)
 
     codes_html = CODES_HTML.read_text(encoding="utf-8")

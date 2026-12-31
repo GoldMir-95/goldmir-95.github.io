@@ -178,25 +178,15 @@ bound = json.loads(ctx.eval("""(function () {
 check("PJ2KEBRAYSRM 12-29 23:00 KST 활성", bound["d29"] == "official_active", str(bound))
 check("PJ2KEBRAYSRM 12-30 00:30 KST 만료", bound["d30"] == "expired", str(bound))
 
-# ---------------------------------------------------------------- 3) 허브 목록 동기화
+# ---------------------------------------------------------------- 3) 허브 SSOT 직접 렌더(252-B)
 genshin = (SITE / "extra" / "genshin" / "index.html").read_text(encoding="utf-8")
-gi_ok = genshin.split("var CODES_OK = [")[1].split("];")[0]
-gi_soft = genshin.split("var CODES_SOFT = [")[1].split("];")[0]
-gi_dead = genshin.split("var CODES_DEAD = [")[1].split("];")[0]
-for code in ("GENSHINGIFT", "CDOF4X83H7X2", "QYJWFB784MFL"):
-    check(f"genshin hub CODES_OK 에서 {code} 제외", code not in gi_ok)
-check("genshin hub CODES_SOFT 에 QYJWFB784MFL·CDOF4X83H7X2", "QYJWFB784MFL" in gi_soft and "CDOF4X83H7X2" in gi_soft)
-check("genshin hub CODES_DEAD 에 GENSHINGIFT", "GENSHINGIFT" in gi_dead)
+check("genshin hub 로컬 목록 없음 · SSOT 직접 렌더", "var CODES_OK" not in genshin and "splitCodes" in genshin)
 check("genshin hub FAQ 12-23 재점검 문구", "2026년 12월 23일 확인 기준" in genshin and "GENSHINGIFT는 2026년 5월 20일 사용 한도 도달로 만료" in genshin)
 
 starrail = (SITE / "extra" / "starrail" / "index.html").read_text(encoding="utf-8")
-sr_active = starrail.split("var CODES_ACTIVE = [")[1].split("];")[0]
-sr_expired = starrail.split("var CODES_EXPIRED = [")[1].split("];")[0]
-for code in ("AEONAHA", "7B4VU9SSYEVT"):
-    check(f"starrail hub CODES_ACTIVE 에서 {code} 제외", code not in sr_active)
-    check(f"starrail hub CODES_EXPIRED 에 {code}", code in sr_expired)
+check("starrail hub 로컬 목록 없음 · SSOT 직접 렌더", "var CODES_ACTIVE" not in starrail and "splitCodes" in starrail)
 for code in ("STARRAILZZZERO", "STARRAILGIFT", "OMEGA", "CREATIONNYMPH", "FAREWELL", "IFYOUAREREADINGTHIS"):
-    check(f"starrail hub CODES_ACTIVE 에 {code}", code in sr_active)
+    check(f"starrail SSOT 공식 활성 {code}", ("starrail", code) in ACTIVE_KEYS)
 
 # 101-A: 스타레일 신규 공식 코드 STARRAILZZZERO (HoYoLAB 47913275 · 12-24 확인)
 srzz = BY_KEY.get(("starrail", "STARRAILZZZERO"))
@@ -210,8 +200,8 @@ if srzz:
 check("STARRAILZZZERO 리딤 URL 자동입력", "hsr.hoyoverse.com/gift?code=STARRAILZZZERO" in ctx.eval('NEXA_CODES.redeemUrl("starrail", "STARRAILZZZERO")'), ctx.eval('NEXA_CODES.redeemUrl("starrail", "STARRAILZZZERO")'))
 
 wuwa = (SITE / "extra" / "wuwa" / "index.html").read_text(encoding="utf-8")
-wu_active = wuwa.split("var CODES_ACTIVE = [")[1].split("];")[0]
-check("wuwa hub CODES_ACTIVE = WUTHERINGGIFT", "WUTHERINGGIFT" in wu_active and wu_active.count("code:") == 1)
+check("wuwa hub 로컬 목록 없음 · SSOT 직접 렌더", "var CODES_ACTIVE" not in wuwa and "splitCodes" in wuwa)
+check("wuwa SSOT 공식 활성 = WUTHERINGGIFT", ("wuwa", "WUTHERINGGIFT") in ACTIVE_KEYS)
 
 codes_html = (SITE / "extra" / "codes" / "index.html").read_text(encoding="utf-8")
 faq_m = re.search(r'"name":"공식 공지에서 확인된 리딤 코드는 무엇인가요\?".*?"text":"(.*?)"\}\}', codes_html, re.S)

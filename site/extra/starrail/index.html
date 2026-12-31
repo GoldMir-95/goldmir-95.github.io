@@ -996,7 +996,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
         </nav>
         <div class="sr-hero-codes" aria-label="활성 리딤 코드 빠른 복사">
           <b>지금 코드 · 눌러 복사</b>
-          <span id="hero-codes" style="display:contents"><button type="button" class="sr-hero-code" onclick="copyCode('STARRAILZZZERO')" aria-label="STARRAILZZZERO 복사">STARRAILZZZERO</button><button type="button" class="sr-hero-code" onclick="copyCode('OMEGA')" aria-label="OMEGA 복사">OMEGA</button><button type="button" class="sr-hero-code" onclick="copyCode('CREATIONNYMPH')" aria-label="CREATIONNYMPH 복사">CREATIONNYMPH</button></span>
+          <span id="hero-codes" style="display:contents"><button type="button" class="sr-hero-code" onclick="copyCode('STARRAILZZZERO')" aria-label="STARRAILZZZERO 복사">STARRAILZZZERO</button><button type="button" class="sr-hero-code" onclick="copyCode('STARRAILGIFT')" aria-label="STARRAILGIFT 복사">STARRAILGIFT</button><button type="button" class="sr-hero-code" onclick="copyCode('OMEGA')" aria-label="OMEGA 복사">OMEGA</button></span>
           <button type="button" class="sr-btn sm" onclick="switchTab('codes')">전체 코드·이벤트</button>
           <button type="button" class="sr-btn sm" onclick="goPickup()">픽업·무료 지급</button>
         </div>
@@ -1341,7 +1341,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
         <div class="nx-card" data-099b-sec="codes">
           <div class="nx-ch">
             <h2>리딤 코드</h2>
-            <small>2026-12-24 확인 · 계정당 1회</small>
+            <small id="codes-checked">공용 데이터 점검 2026-12-21 16:00 KST · 계정당 1회</small>
             <span class="nx-sp" id="code-count">6개 활성</span>
           </div>
           <div class="nx-cb">
@@ -2151,35 +2151,9 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   ROSTER.forEach(function (c) { BY_ID[c.id] = c; });
   function faceUrl(c) { return (window.STARRAIL_ICONS || {})[c.id] || ""; }
 
-  /* ---------------------------------------------------------- 리딤 코드 DB */
-  var CODES_ACTIVE = [
-    { code: "STARRAILZZZERO", reward: "여행 가이드 ×3 · ≪복슬복슬호≫ 다기능 응원봉 ×2", tag: "콜라보" },
-    { code: "OMEGA", reward: "성옥 60 · 연료 1", tag: "상시" },
-    { code: "CREATIONNYMPH", reward: "성옥 60 · 연료 1 · 영웅적 변수 1", tag: "상시" },
-    { code: "FAREWELL", reward: "성옥 60 · 연료 1", tag: "상시" },
-    { code: "IFYOUAREREADINGTHIS", reward: "성옥 60 · 연료 1", tag: "상시" },
-    { code: "STARRAILGIFT", reward: "성옥 50 · 여행 가이드 2 · 병 음료 5 · 신용 포인트 10,000", tag: "상시" }
-  ];
-  /* 미검증(제보) 코드 — 공식 게시 확인 전. 활성 개수·복사 목록에는 넣지 않는다. */
-  var CODES_SOFT = [
-    { code: "5A5VAMGNBAV3", reward: "성옥 50 · 신용 포인트 10,000", tag: "미검증" },
-    { code: "5S6ZHRWTDNJB", reward: "성옥 60", tag: "만료 확인 중" },
-    { code: "4TKSX77Y58QK", reward: "성옥 30 · 여행 가이드 3 · 응축한 에테르 5 · 유실된 황금 파편 4 · 신용 포인트 20,000", tag: "만료 확인 중" },
-    { code: "CTK5DRQVT48F", reward: "보상 표기 없음", tag: "만료 확인 중" }
-  ];
-  var CODES_EXPIRED = [
-    { code: "7B4VU9SSYEVT", reward: "성옥 50 · 신용 포인트 10,000", until: "2026-12-22 만료 분류 · 일부 목록은 활성 표기" },
-    { code: "AEONAHA", reward: "여행 가이드 3 · 에이언즈 풍선 2", until: "2026-12-22 만료 분류 · 일부 목록은 활성 표기" },
-    { code: "NS4DU8AAGXBP", reward: "성옥 50 · 신용 포인트 10,000", until: "목록에서 사라짐 · 일부 추적기는 활성 표기" },
-    { code: "2026HYFXOXO", reward: "성옥 60", until: "2026-12-18 00:59" },
-    { code: "REDVELVETFR1", reward: "성옥 60", until: "2026-12-18 00:59" },
-    { code: "HT4DV8SBYFTB", reward: "성옥 100 · 신용 포인트 50,000", until: "2026-12-14 00:59" },
-    { code: "7SLDDQTSZESF", reward: "성옥 100 · 여행 가이드 5", until: "2026-12-14 00:59" },
-    { code: "4A5DU8BBHXT3", reward: "성옥 100 · 정제한 에테르 4", until: "2026-12-14 00:59" },
-    { code: "AHABLESSYOU", reward: "성옥 100 · 정제한 에테르 4", until: "2026-11-01" },
-    { code: "NEVERGONNAGIVE", reward: "성옥 100 · 신용 포인트 50,000", until: "2026-11-01" },
-    { code: "NEVERGONNAMAKE", reward: "성옥 100 · 여행 가이드 5", until: "2026-11-01" }
-  ];
+  /* ---------------------------------------------------------- 리딤 코드 */
+  /* 252-B: 허브 로컬 목록을 두지 않는다. 공용 데이터(NEXA_CODES)를 splitCodes/
+     classifyCodeStatus 로 직접 렌더해 /codes/ 와 같은 집합·판정을 쓴다. */
 
   /* ------------------------------------------------------------ 루틴 DB */
   var ROUTINE = [
@@ -3314,41 +3288,75 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       ' data-hub-redeem="1" data-redeem-game="starrail" data-redeem-code="' + esc(code) + '" data-redeem-auto="' + (auto ? "1" : "0") + '"' +
       ' title="' + esc(title) + '" onclick="copyCode(\'' + code + '\')">' + esc(label) + '</a>';
   }
-  function renderCodes() {
+  /* 252-B: SSOT 직접 분류 — 공식 확인·사용 성공 제보만 활성으로 센다. */
+  function hubCodes252(nowOpt) {
+    var now = nowOpt instanceof Date ? nowOpt : new Date();
+    var C = window.NEXA_CODES;
+    var out = { active: [], soft: [], dead: [] };
+    if (!C || !C.splitCodes) return out;
+    var split = C.splitCodes(now);
+    split.active.forEach(function (c) {
+      if (c.g !== "starrail") return;
+      var st = C.classifyCodeStatus(c, now);
+      var row = Object.assign({}, c, { status: st });
+      if (st === "official_active" || st === "user_reported_success") out.active.push(row);
+      else out.soft.push(row);
+    });
+    out.dead = split.expired.filter(function (c) { return c.g === "starrail"; })
+      .map(function (c) { return Object.assign({}, c, { status: "expired" }); });
+    return out;
+  }
+  function codeTag252(c) {
+    if (c.status === "official_active") return "공식 확인";
+    if (c.status === "user_reported_success") return "사용 성공 제보";
+    if (c.status === "verifying_expiry") return "만료 확인 중";
+    return "미검증";
+  }
+  function renderCodes(nowOpt) {
+    var g = hubCodes252(nowOpt);
     var grid = document.getElementById("code-active");
-    grid.innerHTML = CODES_ACTIVE.map(function (c) {
+    grid.innerHTML = g.active.map(function (c) {
       return '<div class="sr-code-row">' +
         '<button type="button" class="sr-code" onclick="copyCode(\'' + c.code + '\')">' +
         '<span class="sr-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.reward) + "</span></span>" +
-        '<span class="sr-code-badge">' + esc(c.tag) + "</span></button>" + hubRedeemLink(c.code) + '</div>';
-    }).join("");
+        '<span class="sr-code-badge">' + esc(codeTag252(c)) + "</span></button>" + hubRedeemLink(c.code) + '</div>';
+    }).join("") || '<p class="sr-note">지금 공식 확인된 코드가 없습니다.</p>';
 
     var softBox = document.getElementById("code-soft");
-    if (softBox) softBox.innerHTML = CODES_SOFT.map(function (c) {
+    if (softBox) softBox.innerHTML = g.soft.map(function (c) {
       return '<div class="sr-code-row">' +
         '<button type="button" class="sr-code" onclick="copyCode(\'' + c.code + '\')">' +
         '<span class="sr-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.reward) + "</span></span>" +
-        '<span class="sr-code-badge">' + esc(c.tag) + "</span></button>" + hubRedeemLink(c.code) + '</div>';
+        '<span class="sr-code-badge">' + esc(codeTag252(c)) + "</span></button>" + hubRedeemLink(c.code) + '</div>';
     }).join("");
 
     var expired = document.getElementById("code-expired");
-    expired.innerHTML = CODES_EXPIRED.map(function (c) {
-      return "<tr><td class=\"mono\">" + esc(c.code) + "</td><td>" + esc(c.reward) + "</td><td class=\"mono\">" + esc(c.until) + "</td></tr>";
+    expired.innerHTML = g.dead.map(function (c) {
+      var C = window.NEXA_CODES;
+      var info = C && C.expiryInfo ? C.expiryInfo(c, nowOpt instanceof Date ? nowOpt : new Date()) : null;
+      var until = info && info.dateLabel ? info.dateLabel + " 만료" : "만료일 미표기";
+      return "<tr><td class=\"mono\">" + esc(c.code) + "</td><td>" + esc(c.reward) + "</td><td class=\"mono\">" + esc(until) + "</td></tr>";
     }).join("");
 
-    document.getElementById("code-count").textContent = CODES_ACTIVE.length + "개 활성";
-    document.getElementById("rail-code-count").textContent = CODES_ACTIVE.length + "개";
-    document.getElementById("code-dead-count").textContent = CODES_EXPIRED.length + "개";
-    document.getElementById("tabcount-codes").textContent = String(CODES_ACTIVE.length);
+    var checked = document.getElementById("codes-checked");
+    if (checked && window.NEXA_CODES && window.NEXA_CODES.verifiedAt)
+      checked.textContent = "공용 데이터 점검 " + window.NEXA_CODES.verifiedAt + " · 계정당 1회";
+    document.getElementById("code-count").textContent = g.active.length + "개 활성";
+    document.getElementById("rail-code-count").textContent = g.active.length + "개";
+    document.getElementById("code-dead-count").textContent = g.dead.length + "개";
+    document.getElementById("tabcount-codes").textContent = String(g.active.length);
+    var quick = document.getElementById("quick-code-count");
+    if (quick) quick.textContent = String(g.active.length);
 
     var heroCodes = document.getElementById("hero-codes");
-    if (heroCodes) heroCodes.innerHTML = CODES_ACTIVE.slice(0, 3).map(function (c) {
+    if (heroCodes) heroCodes.innerHTML = g.active.slice(0, 3).map(function (c) {
       return '<button type="button" class="sr-hero-code" onclick="copyCode(\'' + c.code + '\')" aria-label="' + esc(c.code) + ' 복사">' + esc(c.code) + "</button>";
     }).join("");
-    document.getElementById("rail-codes").innerHTML = CODES_ACTIVE.slice(0, 6).map(function (c) {
+    document.getElementById("rail-codes").innerHTML = g.active.slice(0, 6).map(function (c) {
       return '<button type="button" class="sr-rail-code" onclick="copyCode(\'' + c.code + '\')">' +
-        "<b>" + esc(c.code) + "</b><span>" + esc(c.reward.split(" · ")[0]) + "</span></button>";
+        "<b>" + esc(c.code) + "</b><span>" + esc(String(c.reward || "").split(" · ")[0]) + "</span></button>";
     }).join("");
+    return g;
   }
 
   window.copyCode = function (code) {
@@ -3802,7 +3810,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     if (q) setTimeout(function () { q.focus(); }, 60);
   };
   window.copyAllCodes = function () {
-    var list = CODES_ACTIVE.map(function (c) { return c.code; });
+    var list = hubCodes252().active.map(function (c) { return c.code; });
     if (!list.length) { showToast("활성 코드가 없어요"); return; }
     copyText(list.join("\n"), "활성 코드 " + list.length + "개를 복사했어요");
   };
@@ -3847,7 +3855,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   };
   function initQuick065() {
     var n = document.getElementById("quick-code-count");
-    if (n) n.textContent = String(CODES_ACTIVE.length);
+    if (n) n.textContent = String(hubCodes252().active.length);
     syncOwnedToggle();
     var m = /[?&]party=([^&#]+)/.exec(location.search || "");
     if (!m) return;

@@ -8,7 +8,7 @@ def check(cond, msg):
     if not cond: fails.append(msg)
 
 # 29 첫 화면 코드+복사, 이벤트/픽업 진입
-check('id="hero-codes"' in s and "CODES_ACTIVE.slice(0, 3)" in s, "hero codes top3")
+check('id="hero-codes"' in s and "g.active.slice(0, 3)" in s, "hero codes top3 (252-B SSOT)")
 check("sr-hero-code" in s and "copyCode(\\'' + c.code" in s, "hero code copy onclick")
 check("전체 코드·이벤트" in s and "픽업·무료 지급" in s, "event/pickup entry")
 check(s.index('id="hero-codes"') < s.index('id="panel-roster"'), "hero codes before panels")
@@ -28,7 +28,7 @@ for gone in ["지금 쓸 수 있는 코드</h2>", "다음 배치는 4.8 방송 �
 # 32 공식 점검 반영, 개막 단정 금지, 기준 4.7 유지
 for txt in ["2026-12-23 07:00 시작 · 약 5시간(공식)", "점검 보상 성옥 300",
             "4.8 점검 중 · 종료 공식 확인 전", "공략 기준 4.7 · 4.8 데이터 갱신 전",
-            "2026-12-21 확인"]:
+            "공용 데이터 점검 2026-12-21 16:00 KST"]:
     check(txt in s, f"freshness: {txt}")
 
 # phase 경계 node 실행
