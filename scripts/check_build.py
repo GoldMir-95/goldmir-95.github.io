@@ -19,6 +19,7 @@ import html as html_lib
 import json
 import os
 import re
+import subprocess
 import sys
 from datetime import date
 from email.utils import parsedate_to_datetime
@@ -2142,6 +2143,7 @@ def main() -> int:
     check_data(site)
     check_game_data(site)
     check_generated_data()
+    check_overlay_bundles()
     check_build_i18n_keys()
 
     print(f"[check] 콘텐츠 페이지 {len(pages)}개 · HTML {len(list(DIST.rglob('*.html')))}개 · "
@@ -2168,6 +2170,37 @@ def check_generated_data() -> None:
         errors.append("dist/data/generated/home-alerts-banner.json kind 가 nexa-home-alerts-banner 가 아님 (140-A)")
     elif not isinstance(payload.get("banners"), list):
         errors.append("dist/data/generated/home-alerts-banner.json banners 배열 없음 (140-A)")
+
+
+def check_overlay_bundles() -> None:
+    """253-A: 154-A 매타 파이프라인 후 오버레이 번들 재생성 누락을 빌드 게이트에서 잡는다.
+
+    247-A·251-A 처럼 `data/tft/meta.json`·`data/generated/meta-deltas.json` 등 입력을 갱신하고
+    `scripts/build_overlay_bundle.py` 재실행을 잊으면 `tests/154a` 의 커밋 번들 대조가 깨진다(252-A 2 failed).
+    `build_overlay_bundle.py --check` 는 읽기·비교만 하는 읽기 전용 검사(파일 쓰기 없음, 외부 의존 없음)라
+    CI 워크플로 수정 없이 check_build.py 실행에 편입한다. 불일치 시 오류를 errors 에 기록한다.
+    """
+    script = ROOT / "scripts" / "build_overlay_bundle.py"
+    if not script.is_file():
+        errors.append("scripts/build_overlay_bundle.py 없음 — 오버레이 번들 검사 불가 (253-A)")
+        return
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(script), "--check"],
+            cwd=str(ROOT), capture_output=True, text=True, timeout=120,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        errors.append(f"오버레이 번들 --check 실행 실패: {exc} (253-A)")
+        return
+    if proc.returncode != 0:
+        detail = [line.strip() for line in (proc.stderr or "").splitlines() if line.strip()]
+        if not detail:
+            detail = [line.strip() for line in (proc.stdout or "").splitlines() if line.strip()]
+        msg = " / ".join(detail[:4]) if detail else f"exit {proc.returncode}"
+        errors.append(
+            "오버레이 번들이 최신이 아님 — `python3 scripts/build_overlay_bundle.py` 로 재생성하세요: "
+            f"{msg} (253-A)"
+        )
 
 
 def check_build_i18n_keys() -> None:
