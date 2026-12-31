@@ -443,7 +443,17 @@ def test_node_harness_runs_server_module():
 
 
 def test_nexa_shared_data_frozen_sha256():
-    """2027-01-01 00:00 KST 만료 패치(10M1NTRNR) 전까지 nexa-shared-data.js 는 동결."""
+    """2027-01-01 00:00 KST 만료 패치(10M1NTRNR) 전에는 동결본, 이후에는 205-A 적용본 — 이중 상태 허용.
+
+    254-A: 자정 경계 전/후 어느 SSOT 상태에서도 통과하도록 상태별 sha256 을 짝지어 확인한다.
+      · 만료 전(ACTIVE 에 10M1NTRNR reported) → eb063335… (196-A 적용본)
+      · 만료 후(EXPIRED 로 이동 · s=dead)   → 2f7f2d18… (196-A+205-A 적용본)
+    """
     p = ROOT / "site" / "static" / "js" / "nexa-shared-data.js"
     digest = hashlib.sha256(p.read_bytes()).hexdigest()
-    assert digest == "eb063335101b8ec4516c4b3890aaa60f69a3bed3e0e4ae34fb082efa04acfb4b", digest
+    js = p.read_text(encoding="utf-8")
+    active = js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
+    ten_active = '"code": "10M1NTRNR"' in active
+    expected = ("eb063335101b8ec4516c4b3890aaa60f69a3bed3e0e4ae34fb082efa04acfb4b" if ten_active
+                else "2f7f2d185f61a5b19206e5f6be39b2c98646d6eec8378d8a79990993d3b9777f")
+    assert digest == expected, f"{digest} (10M1NTRNR {'ACTIVE' if ten_active else 'EXPIRED'})"

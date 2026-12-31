@@ -24,9 +24,17 @@ def load(tool_id):
 class TestCouponIntegration(unittest.TestCase):
     def test_10m1ntrnr_reported(self):
         shared = (ROOT / "site/static/js/nexa-shared-data.js").read_text(encoding="utf-8")
-        line = next(l for l in shared.splitlines() if '"code": "10M1NTRNR"' in l)
-        self.assertIn('"s": "reported"', line)
+        lines = [l for l in shared.splitlines() if '"code": "10M1NTRNR"' in l]
+        self.assertEqual(len(lines), 1)
+        line = lines[0]
         self.assertIn("serebii.net", line)
+        # 254-A 이중 상태: 2027-01-01 00:00 KST 만료 전 ACTIVE(reported) / 205-A 전환 후 EXPIRED(dead).
+        active = shared.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
+        if '"code": "10M1NTRNR"' in active:
+            self.assertIn('"s": "reported"', line)
+        else:
+            self.assertIn('"s": "dead"', line)
+            self.assertIn("2027-01-01 00:00 KST 만료 처리", line)
         codes = (ROOT / "site/extra/codes/index.html").read_text(encoding="utf-8")
         self.assertNotIn("포켓몬 챔피언스 10M1NTRNR(12월 31일까지)입니다", codes)
         self.assertIn("10M1NTRNR(12월 31일까지 표기)는 공식 홈페이지·공지 원문을 확인하지 못해", codes)

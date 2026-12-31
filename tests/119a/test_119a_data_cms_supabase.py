@@ -180,14 +180,29 @@ class ZeroResultAliasAppliedTests(unittest.TestCase):
             for token in tokens:
                 self.assertNotIn(squish(token), all_alias_tokens,
                                  f"{rank}위({label}) '{token}' 은 reserved/blocked 라 반영하면 안 됨")
-        # 10M1NTRNR 미검증 상태 유지
-        active = json.loads(re.search(r"var ACTIVE = (\[.*?\]);", SHARED_JS, re.S).group(1))
+        # 10M1NTRNR 미검증 상태 유지 — 254-A 이중 상태: 만료 전 ACTIVE(reported) / 205-A 만료 전환 후 EXPIRED(dead).
+        # 205-A 전환본은 ACTIVE 마지막 항목이 빠져 닫는 ] 앞에 쉼표가 남으므로 제거 후 파싱한다.
+        def _block(name: str) -> list[dict]:
+            raw = re.search(r"var %s = (\[.*?\n  \]);" % name, SHARED_JS, re.S).group(1)
+            return json.loads(re.sub(r",\s*\]", "]", raw))
+
+        active = _block("ACTIVE")
+        expired = _block("EXPIRED")
         rec = [c for c in active if c.get("code") == "10M1NTRNR"]
-        self.assertEqual(len(rec), 1)
-        self.assertEqual(rec[0]["s"], "reported")
-        self.assertNotIn("verify", rec[0])
-        self.assertEqual(rec[0]["expireDate"], "2026-12-31")
-        self.assertIn("공식 웹 출처 미확인", rec[0]["note"])
+        if rec:
+            self.assertEqual(len(rec), 1)
+            self.assertEqual(rec[0]["s"], "reported")
+            self.assertNotIn("verify", rec[0])
+            self.assertEqual(rec[0]["expireDate"], "2026-12-31")
+            self.assertIn("공식 웹 출처 미확인", rec[0]["note"])
+        else:
+            ex = [c for c in expired if c.get("code") == "10M1NTRNR"]
+            self.assertEqual(len(ex), 1)
+            self.assertEqual(ex[0]["s"], "dead")
+            self.assertNotIn("verify", ex[0])
+            self.assertEqual(ex[0]["expireDate"], "2026-12-31")
+            self.assertIn("공식 웹 출처 미확인", ex[0]["note"])
+            self.assertIn("2027-01-01 00:00 KST 만료 처리", ex[0]["note"])
 
     def test_initial_consonant_keywords(self):
         self.assertIn("ㄹㅌㅊ", APPS["tft"]["aliases"])

@@ -32,6 +32,12 @@ SCRIPT = ROOT / "scripts" / "unverified_code_audit.py"
 DOC = ROOT / "docs" / "117a-patch-sync-unverified-audit-and-priorities.md"
 KST = timezone(timedelta(hours=9))
 AS_OF = "2026-12-30 16:00"  # 229-A: 196-A(#384) PJ2KEBRAYSRM 만료 전환(활성 40→39)에 맞춰 기준 시각 현행화
+
+
+def _ten_active() -> bool:
+    """254-A 이중 상태: 205-A 10M1NTRNR 만료 전환 전이면 ACTIVE(True), 전환 후면 EXPIRED(False)."""
+    return any(c.get("code") == "10M1NTRNR" for c in ua.load_shared_data()["active"])
+
 GAMES = {"LoL 증바람", "포켓몬 챔피언스", "명조"}
 
 
@@ -209,7 +215,12 @@ def test_cli_json_md_and_strict(tmp_path):
 
     md = subprocess.run([sys.executable, str(SCRIPT), "--as-of", AS_OF, "--md"],
                         capture_output=True, text=True, cwd=str(ROOT))
-    assert md.returncode == 0 and "만료 임박 (D-7" in md.stdout and "10M1NTRNR" in md.stdout
+    assert md.returncode == 0
+    if _ten_active():
+        assert "만료 임박 (D-7" in md.stdout and "10M1NTRNR" in md.stdout
+    else:
+        # 254-A: 205-A 만료 전환 후에는 10M1NTRNR 이 D-7 임박·미검증 목록에서 빠진다.
+        assert "만료 임박 (D-7" in md.stdout and "10M1NTRNR" not in md.stdout
 
     strict_ok = subprocess.run([sys.executable, str(SCRIPT), "--as-of", AS_OF, "--strict"],
                                capture_output=True, text=True, cwd=str(ROOT))
@@ -238,29 +249,48 @@ def test_real_shared_data_as_of_2026_12_30():
     assert rep["as_of"] == "2026-12-30 16:00 KST"
     ds = rep["dataset"]
     # 229-A 현행화: 196-A(#384) PJ2KEBRAYSRM 만료 전환 → 활성 39 / 만료 38 · 공식 확인 14
-    assert ds["active_total"] == 39 and ds["expired_total"] == 38
+    # 254-A 이중 상태: 205-A 10M1NTRNR 만료 전환 후에는 활성 38 / 만료 39 · 미검증 17 · warn 46.
+    ten_active = any(c.get("code") == "10M1NTRNR" for c in data_["active"])
+    if ten_active:
+        exp_active, exp_expired = 39, 38
+        exp_state = (14, 1, 18, 6, 0)
+        exp_summary = {"errors": 0, "warnings": 49, "info": 0}
+        exp_unverified, exp_unofficial = 18, 24
+    else:
+        exp_active, exp_expired = 38, 39
+        exp_state = (14, 1, 17, 6, 0)
+        exp_summary = {"errors": 0, "warnings": 46, "info": 0}
+        exp_unverified, exp_unofficial = 17, 23
+    assert ds["active_total"] == exp_active and ds["expired_total"] == exp_expired
     st = ds["active_by_state"]
     assert (st["official_active"], st["user_reported_success"], st["unverified"],
-            st["verifying_split"], st["expired_overdue"]) == (14, 1, 18, 6, 0), st
-    # D-1 이라는 D-3 이하 경계 → U5 가 info 가 아니라 warn(1) 이되어 warnings 49 · info 0
-    assert rep["summary"] == {"errors": 0, "warnings": 49, "info": 0}, rep["summary"]
-    assert len(rep["lists"]["unverified"]) == 18
+            st["verifying_split"], st["expired_overdue"]) == exp_state, st
+    # 만료 전: D-1 이라는 D-3 이하 경계 → U5 가 info 가 아니라 warn(1) 이되어 warnings 49 · info 0
+    assert rep["summary"] == exp_summary, rep["summary"]
+    assert len(rep["lists"]["unverified"]) == exp_unverified
     assert len(rep["lists"]["verifying_split"]) == 6
     assert rep["lists"]["official_source_missing"] == []
-    assert len(rep["lists"]["unofficial_source_only"]) == 24
+    assert len(rep["lists"]["unofficial_source_only"]) == exp_unofficial
     assert rep["lists"]["duplicates"] == [] and rep["lists"]["missing_source"] == []
     assert rep["lists"]["status_mismatches"] == []
 
     exp = {r["code"]: r for r in rep["lists"]["expiring_d7"]}
-    assert set(exp) == {"10M1NTRNR"}, exp.keys()
-    p = exp["10M1NTRNR"]
-    assert (p["g"], p["dday"], p["s"], p["source_kind"], p["urgent"]) == ("pokemon", 1, "reported", "event", True)
+    if ten_active:
+        assert set(exp) == {"10M1NTRNR"}, exp.keys()
+        p = exp["10M1NTRNR"]
+        assert (p["g"], p["dday"], p["s"], p["source_kind"], p["urgent"]) == ("pokemon", 1, "reported", "event", True)
 
-    ten = [r for r in rep["lists"]["unverified"] if r["code"] == "10M1NTRNR"]
-    assert len(ten) == 1 and ten[0]["source_kind"] == "event"
-    # 공식 승격 금지 — SSOT 원문 확인
-    rec_ten = [c for c in data_["active"] if c.get("code") == "10M1NTRNR"][0]
-    assert rec_ten.get("s") == "reported" and rec_ten.get("expireDate") == "2026-12-31"
+        ten = [r for r in rep["lists"]["unverified"] if r["code"] == "10M1NTRNR"]
+        assert len(ten) == 1 and ten[0]["source_kind"] == "event"
+        # 공식 승격 금지 — SSOT 원문 확인
+        rec_ten = [c for c in data_["active"] if c.get("code") == "10M1NTRNR"][0]
+        assert rec_ten.get("s") == "reported" and rec_ten.get("expireDate") == "2026-12-31"
+    else:
+        # 254-A: 205-A 만료 전환 후 — D-7 임박 빈 목록 · 미검증 목록 제외 · EXPIRED(s=dead)에 유지.
+        assert exp == {}, exp.keys()
+        assert all(r["code"] != "10M1NTRNR" for r in rep["lists"]["unverified"])
+        rec_ten = [c for c in data_["expired"] if c.get("code") == "10M1NTRNR"][0]
+        assert rec_ten.get("s") == "dead" and rec_ten.get("expireDate") == "2026-12-31"
     assert rec_ten.get("src") == "https://www.serebii.net/pokemonchampions/serialcode.shtml"
 
     # 스크립트는 PR #194 의 coupon_audit / coupon_pages 에 의존하지 않는다(문서 언급 제외 — import·호출 없음)
@@ -349,9 +379,18 @@ def test_doc_top20_table_rows():
 
 def test_doc_snapshots_match():
     doc = _doc()
-    # audit 스냅샷 == 실제 실행 결과
+    # audit 스냅샷 == 실제 실행 결과 (만료 전 SSOT 기준 스냅샷)
     live = ua.audit(ua.load_shared_data(), ua.parse_as_of(AS_OF))
-    assert _json_block(doc, "<!-- 117A-AUDIT -->") == live
+    if _ten_active():
+        assert _json_block(doc, "<!-- 117A-AUDIT -->") == live
+    else:
+        # 254-A: 205-A 만료 전환 후에는 117A-AUDIT 스냅샷(2026-12-30 16:00·만료 전 기록)을 동결 보존하고,
+        # 라이브 감사는 만료 후 구조 정합(error 0 · 활성 38 / 만료 39)만 요구한다.
+        snap = _json_block(doc, "<!-- 117A-AUDIT -->")
+        assert snap["dataset"]["active_total"] == 39 and snap["dataset"]["expired_total"] == 38
+        assert live["summary"]["errors"] == 0
+        assert live["dataset"]["active_total"] == 38 and live["dataset"]["expired_total"] == 39
+        assert live["dataset"]["active_by_state"]["unverified"] == 17
     # priority 스냅샷
     prio = _json_block(doc, "<!-- 117A-PRIORITY -->")
     top = prio["top20"]

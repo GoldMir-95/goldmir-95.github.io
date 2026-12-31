@@ -246,3 +246,68 @@ sha256sum site/static/js/nexa-shared-data.js   # → eb063335101b8ec4516c4b3890a
 
 - 임시 사본 `git apply --check` rc 0 · `git apply` 성공 · 결과 sha256 `2f7f2d185f61a5b19206e5f6be39b2c98646d6eec8378d8a79990993d3b9777f`.
 - `tests/205a` 가 같은 시뮬레이션(현재 상태 → 2027-01-01 error 1 · 패치 후 → error 0 · 38/39)을 자동 검증한다.
+
+## 13. 254-A — 자정 직후 FAIL 예정 테스트 사전 방어 (2026-12-31 · 이중 상태 대응)
+
+254-A(Antigravity 250-C Issue #38 `#issuecomment-8247760242` 포착 4건 + 전수 스캔)가 `10M1NTRNR` 만료 패치 직후 FAIL 예정인 테스트를 **만료 전(동결본 `eb063335…` · ACTIVE reported) / 만료 후(205-A 적용본 `2f7f2d18…` · EXPIRED dead)** 양쪽에서 통과하도록 정비했다. **`site/static/js/nexa-shared-data.js` 는 이 브랜치에서도 무수정**(패치 미적용)이며, 시뮬레이션은 임시 사본에서만 돌렸다.
+
+### 13.1 수정 테스트 목록 (17파일 · 전부 이중 상태 대응)
+
+| # | 테스트 파일 | 자정 후 FAIL 원인 (고정값) | 254-A 대응 |
+|---|---|---|---|
+| 1 | `tests/246a/test_246a_tft_live_meta.py` | `test_nexa_shared_data_frozen_sha256` — `eb063335…` 단일 고정 | SSOT 상태(ACTIVE 에 `10M1NTRNR` 유무)에 따라 `eb063335…` / `2f7f2d18…` 를 짝지어 검증 |
+| 2 | `tests/096a/test_096a_seo_data.py` | `10M1NTRNR` ACTIVE(reported) 고정 2건 | ACTIVE(reported) ↔ EXPIRED(dead·`2027-01-01 00:00 KST 만료 처리`) 이중 검증 + 기존 stale(스타레일 활성 9종→10종, 119-A `5A5VAMGNBAV3`) 정합 |
+| 3 | `tests/096a-consistency/test_096a_consistency_audit.py` | `10M1NTRNR` 활성 존재 고정 | ACTIVE/EXPIRED 어느 쪽 1건이든 통과 + 만료 후 s=dead·note 만료 처리 검증. 기존 stale 5건(noscript 추출 · official 15→14 · 스타레일 만료 8→11 · 원신 활성 9→8 · GS73XOQOTQ) 동반 정합 |
+| 4 | `tests/119a/test_119a_data_cms_supabase.py` | `ACTIVE` `json.loads` + reported 고정(패치 후 ACTIVE 마지막 쉼표로 JSON 파싱 실패) | 닫는 `]` 앞 쉼표 제거 후 파싱 · ACTIVE(reported)/EXPIRED(dead) 이중 단언 |
+| 5 | `tests/097b/test_097b_stamina_tools.py` | `10M1NTRNR` line `s: reported` 고정 | ACTIVE(reported) ↔ EXPIRED(dead) 이중 |
+| 6 | `tests/117a/test_117a_audit_and_priorities.py` | 2026-12-30 16:00 감사 고정값(활성 39/만료 38 · unverified 18 · warn 49 · D-7 10M) · `117A-AUDIT` 스냅샷 일치 | 만료 후 값(활성 38/만료 39 · unverified 17 · warn 46 · D-7 빈 목록) 분기 · 문서 스냅샷은 만료 전 기록으로 보존 |
+| 7 | `tests/123a/test_123a_four_games_sync.py` | 12-29 감사 고정값(warn 1 C1 · info 2 C2·F6 · 활성 쿠폰 1) · `123A-AUDIT` 스냅샷 · CLI 문구 | 만료 후 값(warn 0 · info 1 F6 · 활성 쿠폰 0) 분기 · 문서 스냅샷 보존 |
+| 8 | `tests/127a/test_127a_core_data_and_dist_plan.py` | 날짜 기준(`TODAY_KST <= 만료일`)이라 12-31 에는 `s != dead` 요구 | SSOT 상태가 `dead` 면 전환 적용본으로 허용(날짜 무관 이중 상태) |
+| 9 | `tests/196a/test_196a_aliases_sync_and_coupon_patch.py` | SSOT sha `eb063335…` 단일 고정 · 196-A 역적용 전제 · 12-30 감사 39/38 | `eb063335…`/`2f7f2d18…` 허용 · `2f7f2d18` 이면 205-A 먼저 역적용 후 196-A 검증 · 활성/만료 39/38 ↔ 38/39 분기 |
+| 10 | `tests/201a/test_201a_coupon_pj2kebraysrm_verification.py` | 同上 + fixture 가 `eb063335` 전제 · R5 `10M1NTRNR` D-2 고정 | fixture 에서 205-A 선역적용 · 감사 39/38 ↔ 38/39 · 만료 후 R5 빈 목록 · 10M 줄 ACTIVE/EXPIRED 이중 |
+| 11 | `tests/219a/test_219a_baseline_and_wuwa_audit.py` | 날짜 분기(`today <= 2026-12-31`)라 12-31 에는 미적용(`--check`) 요구 | 날짜 대신 SSOT 상태(ACTIVE/EXPIRED) 기준으로 205-A `--check` / `--reverse --check` 분기 |
+| 12 | `tests/241a/test_241a_guide_recheck_and_decisions.py` | `SSOT_SHA == eb063335…` 단일 고정 | `eb063335…`/`2f7f2d18…` 둘 다 허용 |
+| 13 | `tests/253a/test_253a_runbook_and_overlay_guard.py` | SSOT 무수정(196-A 고정) · 임시 사본 `git apply --check` 전제 | 이중 상태 검증(196-A/205-A) · 이미 적용본이면 역적용→재적용으로 시뮬레이션 |
+| 14 | `tests/103a/test_103a_coupon_source.py` | `status reported 유지` 고정 | ACTIVE(reported) ↔ EXPIRED(dead) + 기존 noscript 추출 stale 정합 |
+| 15 | `tests/107a/test_107a_audit.py` | `10M1NTRNR reported` 고정 · `k-code start = expireDate` 조회가 ACTIVE 만 | 10M 상태 이중 · `pk`/`gj` 조회를 `active+expired` 로 · 기존 noscript 추출 stale 정합 |
+| 16 | `tests/064/test_freshness_064f.py` | `active.count('"code":') == 39` 고정 | 10M 상태에 따라 39/38 |
+| 17 | `tests/099a/test_099a_seo_data.py` | 공용 스냅샷 39/38 · 제보 합계 · `near_expiry` ACTIVE 고정 | 39/38 ↔ 38/39 · 만료 후 `expired_rep` 보정 · near_expiry 이중 |
+
+- 추가 전수 스캔: `tests/` 전체에서 `eb063335`·`2f7f2d18`·`10M1NTRNR`·`39`·`38`·`nexa-shared-data`·`coupon_audit`·`NEXA_CODES` 를 쓰는 61개 디렉터리를 후보로 잡아, 만료 패치를 적용한 임시 사본과 미적용 본을 같은 시점에 돌려 **미적용 PASS → 적용 FAIL** 인 테스트만 위 표에 넣었다. 이미 이중 대응인 선례(`094a`·`203a`·`205a`)와 무관 테스트(`night-b`·`116a`·`135a` 등)는 변동 없음을 확인했다.
+- `tests/094a`·`203a`·`205a` 는 손대지 않아도 양 상태 통과(기존 선례). 구형 Draft `#305 · #307 · #334` 및 금지 경로(`site/extra/lol/index.html` · `tierq-250b-*` · `docs/250c-*` · `.github/workflows/**` · `BUGS.md`/`CHANGELOG.md`/`HANDOFF.md` · `nexa-shared-data.js`) 수정 0.
+
+### 13.2 임시 사본 시뮬레이션 결과 (2026-12-31 254-A 실측)
+
+방법(실제 워크트리 SSOT 무수정): `git worktree add --detach /tmp/tierq-254a-sim HEAD` 로 임시 사본을 뜨고, 그 안에서만
+`git apply data/codes/patch-205a-expire-10m1ntrnr-2027-01-01.diff` → sha256 `2f7f2d18…` 확인 → 같은 테스트를 미적용 본과 나란히 실행.
+(이 환경은 `/tmp` 가 명령마다 초기화돼 `/workspace/tmp/tierq-254a-sim` 에 임시 워크트리를 만들어 같은 방식으로 검증했다.)
+
+```bash
+# 1) 만료 전(동결본 eb063335…) — 워크트리
+python3 -m pytest tests/097b tests/117a tests/119a tests/123a tests/127a tests/196a tests/201a tests/219a tests/241a tests/246a tests/253a -q
+python3 tests/096a/test_096a_seo_data.py; python3 tests/096a-consistency/test_096a_consistency_audit.py
+python3 tests/103a/test_103a_coupon_source.py; python3 tests/107a/test_107a_audit.py
+python3 tests/099a/test_099a_seo_data.py; python3 tests/064/test_freshness_064f.py
+
+# 2) 만료 후(205-A 적용본 2f7f2d18…) — 임시 사본에서만
+sha256sum site/static/js/nexa-shared-data.js   # 2f7f2d185f61a5b19206e5f6be39b2c98646d6eec8378d8a79990993d3b9777f
+#   ... 위와 같은 pytest·스크립트를 그대로 재실행 ...
+```
+
+| 검증 | 만료 전(동결본 `eb063335…`) | 만료 후(임시 사본 `2f7f2d18…`) |
+|---|---|---|
+| `pytest tests/097b tests/117a tests/119a tests/123a tests/127a tests/196a tests/201a tests/219a tests/241a tests/246a tests/253a` | **217 passed · 3 skipped · 0 failed** | **217 passed · 3 skipped · 0 failed** |
+| `tests/096a/test_096a_seo_data.py` | 164 passed · 0 failed | 165 passed · 0 failed |
+| `tests/096a-consistency/test_096a_consistency_audit.py` | 36 passed · 0 failed | 36 passed · 0 failed |
+| `tests/103a/test_103a_coupon_source.py` | 23 passed · 0 failed | 23 passed · 0 failed |
+| `tests/107a/test_107a_audit.py` | 26 passed · 0 failed · 1 skipped | 26 passed · 0 failed · 1 skipped |
+| `tests/099a/test_099a_seo_data.py` | 395 passed · 0 failed | 395 passed · 0 failed |
+| `tests/064/test_freshness_064f.py` | 0 failed | 0 failed |
+| 후보 61개 디렉터리 전수 비교 | FAIL 0 (기준선과 동일) | FAIL 0 (미적용 대비 신규 FAIL 0) |
+
+- `build.py --clean` 후(dist 최신 · 254-A 검증 시점) 같은 `pytest` 11개 디렉터리 → **220 passed**(skip 3개는 dist 최신 상태에서 해소) · `check_build.py` 0/0 · `verify_images.py` 0/0 · `audit_seo_schema_rich.py` rc 0 · `run_js_tests.py` rc 0.
+- 검증 후 `git checkout -- dist` + `git clean -fd dist` 로 `dist/**` 변경 0 원복 · `nexa-shared-data.js` sha256 `eb063335…` 불변.
+
+- 실제 운영 워크트리의 `site/static/js/nexa-shared-data.js` sha256 은 **`eb063335101b8ec4516c4b3890aaa60f69a3bed3e0e4ae34fb082efa04acfb4b` 불변** · 패치 파일 `e3a998…` 무수정 · `dist/**` 원복.
+- 254-A 수정 파일 목록(17): `tests/064/test_freshness_064f.py` · `tests/096a/test_096a_seo_data.py` · `tests/096a-consistency/test_096a_consistency_audit.py` · `tests/097b/test_097b_stamina_tools.py` · `tests/099a/test_099a_seo_data.py` · `tests/103a/test_103a_coupon_source.py` · `tests/107a/test_107a_audit.py` · `tests/117a/test_117a_audit_and_priorities.py` · `tests/119a/test_119a_data_cms_supabase.py` · `tests/123a/test_123a_four_games_sync.py` · `tests/127a/test_127a_core_data_and_dist_plan.py` · `tests/196a/test_196a_aliases_sync_and_coupon_patch.py` · `tests/201a/test_201a_coupon_pj2kebraysrm_verification.py` · `tests/219a/test_219a_baseline_and_wuwa_audit.py` · `tests/241a/test_241a_guide_recheck_and_decisions.py` · `tests/246a/test_246a_tft_live_meta.py` · `tests/253a/test_253a_runbook_and_overlay_guard.py`.
+- 자정 205-A 적용 PR 을 낼 때: 위 테스트는 별도 수정 없이 양 상태를 모두 통과한다(만료 후에는 EXPIRED 쪽 단언이 활성화된다).

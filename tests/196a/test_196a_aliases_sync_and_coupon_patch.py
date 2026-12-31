@@ -38,11 +38,14 @@ TSV_SNAPSHOT = ROOT / "tests" / "196a" / "193a-missions-aliases-patch.tsv"
 SSOT_JS = ROOT / "site" / "static" / "js" / "nexa-shared-data.js"
 PATCH_DIFF = ROOT / "data" / "codes" / "patch-196a-expire-pj2kebraysrm-2026-12-30.diff"
 PATCH_DOC = ROOT / "data" / "codes" / "patch-196a-expire-pj2kebraysrm-2026-12-30.md"
+# 254-A: 205-A 10M1NTRNR 만료 전환(2027-01-01 00:00 KST)이 추가 적용된 이중 상태.
+PATCH_205A_DIFF = ROOT / "data" / "codes" / "patch-205a-expire-10m1ntrnr-2027-01-01.diff"
 DOC = ROOT / "docs" / "196a-missions-json-aliases-sync.md"
 AUDIT = ROOT / "scripts" / "coupon_audit.py"
 
 BASE_SSOT_SHA = "c02c8470eeed093ab33b7d2ad438fb23f30edafa76d65ecab7bbe186afb56edf"
 PATCHED_SSOT_SHA = "eb063335101b8ec4516c4b3890aaa60f69a3bed3e0e4ae34fb082efa04acfb4b"
+PATCHED_BOTH_SSOT_SHA = "2f7f2d185f61a5b19206e5f6be39b2c98646d6eec8378d8a79990993d3b9777f"  # 196-A + 205-A
 PATCH_DIFF_SHA = "1d1f6e96fe8e5ad0abc72b2fc956c410e53449bc15ba81ffd79c040dd3be78cb"
 EXPECTED_TSV_SHA = "aca6ba75be513e9cbf6bd8d6cc673b526f705afd1d53867185f20ca5d5f0dd66"
 
@@ -300,10 +303,12 @@ def _audit(data_path: pathlib.Path | None, as_of: str, strict: bool = False) -> 
 
 def test_current_ssot_expired_after_2026_12_30_midnight():
     """#384(2026-12-30 00:00 KST)에서 PJ2KEBRAYSRM 이 ACTIVE→EXPIRED 로 전환됐다 — SSOT eb063335 · ACTIVE 제외 · 12-30 00:00 error 0 · 39/38."""
-    assert _sha_bytes(SSOT_JS.read_bytes()) == PATCHED_SSOT_SHA, "SSOT 가 196-A 패치 적용본(eb063335)과 다름 — 만료 전환 재검토 필요"
+    live_sha = _sha_bytes(SSOT_JS.read_bytes())
+    assert live_sha in (PATCHED_SSOT_SHA, PATCHED_BOTH_SSOT_SHA), f"SSOT 가 196-A 적용본(eb063335) 계열과 다름: {live_sha}"
     js = SSOT_JS.read_text(encoding="utf-8")
     active_block = js.split("var ACTIVE = [", 1)[1].split("];", 1)[0]
     expired_block = js.split("var EXPIRED = [", 1)[1].split("];", 1)[0]
+    ten_active = '"code": "10M1NTRNR"' in active_block
     assert '"code": "PJ2KEBRAYSRM"' not in active_block
     dead_lines = [ln for ln in expired_block.splitlines() if '"code": "PJ2KEBRAYSRM"' in ln]
     assert len(dead_lines) == 1
@@ -318,7 +323,8 @@ def test_current_ssot_expired_after_2026_12_30_midnight():
     assert r.returncode == 0, r.stdout
     report = json.loads(r.stdout)
     assert report["summary"]["errors"] == 0
-    assert report["dataset"]["active_total"] == 39 and report["dataset"]["expired_total"] == 38
+    exp_active, exp_expired = (39, 38) if ten_active else (38, 39)
+    assert report["dataset"]["active_total"] == exp_active and report["dataset"]["expired_total"] == exp_expired
     assert not any(f.get("rule") == "R3" and "PJ2KEBRAYSRM" in str(f.get("message", "")) for f in report["findings"])
     assert _audit(None, "2026-12-29 23:59", strict=True).returncode == 0
 
@@ -328,16 +334,21 @@ def test_coupon_patch_diff_applies_and_audits_clean_after_expiry(tmp_path):
     assert PATCH_DIFF.exists() and PATCH_DOC.exists()
     diff_bytes = PATCH_DIFF.read_bytes()
     assert _sha_bytes(diff_bytes) == PATCH_DIFF_SHA
-    assert _sha_bytes(SSOT_JS.read_bytes()) == PATCHED_SSOT_SHA
+    live_sha = _sha_bytes(SSOT_JS.read_bytes())
+    assert live_sha in (PATCHED_SSOT_SHA, PATCHED_BOTH_SSOT_SHA)
 
     # 임시 사본에서 역적용(기준본 복원) → 다시 적용(저장소 site/** 무수정)
     target_dir = tmp_path / "site" / "static" / "js"
     target_dir.mkdir(parents=True)
     shutil.copyfile(SSOT_JS, target_dir / "nexa-shared-data.js")
     subprocess.run(["git", "init", "-q", "."], cwd=tmp_path, check=True)
+    copy = target_dir / "nexa-shared-data.js"
+    if live_sha == PATCHED_BOTH_SSOT_SHA:
+        rev205 = subprocess.run(["git", "apply", "--reverse", str(PATCH_205A_DIFF)], cwd=tmp_path, capture_output=True, text=True)
+        assert rev205.returncode == 0, f"205-A 역적용 실패: {rev205.stderr}"
+        assert _sha_bytes(copy.read_bytes()) == PATCHED_SSOT_SHA
     rev = subprocess.run(["git", "apply", "--reverse", str(PATCH_DIFF)], cwd=tmp_path, capture_output=True, text=True)
     assert rev.returncode == 0, f"git apply --reverse 실패: {rev.stderr}"
-    copy = target_dir / "nexa-shared-data.js"
     assert _sha_bytes(copy.read_bytes()) == BASE_SSOT_SHA
     apply = subprocess.run(["git", "apply", str(PATCH_DIFF)], cwd=tmp_path, capture_output=True, text=True)
     assert apply.returncode == 0, f"git apply 실패: {apply.stderr}"

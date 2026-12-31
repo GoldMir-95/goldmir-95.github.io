@@ -47,7 +47,13 @@ def main() -> int:
     if recs:
         r = recs[0]
         note = str(r.get("note") or "")
-        check("shared-data: status reported 유지(공식 승격 안 함)", r.get("s") == "reported", str(r.get("s")))
+        ten_active = any(c.get("g") == "pokemon" and c.get("code") == "10M1NTRNR" for c in data["active"])
+        # 254-A 이중 상태: 만료 전 ACTIVE(reported) / 205-A 전환 후 EXPIRED(dead).
+        if ten_active:
+            check("shared-data: status reported 유지(공식 승격 안 함)", r.get("s") == "reported", str(r.get("s")))
+        else:
+            check("shared-data: 만료 전환 후 EXPIRED dead + 2027-01-01 00:00 KST 만료 처리",
+                  r.get("s") == "dead" and "2027-01-01 00:00 KST 만료 처리" in note, str(r.get("s")))
         check("shared-data: expireDate·ends 2026-12-31 유지", r.get("expireDate") == "2026-12-31" and r.get("ends") == "2026-12-31",
               f"{r.get('expireDate')} / {r.get('ends')}")
         check("shared-data: reward 퀵 쿠폰 100장 유지", r.get("reward") == "퀵 쿠폰 100장", str(r.get("reward")))
@@ -81,8 +87,9 @@ def main() -> int:
     check("codes: FAQ 에 '공식 확인 코드' 나열과 10M1NTRNR(제보) 구분 유지",
           "공식 확인 코드는" in faq_text and "미검증(제보만) 코드로 분류합니다" in faq_text)
 
-    nos = re.search(r"<noscript>(.*?)</noscript>", html, re.S)
-    nos_text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", nos.group(1))) if nos else ""
+    # 254-A: 첫 <noscript> 는 부트 CSS 용이라 본문 전체를 합쳐 확인한다.
+    nos_matches = re.findall(r"<noscript>(.*?)</noscript>", html, re.S)
+    nos_text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", "\n".join(nos_matches))) if nos_matches else ""
     check("codes: noscript 에 10M1NTRNR 제보 분류·보강 출처·2026-12-24 재확인",
           "10M1NTRNR" in nos_text and "미검증 분류" in nos_text and "Blinkit 제휴 100 퀵 쿠폰 코드로 보도" in nos_text
           and "2026-12-24 재확인" in nos_text, nos_text[:240])

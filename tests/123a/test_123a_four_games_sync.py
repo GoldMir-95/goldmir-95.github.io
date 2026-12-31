@@ -54,6 +54,11 @@ def shared() -> dict:
     return _CACHE["shared"]
 
 
+def _ten_active() -> bool:
+    """254-A 이중 상태: 205-A 10M1NTRNR 만료 전환 전이면 ACTIVE(True), 전환 후면 EXPIRED(False)."""
+    return any(c.get("code") == "10M1NTRNR" for c in shared()["active"])
+
+
 def with_game(slug: str, data=None, html=None) -> dict:
     """실제 4개 게임 중 한 게임만 바꾼 얕은 복사본."""
     g = dict(games())
@@ -142,7 +147,12 @@ def test_minimal_data_fixes():
 def test_real_audit_as_of_2026_12_29():
     rep = rep_of()
     assert rep["as_of"] == AS_OF_FMT and rep["as_of_date"] == "2026-12-29"
-    assert rep["summary"] == {"errors": 0, "warnings": 1, "info": 2}, rep["summary"]
+    # 254-A 이중 상태: 205-A 10M1NTRNR 만료 전환 전 warn 1(C1)·info 2(C2·F6) / 전환 후 warn 0·info 1(F6).
+    ten_active = _ten_active()
+    if ten_active:
+        assert rep["summary"] == {"errors": 0, "warnings": 1, "info": 2}, rep["summary"]
+    else:
+        assert rep["summary"] == {"errors": 0, "warnings": 0, "info": 1}, rep["summary"]
 
     # 게임별 기준일·경과
     ages = {slug: rep["games"][slug]["basis_age_days"] for slug in fga.HUBS}
@@ -154,7 +164,7 @@ def test_real_audit_as_of_2026_12_29():
     # 130-B: TFT augFit을 현재 덱·증강 목록만 참조하도록 정리해 교차 참조 누락 F3 0건
     # 225-A(12-29 기준): 10M1NTRNR 이 D-2 가 되어 C1 이 warn 으로 올라섬(유일한 warn)
     warns = [f for f in rep["findings"] if f["level"] == "warn"]
-    assert [f["rule"] for f in warns] == ["C1"], warns
+    assert [f["rule"] for f in warns] == (["C1"] if ten_active else []), warns
     assert rep["games"]["tft"]["counts"]["augFit"] == 4
     tft_aug_names = {a["n"] for a in games()["tft"]["data"]["augments"]}
     tft_deck_names = {d["name"] for d in games()["tft"]["data"]["decks"]}
@@ -163,20 +173,24 @@ def test_real_audit_as_of_2026_12_29():
         assert set(fit["augs"]) <= tft_aug_names, fit["augs"]
         assert fit["w"] and fit["w"] != "x"
 
-    # info 2건: 10M1NTRNR 미검증(C2) + Dolabra 수치 없음(F6) · C1 은 D-2 라 warn
+    # info: 만료 전 10M1NTRNR 미검증(C2) + Dolabra 수치 없음(F6) · 전환 후 F6만
     infos = [f for f in rep["findings"] if f["level"] == "info"]
-    assert sorted(f["rule"] for f in infos) == ["C2", "F6"]
+    assert sorted(f["rule"] for f in infos) == (["C2", "F6"] if ten_active else ["F6"])
     f6 = hits(rep, "F6")
     assert [f["item"] for f in f6] == ["Dolabra"] and f6[0]["game"] == "arc-raiders"
 
-    # 쿠폰: 4개 게임 활성 쿠폰은 10M1NTRNR 하나 · D-2 · 미검증(제보만) 유지
+    # 쿠폰: 만료 전 4개 게임 활성 쿠폰은 10M1NTRNR 하나 · D-2 · 미검증(제보만) 유지 / 만료 후 0건
     cp = rep["coupons"]
-    assert cp["active_total"] == 1 and cp["expiring_d7"] == [
-        {"g": "pokemon", "code": "10M1NTRNR", "s": "reported", "expiry": "2026-12-31", "dday": 2}
-    ], cp
-    assert len(cp["unverified"]) == 1 and cp["unverified"][0]["code"] == "10M1NTRNR"
-    c1 = hits(rep, "C1")[0]
-    assert (c1["game"], c1["item"], c1["dday"], c1["level"]) == ("pokemon", "10M1NTRNR", 2, "warn")
+    if ten_active:
+        assert cp["active_total"] == 1 and cp["expiring_d7"] == [
+            {"g": "pokemon", "code": "10M1NTRNR", "s": "reported", "expiry": "2026-12-31", "dday": 2}
+        ], cp
+        assert len(cp["unverified"]) == 1 and cp["unverified"][0]["code"] == "10M1NTRNR"
+        c1 = hits(rep, "C1")[0]
+        assert (c1["game"], c1["item"], c1["dday"], c1["level"]) == ("pokemon", "10M1NTRNR", 2, "warn")
+    else:
+        assert cp["active_total"] == 0 and cp["expiring_d7"] == [] and cp["unverified"] == [], cp
+        assert hits(rep, "C1") == [] and hits(rep, "C2") == []
 
     # 게임별 출처 요약(공식 도메인 포함 · 레거시 없음)
     src = {slug: rep["games"][slug]["sources"] for slug in fga.HUBS}
@@ -420,7 +434,15 @@ def test_doc_snapshot_matches_current_audit():
     m = re.search(r"<!-- 123A-AUDIT -->\s*```json\s*(\{.*?\})\s*```", doc, re.S)
     assert m, "<!-- 123A-AUDIT --> 스냅샷 없음"
     snap = json.loads(m.group(1))
-    assert snap == rep_of(), "문서 스냅샷이 현재 데이터 실행 결과와 다릅니다(재생성 필요)"
+    if _ten_active():
+        assert snap == rep_of(), "문서 스냅샷이 현재 데이터 실행 결과와 다릅니다(재생성 필요)"
+    else:
+        # 254-A: 205-A 만료 전환 후에는 123A-AUDIT 스냅샷(2026-12-29·만료 전 기록)을 보존하고
+        # 현재 감사는 만료 후 구조 정합(warn 0 · info 1 · 활성 쿠폰 0건)을 확인한다.
+        rep = rep_of()
+        assert snap["coupons"]["active_total"] == 1 and snap["summary"] == {"errors": 0, "warnings": 1, "info": 2}
+        assert rep["as_of"] == snap["as_of"] and rep["summary"] == {"errors": 0, "warnings": 0, "info": 1}
+        assert rep["coupons"]["active_total"] == 0 and rep["coupons"]["expiring_d7"] == []
 
 
 def test_doc_required_sections_and_limits():
@@ -455,16 +477,22 @@ def test_cli_json_md_and_strict():
                          capture_output=True, text=True, cwd=str(ROOT))
     assert out.returncode == 0, out.stderr
     parsed = json.loads(out.stdout)
-    assert parsed["as_of"] == AS_OF_FMT and parsed["summary"] == {"errors": 0, "warnings": 1, "info": 2}
+    ten_active = _ten_active()
+    exp_summary = {"errors": 0, "warnings": 1, "info": 2} if ten_active else {"errors": 0, "warnings": 0, "info": 1}
+    assert parsed["as_of"] == AS_OF_FMT and parsed["summary"] == exp_summary
 
     md = subprocess.run([sys.executable, str(SCRIPT), "--as-of", AS_OF, "--md"],
                         capture_output=True, text=True, cwd=str(ROOT))
     assert md.returncode == 0 and "4대 게임 데이터 무결성 리포트" in md.stdout
-    assert "10M1NTRNR" in md.stdout and "Dolabra" in md.stdout
+    if ten_active:
+        assert "10M1NTRNR" in md.stdout and "Dolabra" in md.stdout
+    else:
+        assert "10M1NTRNR" not in md.stdout and "Dolabra" in md.stdout
 
     txt = subprocess.run([sys.executable, str(SCRIPT), "--as-of", AS_OF],
                          capture_output=True, text=True, cwd=str(ROOT))
-    assert txt.returncode == 0 and "error 0 · warn 1 · info 2" in txt.stdout
+    exp_txt = "error 0 · warn 1 · info 2" if ten_active else "error 0 · warn 0 · info 1"
+    assert txt.returncode == 0 and exp_txt in txt.stdout
 
     strict = subprocess.run([sys.executable, str(SCRIPT), "--as-of", AS_OF, "--strict"],
                             capture_output=True, text=True, cwd=str(ROOT))
