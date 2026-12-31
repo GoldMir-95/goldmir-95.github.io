@@ -103,4 +103,4 @@ python3 scripts/tft_team_code.py --check && python3 scripts/tft_academy_ssot.py 
 python3 -m pytest tests/257a -q
 ```
 
-> `sync_tft_meta.py` 실행 뒤에는 덱 객체가 새로 조립되므로 위 `--apply` 두 줄을 다시 실행한다. `updated_at` 은 동기화 시각이라 이 정규화에서 바꾸지 않는다(오버레이 번들 etag 불변).
+> `sync_tft_meta.py` 는 덱 객체를 허브에서 새로 조립한 직후 위 두 `--apply` 와 같은 `apply_to_meta` 를 자동 실행한다(258-A · 요약 JSON `ssot_applied`). 그래서 다음 OP.GG 동기화(`--write`) 뒤에도 `team_code` 11덱 · 9개 필드가 증발하지 않는다. `updated_at` 은 동기화 시각이라 이 정규화에서 바꾸지 않는다(오버레이 번들 etag 불변). 수동 `--apply` 는 허브 가이드만 바뀌었을 때 여전히 유효하다(멱등).

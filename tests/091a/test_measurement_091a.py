@@ -202,8 +202,8 @@ try:
             extra_bad.append(f"{slug}:verify")
         if raw.count("googletagmanager.com/gtag/js?id=G-TEST091A") != 1:
             extra_bad.append(f"{slug}:ga4")
-        if slug != "lol" and any(tok in raw for tok in ("adsbygoogle", "googlesyndication", "google-adsense-account", "ca-pub-")):
-            # 255-A: 무광고 클린 모드 — /lol/ 은 뮤즈 251-B 동반 제거 전까지 유예
+        # 255-A 무광고 클린 모드 · 258-A 유예 해제(/lol/ 포함 전 슬러그 검사 — 제외 0)
+        if any(tok in raw for tok in ("adsbygoogle", "googlesyndication", "google-adsense-account", "ca-pub-")):
             extra_bad.append(f"{slug}:adsense")
         if raw.count("window.__NEXA_ANALYTICS_HOST__") != 1:
             extra_bad.append(f"{slug}:host-marker")
