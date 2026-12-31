@@ -891,6 +891,11 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   html.nx-codes-boot #panel-active .co-toolbar{min-height:132px}
   @media (max-width:899px){html.nx-codes-boot #panel-active .co-toolbar{min-height:139px}}
   @media (max-width:640px){html.nx-codes-boot #panel-active .co-toolbar{min-height:115px}}
+  /* 256-A: nexa-chrome.css의 `.prerender-summary { content-visibility: auto; contain-intrinsic-size: auto 320px }`
+     때문에 화면 밖 seo-related 요약 카드가 320px 로 예약됐다가 바닥 점프 스크롤 시
+     실높이(390 577px / 1280 497px)로 커져 푸터가 밀리는 CLS 0.14917(390)·0.03134(1280) 가 났다
+     — 이 페이지에서는 처음부터 실높이로 렌더한다(252-A tft · 253-A maplestory 와 같은 방식). */
+  html[data-nxs-game="codes"] .prerender-summary { content-visibility: visible; contain-intrinsic-size: none; }
 </style>
 <noscript><style>html.nx-codes-boot #co-next{min-height:0!important}html.nx-codes-boot #panel-active .co-toolbar{min-height:0!important}html.nx-codes-boot #panel-active .nx-cb{min-height:0!important}</style></noscript>
 </head>

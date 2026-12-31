@@ -191,8 +191,9 @@ EXTRA_REQUIRED_META = {
 }
 
 # 255-A: 무광고 클린 모드 — 빌드 산출물(dist/) 전체에서 애드센스 흔적 0건을 강제합니다.
-#   /lol/ 은 뮤즈 251-B 가 스크립트·메타를 제거할 때까지 유예(그때까지 이 검사에서 제외).
-ADSENSE_CLEAN_EXEMPT = ("lol/index.html",)
+#   256-A: 뮤즈 251-B(PR #432)가 /lol/ 의 마지막 애드센스 메타·로더를 제거해 유예를 해제했습니다.
+#   이제 유예 없이 전 HTML(162/162)이 영구 잠금입니다.
+ADSENSE_CLEAN_EXEMPT = ()
 ADSENSE_FORBIDDEN_TOKENS = (
     "pagead2.googlesyndication.com",
     "google-adsense-account",
