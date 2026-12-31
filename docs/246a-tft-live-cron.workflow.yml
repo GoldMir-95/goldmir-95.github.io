@@ -1,0 +1,119 @@
+# ⚠️ 이 파일은 워크플로 사본입니다 — 설치: `.github/workflows/tft-live-meta-cron.yml` 로 새 파일을 만들고 이 내용을 그대로 붙여넣는다.
+# ─────────────────────────────────────────────────────────────────────────────
+# · 패치 파일: /workspace/work/tierq-246a-tft-live-cron.patch (같은 내용 · git apply 가능)
+# · 이 저장소의 GitHub App 에는 `workflows` 권한이 없어 `.github/workflows/**` 를 직접 push 하지 않는다(246-A 규칙).
+# · 설치 메모(1분):
+#     ① Settings → Actions → General → Workflow permissions → "Allow GitHub Actions to create and approve pull requests" 체크
+#        (미체크 시 브랜치 push 까지만 되고 PR 생성이 실패한다 — auto-refresh.yml 과 같은 제약)
+#     ② (선택) 자동 병합까지: Settings → Variables → Actions → New repository variable → TFT_LIVE_AUTOMERGE = true
+#     ③ 이 파일을 `.github/workflows/tft-live-meta-cron.yml` 로 붙여넣고 Commit
+# ── 설치 메모 끝 ─────────────────────────────────────────────────────────────
+name: TFT Live Meta Refresh (3h)
+
+# 246-A — TIERQ TFT 실시간 메타 백엔드의 3시간 주기 자동 갱신.
+#
+# 하는 일
+#   1) scripts/refresh_tft_live.py --json
+#        sync_tft_meta.py --write (Data Dragon + OP.GG 라이브 · --update-hub 절대 미사용 — site/extra/tft/index.html 은 뮤즈 독점)
+#        → compute_meta_deltas.py --write → data/generated/tft-live-meta.json (공통 JSON 계약 v1.0 · 원자적 교체)
+#        실패하면 기존 파일을 그대로 복원한다(원자성).
+#   2) build.py --clean · check_build.py · run_js_tests.py · pytest tests/246a tests/149a_meta 로 검증
+#   3) 변경(data/tft · data/generated)이 있으면 auto/tft-live-YYYYMMDD-HHMM 브랜치에 커밋하고 PR 생성
+#      · 기본: 사람 검토 후 병합(자동 병합 없음)
+#      · 저장소 변수 TFT_LIVE_AUTOMERGE=true 이면 그 PR 을 즉시 머지 → source push → deploy-pages.yml 배포
+#   4) dist/** 는 절대 커밋하지 않는다(빌드 산출물은 source push → deploy-pages.yml 이 만든다).
+on:
+  schedule:
+    - cron: "0 */3 * * *"   # 매 3시간 정각 UTC (00·03·06·09·12·15·18·21 UTC = KST 09·12·15·18·21·00·03·06)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tft-live-meta-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Refresh TFT live meta → PR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          ref: source
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tests/requirements-dev.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r tests/requirements-dev.txt
+
+      - name: Refresh TFT live meta (sync → deltas → tft-live-meta.json, atomic)
+        id: refresh
+        run: |
+          set -o pipefail
+          python3 scripts/refresh_tft_live.py --json | tee /tmp/tft-live.json
+          python3 scripts/refresh_tft_live.py --check-payload
+
+      - name: Validate build and tests
+        run: |
+          python3 scripts/build.py --clean
+          python3 scripts/check_build.py
+          python3 tests/run_js_tests.py
+          python3 -m pytest tests/246a tests/149a_meta -q
+
+      - name: Detect changes
+        id: diff
+        run: |
+          set -euo pipefail
+          git add -A -- data/tft data/generated/tft-live-meta.json data/generated/meta-deltas.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::TFT 메타 변동 없음 — PR 을 만들지 않습니다."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create PR with changes (no dist/**)
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BRANCH="auto/tft-live-$(date -u +%Y%m%d-%H%M)"
+          git config user.name "tierq-tft-live[bot]"
+          git config user.email "noreply@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git commit -m "[auto] TFT 실시간 메타 갱신 $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push origin "$BRANCH"
+          {
+            echo "## TFT 실시간 메타 자동 갱신"
+            echo
+            echo "- 실행: \`${{ github.event_name }}\` · $(date -u +%Y-%m-%dT%H:%MZ)"
+            echo "- 파이프라인: \`scripts/refresh_tft_live.py\` (sync_tft_meta --write → compute_meta_deltas --write → tft-live-meta.json)"
+            echo "- 커밋 파일: \`data/tft/**\` · \`data/generated/meta-deltas.json\` · \`data/generated/tft-live-meta.json\` (dist/** 없음)"
+            echo
+            echo "### 갱신 요약"
+            echo '```json'
+            cat /tmp/tft-live.json
+            echo '```'
+          } > /tmp/tft-pr-body.md
+          PR_URL=$(gh pr create --base source --head "$BRANCH" \
+            --title "[auto] TFT 실시간 메타 갱신 $(date -u +%Y-%m-%d)" \
+            --body-file /tmp/tft-pr-body.md)
+          echo "PR_URL=$PR_URL" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ vars.TFT_LIVE_AUTOMERGE }}" = "true" ]; then
+            gh pr merge "$PR_URL" --merge --delete-branch
+          fi

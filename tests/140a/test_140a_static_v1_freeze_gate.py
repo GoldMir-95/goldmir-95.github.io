@@ -91,8 +91,12 @@ def test_tft_meta_standard_fields():
     # 240-A: 고정 날짜 대신 3자 일치(허브 meta ↔ patch-pipeline ↔ apps) + 형식 검증
     assert meta["checked_at"] == meta["meta_checked"]
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", meta["checked_at"]) and meta["checked_at"] >= "2026-12-15"
-    assert meta["checked_at"] == _json(PATCH_PIPELINE)["games"]["tft"]["checked_at"]
-    assert meta["checked_at"] == _json(APPS)["apps"]["tft"]["updated"]
+    # 246-A: data/tft/meta.json 은 3시간 라이브 갱신된다 — patch-pipeline(패치 일정 마지막 확인일) · apps(허브 반영일)는
+    #   마지막 반영 시점이라 meta_checked 가 그보다 앞서면 안 되고(>=), 패치 버전은 같아야 한다.
+    pipe_tft = _json(PATCH_PIPELINE)["games"]["tft"]
+    assert meta["checked_at"] >= pipe_tft["checked_at"]
+    assert meta["checked_at"] >= str(_json(APPS)["apps"]["tft"]["updated"])[:10]
+    assert meta["patch_version"] == pipe_tft["version"]
     assert "updated_at_kst" not in meta  # D-2: 표시 문자열은 파생
     assert re.match(r"^\d{4}-\d{2}-\d{2}T", meta["updated_at"])
     sources = meta["sources"]

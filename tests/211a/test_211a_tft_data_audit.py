@@ -94,7 +94,10 @@ class TftMetaAuditTests(unittest.TestCase):
         self.assertEqual(meta["schema_version"], "1.0")
         self.assertEqual(meta["game"], "tft")
         self.assertEqual(meta["patch_version"], hub["patch"]["currentVersion"])
-        self.assertEqual(meta["meta_checked"], hub["patch"]["checked"])
+        # 246-A: data/tft/meta.json 은 3시간 라이브 갱신된다 — 정적 허브 #tft-data(뮤즈 246-B 독점)는 마지막 허브 반영 시점이라
+        #   meta_checked 가 hub patch.checked 보다 앞설 수 있다(뒤처지면 안 된다).
+        hub_checked = dt.date.fromisoformat(hub["patch"]["checked"])
+        self.assertGreaterEqual(dt.date.fromisoformat(meta["meta_checked"]), hub_checked)
         self.assertEqual(meta["checked_at"], meta["meta_checked"])
         self.assertEqual(meta["patch_since"], hub["patch"]["since"])
         self.assertEqual(meta["ddragon_version"], self.dd["version"])

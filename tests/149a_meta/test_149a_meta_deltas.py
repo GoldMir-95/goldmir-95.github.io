@@ -153,15 +153,17 @@ class TestMetaDeltaEngine:
         assert deltas["meta_shift_detected"] is True
         assert len(deltas["changed_items"]) == 11
 
-    def test_banner_summary(self, deltas):
+    def test_banner_summary(self, deltas, tft_meta):
         b = deltas["banner"]
         assert b["show"] is True
         assert b["kind"] == "meta_shift"
         assert b["changed_count"] == 11
-        assert b["up"] == 4 and b["down"] == 7 and b["new"] == 0
+        # 246-A: 2026-12-31 라이브 재수집 기준 — ▲4 ▼6 · 나머지 1(viego 평균 동률, top4·pick 은 변동)
+        assert b["up"] == 4 and b["down"] == 6 and b["new"] == 0
         assert "19.2b" in b["subline"] and "유지" in b["subline"]
         assert "baseline_required" in b["subline"]
-        assert b["as_of"] == "2026-12-29T20:30:25+09:00"
+        # as_of 는 현재 TFT 메타 스냅샷의 updated_at 과 같아야 한다(날짜 하드코딩 대신 동적 일치).
+        assert b["as_of"] == tft_meta["updated_at"]
         assert b["baseline_as_of"] == "2026-12-26T13:20:08+09:00"
         assert "TFT" in b["headline"]
 
@@ -197,29 +199,35 @@ class TestMetaDeltaEngine:
 
     def test_tft_trend_counts_and_specific_moves(self, deltas):
         items = {i["id"]: i for i in deltas["games"]["tft"]["items"]}
-        assert deltas["games"]["tft"]["trend_counts"] == {"up": 4, "down": 7, "new": 0, "same": 0}
-        assert {k for k, v in items.items() if v["trend"] == "up"} == {"qiyana", "draven", "jax", "viego"}
-        assert {k for k, v in items.items() if v["trend"] == "down"} == {"ashe", "jhin", "kayle", "morde", "malzahar", "ahri", "vayne"}
-        assert {k for k, v in items.items() if v["trend"] == "same"} == set()
+        # 246-A: 2026-12-31 12:47 KST 라이브 재수집(직전 스냅샷 2026-12-26 13:20 대비) 기준
+        assert deltas["games"]["tft"]["trend_counts"] == {"up": 4, "down": 6, "new": 0, "same": 1}
+        assert {k for k, v in items.items() if v["trend"] == "up"} == {"qiyana", "morde", "draven", "jax"}
+        assert {k for k, v in items.items() if v["trend"] == "down"} == {"ashe", "jhin", "kayle", "malzahar", "ahri", "vayne"}
+        assert {k for k, v in items.items() if v["trend"] == "same"} == {"viego"}
 
         draven = items["draven"]
         assert draven["tier"] == "S" and draven["tier_before"] == "A"
-        assert draven["delta_place"] == -0.04 and draven["delta_rank"] == 3
+        assert draven["delta_place"] == -0.08 and draven["delta_rank"] == 2
         assert draven["trend"] == "up"
-        assert draven["summary"] == "평균 4.30 → 4.26 (▲0.04) · 6위 → 3위 · A → S"
+        assert draven["summary"] == "평균 4.30 → 4.22 (▲0.08) · 6위 → 4위 · A → S"
 
         morde = items["morde"]
-        assert morde["tier"] == "A" and morde["tier_before"] == "S"
-        assert morde["delta_place"] == 0.08 and morde["delta_rank"] == -3
-        assert morde["trend"] == "down"
+        assert morde["tier"] == "S" and morde["tier_before"] == "S"
+        assert morde["delta_place"] == -0.06 and morde["delta_rank"] == 2
+        assert morde["trend"] == "up"
+
+        jhin = items["jhin"]
+        assert jhin["tier"] == "A" and jhin["tier_before"] == "S"
+        assert jhin["delta_place"] == 0.14 and jhin["trend"] == "down"
 
         ahri = items["ahri"]
-        assert ahri["delta_place"] == 0.25 and ahri["trend"] == "down"
+        assert ahri["delta_place"] == 0.17 and ahri["trend"] == "down"
 
-        # 순위는 평균 등수 오름차순 — 1위 qiyana(4.15) · ashe(4.16)는 1위→2위
+        # 순위는 평균 등수 오름차순 — 1위 qiyana(4.12) · ashe(4.15)는 2위
         assert items["qiyana"]["rank"] == 1
         assert items["ashe"]["rank"] == 2
         assert items["qiyana"]["rank_before"] == 4
+        assert items["qiyana"]["delta_place"] == -0.15
 
     def test_tft_rank_order_rule(self, deltas):
         items = deltas["games"]["tft"]["items"]
@@ -268,7 +276,7 @@ class TestMetaDeltaEngine:
         assert "draven" in ids and "morde" in ids
         swaps = [c for c in changed if c["tier_before"] != c["tier_after"]]
         assert {(c["id"], c["tier_before"], c["tier_after"]) for c in swaps} == {
-            ("jhin", "S", "A"), ("kayle", "S", "A"), ("morde", "S", "A"), ("draven", "A", "S")}
+            ("jhin", "S", "A"), ("kayle", "S", "A"), ("draven", "A", "S")}
         for c in changed:
             assert c["summary"] and c["changed_fields"]
             assert c["trend"] in {"up", "down", "new", "same"}

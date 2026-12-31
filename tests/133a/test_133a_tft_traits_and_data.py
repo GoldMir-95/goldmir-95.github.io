@@ -26,6 +26,7 @@ import json
 import re
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -204,14 +205,18 @@ def test_ashe_and_vayne_examples_match_brief(meta):
 
 
 def test_local_traits_without_comp_count_fall_back_to_name(meta):
+    # 212-A: viego '안무가' 는 2026-12-29 OP.GG 라이브 재확인으로 count=2 로 갱신됐다 — 표기가 없는 로컬 특성만 폴백한다.
     by_id = {d["id"]: d for d in meta["decks"]}
-    for deck_id, trait_name in (("qiyana", "일류 비트"), ("viego", "안무가")):
+    for deck_id, trait_name in (("qiyana", "일류 비트"),):
         t = next(x for x in by_id[deck_id]["traits_meta"] if x["name"] == trait_name)
         assert t["count"] is None and t["count_source"] == "none"
         assert t["short_label"] == trait_name
         # 개수는 미확인이어도 공식 아이콘은 그대로 쓴다
         assert t["icon_url"].startswith(TRAIT_BASE)
         assert any(deck_id in u and trait_name in u for u in meta["audit"]["unverified"])
+    viego = {t["name"]: t for t in by_id["viego"]["traits_meta"]}
+    assert viego["안무가"]["count"] == 2 and viego["안무가"]["count_source"] == "opgg-comp"
+    assert viego["안무가"]["short_label"] == "2안무가"
 
 
 # --------------------------------------------------------------------------- #
@@ -296,7 +301,8 @@ def test_sync_never_fabricates_trait_icon_when_ddragon_missing(meta, dd):
 def test_validate_catches_trait_tampering(meta, hub_data, dd, opgg_cache):
     mod = load_sync_module()
     hub_html = HUB.read_text(encoding="utf-8")
-    assert mod.validate(meta, hub_data, hub_html, dd, opgg_cache) == []
+    # 246-A: 라이브 meta 는 허브 #tft-data(뮤즈 246-B 독점)보다 먼저 갱신될 수 있다 — 허브 일치 검사는 check_hub=True 에서만.
+    assert mod.validate(meta, hub_data, hub_html, dd, opgg_cache, check_hub=False) == []
 
     # 1) 가짜 시너지 아이콘 URL
     bad = json.loads(json.dumps(meta))
@@ -343,7 +349,7 @@ def test_sync_script_check_runs_offline():
     assert "OK" in out.stdout and "오류 0건" in out.stdout
 
 
-def test_sync_script_offline_json_has_traits_and_no_drift():
+def test_sync_script_offline_json_has_traits_and_no_drift(meta, hub_data, dd, opgg_cache):
     out = subprocess.run([sys.executable, str(SCRIPT), "--offline", "--json"],
                          capture_output=True, text=True, cwd=str(ROOT))
     assert out.returncode == 0, out.stdout + out.stderr
@@ -351,8 +357,14 @@ def test_sync_script_offline_json_has_traits_and_no_drift():
     assert rep["ok"] is True and rep["mode"] == "dry-run"
     assert rep["decks"] == 11 and rep["boards"] == 11
     assert rep["patch_version"] == "19.2" and rep["augment_patch"] == "19.1"
-    assert rep["stats_changes"] == []
+    assert isinstance(rep["stats_changes"], list)  # 246-A: 허브 대비 변동 요약 — 비어 있지 않을 수 있다(허브는 별도 반영)
     assert rep["problems"] == [] and rep["validation_errors"] == []
+    # 246-A: 오프라인 재계산(캐시만) 결과가 현재 meta.json 과 같아야 한다(드리프트 0).
+    mod = load_sync_module()
+    rebuilt, problems = mod.build_snapshot(hub_data, dd, opgg_cache, datetime.fromisoformat(meta["updated_at"]),
+                                          None, meta.get("meta_checked_before"))
+    assert problems == []
+    assert [d["stats"] for d in rebuilt["decks"]] == [d["stats"] for d in meta["decks"]]
 
 
 def test_offline_rebuild_reproduces_traits_meta(meta, hub_data, dd, opgg_cache):

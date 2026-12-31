@@ -1,0 +1,575 @@
+{
+  "schema_version": "1.0",
+  "source": "static-snapshot",
+  "is_live": false,
+  "stale_fallback": false,
+  "is_stale": false,
+  "patch": "19.2b",
+  "data_dragon_version": "16.24.1",
+  "region_tier": "KR/PL+",
+  "as_of": "2026-12-31T12:57:10+09:00",
+  "as_of_kst": "2026-12-31 12:57 KST",
+  "checked_age_min": 0,
+  "boards": 5507688,
+  "tier_counts": {
+    "S": 4,
+    "A": 7
+  },
+  "decks": [
+    {
+      "id": "ashe",
+      "name_ko": "전쟁기계 애쉬 리롤",
+      "tier": "S",
+      "prev_tier": "S",
+      "avg": 4.15,
+      "prev_avg": 4.14,
+      "delta_avg": 0.01,
+      "delta_rank": -1,
+      "games": 141739,
+      "pick_rate": 0.0021,
+      "top4_rate": 0.5837,
+      "win_rate": 0.0949,
+      "units": [
+        "애쉬",
+        "애니",
+        "룰루",
+        "타릭",
+        "자크",
+        "신드라",
+        "직스",
+        "요릭"
+      ],
+      "traits": [
+        "전쟁기계",
+        "비치 팝",
+        "안무가",
+        "신속타격대",
+        "비전 마법사"
+      ],
+      "items": [
+        "무한의 대검",
+        "최후의 속삭임",
+        "크라켄의 분노",
+        "가고일 돌갑옷",
+        "크라운가드",
+        "쇼진의 창",
+        "대천사의 지팡이",
+        "푸른 파수꾼",
+        "워모그의 갑옷",
+        "정령의 형상"
+      ],
+      "confidence": "high",
+      "is_new": false,
+      "comp_id": "c24e8c1a24b4d60060ebe6b568c87c3a"
+    },
+    {
+      "id": "jhin",
+      "name_ko": "클래식 진",
+      "tier": "A",
+      "prev_tier": "S",
+      "avg": 4.39,
+      "prev_avg": 4.25,
+      "delta_avg": 0.14,
+      "delta_rank": -5,
+      "games": 343988,
+      "pick_rate": 0.005,
+      "top4_rate": 0.5182,
+      "win_rate": 0.1365,
+      "units": [
+        "진",
+        "쓰레쉬",
+        "블라디미르",
+        "루시안",
+        "나서스",
+        "갈리오",
+        "크산테",
+        "멜"
+      ],
+      "traits": [
+        "클래식",
+        "앙코르",
+        "재즈",
+        "경호대",
+        "프론트맨"
+      ],
+      "items": [
+        "죽음의 검",
+        "무한의 대검",
+        "최후의 속삭임",
+        "정령의 형상",
+        "크라운가드",
+        "가고일 돌갑옷",
+        "푸른 파수꾼",
+        "모렐로노미콘"
+      ],
+      "confidence": "high",
+      "is_new": false,
+      "comp_id": "6c1e36df25bbe645af06b1c4532b4e13"
+    },
+    {
+      "id": "kayle",
+      "name_ko": "케일 패스트 8",
+      "tier": "A",
+      "prev_tier": "S",
+      "avg": 4.31,
+      "prev_avg": 4.25,
+      "delta_avg": 0.06,
+      "delta_rank": -4,
+      "games": 251278,
+      "pick_rate": 0.0036,
+      "top4_rate": 0.5501,
+      "win_rate": 0.0872,
+      "units": [
+        "케일",
+        "요릭",
+        "스미치",
+        "멜",
+        "로크",
+        "갈리오",
+        "올라프",
+        "스웨인",
+        "바드"
+      ],
+      "traits": [
+        "락",
+        "신속타격대",
+        "펜타킬",
+        "재즈",
+        "비전 마법사"
+      ],
+      "items": [
+        "구인수의 격노검",
+        "타격대의 철퇴",
+        "보석 건틀릿",
+        "가고일 돌갑옷",
+        "정령의 형상",
+        "크라운가드",
+        "거인의 결의",
+        "스테락의 도전",
+        "피바라기",
+        "모렐로노미콘",
+        "공허의 지팡이"
+      ],
+      "confidence": "high",
+      "is_new": false,
+      "comp_id": "b1277196eb5690319ce209148e894b11"
+    },
+    {
+      "id": "qiyana",
+      "name_ko": "True Damage 키아나 리롤",
+      "tier": "S",
+      "prev_tier": "S",
+      "avg": 4.12,
+      "prev_avg": 4.27,
+      "delta_avg": -0.15,
+      "delta_rank": 3,
+      "games": 358314,
+      "pick_rate": 0.0052,
+      "top4_rate": 0.578,
+      "win_rate": 0.1402,
+      "units": [
+        "키아나",
+        "나서스",
+        "사미라",
+        "브라움",
+        "에코",
+        "드레이븐",
+        "케넨",
+        "그레이브즈"
+      ],
+      "traits": [
+        "True Damage",
+        "무법자",
+        "일류 비트",
+        "전쟁기계",
+        "경호대"
+      ],
+      "items": [
+        "정의의 손길",
+        "밤의 끝자락",
+        "가고일 돌갑옷",
+        "수호자의 맹세",
+        "크라운가드",
+        "죽음의 검",
+        "무한의 대검",
+        "최후의 속삭임"
+      ],
+      "confidence": "low",
+      "is_new": false,
+      "comp_id": "4852cfb894cbd33aa7a0de965c9e15fd"
+    },
+    {
+      "id": "morde",
+      "name_ko": "펜타킬 모데카이저 패스트 8",
+      "tier": "S",
+      "prev_tier": "S",
+      "avg": 4.22,
+      "prev_avg": 4.28,
+      "delta_avg": -0.06,
+      "delta_rank": 2,
+      "games": 30106,
+      "pick_rate": 0.0004,
+      "top4_rate": 0.561,
+      "win_rate": 0.1117,
+      "units": [
+        "모데카이저",
+        "케일",
+        "요릭",
+        "카서스",
+        "로크",
+        "올라프",
+        "나르",
+        "애니",
+        "비에고"
+      ],
+      "traits": [
+        "펜타킬",
+        "락",
+        "신속타격대"
+      ],
+      "items": [
+        "구인수의 격노검",
+        "피바라기",
+        "밤의 끝자락",
+        "보석 건틀릿",
+        "공허의 지팡이",
+        "태양불꽃 망토",
+        "워모그의 갑옷",
+        "가고일 돌갑옷",
+        "도적의 장갑"
+      ],
+      "confidence": "high",
+      "is_new": false,
+      "comp_id": "20ae5d45f6414c336a3901852b8b883f"
+    },
+    {
+      "id": "draven",
+      "name_ko": "일류 비트 드레이븐 리롤",
+      "tier": "S",
+      "prev_tier": "A",
+      "avg": 4.22,
+      "prev_avg": 4.3,
+      "delta_avg": -0.08,
+      "delta_rank": 2,
+      "games": 413859,
+      "pick_rate": 0.006,
+      "top4_rate": 0.5415,
+      "win_rate": 0.1603,
+      "units": [
+        "드레이븐",
+        "카이사",
+        "브라움",
+        "스웨인",
+        "베인",
+        "일라오이",
+        "올라프"
+      ],
+      "traits": [
+        "일류 비트",
+        "재주꾼",
+        "락",
+        "전쟁기계",
+        "프론트맨"
+      ],
+      "items": [
+        "무한의 대검",
+        "쇼진의 창",
+        "죽음의 검",
+        "구인수의 격노검",
+        "크라켄의 분노",
+        "최후의 속삭임",
+        "가고일 돌갑옷",
+        "크라운가드",
+        "수호자의 맹세"
+      ],
+      "confidence": "high",
+      "is_new": false,
+      "comp_id": "13e2cda5015b43ef1bb194342026c722"
+    },
+    {
+      "id": "jax",
+      "name_ko": "잭스 슬로우 롤",
+      "tier": "A",
+      "prev_tier": "A",
+      "avg": 4.3,
+      "prev_avg": 4.35,
+      "delta_avg": -0.05,
+      "delta_rank": 3,
+      "games": 309498,
+      "pick_rate": 0.0045,
+      "top4_rate": 0.5344,
+      "win_rate": 0.1726,
+      "units": [
+        "잭스",
+        "세라핀",
+        "나서스",
+        "케넨",
+        "릴리아",
+        "레오나",
+        "바이",
+        "크산테"
+      ],
+      "traits": [
+        "경호대",
+        "EDM",
+        "HEARTSTEEL"
+      ],
+      "items": [
+        "쇼진의 창",
+        "피바라기",
+        "거인의 결의",
+        "공허의 지팡이",
+        "모렐로노미콘",
+        "정령의 형상",
+        "크라운가드"
+      ],
+      "confidence": "high",
+      "is_new": false,
+      "comp_id": "c387c44930c6586cd02366c296a9a43c"
+    },
+    {
+      "id": "viego",
+      "name_ko": "학살자 비에고 리롤",
+      "tier": "A",
+      "prev_tier": "A",
+      "avg": 4.35,
+      "prev_avg": 4.35,
+      "delta_avg": 0.0,
+      "delta_rank": 0,
+      "games": 78192,
+      "pick_rate": 0.0011,
+      "top4_rate": 0.5286,
+      "win_rate": 0.1083,
+      "units": [
+        "비에고",
+        "브라이어",
+        "아무무",
+        "요네",
+        "가렌",
+        "카밀",
+        "케인",
+        "야스오"
+      ],
+      "traits": [
+        "학살자",
+        "안무가",
+        "HEARTSTEEL"
+      ],
+      "items": [
+        "무한의 대검",
+        "정의의 손길",
+        "밤의 끝자락",
+        "스테락의 도전",
+        "피바라기",
+        "죽음의 검",
+        "태양불꽃 망토",
+        "가고일 돌갑옷",
+        "워모그의 갑옷",
+        "최후의 속삭임",
+        "거인의 결의"
+      ],
+      "confidence": "high",
+      "is_new": false,
+      "comp_id": "b5b937b4790ea707493a42a612d7f09a"
+    },
+    {
+      "id": "malzahar",
+      "name_ko": "신동 말자하",
+      "tier": "A",
+      "prev_tier": "A",
+      "avg": 4.5,
+      "prev_avg": 4.37,
+      "delta_avg": 0.13,
+      "delta_rank": -1,
+      "games": 9915,
+      "pick_rate": 0.0001,
+      "top4_rate": 0.4931,
+      "win_rate": 0.1317,
+      "units": [
+        "말자하",
+        "아무무",
+        "알룬",
+        "에코",
+        "브라움",
+        "럭스",
+        "니코"
+      ],
+      "traits": [
+        "신동",
+        "전쟁기계",
+        "HEARTSTEEL"
+      ],
+      "items": [
+        "마법공학 총검",
+        "보석 건틀릿",
+        "타격대의 철퇴",
+        "모렐로노미콘",
+        "쇼진의 창",
+        "공허의 지팡이",
+        "크라운가드",
+        "가고일 돌갑옷",
+        "정령의 형상"
+      ],
+      "confidence": "high",
+      "is_new": false,
+      "comp_id": "f188d3980e8d85e6295d2a02ddd524d3"
+    },
+    {
+      "id": "ahri",
+      "name_ko": "아리 패스트 8",
+      "tier": "A",
+      "prev_tier": "A",
+      "avg": 4.57,
+      "prev_avg": 4.4,
+      "delta_avg": 0.17,
+      "delta_rank": -1,
+      "games": 51291,
+      "pick_rate": 0.0007,
+      "top4_rate": 0.4852,
+      "win_rate": 0.115,
+      "units": [
+        "아리",
+        "알룬",
+        "가렌",
+        "요네",
+        "크산테",
+        "비에고",
+        "말자하",
+        "레오나"
+      ],
+      "traits": [
+        "HEARTSTEEL",
+        "안무가",
+        "경호대",
+        "학살자",
+        "매니저"
+      ],
+      "items": [
+        "쇼진의 창",
+        "보석 건틀릿",
+        "라바돈의 죽음모자",
+        "모렐로노미콘",
+        "스테락의 도전",
+        "가고일 돌갑옷",
+        "도적의 장갑"
+      ],
+      "confidence": "high",
+      "is_new": false,
+      "comp_id": "1d68772c646265a111546b4f1b5f0b17"
+    },
+    {
+      "id": "vayne",
+      "name_ko": "베인 패스트 8",
+      "tier": "A",
+      "prev_tier": "A",
+      "avg": 4.5,
+      "prev_avg": 4.41,
+      "delta_avg": 0.09,
+      "delta_rank": 2,
+      "games": 257421,
+      "pick_rate": 0.0037,
+      "top4_rate": 0.5144,
+      "win_rate": 0.0882,
+      "units": [
+        "베인",
+        "자크",
+        "그레이브즈",
+        "나르",
+        "타릭",
+        "요릭",
+        "파이크",
+        "올라프"
+      ],
+      "traits": [
+        "전쟁기계",
+        "펜타킬",
+        "락",
+        "비치 팝",
+        "재주꾼"
+      ],
+      "items": [
+        "구인수의 격노검",
+        "크라켄의 분노",
+        "최후의 속삭임",
+        "수호자의 맹세",
+        "가고일 돌갑옷",
+        "태양불꽃 망토",
+        "스테락의 도전",
+        "정의의 손길",
+        "타격대의 철퇴"
+      ],
+      "confidence": "high",
+      "is_new": false,
+      "comp_id": "de78d5b5bc7bbd010fdfec4a11a9f7c5"
+    }
+  ],
+  "deltas": [
+    {
+      "id": "ashe",
+      "name_ko": "전쟁기계 애쉬 리롤",
+      "kind": "avg_down",
+      "summary": "평균 4.14 → 4.15 (▼0.01) · 1위 → 2위"
+    },
+    {
+      "id": "jhin",
+      "name_ko": "클래식 진",
+      "kind": "tier_down",
+      "summary": "평균 4.25 → 4.39 (▼0.14) · 3위 → 8위 · S → A"
+    },
+    {
+      "id": "kayle",
+      "name_ko": "케일 패스트 8",
+      "kind": "tier_down",
+      "summary": "평균 4.25 → 4.31 (▼0.06) · 2위 → 6위 · S → A"
+    },
+    {
+      "id": "qiyana",
+      "name_ko": "True Damage 키아나 리롤",
+      "kind": "avg_up",
+      "summary": "평균 4.27 → 4.12 (▲0.15) · 4위 → 1위"
+    },
+    {
+      "id": "morde",
+      "name_ko": "펜타킬 모데카이저 패스트 8",
+      "kind": "avg_up",
+      "summary": "평균 4.28 → 4.22 (▲0.06) · 5위 → 3위"
+    },
+    {
+      "id": "draven",
+      "name_ko": "일류 비트 드레이븐 리롤",
+      "kind": "tier_up",
+      "summary": "평균 4.30 → 4.22 (▲0.08) · 6위 → 4위 · A → S"
+    },
+    {
+      "id": "jax",
+      "name_ko": "잭스 슬로우 롤",
+      "kind": "avg_up",
+      "summary": "평균 4.35 → 4.30 (▲0.05) · 8위 → 5위"
+    },
+    {
+      "id": "viego",
+      "name_ko": "학살자 비에고 리롤",
+      "kind": "avg_down",
+      "summary": "평균 4.35 → 4.35 (±0.00)"
+    },
+    {
+      "id": "malzahar",
+      "name_ko": "신동 말자하",
+      "kind": "avg_down",
+      "summary": "평균 4.37 → 4.50 (▼0.13) · 9위 → 10위"
+    },
+    {
+      "id": "ahri",
+      "name_ko": "아리 패스트 8",
+      "kind": "avg_down",
+      "summary": "평균 4.40 → 4.57 (▼0.17) · 10위 → 11위"
+    },
+    {
+      "id": "vayne",
+      "name_ko": "베인 패스트 8",
+      "kind": "avg_down",
+      "summary": "평균 4.41 → 4.50 (▼0.09) · 11위 → 9위"
+    }
+  ],
+  "meta_checked_note": "실측 출처 기준 · OP.GG TFT 메타 트렌드 · Data Dragon 16.24.1 · 패치 19.2b · 지역/티어 KR/PL+ · 미제공 지표는 null(추정치 0)"
+}

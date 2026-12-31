@@ -28,6 +28,8 @@ const nextConfig: NextConfig = {
   // /api/search/unified 서버리스 함수 번들에 포함한다. 패턴은 Next.js 프로젝트 루트(nextjs-app) 기준.
   outputFileTracingIncludes: {
     "/api/search/unified": ["./.generated-search-data/**/*"],
+    // 246-A: GET /api/tft/meta — 정적 폴백 스냅샷(generated/tft-live-meta.json)을 서버리스 함수에 포함한다.
+    "/api/tft/meta": ["./.generated-search-data/**/*"],
   },
   async headers() {
     return [

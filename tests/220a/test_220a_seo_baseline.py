@@ -74,8 +74,13 @@ def _scan_fresh_dates(payload: object, out: list[str]) -> None:
             _scan_fresh_dates(item, out)
 
 
+# 246-A: scripts/build.py build_date 가 UTC → KST(UTC+9) 로 바뀌었다. 이 기대값 계산도 같은 타임존을 쓴다.
+#   (066-G DateModified↔sitemap lastmod 타임존 불일치 영구 해소 · BUILD_DATE 환경변수는 그대로 최우선)
+BUILD_DATE_KST_OFFSET = dt.timezone(dt.timedelta(hours=9))
+
+
 def _expected_hub_lastmod(slug: str, apps: dict, pipeline: dict) -> str:
-    build_date = os.environ.get("BUILD_DATE") or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+    build_date = os.environ.get("BUILD_DATE") or dt.datetime.now(BUILD_DATE_KST_OFFSET).strftime("%Y-%m-%d")
     dates = [str(apps[slug]["updated"])[:10]]
     pipe = pipeline.get(slug) or {}
     if pipe.get("checked_at"):
