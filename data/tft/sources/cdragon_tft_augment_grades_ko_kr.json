@@ -1,0 +1,2580 @@
+{
+  "schema_version": "1.0",
+  "kind": "tft-augment-grades",
+  "provider": "communitydragon",
+  "source_url": "https://raw.communitydragon.org/latest/cdragon/tft/ko_kr.json",
+  "source_file_sha256": "24d9bccc1720a3b83e05c50b278b14118bf1055fe45a9c0452f02e66aac530ef",
+  "source_file_bytes": 12747573,
+  "source_last_modified": "2026-12-30T13:59:41Z",
+  "cdragon_version": "16.24.8469498+branch.releases-16-24.content.release",
+  "content_metadata_url": "https://raw.communitydragon.org/latest/content-metadata.json",
+  "fetched_at": "2027-01-01T22:42:30+09:00",
+  "locale": "ko_kr",
+  "method": "cdragon tft/ko_kr.json items[] 에서 isAugment=true · apiName 이 DA_ 로 시작하는 현 세트 증강 중 tier(Silver/Gold/Prismatic)가 있는 항목만 추렸다. 이름당 매칭 tier 가 정확히 1개일 때만 등급을 확정하고, 0개 또는 2개 이상이면 미확인(null)으로 둔다. 한글 이름 완전일치만 사용한다.",
+  "grade_labels": {
+    "Silver": "실버",
+    "Gold": "골드",
+    "Prismatic": "프리즘"
+  },
+  "counts": {
+    "set19_tiered_augments": 367,
+    "names": 364,
+    "ambiguous_names": 0,
+    "hub_recommended_unique": 44,
+    "hub_matched": 44,
+    "hub_unmatched": 0
+  },
+  "augments": {
+    "21골드 획득": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_GainGold"
+      ]
+    },
+    "2인조": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_DuoQueue"
+      ]
+    },
+    "3/4박자": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_ThreeFourTime"
+      ]
+    },
+    "3단계 군단": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_LegionOfThrees"
+      ]
+    },
+    "4/4박자": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_FourFourTime"
+      ]
+    },
+    "4단계 집중": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_18_FOURcing"
+      ]
+    },
+    "HEARTSTEEL 머리띠": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_HeartsteelCirclet"
+      ]
+    },
+    "HEARTSTEEL 왕관": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_HeartsteelCrown"
+      ]
+    },
+    "HEARTSTEEL 프리즘 투어": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_HeartsteelPrismaticTour"
+      ]
+    },
+    "HEARTSTEEL 프리즘 투어+": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_HeartsteelPrismaticTourPlus"
+      ]
+    },
+    "Ionic Spark 머리띠": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_IonicSparkCirclet"
+      ]
+    },
+    "Ionic Spark 왕관": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_IonicSparkCrown"
+      ]
+    },
+    "Ionic Spark 프리즘 투어": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_IonicSparkPrismaticTour"
+      ]
+    },
+    "Ionic Spark 프리즘 투어+": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_IonicSparkPrismaticTourPlus"
+      ]
+    },
+    "K/DA 머리띠": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_KDACirclet"
+      ]
+    },
+    "K/DA 왕관": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_KDACrown"
+      ]
+    },
+    "K/DA 프리즘 투어": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_KDAPrismaticTour"
+      ]
+    },
+    "K/DA 프리즘 투어+": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_KDAPrismaticTourPlus"
+      ]
+    },
+    "True Damage 머리띠": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_TrueDamageCirclet"
+      ]
+    },
+    "True Damage 왕관": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_TrueDamageCrown"
+      ]
+    },
+    "True Damage 프리즘 투어": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_TrueDamagePrismaticTour"
+      ]
+    },
+    "U.R.F": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_URF"
+      ]
+    },
+    "가지 뻗기": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_BranchingOut"
+      ]
+    },
+    "가지 뻗기+": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_BranchingOutPlus"
+      ]
+    },
+    "간 큰 도박": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Renegade19_HighRolling"
+      ]
+    },
+    "간이 대장간": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_LivingForge"
+      ]
+    },
+    "갑옷 받침대": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_ArmorStand"
+      ]
+    },
+    "강철의 심장": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_HeartOfSteel"
+      ]
+    },
+    "거대하고 강력한": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_GiantAndMighty"
+      ]
+    },
+    "거래 중심지": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_CommerceCore"
+      ]
+    },
+    "거친 질주": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_KDA19_RunningWild"
+      ]
+    },
+    "검 제작자": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_SwordSmith1"
+      ]
+    },
+    "검 제작자 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Swordsmith"
+      ]
+    },
+    "게임 후반 골드": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_NPE_GoldAug3"
+      ]
+    },
+    "게임 후반 아이템": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_NPE_GoldAug2"
+      ]
+    },
+    "게임 후반 챔피언": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_NPE_GoldAug1"
+      ]
+    },
+    "결과 예측": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_CalledShot"
+      ]
+    },
+    "경품 추첨": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_GoldenGamble"
+      ]
+    },
+    "경품 추첨+": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_GoldenGamblePlus"
+      ]
+    },
+    "경품 추첨++": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_GoldenGamblePlusPlus"
+      ]
+    },
+    "경호대 훈련": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_BodyguardTraining"
+      ]
+    },
+    "계산된 패배": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_CalculatedLoss"
+      ]
+    },
+    "고단수": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_VerticalityI"
+      ]
+    },
+    "고단수 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_VerticalityII"
+      ]
+    },
+    "고단수 III": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_VerticalityIII"
+      ]
+    },
+    "고독한 방패": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_SoloPlate"
+      ]
+    },
+    "고위천사의 지팡이": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_SeraphimsStaff"
+      ]
+    },
+    "고통을 열정으로": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_TrueDamage19_PainIntoPassion"
+      ]
+    },
+    "골드 적금": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_NPE_InterestAug3"
+      ]
+    },
+    "교환의 장": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_TradeSector"
+      ]
+    },
+    "교환의 장+": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_TradeSectorPlus"
+      ]
+    },
+    "구덩이에 굴복하라": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_SubmitToThePit"
+      ]
+    },
+    "구원의 영혼": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_SpiritOfRedemption"
+      ]
+    },
+    "국왕시해자": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_Kingslayer"
+      ]
+    },
+    "권투 교습": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_BoxingLessons"
+      ]
+    },
+    "극대화 빌드": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_MaxBuild"
+      ]
+    },
+    "극진한 헌신": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_HardCommit"
+      ]
+    },
+    "금빛 운명": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_GoldDestiny"
+      ]
+    },
+    "금빛 운명+": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_GoldDestinyPlus"
+      ]
+    },
+    "기다림의 미학": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_WorththeWait"
+      ]
+    },
+    "기다림의 미학 II": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_WorththeWaitII"
+      ]
+    },
+    "기묘한 이중주": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_DangerousDuet"
+      ]
+    },
+    "기묘한 이중주 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_DangerousDuetII"
+      ]
+    },
+    "기묘한 이중주 III": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_DangerousDuetIII"
+      ]
+    },
+    "길을 내라": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_CarveAPath"
+      ]
+    },
+    "끈끈한 우정": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_TeamBuilding"
+      ]
+    },
+    "끈질긴 연구": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_PatientStudy"
+      ]
+    },
+    "나 혼자 레벨업": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_SoloLeveling"
+      ]
+    },
+    "난도질": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Swiftstriker19_DeathByAThousandCuts"
+      ]
+    },
+    "남작의 소굴": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_BaronsLair"
+      ]
+    },
+    "넘치는 대검": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_SwordOverflow"
+      ]
+    },
+    "넘치는 지팡이": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_WandOverflow"
+      ]
+    },
+    "넘치는 허리띠": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_BeltOverflow"
+      ]
+    },
+    "높은 곳을 향해": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_19_AimHigh"
+      ]
+    },
+    "능력치 더하기 능력치": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_StatsOnStats"
+      ]
+    },
+    "능력치 더하기 능력치 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_StatsOnStatsII"
+      ]
+    },
+    "다 쓸 데가 있다니까": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_GoodForSomethingI"
+      ]
+    },
+    "단일 조합 사수": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_NoScoutNoPivot"
+      ]
+    },
+    "단체 포옹": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_GroupHugI"
+      ]
+    },
+    "단체 포옹 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_GroupHugII"
+      ]
+    },
+    "달콤한 간식": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_SweetTreats"
+      ]
+    },
+    "대격변 생성기": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_Recombobulator"
+      ]
+    },
+    "대관식": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_Coronation"
+      ]
+    },
+    "대출 선지급": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_AdvancedLoan"
+      ]
+    },
+    "대출 선지급+": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_AdvancedLoanPlus"
+      ]
+    },
+    "댄스 파티": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Choreographer19_DanceParty"
+      ]
+    },
+    "더욱 치명적인 모자": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_DeadlierCaps"
+      ]
+    },
+    "도금 강철": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_GildedSteel"
+      ]
+    },
+    "도끼 크레센도": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_Olaf19_HeroAugment"
+      ]
+    },
+    "도둑 무리": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_BandOfThieves"
+      ]
+    },
+    "도둑 무리 II": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_BandOfThievesII"
+      ]
+    },
+    "도둑 무리 II+": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_BandOfThievesIIPlus"
+      ]
+    },
+    "도둑 무리 II++": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_BandOfThievesIIPlusPlus"
+      ]
+    },
+    "도전자의 은총": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_ChallengersGrace"
+      ]
+    },
+    "돈 폭풍": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_MoneyMonsoon"
+      ]
+    },
+    "돈독": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_MoneyHungry_NotBroken"
+      ]
+    },
+    "돈독+": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_MoneyHungryPlus"
+      ]
+    },
+    "동료 제작": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_ConstructACompanion"
+      ]
+    },
+    "락 머리띠": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_DemonVisionCirclet"
+      ]
+    },
+    "락 왕관": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_DemonVisionCrown"
+      ]
+    },
+    "레벨 업!": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_LevelUp"
+      ]
+    },
+    "마법 주사위": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_MagicRoll"
+      ]
+    },
+    "마법사 수습생": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_CasterApprentice"
+      ]
+    },
+    "마트료시카 모루": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_NestingAnvils"
+      ]
+    },
+    "마트료시카 모루+": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_NestingAnvilsPlus"
+      ]
+    },
+    "맑은 정신": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_ClearMind"
+      ]
+    },
+    "매니지먼트의 길": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_Augment19_Manager_ManagementTrack"
+      ]
+    },
+    "매니지먼트의 길+": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_Augment19_Manager_ManagementTrackPlus"
+      ]
+    },
+    "무대를 장악할 확률 100%": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_19_HundredPercentChanceOfSlay"
+      ]
+    },
+    "무법자 머리띠": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_RenegadeCirclet"
+      ]
+    },
+    "무법자 왕관": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_RenegadeCrown"
+      ]
+    },
+    "무작위 상자": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_VIPAccess",
+        "DA_VIPAccessPlus",
+        "DA_VIPAccessPlusPlus"
+      ]
+    },
+    "무작위 상자 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_VIPAccessII",
+        "DA_VIPAccessIIPlus"
+      ]
+    },
+    "무장한 관대함": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_ArmedAndGenerous"
+      ]
+    },
+    "무한한 보호": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_InfinityProtection"
+      ]
+    },
+    "문제가 두 배": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_DoubleTrouble"
+      ]
+    },
+    "물린 자국": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_Elise19_HeroAugment"
+      ]
+    },
+    "미래 집중": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_FutureFocused"
+      ]
+    },
+    "미친 과학": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_MadScience"
+      ]
+    },
+    "미학의 기다림": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_18_WeightTheWorth"
+      ]
+    },
+    "반짝이는 것들": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_AllThatShimmers"
+      ]
+    },
+    "반짝이는 것들+": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_AllThatShimmers+"
+      ]
+    },
+    "발굴된 보물": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_Oceansong19_EconAugment"
+      ]
+    },
+    "밤새도록 락": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_DemonVision19_RockAllNite"
+      ]
+    },
+    "밴드 배틀": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_BattleOfTheBands"
+      ]
+    },
+    "버섯 한 다발": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_BundleOShrooms"
+      ]
+    },
+    "별의 힘": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_KDA19_StarPower"
+      ]
+    },
+    "보석 연꽃": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_JeweledLotus_I"
+      ]
+    },
+    "보석 연꽃 II": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_JeweledLotus_II"
+      ]
+    },
+    "복제": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Replication"
+      ]
+    },
+    "복제 생성": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_Cloning"
+      ]
+    },
+    "복제기 거래": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_DuplicatorDeal"
+      ]
+    },
+    "부스터 박스": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_BoosterBox"
+      ]
+    },
+    "부스터 팩": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_BoosterPack"
+      ]
+    },
+    "부스터 팩+": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_BoosterPackPlus"
+      ]
+    },
+    "부스터 팩++": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_BoosterPackPlusPlus"
+      ]
+    },
+    "부식": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_Corrosion"
+      ]
+    },
+    "불멸로 남을 무대": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Classical19_CombatAugment"
+      ]
+    },
+    "불멸의 영웅": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_Heavenscale19_TheImmortalJourney"
+      ]
+    },
+    "불완전한 초월": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_PartialAscension"
+      ]
+    },
+    "붉고 푸른 효과": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_OneBuffTwoBuff"
+      ]
+    },
+    "비전 마법사 머리띠": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_ArcanistCirclet"
+      ]
+    },
+    "비전 마법사 왕관": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_ArcanistCrown"
+      ]
+    },
+    "비치 팝 머리띠": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_OceanSongCirclet"
+      ]
+    },
+    "비치 팝 왕관": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_OceanSongCrown"
+      ]
+    },
+    "빛비늘 정수": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_ShimmerscaleEssence"
+      ]
+    },
+    "빠른 연승 및 연패": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_QuickStreaks"
+      ]
+    },
+    "뻗어가는 뿌리": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_SpreadingRoots"
+      ]
+    },
+    "뻗어가는 뿌리+": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_SpreadingRootsPlus"
+      ]
+    },
+    "사기 주사위": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_LoadedDice"
+      ]
+    },
+    "사신": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_DemonVision19_Deathbringer"
+      ]
+    },
+    "사이버네틱 이식술": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_CyberneticImplants_Gold"
+      ]
+    },
+    "사이버네틱 통신": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_CyberneticUplink_Gold"
+      ]
+    },
+    "새로고침.exe": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Glitterbomb19_RerollExe"
+      ]
+    },
+    "새로고침의 날": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_RollingForDays"
+      ]
+    },
+    "새로운 시대": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Epoch"
+      ]
+    },
+    "새로운 시대+": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_EpochPlus"
+      ]
+    },
+    "생일 모임": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_BirthdayReunion"
+      ]
+    },
+    "생일 선물": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_BirthdayPresent"
+      ]
+    },
+    "서사적 새로고침": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_EpicRolldown"
+      ]
+    },
+    "세 발짝 더 빠르게": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_ThreeStepsAhead"
+      ]
+    },
+    "소규모 팀": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Augment19_Heartsteel_SmallSquad"
+      ]
+    },
+    "쇼의 주인공": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_StarOfTheShow"
+      ]
+    },
+    "수완가": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Hustler"
+      ]
+    },
+    "수호자의 친구": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_CaretakersAlly"
+      ]
+    },
+    "수호자의 호의": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_CaretakersFavor"
+      ]
+    },
+    "스타 제조기 머리띠": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_HitmakerCirclet"
+      ]
+    },
+    "스타 제조기 왕관": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_HitmakerCrown"
+      ]
+    },
+    "슬쩍하기": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Pilfer"
+      ]
+    },
+    "시간 건너뛰기": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_TimeSkip"
+      ]
+    },
+    "시계태엽 윤활유": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_ClockworkAccelerator"
+      ]
+    },
+    "시동 걸기": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_KickStart"
+      ]
+    },
+    "신속타격대 머리띠": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_SwiftstrikerCirclet"
+      ]
+    },
+    "신속타격대 왕관": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_SwiftstrikerCrown"
+      ]
+    },
+    "신중한 제작": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_LatentForge"
+      ]
+    },
+    "실컷 울어봐라": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_CryMeARiver"
+      ]
+    },
+    "쌍둥이 수호자": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_TwinGuardians"
+      ]
+    },
+    "아이템 꾸러미": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_ItemGrabBag"
+      ]
+    },
+    "아이템 적금": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_NPE_InterestAug2"
+      ]
+    },
+    "아케인 빅토르이!": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_ArcaneViktory"
+      ]
+    },
+    "악의적 수익 창출": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_MaliciousMonetization"
+      ]
+    },
+    "안무가 머리띠": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_ChoreographerCirclet"
+      ]
+    },
+    "안무가 왕관": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_ChoreographerCrown"
+      ]
+    },
+    "안전 요원 근무 중": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Renekton19_HeroAugment"
+      ]
+    },
+    "약간 신비한 주사위": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_SlightlyMagicRoll"
+      ]
+    },
+    "약속된 보호": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_PromisedProtection"
+      ]
+    },
+    "어수선한 마음": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_ClutteredMind"
+      ]
+    },
+    "얽힌 마법": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_WovenMagic"
+      ]
+    },
+    "엄청나게 이로운 효과!": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_TonsOfStatsI"
+      ]
+    },
+    "엄청나게! 이로운! 효과!": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_TonsOfStatsII"
+      ]
+    },
+    "에스프레소": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_ThatsThatEspresso"
+      ]
+    },
+    "역전의 서막": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_ComebackStory"
+      ]
+    },
+    "연결 불가": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_MissedConnections"
+      ]
+    },
+    "영웅 꾸러미": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_HeroicGrabBag"
+      ]
+    },
+    "영웅 꾸러미+": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_HeroicGrabBagPlus"
+      ]
+    },
+    "영웅 꾸러미++": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_HeroicGrabBagPlusPlus"
+      ]
+    },
+    "영원히 불타는 빛": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_IonicSpark19_ForeverBurningBrighter"
+      ]
+    },
+    "영혼 각성": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_SoulAwakening"
+      ]
+    },
+    "예비 활": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_BackupBows"
+      ]
+    },
+    "예상된 예상 밖의 결과": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_ExpectedUnexpectedness"
+      ]
+    },
+    "요리용 냄비": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_CookingPot"
+      ]
+    },
+    "우르프의 꾸러미": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_UrfsGrabBag"
+      ]
+    },
+    "원거리 딜러 수습생": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_MarksmanApprentice"
+      ]
+    },
+    "월드 투어": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_WorldTour"
+      ]
+    },
+    "위대한 솔로": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Augment19_Heartsteel_BigSolo"
+      ]
+    },
+    "유리 대포": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_GlassCannon_Silver"
+      ]
+    },
+    "유리 대포 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_GlassCannon_Gold"
+      ]
+    },
+    "유리한 조건": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_HardBargain"
+      ]
+    },
+    "유연함": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_Flexible"
+      ]
+    },
+    "유용한 금속": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_IronAssets"
+      ]
+    },
+    "은빛 운명": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_SilverDestiny"
+      ]
+    },
+    "은빛 운명+": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_SilverDestinyPlus"
+      ]
+    },
+    "은빛 운명++": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_SilverDestinyPlusPlus"
+      ]
+    },
+    "은수저": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_SilverSpoon"
+      ]
+    },
+    "이 몸 등장": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_ItsMeBaby"
+      ]
+    },
+    "이거나 들어봐": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Jazz19_DigOnThis"
+      ]
+    },
+    "인지 과부하": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_CognitiveOverload"
+      ]
+    },
+    "인지세": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_CognitiveTax"
+      ]
+    },
+    "인지세+": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_CognitiveTaxPlus"
+      ]
+    },
+    "일류 비트 머리띠": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_IllBeatsCirclet"
+      ]
+    },
+    "일류 비트 왕관": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_IllBeatsCrown"
+      ]
+    },
+    "일상물": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_SliceOfLife"
+      ]
+    },
+    "임시변통 방어구": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_MakeshiftArmorI"
+      ]
+    },
+    "임시변통 방어구 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_MakeshiftArmorII"
+      ]
+    },
+    "입맛대로 고르는 부품": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_ComponentBuffet"
+      ]
+    },
+    "자본 이익": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_CapitalGainsI"
+      ]
+    },
+    "자본 이익 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_CapitalGainsII"
+      ]
+    },
+    "작은 꾸러미": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_SmallGrabBag"
+      ]
+    },
+    "장기 투자": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_GoingLong"
+      ]
+    },
+    "재결합 공연": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_ReunionShowI"
+      ]
+    },
+    "재결합 공연 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_ReunionShowII"
+      ]
+    },
+    "재빠른 더블 킬": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_SpeedyDoubleKill"
+      ]
+    },
+    "재빠른 무장": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Slammin"
+      ]
+    },
+    "재빠른 무장+": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_SlamminPlus"
+      ]
+    },
+    "재즈 머리띠": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_JazzCirclet"
+      ]
+    },
+    "재즈 왕관": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_JazzCrown"
+      ]
+    },
+    "재활용 쓰레기통": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_SalvageBin"
+      ]
+    },
+    "재활용 쓰레기통+": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_SalvageBinPlus"
+      ]
+    },
+    "저작권료": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_Royalties"
+      ]
+    },
+    "저주받은 왕관": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_CursedCrown"
+      ]
+    },
+    "전기 충전": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_ElectrochargeI"
+      ]
+    },
+    "전기 충전 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_ElectrochargeII"
+      ]
+    },
+    "전략가의 주방": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_TacticiansKitchen"
+      ]
+    },
+    "전방의 토대": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_FrontlineFoundation"
+      ]
+    },
+    "전사 수습생": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_FighterApprentice"
+      ]
+    },
+    "전사 출격": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_FighterFlight"
+      ]
+    },
+    "전사 출격 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_FighterFlightII"
+      ]
+    },
+    "절정": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_TheDrop"
+      ]
+    },
+    "절정 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_TheDropGold"
+      ]
+    },
+    "젊음, 광란, 자유": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_YoungAndWildAndFree"
+      ]
+    },
+    "정교한 공예": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_CraftedCrafting"
+      ]
+    },
+    "제물 봇": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Omelas"
+      ]
+    },
+    "조기 교육": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_EarlyLearnings"
+      ]
+    },
+    "조합 아이템 퀘스트": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_ComponentQuest"
+      ]
+    },
+    "주인공 버프": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_PlotArmor"
+      ]
+    },
+    "중심 잡기": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_FindYourCenter"
+      ]
+    },
+    "즈롯 차원문": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_ZZRotAugment"
+      ]
+    },
+    "증강된 힘": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_AugmentedPower"
+      ]
+    },
+    "지식 다운로드": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_KnowledgeDownload"
+      ]
+    },
+    "지팡이 제작자": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_StaffSmith1"
+      ]
+    },
+    "지팡이 제작자 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Staffsmith"
+      ]
+    },
+    "진형 유지": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_HoldTheLine"
+      ]
+    },
+    "짜릿한 사나이": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_Kennen19_HeroAugment"
+      ]
+    },
+    "찬란한 유물": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_RadiantRelic"
+      ]
+    },
+    "찬란한 장난꾸러기": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_RadiantRascal"
+      ]
+    },
+    "참는 자에게 복을": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_PatienceIsAVirtue"
+      ]
+    },
+    "챔피언 공중 보급": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_ChampionAirdrop"
+      ]
+    },
+    "챔피언 배달": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_ChampDelivery"
+      ]
+    },
+    "챔피언 배달+": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_ChampDeliveryPlus"
+      ]
+    },
+    "챔피언 배달++": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_ChampDeliveryPlusPlus"
+      ]
+    },
+    "챔피언 적금": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_NPE_InterestAug1"
+      ]
+    },
+    "천상의 축복": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_CelestialBlessingI"
+      ]
+    },
+    "천상의 축복 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_CelestialBlessingII"
+      ]
+    },
+    "천상의 축복 III": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_CelestialBlessingIII"
+      ]
+    },
+    "초대격변": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_PandorasBox"
+      ]
+    },
+    "초월": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Ascension"
+      ]
+    },
+    "최적화": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_Min_Max"
+      ]
+    },
+    "추가 버클": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_ExtraBuckles"
+      ]
+    },
+    "추가 선물": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_BonusGift"
+      ]
+    },
+    "추가 선물+": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_BonusGiftPlus"
+      ]
+    },
+    "출세가도": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_UpwardMobility"
+      ]
+    },
+    "출정": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Warpath"
+      ]
+    },
+    "춤추고 뛰놀기": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_Lillia19_HeroAugment"
+      ]
+    },
+    "치명적인 칼날": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_DeadlierBlades"
+      ]
+    },
+    "치명타 룬": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_CritQuintessence"
+      ]
+    },
+    "치트 코드": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_CheatCode"
+      ]
+    },
+    "치트 코드 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_CheatCodeGold"
+      ]
+    },
+    "치트 코드 III": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_CheatCodePrismatic"
+      ]
+    },
+    "친구 만들기": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_BuildABud"
+      ]
+    },
+    "친구 사귀기": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_ForgeAFriend"
+      ]
+    },
+    "큰 꾸러미": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_BigGrabBag"
+      ]
+    },
+    "클래식 머리띠": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_VirtuososCirclet"
+      ]
+    },
+    "클래식 왕관": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_VirtuososCrown"
+      ]
+    },
+    "탐사": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_Expedition"
+      ]
+    },
+    "탑": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_TheTower"
+      ]
+    },
+    "탱커 수습생": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_TankApprentice"
+      ]
+    },
+    "템포 유지": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_Steamroll"
+      ]
+    },
+    "투자 전략": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_InvestmentStrategyI"
+      ]
+    },
+    "투자 전략 II": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_InvestmentStrategy"
+      ]
+    },
+    "투자+": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_InvestedPlus"
+      ]
+    },
+    "투자++": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_InvestedPlusPlus"
+      ]
+    },
+    "투자자 관리": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Augment19_Manager_StakeholderMeeting"
+      ]
+    },
+    "투자자 관리+": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Augment19_Manager_StakeholderMeetingLate"
+      ]
+    },
+    "특별 맞춤 설정": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_ExclusiveCustomization"
+      ]
+    },
+    "특성 나무": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_TheTraitTree"
+      ]
+    },
+    "특성 나무+": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_TheTraitTreePlus"
+      ]
+    },
+    "특성 사다리": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_TraitLadder"
+      ]
+    },
+    "티버! 무대가 안 보여": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Annie19_HeroAugment"
+      ]
+    },
+    "파묻힌 보물 III": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_BuriedTreasuresIII"
+      ]
+    },
+    "판도라의 대기석": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_PandorasBench"
+      ]
+    },
+    "판도라의 아이템": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_PandorasItemsI"
+      ]
+    },
+    "판도라의 아이템 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_PandorasItemsIIMinus"
+      ]
+    },
+    "판도라의 아이템 II+": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_PandorasItemsIIPlus"
+      ]
+    },
+    "판도라의 아이템 II++": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_PandorasItemsIIPlusPlus"
+      ]
+    },
+    "판도라의 아이템 III": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_PandorasItemsIII"
+      ]
+    },
+    "펀치라인": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_Sett19_HeroAugment"
+      ]
+    },
+    "펜타킬 머리띠": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_PentakillCirclet"
+      ]
+    },
+    "펜타킬 왕관": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_PentakillCrown"
+      ]
+    },
+    "펜타킬 프리즘 투어": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_PentakillPrismaticTour"
+      ]
+    },
+    "펜타킬 프리즘 투어+": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_PentakillPrismaticTourPlus"
+      ]
+    },
+    "폭발적인 성장": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_ExplosiveGrowth"
+      ]
+    },
+    "폭발적인 성장+": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_ExplosiveGrowthPlus"
+      ]
+    },
+    "폭풍의 결집": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Pentakill19_GatheringStorm"
+      ]
+    },
+    "프리즘 운명": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_PrismaticDestiny"
+      ]
+    },
+    "프리즘 운명+": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_PrismaticDestinyPlus"
+      ]
+    },
+    "프리즘 티켓": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_PrismaticTicket"
+      ]
+    },
+    "피냐타": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_Pinata"
+      ]
+    },
+    "피라미드 사기": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_PyramidScheme"
+      ]
+    },
+    "피라미드 사기, 2레벨": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_19_PyramidScheme_Level2"
+      ]
+    },
+    "피라미드 사기, 3레벨": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_19_PyramidScheme_Level3"
+      ]
+    },
+    "피라미드 사기, 4레벨": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_19_PyramidScheme_Level4"
+      ]
+    },
+    "피라미드 사기, 5레벨": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_19_PyramidScheme_Level5"
+      ]
+    },
+    "피라미드 사기, 6레벨": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_19_PyramidScheme_Level6"
+      ]
+    },
+    "피라미드 사기, 7레벨": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_19_PyramidScheme_Level7"
+      ]
+    },
+    "피라미드 사기, 8레벨": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_19_PyramidScheme_Level8"
+      ]
+    },
+    "하나, 둘, 다섯!": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_OneTwoFive"
+      ]
+    },
+    "하나, 둘, 셋": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_OneTwosThree"
+      ]
+    },
+    "하나된 마음으로": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_IonicSpark19_OurHeartsAligned"
+      ]
+    },
+    "하나로 뭉치는 거지": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_WeStickTogether"
+      ]
+    },
+    "하늘을 수놓는 불꽃": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_IonicSpark19_LightUpTheSky"
+      ]
+    },
+    "학살자 머리띠": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_MosherCirclet"
+      ]
+    },
+    "학살자 왕관": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_19_MosherCrown"
+      ]
+    },
+    "행운의 4단계": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_GoodFOURtune"
+      ]
+    },
+    "행운의 기운": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_FeelingLucky"
+      ]
+    },
+    "행운의 장갑": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_LuckyGloves"
+      ]
+    },
+    "행운의 장갑+": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_LuckyGlovesPlus"
+      ]
+    },
+    "허리띠 제작자": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_BeltSmith1"
+      ]
+    },
+    "허리띠 제작자 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_BeltSmith2"
+      ]
+    },
+    "헤지 펀드": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_HedgeFund"
+      ]
+    },
+    "호화로운 정기 구독": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_LuxurySubscription"
+      ]
+    },
+    "혼돈의 부름": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_CallToChaos"
+      ]
+    },
+    "화력 집중": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_FocusedFire"
+      ]
+    },
+    "황금 드래곤": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_TheGoldenDragon"
+      ]
+    },
+    "황금 알": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_GoldenEgg"
+      ]
+    },
+    "회복의 구": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_HealingOrbsI"
+      ]
+    },
+    "회복의 구 II": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_HealingOrbsII"
+      ]
+    },
+    "후반 성장": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_LateGameScaling"
+      ]
+    },
+    "후반 전문가": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_LateGameSpecialist"
+      ]
+    },
+    "후방 설계도": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_BacklineBlueprint"
+      ]
+    },
+    "훈련 봇 변환": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_Dummify"
+      ]
+    },
+    "휴대용 대장간": {
+      "grade": "골드",
+      "cdragon_tier": "Gold",
+      "api_names": [
+        "DA_PortableForge"
+      ]
+    },
+    "흐르는 눈물": {
+      "grade": "실버",
+      "cdragon_tier": "Silver",
+      "api_names": [
+        "DA_FlowingTears"
+      ]
+    },
+    "흥청망청": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_ShoppingSpree"
+      ]
+    },
+    "힘을 실은 제련": {
+      "grade": "프리즘",
+      "cdragon_tier": "Prismatic",
+      "api_names": [
+        "DA_ForgedInStrength"
+      ]
+    }
+  }
+}
