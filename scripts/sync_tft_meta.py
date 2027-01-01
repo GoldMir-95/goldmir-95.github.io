@@ -1277,7 +1277,7 @@ def _load_sibling_module(filename: str, modname: str):
     return module
 
 
-def apply_257a_ssot(meta: dict) -> dict:
+def apply_257a_ssot(meta: dict, hub_path: Path | None = None) -> dict:
     """258-A: 새로 조립한 meta 에 257-A 산출물(팀 코드 · 9필드 SSOT)을 자동 재적용한다.
 
     `scripts/tft_team_code.py --apply` → `scripts/tft_academy_ssot.py --apply` 순서(계약 §3)와 같은
@@ -1285,6 +1285,8 @@ def apply_257a_ssot(meta: dict) -> dict:
     · 덱 11개 team_code · team_code_status · team_code_set
     · 덱 9개 필드(playstyle … recommended_augments) + meta.tftacademy_ssot 블록
     이 증발하지 않게 한다. 스냅샷·허브가 없거나 형식이 깨지면 SyncError 로 멈춘다(부분 저장 금지).
+    260-A: `--update-hub` 가 허브 #tft-data 를 갱신한 뒤에는 그 허브를 기준으로 다시 적용해야
+    하므로 호출자가 갱신된 허브 경로(기본 HUB)를 넘긴다.
     """
     try:
         team_code = _load_sibling_module("tft_team_code.py", "_tft_team_code_258a")
@@ -1293,7 +1295,7 @@ def apply_257a_ssot(meta: dict) -> dict:
         results = tc["results"]
         verified = sum(1 for r in results if r.get("team_code_status") == "verified")
         ssot = _load_sibling_module("tft_academy_ssot.py", "_tft_academy_ssot_258a")
-        hub_decks = ssot.load_hub_decks()
+        hub_decks = ssot.load_hub_decks(hub_path if hub_path is not None else HUB)
         applied = ssot.apply_to_meta(meta, hub_decks)
     except (SyncError, OSError, ValueError, KeyError) as exc:
         raise SyncError(f"257-A SSOT 재적용 실패: {exc}") from exc
@@ -1341,8 +1343,6 @@ def cmd_sync(args) -> int:
     if args.write:
         write_json(ddragon_cache_path(dd["version"]), dd)
         write_json(opgg_cache_path(date_key), opgg_out)
-        write_json(META_PATH, meta)
-        notes.append(f"쓰기: data/tft/meta.json · sources/ddragon_{dd['version']}.json · sources/opgg_comps_{date_key}.json")
         if args.update_hub:
             new_html, new_data, hnotes = apply_to_hub(hub_text, hub_data, meta)
             notes.extend(hnotes)
@@ -1352,6 +1352,13 @@ def cmd_sync(args) -> int:
             tool_updated = update_tool_pages_updated(meta["meta_checked"])
             if tool_updated:
                 notes.append(f"쓰기: data/tool-pages.json tft-item-combiner.updated → {tool_updated}")
+            # 260-A: 허브 반영 뒤 257-A SSOT(팀 코드·9필드)를 갱신된 허브 기준으로 다시 적용한다.
+            #   허브 #tft-data 반영이 덮어쓴 값이 있으면 여기서 되돌려, meta.json 에 저장되는 값이
+            #   항상 "갱신된 허브 + 팀 코드 11덱 + 9필드" 가 되게 보장한다(적용 순서 계약 §3 동일).
+            ssot_applied = apply_257a_ssot(meta, HUB)
+            notes.extend(ssot_applied["notes"])
+        write_json(META_PATH, meta)
+        notes.append(f"쓰기: data/tft/meta.json · sources/ddragon_{dd['version']}.json · sources/opgg_comps_{date_key}.json")
         chk_text, chk_data = read_hub()
         # 246-A: --update-hub 로 허브에 반영했을 때만 허브 일치까지 검증한다(미반영 라이브 갱신은 허브보다 앞설 수 있음).
         validation_errors = validate(meta, chk_data, chk_text, dd, opgg, check_hub=bool(args.update_hub))
@@ -1376,7 +1383,8 @@ def cmd_sync(args) -> int:
         "validation_errors": validation_errors,
         "hub_updated": bool(args.write and args.update_hub),
         "meta_written": bool(args.write),
-        "ssot_applied": {k: v for k, v in ssot_applied.items() if k != "notes"},
+        "ssot_applied": {**{k: v for k, v in ssot_applied.items() if k != "notes"},
+                         "reapplied_after_hub": bool(args.write and args.update_hub)},
     }
     if validation_errors:
         summary["ok"] = False
