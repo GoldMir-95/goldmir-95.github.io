@@ -1158,7 +1158,7 @@
 
     /* ---- 144-B 핫픽스/패치 배너: 접이식 + 버전별 닫힘 유지 (허브 실데이터 버전만) ---- */
     try {
-      var version = "", bannerVer = "";
+      var version = "", bannerVer = "", displayVer = "";
       if (game === "lol") {
         var ld = document.getElementById("lol-data");
         var ldData = window.__LOL_DATA__ || (ld ? JSON.parse(ld.textContent) : null);
@@ -1169,8 +1169,11 @@
       } else if (game === "tft") {
         var td2 = document.getElementById("tft-data");
         if (td2) version = (JSON.parse(td2.textContent).patch || {}).currentVersion || "";
+        /* 263-A: TFT 패치 표기 통일(257-B 계약) — 데이터 버전(19.2)은 그대로 두고 배너 표시만 19.2b */
+        if (version === "19.2") displayVer = "19.2b";
       }
       if (!bannerVer) bannerVer = version;
+      if (!displayVer) displayVer = version;
       if (version) {
         var dismissKey = "nexa:patch-banner:" + game + ":" + version + ":v1";
         function bindPatchBanner(banner) {
@@ -1196,10 +1199,10 @@
           var banner = document.createElement("div");
           banner.className = "nx144-patch-banner";
           banner.setAttribute("data-component", "PatchBanner");
-          banner.innerHTML = "<b>패치 " + esc(version) + " 기준</b>"
+          banner.innerHTML = "<b>패치 " + esc(displayVer) + " 기준</b>"
             + '<button type="button" class="nx138-chip nx144-banner-fold" aria-expanded="false">자세히</button>'
             + '<button type="button" class="nx138-chip nx144-banner-close" aria-label="패치 배너 닫기">닫기</button>'
-            + '<p class="nx144-banner-body" hidden>이 허브 데이터는 패치 ' + esc(version)
+            + '<p class="nx144-banner-body" hidden>이 허브 데이터는 패치 ' + esc(displayVer)
             + " 기준으로 확인됐어요. 핫픽스로 수치가 바뀌면 데이터 기준일이 함께 갱신돼요.</p>";
           var main = document.querySelector("main") || document.body;
           main.appendChild(banner); /* CLS: 첫 화면 밀림 방지 */
