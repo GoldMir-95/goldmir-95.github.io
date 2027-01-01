@@ -1,0 +1,1282 @@
+{
+  "schema_version": "1.0",
+  "kind": "tft-ssot-external-fill",
+  "set": "TFTSet19",
+  "fetched_at": "2027-01-01T22:45:00+09:00",
+  "patch_label": "19.2b",
+  "sources": {
+    "tftanalytics": {
+      "name": "TFT Analytics (한국어 공개 덱 공략)",
+      "page_url_pattern": "https://tftanalytics.com/ko/comps/{slug}",
+      "api_url_pattern": "https://api.tftanalytics.com/comps/{slug}?lang=ko",
+      "items_url": "https://api.tftanalytics.com/items?lang=ko",
+      "comps_list_url": "https://api.tftanalytics.com/comps?lang=ko",
+      "patch": "19.2",
+      "difficulty_labels": {
+        "1": "쉬움",
+        "2": "보통",
+        "3": "어려움"
+      },
+      "difficulty_source": "각 공략 페이지 머리말의 '난이도: 쉬움/보통/어려움' 문구 = API difficulty 1/2/3 (페이지 실측 확인)",
+      "name_resolution": "챔피언: API champion_name(영문) → data/tft/sources/teamplanner_TFTSet19.json display_name 완전일치 → cdragon sets[19].champions apiName → 한국어 name·cost, champion_id 는 team planner 정규화 id. item: API 의 숫자 item id → /items 의 riot_id → cdragon items[].apiName → 한국어 name (같은 17개 id 에 대해 /items name_local 과 cdragon 한국어 name 이 17/17 일치 확인)."
+    },
+    "tftacademy": {
+      "name": "TFTAcademy (공개 덱 목록 API)",
+      "page_url_pattern": "https://tftacademy.com/tierlist/comps/{slug}",
+      "api_url": "https://tftacademy.com/api/tierlist/comps?set=19",
+      "patch": "19.2b",
+      "difficulty_labels": {
+        "EASY": "쉬움",
+        "MEDIUM": "보통",
+        "HARD": "어려움"
+      },
+      "note": "morde 난이도 1건에만 사용 (TFT Analytics 에 같은 로스터 공략이 없음)."
+    }
+  },
+  "paragraph_mapping": {
+    "when_to_play": "when_to_play_local 에서 'Stage N:' 으로 시작하지 않는 도입 문단(있을 때만). Stage 2/3/4 문단은 보드 설명·leveling_steps 와 중복이라 넣지 않는다. viego 는 도입 문단 없이 Stage 2 문단부터 시작해 when_to_play=null.",
+    "early_board.summary": "when_to_play_local 의 'Stage 2:' 문단 = early_board.units(2스테이지 4레벨 보드)를 그대로 설명하는 원문.",
+    "mid_board.summary": "when_to_play_local 의 'Stage 3:' 문단 = mid_board.units(3스테이지 6레벨 보드)를 설명하는 원문."
+  },
+  "decks": {
+    "ashe": {
+      "source": "tftanalytics",
+      "comp_slug": "ashe-reroll",
+      "comp_name": "Ashe Slowroll",
+      "comp_page": "https://tftanalytics.com/ko/comps/ashe-reroll",
+      "api_url": "https://api.tftanalytics.com/comps/ashe-reroll?lang=ko",
+      "api_sha256": "41f27fde55e12a7f0631036574e750e7c04521d4172bbfefa0cd523389010169",
+      "comp_updated_at": "2027-01-01T12:45:14Z",
+      "match": {
+        "overlap": 8,
+        "our_units": 8,
+        "comp_units": 8,
+        "jaccard": 1.0,
+        "our_only": [],
+        "comp_only": [],
+        "carry": "Ashe"
+      },
+      "difficulty": {
+        "raw": 1,
+        "level": "쉬움"
+      },
+      "when_to_play": "3성까지 가는 2코스트가 애쉬, 룰루, 애니 셋이고 기록도 그걸 뒷받침합니다. 플래티넘+ 236,450판 평균 4.2, 탑4 비율 58%입니다. 낮은 구간일수록 더 잘 통해서 전체 랭크는 4.1입니다.",
+      "early_board": {
+        "stage": "2",
+        "level": 4,
+        "derived": false,
+        "summary": "Stage 2: 애쉬, 룰루, 직스, 애니로 4레벨 전장을 짭니다. 첫 가고일 돌갑옷은 앞줄의 애니에게 주고, 룰루는 처음부터 쇼진의 창을 들어도 됩니다.",
+        "units": [
+          {
+            "n": "애니",
+            "c": "Annie",
+            "cost": 2,
+            "star": 1,
+            "items": [
+              "가고일 돌갑옷"
+            ],
+            "pos": "0-3"
+          },
+          {
+            "n": "애쉬",
+            "c": "Ashe",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "3-0"
+          },
+          {
+            "n": "룰루",
+            "c": "Lulu",
+            "cost": 2,
+            "star": 1,
+            "items": [
+              "쇼진의 창"
+            ],
+            "pos": "3-1"
+          },
+          {
+            "n": "직스",
+            "c": "Ziggs",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "3-4"
+          }
+        ]
+      },
+      "mid_board": {
+        "stage": "3",
+        "level": 6,
+        "derived": false,
+        "summary": "Stage 3: 3-2에 6레벨을 찍고 50골드 위로 슬로우 롤하세요. 타릭과 신드라가 합류합니다. 애쉬는 크라켄의 분노를, 룰루는 대천사의 지팡이를 추가합니다.",
+        "units": [
+          {
+            "n": "애니",
+            "c": "Annie",
+            "cost": 2,
+            "star": 1,
+            "items": [
+              "가고일 돌갑옷"
+            ],
+            "pos": "0-3"
+          },
+          {
+            "n": "애쉬",
+            "c": "Ashe",
+            "cost": 2,
+            "star": 1,
+            "items": [
+              "크라켄의 분노"
+            ],
+            "pos": "3-0"
+          },
+          {
+            "n": "룰루",
+            "c": "Lulu",
+            "cost": 2,
+            "star": 1,
+            "items": [
+              "쇼진의 창",
+              "대천사의 지팡이"
+            ],
+            "pos": "3-1"
+          },
+          {
+            "n": "신드라",
+            "c": "Syndra",
+            "cost": 3,
+            "star": 1,
+            "items": [],
+            "pos": "2-0"
+          },
+          {
+            "n": "타릭",
+            "c": "Taric",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "1-1"
+          },
+          {
+            "n": "직스",
+            "c": "Ziggs",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "3-2"
+          }
+        ]
+      }
+    },
+    "jhin": {
+      "source": "tftanalytics",
+      "comp_slug": "bridge-429003",
+      "comp_name": "Klasik Jhin",
+      "comp_page": "https://tftanalytics.com/ko/comps/bridge-429003",
+      "api_url": "https://api.tftanalytics.com/comps/bridge-429003?lang=ko",
+      "api_sha256": "584c0b4ecad8f04f18ce3463259a8750ef386b4cac39c97f1a7aa350bcc2a09f",
+      "comp_updated_at": "2027-01-01T12:45:14Z",
+      "match": {
+        "overlap": 8,
+        "our_units": 8,
+        "comp_units": 8,
+        "jaccard": 1.0,
+        "our_only": [],
+        "comp_only": [],
+        "carry": "Jhin"
+      },
+      "difficulty": {
+        "raw": 2,
+        "level": "보통"
+      },
+      "when_to_play": "마스터+부터 진 라인의 날이 무뎌집니다. 플래티넘+ 634,210판에서는 평균 4.3, 탑4 비율 54%지만, 마스터+ 17,940판은 평균 4.6에 탑4 비율 47%입니다. 플래티넘에서는 부담 없이 하셔도 되고, 그 위에서는 대검과 장갑 조합 아이템이 일찍 나올 때만 가세요.",
+      "early_board": {
+        "stage": "2",
+        "level": 4,
+        "derived": false,
+        "summary": "Stage 2: 4레벨 전장에서 사미라가 무한의 대검과 최후의 속삭임을 들고 나서스, 키아나, 잭스 옆에 섭니다. 두 아이템 모두 나중에 진에게 넘어가니 사미라에게 바로 장착하세요.",
+        "units": [
+          {
+            "n": "잭스",
+            "c": "Jax",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "0-2"
+          },
+          {
+            "n": "나서스",
+            "c": "Nasus",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "0-4"
+          },
+          {
+            "n": "키아나",
+            "c": "Qiyana",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "0-3"
+          },
+          {
+            "n": "사미라",
+            "c": "Samira",
+            "cost": 2,
+            "star": 1,
+            "items": [
+              "최후의 속삭임",
+              "무한의 대검"
+            ],
+            "pos": "3-0"
+          }
+        ]
+      },
+      "mid_board": {
+        "stage": "3",
+        "level": 6,
+        "derived": false,
+        "summary": "Stage 3: 6레벨에 일라오이, 드레이븐, 갈리오, 크산테가 합류합니다. 3-5까지 골드를 최소 30은 지키면서 7레벨을 올리세요.",
+        "units": [
+          {
+            "n": "드레이븐",
+            "c": "Draven",
+            "cost": 3,
+            "star": 1,
+            "items": [],
+            "pos": "3-2"
+          },
+          {
+            "n": "갈리오",
+            "c": "Galio",
+            "cost": 3,
+            "star": 1,
+            "items": [],
+            "pos": "0-2"
+          },
+          {
+            "n": "일라오이",
+            "c": "Illaoi",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "0-1"
+          },
+          {
+            "n": "크산테",
+            "c": "KSante",
+            "cost": 3,
+            "star": 1,
+            "items": [],
+            "pos": "0-3"
+          },
+          {
+            "n": "나서스",
+            "c": "Nasus",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "0-4"
+          },
+          {
+            "n": "사미라",
+            "c": "Samira",
+            "cost": 2,
+            "star": 1,
+            "items": [
+              "최후의 속삭임",
+              "무한의 대검"
+            ],
+            "pos": "3-0"
+          }
+        ]
+      }
+    },
+    "kayle": {
+      "source": "tftanalytics",
+      "comp_slug": "kayle-fast-8",
+      "comp_name": "Kayle Fast 8",
+      "comp_page": "https://tftanalytics.com/ko/comps/kayle-fast-8",
+      "api_url": "https://api.tftanalytics.com/comps/kayle-fast-8?lang=ko",
+      "api_sha256": "edd007d95f7123d43a60a7077c37c4cc232645ea21a20edd15328e61c423b61f",
+      "comp_updated_at": "2027-01-01T12:45:14Z",
+      "match": {
+        "overlap": 9,
+        "our_units": 9,
+        "comp_units": 9,
+        "jaccard": 1.0,
+        "our_only": [],
+        "comp_only": [],
+        "carry": "Kayle"
+      },
+      "difficulty": {
+        "raw": 2,
+        "level": "보통"
+      },
+      "when_to_play": "격노검 케일이 정답 빌드입니다. 구인수의 격노검, 타격대의 철퇴, 보석 건틀릿은 이 전장에서 28,150판 평균 4.1이고, 붉은 덩굴정령으로 바꾼 버전은 10,570판 평균 4.2입니다. 플래티넘+에서는 378,540판 평균 4.2, 탑4 비율 57%를 지킵니다.",
+      "early_board": {
+        "stage": "2",
+        "level": 4,
+        "derived": false,
+        "summary": "Stage 2: 올라프, 카서스, 나르, 애니로 시작합니다. 첫 격노검은 나르가, 첫 가고일 돌갑옷은 애니가 들고, 둘 다 나중에 넘겨줍니다. 초반 공동 선택에서는 쓸데없이 큰 지팡이와 거인의 허리띠를 집으세요.",
+        "units": [
+          {
+            "n": "애니",
+            "c": "Annie",
+            "cost": 2,
+            "star": 1,
+            "items": [
+              "가고일 돌갑옷"
+            ],
+            "pos": "0-4"
+          },
+          {
+            "n": "나르",
+            "c": "Gnar",
+            "cost": 1,
+            "star": 1,
+            "items": [
+              "구인수의 격노검"
+            ],
+            "pos": "3-6"
+          },
+          {
+            "n": "카서스",
+            "c": "Karthus",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "3-4"
+          },
+          {
+            "n": "올라프",
+            "c": "Olaf",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "1-3"
+          }
+        ]
+      },
+      "mid_board": {
+        "stage": "3",
+        "level": 6,
+        "derived": false,
+        "summary": "Stage 3: 6레벨에 카밀, 바드, 갈리오, 스웨인이 들어옵니다. 바드가 격노검과 보석 건틀릿을 맡아 두고, 갈리오는 돌갑옷을 입습니다. 30골드 위를 유지하세요.",
+        "units": [
+          {
+            "n": "애니",
+            "c": "Annie",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "0-2"
+          },
+          {
+            "n": "바드",
+            "c": "Bard",
+            "cost": 3,
+            "star": 1,
+            "items": [
+              "구인수의 격노검",
+              "보석 건틀릿"
+            ],
+            "pos": "3-6"
+          },
+          {
+            "n": "카밀",
+            "c": "Camille",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "2-5"
+          },
+          {
+            "n": "갈리오",
+            "c": "Galio",
+            "cost": 3,
+            "star": 1,
+            "items": [
+              "가고일 돌갑옷"
+            ],
+            "pos": "0-4"
+          },
+          {
+            "n": "올라프",
+            "c": "Olaf",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "0-3"
+          },
+          {
+            "n": "스웨인",
+            "c": "Swain",
+            "cost": 3,
+            "star": 1,
+            "items": [],
+            "pos": "0-1"
+          }
+        ]
+      }
+    },
+    "draven": {
+      "source": "tftanalytics",
+      "comp_slug": "illbeats-reroll-3mg8uykuebtqmipehvh1l2vbftb",
+      "comp_name": "Draven Slowroll",
+      "comp_page": "https://tftanalytics.com/ko/comps/illbeats-reroll-3mg8uykuebtqmipehvh1l2vbftb",
+      "api_url": "https://api.tftanalytics.com/comps/illbeats-reroll-3mg8uykuebtqmipehvh1l2vbftb?lang=ko",
+      "api_sha256": "9a716cc27e6e9aed8008d42b4c291f56f49ad920b3f5124f3fe433ed83b11bca",
+      "comp_updated_at": "2027-01-01T12:45:14Z",
+      "match": {
+        "overlap": 7,
+        "our_units": 7,
+        "comp_units": 8,
+        "jaccard": 0.875,
+        "our_only": [],
+        "comp_only": [
+          "TwistedFate"
+        ],
+        "carry": "Draven"
+      },
+      "difficulty": {
+        "raw": 2,
+        "level": "보통"
+      },
+      "when_to_play": "드레이븐, 카이사, 브라움, 스웨인 모두 3성으로 끝나는데, 그 보상이 플래티넘+ 657,670판에 그대로 보입니다. 평균 4.2, 순방률 54%, 1등 비율 16%입니다. 저희 데이터가 S 티어로 보는 증강은 복제 생성과 반짝이는 것들, 두 개입니다.",
+      "early_board": {
+        "stage": "2",
+        "level": 4,
+        "derived": false,
+        "summary": "Stage 2: 나르, 엘리스, 일라오이, 드레이븐으로 4레벨을 채우고, 첫 장착인 무한의 대검부터 드레이븐에게 줍니다. B.F. Sword는 드레이븐 몫으로 아끼고, 곡궁은 카이사에게 필요한 구인수의 격노검과 최후의 속삭임용으로 남기세요.",
+        "units": [
+          {
+            "n": "드레이븐",
+            "c": "Draven",
+            "cost": 3,
+            "star": 1,
+            "items": [
+              "무한의 대검",
+              "푸른 파수꾼"
+            ],
+            "pos": "3-6"
+          },
+          {
+            "n": "엘리스",
+            "c": "Elise",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "0-3"
+          },
+          {
+            "n": "나르",
+            "c": "Gnar",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "3-4"
+          },
+          {
+            "n": "일라오이",
+            "c": "Illaoi",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "0-4"
+          }
+        ]
+      },
+      "mid_board": {
+        "stage": "3",
+        "level": 6,
+        "derived": false,
+        "summary": "Stage 3: 6레벨에 에코, 브라움, 스웨인, 그리고 최후의 속삭임을 든 카이사가 들어옵니다. 3-5에 7레벨을 찍고 30골드 위로 슬로우 롤하면서, 3성 목표 넷의 복사본은 보이는 대로 전부 사세요.",
+        "units": [
+          {
+            "n": "브라움",
+            "c": "Braum",
+            "cost": 3,
+            "star": 1,
+            "items": [
+              "워모그의 갑옷"
+            ],
+            "pos": "0-4"
+          },
+          {
+            "n": "드레이븐",
+            "c": "Draven",
+            "cost": 3,
+            "star": 1,
+            "items": [
+              "무한의 대검",
+              "푸른 파수꾼"
+            ],
+            "pos": "3-6"
+          },
+          {
+            "n": "에코",
+            "c": "Ekko",
+            "cost": 3,
+            "star": 1,
+            "items": [],
+            "pos": "0-2"
+          },
+          {
+            "n": "일라오이",
+            "c": "Illaoi",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "0-3"
+          },
+          {
+            "n": "카이사",
+            "c": "Kaisa",
+            "cost": 3,
+            "star": 1,
+            "items": [
+              "최후의 속삭임"
+            ],
+            "pos": "3-4"
+          },
+          {
+            "n": "스웨인",
+            "c": "Swain",
+            "cost": 3,
+            "star": 1,
+            "items": [],
+            "pos": "0-1"
+          }
+        ]
+      }
+    },
+    "jax": {
+      "source": "tftanalytics",
+      "comp_slug": "jax-reroll",
+      "comp_name": "Jax Slowroll",
+      "comp_page": "https://tftanalytics.com/ko/comps/jax-reroll",
+      "api_url": "https://api.tftanalytics.com/comps/jax-reroll?lang=ko",
+      "api_sha256": "7131dba6f68cca648c363ce3f328884d8aa349601fa022dcb6da297d4c5244b4",
+      "comp_updated_at": "2027-01-01T12:45:14Z",
+      "match": {
+        "overlap": 8,
+        "our_units": 8,
+        "comp_units": 8,
+        "jaccard": 1.0,
+        "our_only": [],
+        "comp_only": [],
+        "carry": "Jax"
+      },
+      "difficulty": {
+        "raw": 1,
+        "level": "쉬움"
+      },
+      "when_to_play": "교환의 장과 요리용 냄비가 우리 집계에서 잭스 전장에 S 티어를 받은 증강 둘이고, 교환의 장+는 A 티어입니다. 매 라운드 리롤이 하나씩 느는 건 3성 다섯을 노리는 플랜에 어떤 전투 증강보다 잘 맞습니다. 플래티넘+ 535,090판에서 평균 4.2, 탑4 비율 54%이고 마스터+에서는 19%가 1등입니다.",
+      "early_board": {
+        "stage": "2",
+        "level": 4,
+        "derived": false,
+        "summary": "Stage 2: 잭스, 세라핀, 케넨, 나서스가 4레벨 전장을 이룹니다. 거인의 결의와 피바라기는 끝까지 잭스 몫이라 처음부터 입혀도 됩니다. 피바라기와 쇼진의 창 모두 B.F. 대검이 하나씩 필요하니 대검을 일찍 모으고, 그다음 거인의 결의용 쇠사슬 조끼를 챙기세요.",
+        "units": [
+          {
+            "n": "잭스",
+            "c": "Jax",
+            "cost": 2,
+            "star": 1,
+            "items": [
+              "피바라기",
+              "쇼진의 창"
+            ],
+            "pos": "2-6"
+          },
+          {
+            "n": "케넨",
+            "c": "Kennen",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "0-3"
+          },
+          {
+            "n": "나서스",
+            "c": "Nasus",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "0-4"
+          },
+          {
+            "n": "세라핀",
+            "c": "Seraphine",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "3-6"
+          }
+        ]
+      },
+      "mid_board": {
+        "stage": "3",
+        "level": 6,
+        "derived": false,
+        "summary": "Stage 3: 3-2에 6레벨을 찍고 50골드 위로 슬로우 롤하세요. 크산테와 릴리아가 합류하고, 나서스는 정령의 형상, 세라핀은 공허의 지팡이를 듭니다. 잭스부터 사세요. 케넨과 릴리아는 1코스트라 가는 길에 저절로 맞춰집니다.",
+        "units": [
+          {
+            "n": "잭스",
+            "c": "Jax",
+            "cost": 2,
+            "star": 1,
+            "items": [
+              "쇼진의 창",
+              "거인의 결의",
+              "피바라기"
+            ],
+            "pos": "2-6"
+          },
+          {
+            "n": "크산테",
+            "c": "KSante",
+            "cost": 3,
+            "star": 1,
+            "items": [],
+            "pos": "0-1"
+          },
+          {
+            "n": "케넨",
+            "c": "Kennen",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "0-3"
+          },
+          {
+            "n": "릴리아",
+            "c": "Lillia",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "0-2"
+          },
+          {
+            "n": "나서스",
+            "c": "Nasus",
+            "cost": 2,
+            "star": 1,
+            "items": [
+              "정령의 형상"
+            ],
+            "pos": "0-4"
+          },
+          {
+            "n": "세라핀",
+            "c": "Seraphine",
+            "cost": 2,
+            "star": 1,
+            "items": [
+              "공허의 지팡이"
+            ],
+            "pos": "3-6"
+          }
+        ]
+      }
+    },
+    "viego": {
+      "source": "tftanalytics",
+      "comp_slug": "bridge-429002",
+      "comp_name": "Biçici Viego Reroll",
+      "comp_page": "https://tftanalytics.com/ko/comps/bridge-429002",
+      "api_url": "https://api.tftanalytics.com/comps/bridge-429002?lang=ko",
+      "api_sha256": "d10ee0b0679f7e6ebd57127c44c46d24d343c6f94b3653ab6c68f520169bd216",
+      "comp_updated_at": "2027-01-01T12:45:14Z",
+      "match": {
+        "overlap": 8,
+        "our_units": 8,
+        "comp_units": 8,
+        "jaccard": 1.0,
+        "our_only": [],
+        "comp_only": [],
+        "carry": "Viego"
+      },
+      "difficulty": {
+        "raw": 2,
+        "level": "보통"
+      },
+      "when_to_play": null,
+      "early_board": {
+        "stage": "2",
+        "level": 4,
+        "derived": false,
+        "summary": "Stage 2: 복제 생성은 우리 집계에서 이 학살자 라인에 S 티어를 받은 유일한 증강이니, 보이면 바로 잡으세요. 오프닝은 정의의 손길과 밤의 끝자락을 든 카밀이 버텨 주고, 앞줄에 케인과 올라프, 3-0에 바루스가 섭니다.",
+        "units": [
+          {
+            "n": "카밀",
+            "c": "Camille",
+            "cost": 2,
+            "star": 1,
+            "items": [
+              "정의의 손길",
+              "밤의 끝자락"
+            ],
+            "pos": "0-0"
+          },
+          {
+            "n": "케인",
+            "c": "Kayn",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "0-1"
+          },
+          {
+            "n": "올라프",
+            "c": "Olaf",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "0-2"
+          },
+          {
+            "n": "바루스",
+            "c": "Varus",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "3-0"
+          }
+        ]
+      },
+      "mid_board": {
+        "stage": "3",
+        "level": 6,
+        "derived": false,
+        "summary": "Stage 3: 3-5 즈음 7레벨을 찍고 30골드 위로 슬로우 롤하세요. 필요한 건 3코스트 3성 셋, 비에고, 브라이어, 아무무입니다. 아무무가 태양불꽃 망토, 가고일 돌갑옷, 워모그의 갑옷을 입으니 쇠사슬 조끼와 거인의 허리띠 재료는 아무무가 먼저입니다.",
+        "units": [
+          {
+            "n": "아무무",
+            "c": "Amumu",
+            "cost": 3,
+            "star": 1,
+            "items": [
+              "가고일 돌갑옷"
+            ],
+            "pos": "0-4"
+          },
+          {
+            "n": "브라이어",
+            "c": "Briar",
+            "cost": 3,
+            "star": 1,
+            "items": [],
+            "pos": "2-5"
+          },
+          {
+            "n": "카밀",
+            "c": "Camille",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "2-0"
+          },
+          {
+            "n": "케인",
+            "c": "Kayn",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "2-1"
+          },
+          {
+            "n": "신드라",
+            "c": "Syndra",
+            "cost": 3,
+            "star": 1,
+            "items": [],
+            "pos": "3-0"
+          },
+          {
+            "n": "비에고",
+            "c": "Viego",
+            "cost": 3,
+            "star": 1,
+            "items": [
+              "정의의 손길",
+              "밤의 끝자락",
+              "무한의 대검"
+            ],
+            "pos": "2-6"
+          }
+        ]
+      }
+    },
+    "malzahar": {
+      "source": "tftanalytics",
+      "comp_slug": "bridge-429001",
+      "comp_name": "Deha Malzahar Baron Reroll",
+      "comp_page": "https://tftanalytics.com/ko/comps/bridge-429001",
+      "api_url": "https://api.tftanalytics.com/comps/bridge-429001?lang=ko",
+      "api_sha256": "e4a76e6b8511cac36ad870d52a5c8206915a6e9bc078967053fc35902b4fbd43",
+      "comp_updated_at": "2027-01-01T12:45:14Z",
+      "match": {
+        "overlap": 7,
+        "our_units": 7,
+        "comp_units": 8,
+        "jaccard": 0.875,
+        "our_only": [],
+        "comp_only": [
+          "DrMundo"
+        ],
+        "carry": "Malzahar"
+      },
+      "difficulty": {
+        "raw": 2,
+        "level": "보통"
+      },
+      "when_to_play": "말자하 3성이 플랜의 전부입니다. 아이템 3개를 든 말자하는 말자하 전장 전체 기준 3성일 때 평균 3.7, 2성일 때 5.8입니다. 19.1의 B 티어에서 19.2에는 A 티어로 올라왔고, 플래티넘+ 평균은 4.3, 탑4 비율은 54%입니다.",
+      "early_board": {
+        "stage": "2",
+        "level": 4,
+        "derived": false,
+        "summary": "Stage 2: 니코, 올라프, 그라가스가 말자하와 함께 4레벨을 버팁니다. 말자하는 이때 이미 보석 건틀릿을 들고 있습니다. 워모그의 갑옷은 그라가스에게 주세요. 워모그는 나중에 아무무에게 넘어가니 둘 다 바로 장착해도 버리는 템이 아닙니다.",
+        "units": [
+          {
+            "n": "니코",
+            "c": "Neeko",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "3-4"
+          },
+          {
+            "n": "말자하",
+            "c": "Malzahar",
+            "cost": 3,
+            "star": 1,
+            "items": [
+              "보석 건틀릿"
+            ],
+            "pos": "3-6"
+          },
+          {
+            "n": "올라프",
+            "c": "Olaf",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "0-2"
+          },
+          {
+            "n": "그라가스",
+            "c": "Gragas",
+            "cost": 2,
+            "star": 1,
+            "items": [
+              "워모그의 갑옷"
+            ],
+            "pos": "0-4"
+          }
+        ]
+      },
+      "mid_board": {
+        "stage": "3",
+        "level": 6,
+        "derived": false,
+        "summary": "Stage 3: 6레벨에 브라움, 아무무, 에코, 럭스가 합류합니다. 3-5에 7레벨을 찍고, 30골드 위로 남는 돈만 굴려 말자하, 아무무, 브라움을 찾으세요. 문제가 두 배나 복제 생성이 떴다면? 잡으세요. 이 전장에서는 둘 다 S 티어입니다.",
+        "units": [
+          {
+            "n": "럭스",
+            "c": "Lux",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "3-3"
+          },
+          {
+            "n": "니코",
+            "c": "Neeko",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "3-4"
+          },
+          {
+            "n": "말자하",
+            "c": "Malzahar",
+            "cost": 3,
+            "star": 1,
+            "items": [
+              "보석 건틀릿",
+              "라바돈의 죽음모자"
+            ],
+            "pos": "3-6"
+          },
+          {
+            "n": "브라움",
+            "c": "Braum",
+            "cost": 3,
+            "star": 1,
+            "items": [],
+            "pos": "0-2"
+          },
+          {
+            "n": "아무무",
+            "c": "Amumu",
+            "cost": 3,
+            "star": 1,
+            "items": [
+              "워모그의 갑옷"
+            ],
+            "pos": "0-3"
+          },
+          {
+            "n": "에코",
+            "c": "Ekko",
+            "cost": 3,
+            "star": 1,
+            "items": [],
+            "pos": "0-4"
+          }
+        ]
+      }
+    },
+    "ahri": {
+      "source": "tftanalytics",
+      "comp_slug": "ahri-fast-8-3",
+      "comp_name": "Ahri Fast 8",
+      "comp_page": "https://tftanalytics.com/ko/comps/ahri-fast-8-3",
+      "api_url": "https://api.tftanalytics.com/comps/ahri-fast-8-3?lang=ko",
+      "api_sha256": "bd974c25866078da7362ffdd3c189969ee8869c364b3998e9aad3d1c96602443",
+      "comp_updated_at": "2027-01-01T12:45:14Z",
+      "match": {
+        "overlap": 8,
+        "our_units": 8,
+        "comp_units": 8,
+        "jaccard": 1.0,
+        "our_only": [],
+        "comp_only": [],
+        "carry": "Ahri"
+      },
+      "difficulty": {
+        "raw": 1,
+        "level": "쉬움"
+      },
+      "when_to_play": "아리는 아이템 3개를 들면 아리 전장 기준 2성 평균 4.1이지만, 같은 아이템이어도 1성이면 6.7까지 떨어집니다. 결국 8레벨에서 2성을 만드는 게 플랜의 전부입니다. 플래티넘+ 137,670판에서 순방률 49%를 지키지만 로비 수준이 오를수록 밀려서, 전체 랭크 51%에서 마스터+ 45%까지 내려갑니다.",
+      "early_board": {
+        "stage": "2",
+        "level": 4,
+        "derived": false,
+        "summary": "Stage 2: 4레벨에는 그라가스와 에코가 앞에, 럭스와 2성 니코가 뒤에 섭니다. 니코가 보석 건틀릿과 쇼진의 창을 듭니다. 지금 바로 장착할 만한 탱커 아이템은 가고일 돌갑옷 하나뿐입니다. 결국 가렌에게 가니까요.",
+        "units": [
+          {
+            "n": "에코",
+            "c": "Ekko",
+            "cost": 3,
+            "star": 1,
+            "items": [],
+            "pos": "0-3"
+          },
+          {
+            "n": "그라가스",
+            "c": "Gragas",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "0-4"
+          },
+          {
+            "n": "럭스",
+            "c": "Lux",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "3-4"
+          },
+          {
+            "n": "니코",
+            "c": "Neeko",
+            "cost": 1,
+            "star": 2,
+            "items": [
+              "보석 건틀릿",
+              "쇼진의 창"
+            ],
+            "pos": "3-6"
+          }
+        ]
+      },
+      "mid_board": {
+        "stage": "3",
+        "level": 6,
+        "derived": false,
+        "summary": "Stage 3: 6레벨에서는 AP 아이템이 니코와 럭스 옆의 말자하에게 넘어가고, 앞에는 크산테, 그라가스, 에코가 섭니다. 3-5 무렵 7레벨을 찍고 50골드를 향해 모으세요.",
+        "units": [
+          {
+            "n": "에코",
+            "c": "Ekko",
+            "cost": 3,
+            "star": 1,
+            "items": [],
+            "pos": "0-4"
+          },
+          {
+            "n": "그라가스",
+            "c": "Gragas",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "0-3"
+          },
+          {
+            "n": "크산테",
+            "c": "KSante",
+            "cost": 3,
+            "star": 1,
+            "items": [],
+            "pos": "0-2"
+          },
+          {
+            "n": "럭스",
+            "c": "Lux",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "3-4"
+          },
+          {
+            "n": "말자하",
+            "c": "Malzahar",
+            "cost": 3,
+            "star": 1,
+            "items": [
+              "라바돈의 죽음모자",
+              "쇼진의 창",
+              "보석 건틀릿"
+            ],
+            "pos": "3-6"
+          },
+          {
+            "n": "니코",
+            "c": "Neeko",
+            "cost": 1,
+            "star": 2,
+            "items": [],
+            "pos": "3-5"
+          }
+        ]
+      }
+    },
+    "vayne": {
+      "source": "tftanalytics",
+      "comp_slug": "vayne-fast-8",
+      "comp_name": "Vayne Fast 8",
+      "comp_page": "https://tftanalytics.com/ko/comps/vayne-fast-8",
+      "api_url": "https://api.tftanalytics.com/comps/vayne-fast-8?lang=ko",
+      "api_sha256": "4b205e3fceeb83b0a745d442e0a0a1e8b1992fed88a1cb3c720bb535da77dc30",
+      "comp_updated_at": "2027-01-01T12:45:14Z",
+      "match": {
+        "overlap": 8,
+        "our_units": 8,
+        "comp_units": 9,
+        "jaccard": 0.8889,
+        "our_only": [],
+        "comp_only": [
+          "TwistedFate"
+        ],
+        "carry": "Vayne"
+      },
+      "difficulty": {
+        "raw": 2,
+        "level": "보통"
+      },
+      "when_to_play": "고티어 플레이어가 누구보다 많이 고릅니다. 마스터+ 픽률은 8%로 전체 랭크 3.5%의 두 배가 넘고, 7,220판 평균도 4.3을 지킵니다. 곡궁과 연습용 장갑이 일찍 나오면 고를 수 있는 안전한 AD 라인입니다.",
+      "early_board": {
+        "stage": "2",
+        "level": 4,
+        "derived": false,
+        "summary": "Stage 2: 올라프와 타릭 2성이 나르와 카서스 앞을 맡습니다. 구인수의 격노검은 생기는 즉시 장착하세요. 베인이 올 때까지는 나르가 크라켄의 분노와 함께 들고 있습니다. 에스프레소, 초월, 사이버네틱 이식술 모두 무난한 선택입니다.",
+        "units": [
+          {
+            "n": "애니",
+            "c": "Annie",
+            "cost": 2,
+            "star": 1,
+            "items": [
+              "워모그의 갑옷"
+            ],
+            "pos": "0-3"
+          },
+          {
+            "n": "나르",
+            "c": "Gnar",
+            "cost": 1,
+            "star": 1,
+            "items": [
+              "구인수의 격노검"
+            ],
+            "pos": "3-0"
+          },
+          {
+            "n": "카서스",
+            "c": "Karthus",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "3-2"
+          },
+          {
+            "n": "올라프",
+            "c": "Olaf",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "0-2"
+          }
+        ]
+      },
+      "mid_board": {
+        "stage": "3",
+        "level": 6,
+        "derived": false,
+        "summary": "Stage 3: 가장 강한 전장을 세우고 연승을 이어 가세요. 자크는 워모그의 갑옷, 가고일 돌갑옷, 수호자의 맹세를 원하니 쇠사슬 조끼와 거인의 허리띠는 자크에게 주세요. 3-5에 7레벨을 찍고, 연승이 끊기면 더 일찍 올리세요.",
+        "units": [
+          {
+            "n": "애니",
+            "c": "Annie",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "0-1"
+          },
+          {
+            "n": "에코",
+            "c": "Ekko",
+            "cost": 3,
+            "star": 1,
+            "items": [
+              "가고일 돌갑옷",
+              "워모그의 갑옷"
+            ],
+            "pos": "0-4"
+          },
+          {
+            "n": "나르",
+            "c": "Gnar",
+            "cost": 1,
+            "star": 1,
+            "items": [
+              "최후의 속삭임",
+              "크라켄의 분노",
+              "구인수의 격노검"
+            ],
+            "pos": "3-6"
+          },
+          {
+            "n": "카서스",
+            "c": "Karthus",
+            "cost": 2,
+            "star": 1,
+            "items": [],
+            "pos": "3-4"
+          },
+          {
+            "n": "올라프",
+            "c": "Olaf",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "0-3"
+          },
+          {
+            "n": "타릭",
+            "c": "Taric",
+            "cost": 1,
+            "star": 1,
+            "items": [],
+            "pos": "0-2"
+          }
+        ]
+      }
+    },
+    "morde": {
+      "source": "tftacademy",
+      "comp_slug": "set-19-pentakayle",
+      "comp_name": "PentaKayle",
+      "comp_title": "Pentakill Kayle Yorick Mordekaiser",
+      "comp_page": "https://tftacademy.com/tierlist/comps/set-19-pentakayle",
+      "api_url": "https://tftacademy.com/api/tierlist/comps?set=19",
+      "api_sha256": "a068e6a3a6cc4dbb69257772ed46a9ea641772ca93a27829dee89a446ccc87e4",
+      "comp_updated_at": "2026-12-31 04:43:40.584Z",
+      "match": {
+        "overlap": 7,
+        "our_units": 9,
+        "comp_units": 8,
+        "jaccard": 0.7,
+        "our_only": [
+          "Annie",
+          "Gnar"
+        ],
+        "comp_only": [
+          "Swain"
+        ],
+        "carry": "DA_Kayle19"
+      },
+      "difficulty": {
+        "raw": "EASY",
+        "level": "쉬움"
+      },
+      "when_to_play": null,
+      "early_board": null,
+      "mid_board": null,
+      "note": "TFTAcademy 'PentaKayle' — 최종 보드 챔피언 8명 중 7명이 로컬 덱과 일치(스웨인↔애니, 나르 추가 변형)하고 캐리 케일·모데카이저가 같으며 hub early 서술(올라프·나르·애니·카서스)이 이 공략의 earlyComp 와 일치한다. TFTAcademy API 는 earlyComp 에 배치 좌표(pos)가 없어 early_board.units 는 채우지 않았고, mid 보드 필드도 없다. TFT Analytics 'Mordekaiser Fast 9'(mordekaiser-fast-9)는 최종 보드 5/9만 겹치는 다른 변형(패스트 9)이라 쓰지 않았다."
+    }
+  },
+  "unmatched": {
+    "qiyana": {
+      "reason": "로컬 'True Damage 키아나 리롤'과 최종 로스터가 일치하는 1차 출처 공략이 없다. TFT Analytics 'True Damage Qiyana Reroll' 은 4/8, TFTAcademy 'Renegade Qiyana Reroll' 도 4/8 겹쳐 다른 변형으로 판단해 difficulty·when_to_play·early_board.units·mid_board 를 모두 null 로 남겼다.",
+      "candidates": [
+        {
+          "source": "tftanalytics",
+          "comp_slug": "bridge-429059",
+          "comp_name": "True Damage Qiyana Reroll",
+          "overlap": 4,
+          "our_units": 8,
+          "comp_units": 8,
+          "our_only": [
+            "Braum",
+            "Draven",
+            "Nasus",
+            "Samira"
+          ],
+          "comp_only": [
+            "Aurora",
+            "Evelynn",
+            "Gragas",
+            "Leona"
+          ]
+        },
+        {
+          "source": "tftacademy",
+          "comp_slug": "set-19-samira-qiyana",
+          "comp_name": "Renegade Qiyana Reroll",
+          "overlap": 4,
+          "our_units": 8,
+          "comp_units": 8,
+          "our_only": [
+            "Braum",
+            "Draven",
+            "Nasus",
+            "Samira"
+          ],
+          "comp_only": [
+            "Aurora",
+            "Evelynn",
+            "Gragas",
+            "Leona"
+          ]
+        }
+      ]
+    }
+  }
+}

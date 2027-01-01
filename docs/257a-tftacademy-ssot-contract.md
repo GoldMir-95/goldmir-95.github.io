@@ -1,5 +1,7 @@
 # 257-A — TFTAcademy 9대 기능용 `/tft/` SSOT 계약 · 팀 플래너 코드 규격
 
+> **264-A 갱신(2027-01-01)**: `difficulty`·`when_to_play`·`early_board`(summary·units)·`mid_board` 를 검증된 1차 출처(TFT Analytics 한국어 공략 API · TFTAcademy · CommunityDragon)로 보강했고, `recommended_augments[].grade`(실버/골드/프리즘)를 추가했다. 보강 스냅샷·매칭 규칙·채움 메트릭스는 `docs/264a-tft-ssot-fill.md` 에 있다. 아래 표의 ``null 예정`` 표현은 264-A 이전 257-A 기준선 기록으로 남긴다.
+
 - 작성: 2027-01-01 KST · 착수 기준 `origin/source` `08232fb9` (PR #434) · 병합 시점 최신 `source` `027aa14e` (PR #435 `/pokemon/` 빈 상자·낡은 테스트 6종, 257-A 와 파일 겹침 0)
 - 산출물: `data/tft/meta.json` 확장(전 덱 11개) · `data/tft/sources/teamplanner_TFTSet19.json` · `scripts/tft_team_code.py` · `scripts/tft_academy_ssot.py` · `tests/257a/test_257a_tftacademy_ssot.py`
 - 소비자: 뮤즈 `257-B` (`/tft/` TFTAcademy 9대 기능 UI · 계약 변경 없이 아래 스키마를 그대로 읽으면 된다)
@@ -26,45 +28,48 @@
 | 필드 | 타입 | 채움 출처(기존 SSOT) | 없을 때 | 채움(11덱) |
 |---|---|---|---|---|
 | `playstyle` | `{tempo: string\|null, leveling: string\|null, carry: string\|null} \| null` | 허브 `#tft-data decks[].tempo`·`lv` + 덱 `carry` | `null` | 11 |
-| `difficulty` | `null` (값이 생기면 `{level, reason}` 예정) | **출처 없음** | `null` | 0 |
-| `when_to_play` | `null` (값이 생기면 `string` 예정) | **출처 없음** — 허브 `note` 는 일반 메모라 매핑하지 않음 | `null` | 0 |
+| `difficulty` | `{level: "쉬움"\|"보통"\|"어려움", reason: string\|null} \| null` | 264-A: TFT Analytics 공략`difficulty`(1/2/3 → 쉬움/보통/어려움) · morde 만 TFTAcademy `set-19-pentakayle` | `null` | 10 |
+| `when_to_play` | `string \| null` | 264-A: TFT Analytics '플레이 타이밍' 절 도입 문단 원문(한국어) | `null` | 8 |
 | `leveling_steps` | `[{stage: string, text: string}]` | 허브 `decks[].plan[]` `{s,t}` | `[]` | 11 (각 3단계) |
-| `early_board` | `{summary: string\|null, units: null} \| null` | 허브 `decks[].early` 서술만. **유닛 목록 출처 없음 → `units` 는 항상 `null`** | `null` | 11 |
-| `mid_board` | `null` (값이 생기면 `early_board` 와 같은 `{summary, units}` 예정) | **출처 없음** — 허브 `plan` 3단계 서술은 보드 유닛 목록이 아니다 | `null` | 0 |
+| `early_board` | `{summary: string\|null, units: [{n, c, cost, star, items, pos}]\|null} \| null` | 264-A: TFT Analytics 'Stage 2' 문단 + 2스테이지 4레벨 보드(배치 좌표 포함). 보강 안 된 덱은 허브 `early` | `null` | 11(units 9) |
+| `mid_board` | `{summary: string\|null, units: [{n, c, cost, star, items, pos}]\|null} \| null` | 264-A: TFT Analytics 'Stage 3' 문단 + 3스테이지 6레벨 보드 | `null` | 9 |
 | `item_alternatives` | `[{unit: string, alternatives: string[], note: string\|null}]` | 허브 `decks[].units[].itemAlt`(+`note`) | `[]` | 3덱(ashe·draven·malzahar) |
 | `positioning_tip` | `string \| null` | 허브 `decks[].boardTip` | `null` | 11 |
-| `recommended_augments` | `[{name: string, reason: string\|null}]` | 허브 `decks[].augs[]` `{n,w}` | `[]` | 11 (덱당 6~9) |
+| `recommended_augments` | `[{name: string, reason: string\|null, grade: "실버"\|"골드"\|"프리즘"\|null}]` | 허브 `decks[].augs[]` `{n,w}` + 264-A CommunityDragon 현 세트 증강 등급 | `[]` | 11 (덱당 6~9 · 등급 73/73) |
 
 **뮤즈 257-B 소비 규칙 (필수)**
-1. `null` / `[]` 는 "데이터 없음"이다. 빈 카드·플레이스홀더 문구를 지어내지 말고, 그 자리는 숨기거나 "아직 검증된 데이터가 없어요"처럼 상태만 표시한다.
-2. `early_board.units` 는 현재 전 덱 `null` — `summary` 한 줄만 표시한다.
-3. `recommended_augments` 는 **증강 19.1 기준 편집 판단**이다(`meta.augment_patch = "19.1"`, `augment_patch_note` 참고). 19.2 등급으로 표기하지 않는다.
+1. `null` / `[]` 는 "데이터 없음"이다. 빈 카드·플레이스홀더 문구를 지어내지 말고, 그 자리는 숨기거나 "아직 검증된 데이터가 없어요"처럼 상태만 표시한다. (264-A 이후 보강된 덱은 값이 있으므로 `if (d.mid_board)`·`if (d.difficulty && d.difficulty.level)`·`if (d.when_to_play)`·`Array.isArray(eb.units)` 조건부 UI가 그대로 점등된다. qiyana·morde 일부 필드는 여전히 `null` 이다.)
+2. `early_board.units`·`mid_board.units` 는 `{n, c, cost, star, items, pos}` 이고 `pos` 는 "행-열"(행 0 앞줄~3 후열, 열 0~6)이다. 좌표가 없는 출처(TFTAcademy earlyComp)는 units 를 채우지 않았다.
+3. `recommended_augments` 의 `name`·`reason` 은 **증강 19.1 기준 편집 판단**이다(`meta.augment_patch = "19.1"`, `augment_patch_note` 참고). `grade` 는 CommunityDragon 현 세트(19) 증강 등급을 한글 이름 완전일치로 대조한 값(실버/골드/프리즘)이며 19.2 등급이라고 주장하지 않는다. 19.2 등급으로 표기하지 않는다.
 4. `team_code` 는 **챔피언만** 담는다(최대 10칸 · 빈 칸 `000`). 성급·아이템·배치 좌표는 코드에 없다. UI 에서 "코드 복사" 시 이 점을 안내한다.
 5. `item_alternatives` 는 "그 유닛의 대체 아이템"이며 덱 단위 대안 목록이 아니다. 비어 있는 덱은 대안 미확인이다.
 6. 값의 출처는 `meta.tftacademy_ssot.field_sources` / `unverified_reasons` / `fill_counts` 에 기계 판독용으로도 들어 있다(`tft_academy_ssot` 블록).
 
-### 1-C. 덱별 채움 매트릭스 (2027-01-01)
+### 1-C. 덱별 채움 매트릭스 (2027-01-01 · 264-A 갱신)
 
-| deck | playstyle | difficulty | when_to_play | leveling_steps | early_board | mid_board | item_alternatives | positioning_tip | recommended_augments |
-|---|---|---|---|---|---|---|---|---|---|
-| ashe | ✓ | null | null | 3 | ✓ | null | 2 | ✓ | 8 |
-| jhin | ✓ | null | null | 3 | ✓ | null | 0 | ✓ | 6 |
-| kayle | ✓ | null | null | 3 | ✓ | null | 0 | ✓ | 6 |
-| qiyana | ✓ | null | null | 3 | ✓ | null | 0 | ✓ | 6 |
-| morde | ✓ | null | null | 3 | ✓ | null | 0 | ✓ | 7 |
-| draven | ✓ | null | null | 3 | ✓ | null | 2 | ✓ | 9 |
-| jax | ✓ | null | null | 3 | ✓ | null | 0 | ✓ | 6 |
-| viego | ✓ | null | null | 3 | ✓ | null | 0 | ✓ | 6 |
-| malzahar | ✓ | null | null | 3 | ✓ | null | 3 | ✓ | 7 |
-| ahri | ✓ | null | null | 3 | ✓ | null | 0 | ✓ | 6 |
-| vayne | ✓ | null | null | 3 | ✓ | null | 0 | ✓ | 6 |
+| deck | difficulty | when_to_play | early_board.units | mid_board | recommended_augments 등급 |
+|---|---|---|---|---|---|
+| ashe | 쉬움 | ✓ | ✓ 4기 | ✓ 6기 | 8/8 |
+| jhin | 보통 | ✓ | ✓ 4기 | ✓ 6기 | 6/6 |
+| kayle | 보통 | ✓ | ✓ 4기 | ✓ 6기 | 6/6 |
+| qiyana | null | null | null | null | 6/6 |
+| morde | 쉬움 (TFTAcademy) | null | null | null | 7/7 |
+| draven | 보통 | ✓ | ✓ 4기 | ✓ 6기 | 9/9 |
+| jax | 쉬움 | ✓ | ✓ 4기 | ✓ 6기 | 6/6 |
+| viego | 보통 | null (도입 문단 없음) | ✓ 4기 | ✓ 6기 | 6/6 |
+| malzahar | 보통 | ✓ | ✓ 4기 | ✓ 6기 | 7/7 |
+| ahri | 쉬움 | ✓ | ✓ 4기 | ✓ 6기 | 6/6 |
+| vayne | 보통 | ✓ | ✓ 4기 | ✓ 6기 | 6/6 |
 
-### 1-D. 비운 필드 사유 (`tftacademy_ssot.unverified_reasons`)
+(위 표는 264-A 이후 값이다. 257-A 당시에는 difficulty 0 · when_to_play 0 · early_board.units 0 · mid_board 0 · 증강 등급 0 이었고, playstyle·leveling_steps·early_board·positioning_tip·recommended_augments 는 11덱이었다. 상세 출처·매칭 근거는 `docs/264a-tft-ssot-fill.md`.)
 
-- `difficulty` — 덱 난이도 평가 출처 없음. 기존 SSOT·허브 어디에도 난이도 필드가 없다.
-- `when_to_play` — 조건부 진입 지침 출처 없음. 허브 `note` 는 "메타 집계 순위/픽률" 같은 일반 메모라 `when_to_play` 로 매핑하지 않았다(임의 매핑 = 날조).
-- `mid_board` — 중반 보드 유닛 목록 출처 없음. 허브 `plan` 3단계 서술은 보드 유닛 목록이 아니다.
-- `early_board.units` — 초반 유닛 목록 출처 없음(허브 `early` 는 서술 텍스트만).
+### 1-D. 남은 미확인 필드 사유 (`tftacademy_ssot.unverified_reasons`)
+
+- `difficulty` — qiyana 1덱만 `null`: 로컬 True Damage 키아나 로스터와 일치하는 1차 출처 공략이 없다(TFT Analytics `bridge-429059`·TFTAcademy `set-19-samira-qiyana` 모두 로스터 4/8 불일치). morde 는 TFTAcademy `set-19-pentakayle`(로스터 7/8·캐리 일치)에서 난이도만 채웠다.
+- `when_to_play` — qiyana·morde·viego 3덱 `null`: qiyana·morde 는 일치하는 TFT Analytics 공략이 없고, viego 는 '플레이 타이밍' 절에 도입 문단 없이 Stage 2 문단부터 시작해 그 문단을 `early_board.summary` 로만 기록했다.
+- `early_board.units` — qiyana·morde 2덱 `null`: 배치 좌표가 있는 2스테이지 보드 출처가 없다(TFTAcademy `earlyComp` 는 좌표 없음). 두 덱의 `early_board.summary` 는 허브 `early` 원문 그대로다.
+- `mid_board` — qiyana·morde 2덱 `null`: 일치하는 TFT Analytics 3스테이지 6레벨 보드가 없다.
+- `recommended_augments[].grade` — 미확인 0건: 73개 추천 항목(고유 44개) 전부 CommunityDragon 현 세트 증강과 한글 이름 완전일치·단일 등급으로 매칭됐다.
 
 ---
 
@@ -172,4 +177,4 @@ python3 tests/257a/test_257a_tftacademy_ssot.py
 | `decks[].[9개 SSOT 필드]` | 원문과 동일 | `playstyle` · `difficulty` · `when_to_play` · `leveling_steps` · `early_board` · `mid_board` · `item_alternatives` · `positioning_tip` · `recommended_augments` — 값이 없으면 `null`/`[]` 그대로(지어내지 않음) |
 
 - **소비 규칙**: `null`/`[]` 은 §1-B 규칙과 같다(빈 카드·플레이스홀더 금지). `recommended_augments` 는 `augment_patch`(`19.1`) 기준임을 함께 표시한다. `team_code` 가 `null` 이거나 `^02[0-9a-f]{30}TFTSet19$` 형식이 아니면 복사 버튼을 숨긴다.
-- **크기**: `meta.json` 146,003B 대비 약 33.9KB(압축 JSON, 약 23%) — 테스트 `tests/260a` 가 `meta-light.json < meta.json` 과 `team_code` 11/11 · 9필드 동일을 검증한다.
+- **크기**: `meta.json` 146,003B 대비 260-A 당시 약 33.9KB(압축 JSON, 약 23%)였다. **264-A 이후** `meta.json` 183KB 대비 **48.3KB(약 47.2KiB · 50KB 미만)** 이며, 테스트 `tests/260a` 가 `meta-light.json < meta.json` 과 `team_code` 11/11 · 9필드 동일을 검증한다. 264-A 보강 필드(`difficulty`·`when_to_play`·`early_board`·`mid_board`·`recommended_augments[].grade`)는 meta-light 에도 원문 그대로 실린다.

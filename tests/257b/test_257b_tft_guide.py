@@ -73,13 +73,21 @@ def test_meta_contract_consumption_no_fabrication():
                   "leveling_steps", "item_alternatives", "positioning_tip",
                   "recommended_augments", "tier_before"):
         assert field in PAGE or field in JS, field
-    # 현재 SSOT: difficulty/when/mid 는 전 덱 null → 패널이 조건부로만 렌더
-    assert all(d["difficulty"] is None and d["when_to_play"] is None
-               and d["mid_board"] is None for d in META["decks"])
+    # 264-A: 1차 출처가 확인된 덱은 조건부 UI(난이도·언제·초반/중반 보드)가 점등되고,
+    # 출처가 없는 덱(qiyana 등)만 null 로 남는다(날조 0).
+    assert any(d["difficulty"] and d["difficulty"].get("level") for d in META["decks"])
+    assert any(d["when_to_play"] for d in META["decks"])
+    assert any(d["mid_board"] for d in META["decks"])
+    assert any(d["early_board"] and d["early_board"].get("units") for d in META["decks"])
+    assert all(d["difficulty"] is None or (
+        isinstance(d["difficulty"], dict) and set(d["difficulty"]) == {"level", "reason"}
+        and d["difficulty"]["level"] in ("쉬움", "보통", "어려움")) for d in META["decks"])
+    assert all(d["when_to_play"] is None or isinstance(d["when_to_play"], str) for d in META["decks"])
+    assert all(d["mid_board"] is None or set(d["mid_board"]) == {"summary", "units"} for d in META["decks"])
+    # null 자리는 여전히 숨기는 조건부 렌더다
     assert "if (d.mid_board) tabs.push" in PAGE
     assert "d.when_to_play" in PAGE and "언제 가나요?" in PAGE
     assert "배치 핵심" in PAGE
-    # early_board.units null 이면 보드를 지어내지 않는다
     assert "Array.isArray(eb.units)" in PAGE
 
 

@@ -88,9 +88,10 @@ def test_schema_all_11_decks_have_9_fields_and_team_code_fields():
     assert len(meta["decks"]) == 11
     assert meta["augment_patch"] == "19.1"
     block = meta["tftacademy_ssot"]
-    assert block["schema_version"] == "1.0"
+    assert block["schema_version"] == "1.1"
     assert block["fields"] == list(FIELDS)
     assert block["contract"] == "docs/257a-tftacademy-ssot-contract.md"
+    assert block["fill_contract"] == "docs/264a-tft-ssot-fill.md"
     assert block["augment_patch"] == "19.1"
     assert block["fill_counts"]["total_decks"] == 11
     for deck in meta["decks"]:
@@ -99,28 +100,41 @@ def test_schema_all_11_decks_have_9_fields_and_team_code_fields():
         assert ssot.validate_deck_fields(deck) == [], (deck["id"], ssot.validate_deck_fields(deck))
         assert deck["team_code_status"] in ("verified", "unverified")
         assert deck["team_code_set"] == "TFTSet19"
-    # 미확인 3필드 + early_board.units 는 전 덱 비워 둠(날조 0)
-    for deck in meta["decks"]:
-        assert deck["difficulty"] is None
-        assert deck["when_to_play"] is None
-        assert deck["mid_board"] is None
-        assert deck["early_board"] is None or deck["early_board"]["units"] is None
+    # 264-A: qiyana 1덱은 로스터가 일치하는 1차 출처가 없어 4필드를 null 로 남긴다(날조 0건)
+    qiyana = next(d for d in meta["decks"] if d["id"] == "qiyana")
+    assert qiyana["difficulty"] is None
+    assert qiyana["when_to_play"] is None
+    assert qiyana["mid_board"] is None
+    assert qiyana["early_board"] is None or qiyana["early_board"]["units"] is None
     counts = block["fill_counts"]
     assert counts == {
         "total_decks": 11,
         "playstyle": 11,
-        "difficulty": 0,
-        "when_to_play": 0,
+        "difficulty": 10,
+        "when_to_play": 8,
         "leveling_steps": 11,
         "early_board": 11,
-        "mid_board": 0,
+        "mid_board": 9,
         "item_alternatives": 3,
         "positioning_tip": 11,
         "recommended_augments": 11,
+        "early_board_units": 9,
+        "recommended_augment_grades": 73,
     }, counts
-    for field in ("difficulty", "when_to_play", "mid_board"):
-        assert block["field_sources"][field] is None
-        assert block["unverified_reasons"][field]
+    for field in FIELDS:
+        assert block["field_sources"][field], field
+    for field in ("difficulty", "when_to_play", "early_board", "mid_board"):
+        assert block["unverified_reasons"][field], field
+    # 264-A 증강 등급 — 추천 증강 73개 항목 전부 커뮤니티드래곤 등급(실버/골드/프리즘) 확정, null 0
+    grades = {}
+    total_entries = 0
+    for deck in meta["decks"]:
+        for aug in deck["recommended_augments"]:
+            total_entries += 1
+            assert aug["grade"] in ("실버", "골드", "프리즘"), (deck["id"], aug)
+            grades[aug["grade"]] = grades.get(aug["grade"], 0) + 1
+    assert total_entries == 73
+    assert grades == {"실버": 14, "골드": 29, "프리즘": 30}, grades
 
 
 # --------------------------------------------------------------------------- #
@@ -231,22 +245,53 @@ def test_9_fields_equal_recompute_and_every_string_traces_to_hub():
     mod = _load_module("scripts/tft_academy_ssot.py", "tft_academy_ssot_trace_257a")
     meta = _meta()
     hubs = _hub_decks()
+    fill = json.loads((ROOT / "data" / "tft" / "sources" / "tftanalytics_fill_TFTSet19.json").read_text(encoding="utf-8"))
+    aug_snapshot = json.loads((ROOT / "data" / "tft" / "sources" / "cdragon_tft_augment_grades_ko_kr.json").read_text(encoding="utf-8"))
     assert set(hubs) == {d["id"] for d in meta["decks"]}
+    hub_fields = ("playstyle", "leveling_steps", "item_alternatives", "positioning_tip")
+    fill_fields = ("difficulty", "when_to_play", "early_board", "mid_board")
     for deck in meta["decks"]:
         hub = hubs[deck["id"]]
         expected = mod.normalize_deck(deck, hub)
         for field in FIELDS:
             assert deck[field] == expected[field], (deck["id"], field)
-        haystack = json.dumps(hub, ensure_ascii=False)
-        for field in FIELDS:
+        # 허브 유래 필드는 허브 원문 그대로
+        hub_haystack = json.dumps(hub, ensure_ascii=False)
+        for field in hub_fields:
             for text in _strings(deck[field]):
-                assert text in haystack, f"{deck['id']}.{field} 값이 허브 원문에 없음: {text!r}"
+                assert text in hub_haystack, f"{deck['id']}.{field} 값이 허브 원문에 없음: {text!r}"
+        for aug in deck["recommended_augments"]:
+            assert aug["name"] in hub_haystack
+            if aug["reason"]:
+                assert aug["reason"] in hub_haystack
+            # 264-A 등급은 CommunityDragon 스냅샷과 독립 대조
+            snap_row = aug_snapshot["augments"].get(aug["name"])
+            assert snap_row and snap_row["grade"] == aug["grade"], (deck["id"], aug["name"])
+        # 264-A 외부 보강 필드는 스냅샷 원문·좌표 그대로 (날조 0)
+        fd = fill["decks"].get(deck["id"], {})
+        if fd:
+            snap_haystack = json.dumps(fd, ensure_ascii=False)
+            for field in fill_fields:
+                for text in _strings(deck[field]):
+                    # 보강된 값은 스냅샷 원문, 아직 안 채운 보조 필드(허브 early summary 등)는 허브 원문에 있다
+                    assert text in snap_haystack or text in hub_haystack, \
+                        f"{deck['id']}.{field} 값이 스냅샷·허브 원문에 없음: {text!r}"
+        if isinstance(fd.get("early_board"), dict) and fd["early_board"].get("units"):
+            assert deck["early_board"]["summary"] == fd["early_board"]["summary"]
+            assert deck["early_board"]["units"] == fd["early_board"]["units"]
+        else:
+            assert deck["early_board"]["summary"] == hub["early"]
+            assert deck["early_board"]["units"] is None
+        if isinstance(fd.get("mid_board"), dict):
+            assert deck["mid_board"]["summary"] == fd["mid_board"]["summary"]
+            assert deck["mid_board"]["units"] == fd["mid_board"]["units"]
+        else:
+            assert deck["mid_board"] is None
         # 증강 추천은 허브 augs 와 개수까지 일치
         assert len(deck["recommended_augments"]) == len(hub["augs"])
         assert deck["positioning_tip"] == hub["boardTip"]
         assert [s["text"] for s in deck["leveling_steps"]] == [p["t"] for p in hub["plan"]]
         assert deck["playstyle"]["leveling"] == hub["lv"]
-        assert deck["early_board"]["summary"] == hub["early"]
 
 
 def test_item_alternatives_only_from_hub_item_alt():
