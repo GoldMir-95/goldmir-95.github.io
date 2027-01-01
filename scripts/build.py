@@ -1313,6 +1313,109 @@ def copy_tft_meta_json(root: Path = ROOT, dist: Path = DIST) -> dict:
 
 
 # --------------------------------------------------------------------------- #
+# 260-A: TFT 경량 메타(data/tft/meta.json → dist/assets/data/tft/meta-light.json)
+# --------------------------------------------------------------------------- #
+TFT_META_LIGHT_DIST_REL = "assets/data/tft/meta-light.json"
+TFT_META_LIGHT_SCHEMA_VERSION = "1.0"
+TFT_META_LIGHT_SSOT_FIELDS = (
+    "playstyle", "difficulty", "when_to_play", "leveling_steps", "early_board",
+    "mid_board", "item_alternatives", "positioning_tip", "recommended_augments",
+)
+TFT_META_LIGHT_STAT_KEYS = ("avg_place", "top4_rate", "win_rate", "pick_rate", "games")
+
+
+def build_tft_meta_light(meta: dict) -> dict:
+    """data/tft/meta.json → 모바일 카드/리스트 소비용 경량 메타를 결정론적으로 추린다.
+
+    - 11덱 `team_code`·`team_code_status` · 9개 SSOT 필드는 원문 그대로(값이 없으면 null — 지어내지 않는다).
+    - 카드/리스트 표시에 필요한 최소 필드(id·name·tier·tempo·carry·traits short_label·units·stats)만 싣는다.
+    - 아이콘 URL·traits_meta 상세·sample_boards·audit·diff·sources 처럼 무거운 필드는 싣지 않는다.
+    - 원본 146KB meta.json 은 그대로 유지되며 이 함수는 새 파일만 만든다(빌드 시각 등 비결정 값 없음).
+    """
+    decks_src = meta.get("decks")
+    if not isinstance(decks_src, list) or not decks_src:
+        raise ValueError("meta.decks[] 가 없습니다")
+    decks: list[dict] = []
+    for deck in decks_src:
+        if not isinstance(deck, dict) or not deck.get("id"):
+            raise ValueError("meta.decks[] 항목이 id 있는 객체가 아닙니다")
+        stats = deck.get("stats") if isinstance(deck.get("stats"), dict) else {}
+        light = {
+            "id": deck.get("id"),
+            "name": deck.get("name"),
+            "tier": deck.get("tier"),
+            "tempo": deck.get("tempo"),
+            "carry": deck.get("carry"),
+            "team_code": deck.get("team_code"),
+            "team_code_status": deck.get("team_code_status"),
+            "traits": [t.get("short_label") for t in (deck.get("traits_meta") or [])
+                       if isinstance(t, dict) and t.get("short_label")],
+            "units": [
+                {"name": u.get("name"), "cost": u.get("cost"), "star": u.get("star"),
+                 "items": list(u.get("items") or [])}
+                for u in (deck.get("units") or []) if isinstance(u, dict)
+            ],
+            "stats": {key: stats.get(key) for key in TFT_META_LIGHT_STAT_KEYS},
+        }
+        for field in TFT_META_LIGHT_SSOT_FIELDS:
+            light[field] = deck.get(field)  # 없으면 None — 자리만 두고 지어내지 않는다
+        decks.append(light)
+    team_code_set = next((d.get("team_code_set") for d in decks_src
+                          if isinstance(d, dict) and d.get("team_code_set")), None)
+    verified = sum(1 for d in decks
+                   if d.get("team_code_status") == "verified" and isinstance(d.get("team_code"), str))
+    return {
+        "schema_version": TFT_META_LIGHT_SCHEMA_VERSION,
+        "kind": "tft-meta-light",
+        "game": "tft",
+        "source": TFT_META_REL,
+        "patch_version": meta.get("patch_version"),
+        "augment_patch": meta.get("augment_patch"),
+        "meta_checked": meta.get("meta_checked"),
+        "updated_at": meta.get("updated_at"),
+        "team_code_set": team_code_set,
+        "counts": {"decks": len(decks), "team_code_verified": verified},
+        "decks": decks,
+    }
+
+
+def copy_tft_meta_light_json(root: Path = ROOT, dist: Path = DIST) -> dict:
+    """260-A: data/tft/meta.json 에서 경량 메타를 생성해 dist/assets/data/tft/meta-light.json 으로 쓴다.
+
+    - 원본 meta.json(146KB)은 그대로 공개 경로에 남고, 모바일 카드/리스트는 이 경량본을 쓴다.
+    - 원본이 없으면 빌드를 멈추지 않고 missing 으로 남기고 건너뛴다(copy_tft_meta_json 동일 패턴).
+    - 손상된 JSON·decks 누락이면 die() 로 빌드를 멈춘다.
+    - copy_static() 이 dist/assets 를 통째로 다시 쓰므로 반드시 그 뒤에 호출한다.
+    """
+    src = root / TFT_META_REL
+    if not src.is_file():
+        print(f"[build] 안내: TFT 경량 메타 원본 없음 — 건너뜀 ({TFT_META_REL})")
+        return {"copied": False, "missing": True, "dist_rel": None}
+    try:
+        parsed = json.loads(src.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        die(f"TFT 경량 메타 JSON 검증 실패 — {TFT_META_REL}: {exc}")
+        return {"copied": False, "missing": False, "dist_rel": None}
+    if not isinstance(parsed, dict):
+        die(f"TFT 경량 메타 JSON 검증 실패 — {TFT_META_REL}: 최상위가 객체가 아닙니다")
+        return {"copied": False, "missing": False, "dist_rel": None}
+    try:
+        light = build_tft_meta_light(parsed)
+    except ValueError as exc:
+        die(f"TFT 경량 메타 생성 실패 — {TFT_META_REL}: {exc}")
+        return {"copied": False, "missing": False, "dist_rel": None}
+    raw = (json.dumps(light, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+    dst = dist / TFT_META_LIGHT_DIST_REL
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_bytes(raw)
+    print(f"[build] 안내: TFT 경량 메타 생성 → dist/{TFT_META_LIGHT_DIST_REL} "
+          f"({len(light['decks'])}덱 · {len(raw):,}B)")
+    return {"copied": True, "missing": False, "dist_rel": TFT_META_LIGHT_DIST_REL,
+            "bytes": len(raw), "decks": len(light["decks"]),
+            "team_code_verified": light["counts"]["team_code_verified"]}
+
+
+# --------------------------------------------------------------------------- #
 # 다국어 문자열
 # --------------------------------------------------------------------------- #
 class Strings:
@@ -8095,6 +8198,8 @@ def main() -> int:
     copy_tft_live_meta_json(ROOT, DIST)
     # 259-A: TFT 메타 SSOT → dist/assets/data/tft/meta.json (공개 fetch 주소로 team_code·9필드 노출).
     copy_tft_meta_json(ROOT, DIST)
+    # 260-A: 모바일 경량 메타 → dist/assets/data/tft/meta-light.json (원본 meta.json 은 그대로 유지).
+    copy_tft_meta_light_json(ROOT, DIST)
     generated = site.build_generated_data()
     # 168-B: 데이터 매니페스트(dist/data/manifest.json) — 168-A 스크립트 병합 전에는 건너뛴다.
     if importlib.util.find_spec("build_data_manifest") is not None:

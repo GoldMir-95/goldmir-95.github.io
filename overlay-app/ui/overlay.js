@@ -96,6 +96,80 @@ $("#tft-components").addEventListener("click", (e) => {
   renderTft();
 });
 
+/* ---------- 팀 플래너 코드 복사 (260-A) ----------
+   소비 원본: 오버레이 번들(/api/overlay/v1/tft)의 data.decks[].team_code.
+   자동 요청은 없다 — 데스크톱 셸이 applyTftPayload(bundle) 로 넘기거나
+   window.__NEXO_OVERLAY_DATA__ 에 넣으면 그릴 때만 그린다(폴링 0).
+   team_code 가 null·빈 문자열·형식 불량이면 버튼을 그리지 않는다(가짜 코드 0건). */
+const TEAM_CODE_RE = /^02[0-9a-f]{30}TFTSet19$/;
+function normalizeTeamCodeDecks(payload) {
+  const data = payload && payload.data ? payload.data : payload;
+  const decks = Array.isArray(data) ? data : (data && Array.isArray(data.decks) ? data.decks : []);
+  const out = [];
+  for (const d of decks) {
+    if (!d || typeof d !== "object") continue;
+    const code = typeof d.team_code === "string" ? d.team_code.trim() : "";
+    if (!TEAM_CODE_RE.test(code)) continue;
+    out.push({ id: String(d.id || ""), name: String(d.name || "덱"), tier: String(d.tier || ""), team_code: code });
+  }
+  return out;
+}
+function escHtml(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+function teamCodeListHtml(decks) {
+  return normalizeTeamCodeDecks(decks).map((d) =>
+    `<li class="team-code" data-deck="${escHtml(d.id)}"><span class="team-code__name">${escHtml(d.name)}${
+      d.tier ? ` <span class="team-code__tier">${escHtml(d.tier)}</span>` : ""
+    }</span><code class="team-code__value">${escHtml(d.team_code)}</code><button type="button" class="team-code__copy" data-copy="${escHtml(d.team_code)}" aria-label="${escHtml(d.name)} 팀 코드 복사">복사</button></li>`
+  ).join("");
+}
+function showToast(message) {
+  const el = $("#toast");
+  if (!el) return;
+  el.textContent = message;
+  el.hidden = false;
+}
+function fallbackCopy(code) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = code; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    const ok = !!(document.execCommand && document.execCommand("copy"));
+    document.body.removeChild(ta);
+    return ok;
+  } catch { return false; }
+}
+async function copyTeamCode(code) {
+  const value = String(code || "");
+  if (!TEAM_CODE_RE.test(value)) return false; // 가짜·불량 코드는 복사하지 않는다
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(value); ok = true;
+    }
+  } catch { ok = false; }
+  if (!ok) ok = fallbackCopy(value);
+  showToast(ok
+    ? "팀 코드를 복사했어요. TFT 팀 플래너에 붙여넣기 하세요."
+    : "복사가 막혔어요. 아래 코드를 길게 눌러 직접 복사해 주세요.");
+  return ok;
+}
+function applyTftPayload(payload) {
+  const list = $("#team-codes"), wrap = $("#team-code-wrap");
+  if (!list || !wrap) return 0;
+  const items = normalizeTeamCodeDecks(payload);
+  list.innerHTML = teamCodeListHtml(items);
+  wrap.hidden = items.length === 0; // null·빈 코드뿐이면 영역째 숨김
+  return items.length;
+}
+const teamCodeList = $("#team-codes");
+if (teamCodeList) teamCodeList.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-copy]");
+  if (btn) copyTeamCode(btn.dataset.copy);
+});
+
 /* ---------- LoL 증강 3택 ---------- */
 function renderLol() {
   const role = $("#lol-role").value;
@@ -269,9 +343,11 @@ renderTft(); renderLol(); renderSilver(); selectTab("tft");
     $("#lowspec").checked = true;
     overlay.classList.add("is-lowspec");
   } }
+if (window.__NEXO_OVERLAY_DATA__) applyTftPayload(window.__NEXO_OVERLAY_DATA__); // 셸 주입분만 사용(자동 요청 없음)
 if (gated) showOverlay(false); // 게이트 통과 시에도 포커스는 빼앗지 않음
 else overlay.inert = true;
 
 /* 테스트/검증용 순수 함수 노출 (네트워크·연동 없음) */
 window.__NEXO_PROTO__ = { choseongOf, silverSearch, tftPivots, gated,
-  OPACITY_MIN, OPACITY_MAX, createEtagFetcher, setOpacity };
+  OPACITY_MIN, OPACITY_MAX, createEtagFetcher, setOpacity,
+  normalizeTeamCodeDecks, teamCodeListHtml, applyTftPayload, copyTeamCode };

@@ -39,6 +39,7 @@
       <label class="check"><input id="lowspec" type="checkbox"> 저사양(블러·애니메이션 끔)</label>
       <span id="status" class="status" role="status" aria-live="polite"></span>
     </div>
+    <p id="toast" class="toast" role="status" aria-live="polite" hidden></p>
 
     <!-- TFT 아이템 피벗 -->
     <section id="panel-tft" role="tabpanel" aria-labelledby="tab-tft" class="panel">
@@ -46,6 +47,12 @@
       <div id="tft-components" class="chips" aria-label="보유 재료 선택"></div>
       <ol id="tft-results" class="results" aria-live="polite" aria-label="피벗 추천 결과"></ol>
       <p class="muted">재료를 누르면 완성 아이템까지 남은 재료가 적은 순으로 정렬합니다. 실시간 메타 데이터가 아닙니다.</p>
+      <!-- 260-A: 팀 플래너 코드 복사 — /api/overlay/v1/tft 번들의 decks[].team_code 가 주입됐을 때만 표시. null·빈 값은 버튼 없음 -->
+      <section id="team-code-wrap" class="team-code-wrap" aria-labelledby="team-code-title" hidden>
+        <h2 id="team-code-title">팀 코드 복사 <span class="badge">불러온 데이터</span></h2>
+        <ul id="team-codes" class="team-codes" aria-label="덱별 팀 플래너 코드"></ul>
+        <p class="muted">팀 코드에는 챔피언만 담겨요. 성급·아이템·배치는 코드에 없습니다.</p>
+      </section>
     </section>
 
     <!-- LoL 증강 3택 -->

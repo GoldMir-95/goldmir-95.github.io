@@ -138,7 +138,7 @@ python3 -m pytest tests/257a -q
 python3 tests/257a/test_257a_tftacademy_ssot.py
 ```
 
-- **`scripts/sync_tft_meta.py` 는 덱 객체를 허브에서 새로 조립한 직후 위 `--apply` 두 줄을 자동으로 실행한다(258-A 연결)** — `apply_257a_ssot()` 가 `tft_team_code.apply_to_meta()` → `tft_academy_ssot.apply_to_meta()` 를 같은 순서로 호출하므로, 다음 OP.GG 동기화(`--write`) 뒤에도 `team_code` 11덱 · 9개 필드 · `tftacademy_ssot` 블록이 증발하지 않는다. 요약 JSON 의 `ssot_applied` 에 결과(`team_code_verified`·`fill_counts`)가 실린다. 수동 `--apply` 두 줄은 허브 `#tft-data` 가이드만 바뀌었고 동기화는 돌리지 않을 때 여전히 유효하다(같은 `apply_to_meta` 라 멱등). 스냅샷·허브가 없거나 깨지면 동기화는 exit 2 로 멈추고 `meta.json` 을 쓰지 않는다.
+- **`scripts/sync_tft_meta.py` 는 덱 객체를 허브에서 새로 조립한 직후 위 `--apply` 두 줄을 자동으로 실행한다(258-A 연결)** — `apply_257a_ssot()` 가 `tft_team_code.apply_to_meta()` → `tft_academy_ssot.apply_to_meta()` 를 같은 순서로 호출하므로, 다음 OP.GG 동기화(`--write`) 뒤에도 `team_code` 11덱 · 9개 필드 · `tftacademy_ssot` 블록이 증발하지 않는다. 요약 JSON 의 `ssot_applied` 에 결과(`team_code_verified`·`fill_counts`)가 실린다. **260-A**: `--write --update-hub` 로 허브 `#tft-data` 를 갱신한 뒤에는 `apply_257a_ssot(meta, HUB)` 를 한 번 더 호출해(갱신된 허브 기준) 팀 코드와 SSOT 필드를 다시 적용하고 그 결과를 `meta.json` 에 쓴다 — 요약 `ssot_applied.reapplied_after_hub` 가 `true`. 수동 `--apply` 두 줄은 허브 `#tft-data` 가이드만 바뀌었고 동기화는 돌리지 않을 때 여전히 유효하다(같은 `apply_to_meta` 라 멱등). 스냅샷·허브가 없거나 깨지면 동기화는 exit 2 로 멈추고 `meta.json` 을 쓰지 않는다.
 - 스냅샷 갱신(새 세트·패치)은 `data/tft/sources/teamplanner_TFTSet19.json` 을 새 cdragon `teamplanner.json` 에서 같은 스키마로 재생성하고 `--apply` → `--check`.
 - `data/tft/meta.json` 의 `updated_at` 은 이 정규화에서 변경하지 않는다(OP.GG 동기화 시각 의미 유지 · 오버레이 번들 etag 불변).
 
@@ -148,3 +148,28 @@ python3 tests/257a/test_257a_tftacademy_ssot.py
 - `scripts/build_overlay_bundle.py` 는 `meta.json` 에서 기존 선택 필드(`id·name·tier·tempo·carry·traits_meta·units·stats`)에 더해 **259-A 부터 `team_code`·`team_code_status`** 를 실어 보낸다(미검증 덱은 `team_code: null` · `team_code_status: "unverified"` 로 정직하게 전달). 3게임 모두 `< 50KB` 유지(259-A 실측 tft 36,923B · lol 37,550B · silver-palace 32,773B)이며 `--check` 는 그대로 통과한다.
 - `data/generated/tft-live-meta.json`(→ `/assets/data/tft/live-meta.json` · `GET /api/tft/meta` · `GET /api/overlay/v1/tft`)의 각 덱에도 259-A 부터 `team_code`·`team_code_status` 가 실린다(`scripts/refresh_tft_live.py::build_live_meta_payload`). 기존 `schema_version`(1.1) · `delta_baseline_date` 는 그대로다.
 - 나머지 257-A 추가 9필드(`playstyle` 등)는 오버레이 번들에 들어가지 않는다(크기 영향 0).
+
+### 4-A. 모바일 경량 메타 — `/assets/data/tft/meta-light.json` (260-A)
+
+- **공개 URL**: `https://tierq.pages.dev/assets/data/tft/meta-light.json` · 정적 경로 `dist/assets/data/tft/meta-light.json`
+- **생성**: `scripts/build.py::copy_tft_meta_light_json()` 이 빌드 시 `build_tft_meta_light()` 로 `data/tft/meta.json` 에서 결정론적으로 추린다(별도 원본 파일 없음 · 원본 `meta.json` 146KB 는 그대로 유지 · `copy_tft_meta_json()` 다음에 호출).
+- **용도**: 모바일 카드/리스트가 146KB SSOT 원문 대신 받는 경량 메타. 11덱 팀 코드와 9개 SSOT 필드를 손실 없이 담고, 표시에 필요한 최소 필드만 싣는다(아이콘 URL·traits_meta 상세·sample_boards·audit·diff·sources 제외).
+- **스키마** (`schema_version` 1.0 · `kind` `"tft-meta-light"` · 압축 JSON 1줄):
+
+| 키 | 타입 | 내용 |
+|---|---|---|
+| `schema_version` · `kind` · `game` | string | `"1.0"` · `"tft-meta-light"` · `"tft"` |
+| `source` | string | `"data/tft/meta.json"` (원본 SSOT 경로) |
+| `patch_version` · `augment_patch` · `meta_checked` · `updated_at` | string | `meta.json` 상위 필드 그대로 |
+| `team_code_set` | string | `"TFTSet19"` (덱 `team_code_set` 에서 추출) |
+| `counts` | `{decks, team_code_verified}` | 덱 수 · `team_code_status == "verified"` 인 덱 수(11 · 11) |
+| `decks[]` | array | 덱 11개. 아래 필드만 포함 |
+| `decks[].{id,name,tier,tempo,carry}` | string | 기존 표시 필드 |
+| `decks[].team_code` · `team_code_status` | `string \| null` · string | 257-A 팀 코드 SSOT 그대로(`null` 이면 버튼·코드 모두 숨김 대상) |
+| `decks[].traits` | `string[]` | `traits_meta[].short_label` (예 `"4전쟁기계"`) |
+| `decks[].units[]` | `{name, cost, star, items[]}` | 아이콘 URL 제외 |
+| `decks[].stats` | `{avg_place, top4_rate, win_rate, pick_rate, games}` | 숫자 원문 그대로 |
+| `decks[].[9개 SSOT 필드]` | 원문과 동일 | `playstyle` · `difficulty` · `when_to_play` · `leveling_steps` · `early_board` · `mid_board` · `item_alternatives` · `positioning_tip` · `recommended_augments` — 값이 없으면 `null`/`[]` 그대로(지어내지 않음) |
+
+- **소비 규칙**: `null`/`[]` 은 §1-B 규칙과 같다(빈 카드·플레이스홀더 금지). `recommended_augments` 는 `augment_patch`(`19.1`) 기준임을 함께 표시한다. `team_code` 가 `null` 이거나 `^02[0-9a-f]{30}TFTSet19$` 형식이 아니면 복사 버튼을 숨긴다.
+- **크기**: `meta.json` 146,003B 대비 약 33.9KB(압축 JSON, 약 23%) — 테스트 `tests/260a` 가 `meta-light.json < meta.json` 과 `team_code` 11/11 · 9필드 동일을 검증한다.

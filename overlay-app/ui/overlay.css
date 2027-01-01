@@ -66,6 +66,17 @@ button,select,input{font:inherit;color:inherit}
 .pick .score{color:var(--nxo-accent);font-weight:700}
 .verdict{min-height:1.4em}
 .overlay__foot{padding:var(--nxo-space-2) var(--nxo-space-3);border-top:1px solid var(--nxo-border);color:var(--nxo-muted);font-size:11px}
+/* 260-A: 팀 코드 복사 목록 + aria-live 토스트 */
+.toast{margin:0;padding:6px var(--nxo-space-3);background:var(--nxo-accent);color:var(--nxo-accent-ink);font-weight:700}
+.toast[hidden]{display:none}
+.team-code-wrap{margin-top:var(--nxo-space-3);padding-top:var(--nxo-space-2);border-top:1px solid var(--nxo-border)}
+.team-code-wrap[hidden]{display:none}
+.team-codes{list-style:none;margin:var(--nxo-space-2) 0;padding:0;display:grid;gap:var(--nxo-space-1)}
+.team-code{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px var(--nxo-space-2);align-items:center;background:var(--nxo-surface);border:1px solid var(--nxo-border);border-radius:var(--nxo-radius-s);padding:6px 8px}
+.team-code__name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team-code__tier{color:var(--nxo-accent)}
+.team-code__value{grid-column:1;font-size:11px;color:var(--nxo-muted);word-break:break-all;user-select:all}
+.team-code__copy{grid-column:2;grid-row:1/span 2;background:var(--nxo-accent);color:var(--nxo-accent-ink);border:0;border-radius:var(--nxo-radius-s);padding:6px 9px;font-weight:700;cursor:pointer}
 /* 저사양 모드: 블러/그림자/전환 제거 */
 .overlay.is-lowspec{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;transition:none;background:var(--nxo-bg)}
 @media (prefers-reduced-motion:reduce){.overlay{transition:none}}
