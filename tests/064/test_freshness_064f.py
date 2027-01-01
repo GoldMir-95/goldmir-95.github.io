@@ -33,12 +33,20 @@ ok("splitCodes" in gen and "classifyCodeStatus" in gen, "원신 허브 SSOT 직�
 ok("7.3 특별 방송 · 한 추적기는 2027-02-12" not in gen, "ANASTASYA 오표기 제거")
 ok('code: "NS4DU8AAGXBP", reward: "성옥 50 · 신용 포인트 10,000", tag:' not in sr, "스타레일 허브 NS4 활성 제거")
 ok("NS4DU8AAGXBP·AEONAHA" not in sr, "스타레일 FAQ NS4 생존 표기 제거")
-ok("포푸니크·칭호" in cal and "오오뉴라" not in cal, "글로벌 챌린지 보상 포푸니크")
+ok("포푸니크(참가 보상)" in cal and "오오뉴라" not in cal, "글로벌 챌린지 보상 포푸니크")
 ok('id: "t-next"' in cal and 'id: "l-next"' in cal, "TFT/LoL 다음 패치 일정")
 ok("게임 8종" in cal, "캘린더 게임 수 8종")
 # 버전 라벨 현행 유지 (패치 전 선반영 금지)
 i18n = (ROOT/"data/i18n.json").read_text()
-for v in ["4.0 개막 · 티어 3.8 기준","4.8 개막 · 티어 4.7 기준","버전 7.3 기준","패치 26.24 기준","패치 19.2 기준","버전 2.12.0 · 티어 2.9.0 기준","1.2.422(4)"]:
+for v in ["4.0 개막 · 티어 3.8 기준","4.8 개막 · 티어 4.7 기준","버전 7.3 기준","패치 26.24 기준","패치 19.2b 기준","버전 2.12.0 · 티어 2.9.0 기준","1.2.422(4)"]:
     ok(v in i18n, f"버전 라벨 {v}")
-print(f"\n{len(fails)} failed")
-sys.exit(1 if fails else 0)
+
+
+def test_freshness_064f():
+    """pytest 수집용 진입점. 스크립트 실행(python3 이 파일)은 아래 __main__ 블록이 처리한다."""
+    assert not fails, "; ".join(fails)
+
+
+if __name__ == "__main__":
+    print(f"\n{len(fails)} failed")
+    sys.exit(1 if fails else 0)

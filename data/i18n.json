@@ -2219,9 +2219,9 @@
       "zh-Hant": "聯盟戰棋"
     },
     "hub.tft.release": {
-      "ko": "패치 19.2 기준",
-      "en": "Based on Patch 19.2",
-      "zh-Hant": "資料依據 19.2 版本"
+      "ko": "패치 19.2b 기준",
+      "en": "Based on Patch 19.2b",
+      "zh-Hant": "資料依據 19.2b 版本"
     },
     "hub.tft.card": {
       "ko": "19.2 메타 덱 11종 티어표 · 아이템 36종 조합 계산기 · 증강 티어",

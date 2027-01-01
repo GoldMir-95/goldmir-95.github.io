@@ -5,8 +5,11 @@ null/[] 필드는 날조하지 않고 숨기며, team_code 는 verified 덱만 �
 """
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = (ROOT / "site/extra/tft/index.html").read_text(encoding="utf-8")
@@ -113,6 +116,7 @@ def test_no_ads_no_competitor_brand():
         assert bad not in PAGE and bad not in JS and bad not in CSS, bad
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="node 없음 — JS 순수 로직 검사 생략")
 def test_js_pure_logic_node():
     script = """
 const m = require(process.argv[1]);
