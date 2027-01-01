@@ -2065,3 +2065,64 @@ html[data-nxs-game="pokemon"] :where(button, [role="button"]) { touch-action: ma
   .nx-card, .nx-panel, table, figure { break-inside: avoid; }
   @page { margin: 14mm; }
 }
+
+/* ==========================================================================
+   257-B Design System v2 공통 토큰
+   딥 서피스 3단 · 헤어라인 보더 · 티어 배지 · 슬림 세그먼트 · tabular 숫자.
+   기존 --nx-* 토큰 위에 얹는 별칭이라 기존 화면 색은 바뀌지 않는다.
+   ========================================================================== */
+:root {
+  --nx2-surface-1: var(--nx-bg-soft);
+  --nx2-surface-2: var(--nx-surface);
+  --nx2-surface-3: var(--nx-surface-3);
+  --nx2-hairline: var(--nx-border);
+  --nx2-hairline-strong: var(--nx-border-strong);
+  --nx2-num: tabular-nums;
+  --nx2-tier-s-bg: #f5c542; --nx2-tier-s-ink: #241a02;
+  --nx2-tier-a-bg: #7c5cd6; --nx2-tier-a-ink: #ffffff;
+  --nx2-tier-b-bg: #0e7c86; --nx2-tier-b-ink: #ffffff;
+  --nx2-seg-h: 44px; --nx2-seg-pad: 4px; --nx2-seg-radius: 12px;
+  --nx2-seg-bg: var(--nx2-surface-1);
+  --nx2-seg-on-bg: var(--nx2-surface-3);
+  --nx2-seg-on-ink: var(--nx-text);
+  --nx2-seg-ink: var(--nx-muted);
+}
+html[data-theme="light"] {
+  --nx2-tier-s-bg: #b45309; --nx2-tier-s-ink: #ffffff;
+  --nx2-tier-a-bg: #6d28d9; --nx2-tier-a-ink: #ffffff;
+  --nx2-tier-b-bg: #0f766e; --nx2-tier-b-ink: #ffffff;
+  --nx2-seg-ink: #475569;
+}
+.nx2-num, .nx2-stat b { font-variant-numeric: var(--nx2-num); font-feature-settings: "tnum" 1; }
+.nx2-surface-1 { background: var(--nx2-surface-1); }
+.nx2-surface-2 { background: var(--nx2-surface-2); }
+.nx2-surface-3 { background: var(--nx2-surface-3); }
+.nx2-hairline { border: 1px solid var(--nx2-hairline); }
+.nx2-tier {
+  display: inline-grid; place-items: center; min-width: 30px; height: 24px;
+  padding: 0 7px; border-radius: 7px; font-size: 11.5px; font-weight: 800;
+  letter-spacing: .02em; font-variant-numeric: var(--nx2-num);
+}
+.nx2-tier--s { background: var(--nx2-tier-s-bg); color: var(--nx2-tier-s-ink); }
+.nx2-tier--a { background: var(--nx2-tier-a-bg); color: var(--nx2-tier-a-ink); }
+.nx2-tier--b { background: var(--nx2-tier-b-bg); color: var(--nx2-tier-b-ink); }
+.nx2-segment {
+  display: inline-flex; gap: 2px; padding: var(--nx2-seg-pad);
+  border: 1px solid var(--nx2-hairline); border-radius: var(--nx2-seg-radius);
+  background: var(--nx2-seg-bg); max-width: 100%; overflow-x: auto; scrollbar-width: none;
+}
+.nx2-segment::-webkit-scrollbar { display: none; }
+.nx2-segment > button {
+  min-height: calc(var(--nx2-seg-h) - var(--nx2-seg-pad) * 2); min-width: 44px;
+  padding: 6px 14px; border: 1px solid transparent; border-radius: 9px;
+  background: transparent; color: var(--nx2-seg-ink);
+  font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.nx2-segment > button[aria-pressed="true"], .nx2-segment > button[aria-selected="true"] {
+  background: var(--nx2-seg-on-bg); color: var(--nx2-seg-on-ink);
+  border-color: var(--nx2-hairline-strong);
+}
+.nx2-segment > button:focus-visible { outline: var(--nx-focus-ring); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .nx2-segment > button, .nx2-tier { transition: none !important; animation: none !important; }
+}

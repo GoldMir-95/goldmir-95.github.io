@@ -1476,6 +1476,7 @@
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-166-167b.css?v={{BUILD_ID}}">
 <script src="{{BASE}}/assets/js/nexa-image-system.js?v={{BUILD_ID}}"></script>
 <link rel="stylesheet" href="{{BASE}}/assets/css/tierq-211b-tft.css?v={{BUILD_ID}}">
+<link rel="stylesheet" href="{{BASE}}/assets/css/tierq-257b-tft.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
 </head>
 <body>
@@ -1513,7 +1514,7 @@
 <section class="nx-strip tft-slimhead">
   <div class="nx-shell tft-slimhead-inner">
     <h1>롤토체스 <em>19.2b 메타 덱 티어표</em></h1>
-    <span class="tft-patch-badge">패치 19.2</span>
+    <span class="tft-patch-badge">패치 19.2b</span>
     <span class="tft-slim-meta" id="tft-sum">2026-12-29 확인 · 분석 보드 5,264,538개 · 덱 11종</span>
     <a class="tft-patch-link" href="https://teamfighttactics.leagueoflegends.com/ko-kr/news/game-updates/teamfight-tactics-patch-19-2/" target="_blank" rel="noopener">공식 패치 노트 ↗</a>
   </div>
@@ -1528,7 +1529,7 @@
       <div class="tft-live" id="tft-live">
         <div class="tft-live-bar">
           <span class="tft-live-badge" id="tft-live-badge">스냅샷</span>
-          <span class="tft-live-text" id="tft-live-text" role="status" aria-live="polite">패치 19.2 · 2026-12-29 확인 · 분석 보드 5,264,538건</span>
+          <span class="tft-live-text" id="tft-live-text" role="status" aria-live="polite">패치 19.2b · 2026-12-29 확인 · 분석 보드 5,264,538건</span>
           <button type="button" class="tft-live-refresh" id="tft-live-refresh" aria-label="최신 메타 지금 갱신">↻ 지금 갱신</button>
         </div>
         <div class="tft-live-deltas" id="tft-live-deltas" aria-label="오늘 바뀐 메타">
@@ -1536,6 +1537,7 @@
           <span class="tft-live-deltas-empty" id="tft-live-deltas-empty">변동 데이터 확인 중</span>
         </div>
       </div>
+      <div class="t257-toast" id="t257-toast" role="status" aria-live="polite" hidden></div>
       <!-- 211-B: 보유 재료 클릭 → 메타 덱 추천·전환 가이드(첫 화면 1클릭 도구, 마운트는 tierq-211b-tft.js) -->
       <div class="nx-card tierq-211b-tft-card" id="tierq-211b-tft-anchor">
         <div id="tierq-211b-tft" class="tierq-211b-tft-tool"></div>
@@ -1564,13 +1566,14 @@
             <!-- next-a: 즐겨찾기만 보기 — 선반 바로가기와 달리 표에서 모아 정렬·비교 -->
             <button type="button" class="chip" id="deck-fav-only" aria-pressed="false" onclick="toggleDeckFavOnly()">★ 즐겨찾기만<small>0</small></button>
             <label class="tft-trait-sel"><span>특성</span><select id="trait-select" aria-label="특성 필터" onchange="setDeckTrait(this.value)"></select></label>
+            <label class="tft-trait-sel t257-item-filter"><span>보유 아이템</span><select id="deck-item-select" aria-label="보유 아이템 필터" onchange="setDeckItem(this.value)"></select></label>
           </div>
         </div>
         <div class="b069-shelf" id="b069-deck-shelf" data-069b="deck-shelf" aria-label="즐겨찾기·최근 본 덱"></div>
         <div class="deck-compare" id="deck-compare" data-component="DeckCompare" hidden></div>
         <div class="deck-head" aria-hidden="true">
           <span class="h-tier">등급</span><span class="h-name">덱</span><span class="h-units">시너지 · 유닛</span>
-          <span class="h-items">캐리 아이템</span><span class="h-stats" id="deck-head-stats"><span>평균 등수</span><span>픽률</span><span>1등</span><span>순방</span></span><span class="h-cmp">비교</span><span class="h-exp" aria-hidden="true"></span>
+          <span class="h-items">캐리 아이템</span><span class="h-stats" id="deck-head-stats"><span>평균 등수</span><span>픽률</span><span>1등</span><span>순방</span></span><span class="h-cmp">비교</span><span class="h-copy">팀 코드</span><span class="h-exp" aria-hidden="true"></span>
         </div>
         <div id="deck-rows"></div>
         <p class="item-live" id="deck-item-live" role="status" aria-live="polite"></p>
@@ -1625,7 +1628,7 @@
         <button type="button" onclick="gotoMaterialTool()">보유 재료로 덱 찾기</button>
         <button type="button" data-sub-key="list" aria-pressed="false" onclick="m1aJump('m1a-item-list',true)">완성 아이템 검색</button>
       </nav>
-      <p class="m1a-basis" data-m1a="data-basis">기준: 현재 패치 <b>19.2</b> · 덱 집계 19.2 (2026-12-29 확인) · 증강 티어 19.1 판단 유지 · 아이템은 세트 19 크래프트 조합 36종 (재료 8종)</p>
+      <p class="m1a-basis" data-m1a="data-basis">기준: 현재 패치 <b>19.2b</b> · 덱 집계 19.2 (2026-12-29 확인) · 증강 티어 19.1 판단 유지 · 아이템은 세트 19 크래프트 조합 36종 (재료 8종)</p>
       <div class="nx-card b073-anchor" id="m1a-calc" data-m1a-section="calculator">
         <div class="nx-ch">
           <h2>아이템 조합 계산기</h2>
@@ -5196,6 +5199,7 @@
     q: '',
     sort: 'tier',
     favOnly: false, /* next-a: ★ 즐겨찾기만 보기 */
+    deckItem: '전체', /* 257-B 보유 아이템 필터 */
     compare: [],
     itemComp: '전체',
     itemQ: '',
@@ -5311,6 +5315,7 @@
       if (state.trait !== '전체' && d.traits.indexOf(state.trait) < 0) return false;
       if (state.tier !== '전체' && d.tier !== state.tier) return false;
       if (state.tempo !== '전체' && d.tempo !== state.tempo) return false;
+      if (state.deckItem !== '전체' && !d.units.some(function (u) { return (u.items || []).indexOf(state.deckItem) >= 0; })) return false;
       if (!q) return true;
       var words = [d.name, d.carry, d.tempo, d.tier].concat(d.traits)
         .concat(d.units.map(function (u) { return u.n; }));
@@ -5338,7 +5343,7 @@
   }
   function deckFiltersActive() {
     return state.trait !== '전체' || state.tier !== '전체' || state.tempo !== '전체'
-      || !!String(state.q || '').trim() || state.sort !== 'tier' || state.favOnly;
+      || !!String(state.q || '').trim() || state.sort !== 'tier' || state.favOnly || state.deckItem !== '전체';
   }
   function chipHtml(label, count, pressed, attr, val) {
     return '<button type="button" class="chip" aria-pressed="' + pressed + '" ' + attr + '="' + esc(val) + '">'
@@ -5407,10 +5412,11 @@
   }
   function resetDeckFilters() {
     state.trait = '전체'; state.tier = '전체'; state.tempo = '전체';
-    state.q = ''; state.sort = 'tier'; state.favOnly = false; syncDeckFavChip();
+    state.q = ''; state.sort = 'tier'; state.favOnly = false; state.deckItem = '전체'; syncDeckFavChip();
+    var isel = document.getElementById('deck-item-select'); if (isel) isel.value = '전체';
     var q = document.getElementById('deck-q'); if (q) q.value = '';
     var sel = document.getElementById('deck-sort'); if (sel) sel.value = 'tier';
-    renderTraits(); renderDeckToolbar(); renderDecks();
+    renderTraits(); renderDeckItemFilter(); renderDeckToolbar(); renderDecks();
   }
   /* 065-B 비교: 최대 3덱 나란히 — 지표별 최고값 강조. */
   function toggleCompare(id) {
@@ -5482,6 +5488,24 @@
     }
   }
   function setDeckTrait(v) { state.trait = v; renderDecks(); }
+  /* 257-B: 보유 아이템 멀티 필터 — 덱이 실제로 쓰는 완성 아이템만 옵션으로 */
+  function renderDeckItemFilter() {
+    var sel = document.getElementById('deck-item-select');
+    if (!sel) return;
+    var names = [];
+    D.decks.forEach(function (d) { d.units.forEach(function (u) {
+      (u.items || []).forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); });
+    }); });
+    names.sort();
+    sel.innerHTML = ['전체'].concat(names).map(function (n) {
+      var c = n === '전체' ? D.decks.length
+        : D.decks.filter(function (d) { return d.units.some(function (u) { return (u.items || []).indexOf(n) >= 0; }); }).length;
+      return '<option value="' + esc(n) + '"' + (state.deckItem === n ? ' selected' : '') + '>'
+        + esc(n === '전체' ? '아이템 전체' : n) + ' (' + c + ')</option>';
+    }).join('');
+    sel.value = state.deckItem;
+  }
+  function setDeckItem(v) { state.deckItem = v; renderDecks(); }
 
   /* 캐리(또는 아이템 있는 첫 유닛)의 주요 아이템 3개 — 행에서 바로 보이게. */
   function deckKeyItems(d) {
@@ -5598,24 +5622,121 @@
         }).join('')
       + '</div>';
   }
+  /* 257-B 덱 가이드 패널: 257-A 계약 필드 소비.
+     difficulty/when_to_play/mid_board/early_board.units 가 null 이면 그 자리는 숨긴다(날조 금지).
+     메타 fetch 전에는 인라인 가이드(plan·early·augs·itemAlt·boardTip)로 같은 내용을 보여준다. */
+  function t257CopyBtn(d, label) {
+    var code = (d.team_code_status === 'verified' && d.team_code) ? d.team_code : '';
+    if (code) return '<button type="button" class="t257-copy" data-t257-copy="' + esc(d.id) + '"'
+      + ' aria-label="' + esc(d.name) + ' 팀 플래너 코드 복사">' + (label || '⧉') + '</button>';
+    if (d.team_code_status === 'unverified' || d.team_code_status === 'unavailable') return '<button type="button" class="t257-copy" disabled'
+      + ' aria-label="' + esc(d.name) + (d.team_code_status === 'unverified' ? ' 팀 코드 없음 (검증 불가)' : ' 팀 코드 확인 불가') + '">' + (label || '—') + '</button>';
+    return '<button type="button" class="t257-copy" data-t257-copy="' + esc(d.id) + '" disabled'
+      + ' aria-label="' + esc(d.name) + ' 팀 코드 확인 중">' + (label || '⧉') + '</button>';
+  }
+  function t257BoardPane(d, key) {
+    if (key === 'early') {
+      var eb = d.early_board;
+      var summary = (eb && eb.summary) || d.early || '';
+      var units = eb && Array.isArray(eb.units) && eb.units.length ? eb.units : null;
+      return (summary ? '<p class="t257-early">' + esc(summary) + '</p>' : '')
+        + (units ? deckBoard({ name: d.name + ' 초반', carry: d.carry, units: units }) : '');
+    }
+    if (key === 'mid') {
+      var mb = d.mid_board;
+      if (!mb) return '';
+      return (mb.summary ? '<p class="t257-early">' + esc(mb.summary) + '</p>' : '')
+        + (Array.isArray(mb.units) && mb.units.length
+          ? deckBoard({ name: d.name + ' 중반', carry: d.carry, units: mb.units }) : '');
+    }
+    return deckBoard(d);
+  }
+  function t257AugGroups(d) {
+    var rec = (d.recommended_augments && d.recommended_augments.length)
+      ? d.recommended_augments.map(function (a) { return { n: a.name, w: a.reason || '' }; })
+      : (d.augs || []);
+    if (!rec.length) return '';
+    var grade = {};
+    (D.augments || []).forEach(function (a) { grade[a.n] = a.g; });
+    var order = ['실버', '골드', '프리즘', '그 외 추천'];
+    var groups = {};
+    rec.forEach(function (a) {
+      var g = grade[a.n];
+      if (order.indexOf(g) < 0) g = '그 외 추천'; /* 등급 출처 없는 증강은 등급을 지어내지 않는다 */
+      (groups[g] = groups[g] || []).push(a);
+    });
+    return order.filter(function (g) { return groups[g]; }).map(function (g) {
+      return '<div class="t257-aug-group"><span class="t257-aug-grade g-' + esc(g) + '">' + esc(g) + '</span>'
+        + '<ul class="t257-aug-list">' + groups[g].map(function (a) {
+            return '<li><b>' + esc(a.n) + '</b>' + (a.w ? ' — ' + esc(a.w) : '') + '</li>';
+          }).join('') + '</ul></div>';
+    }).join('');
+  }
+  function t257ItemChips(d) {
+    var seen = {}, chips = [];
+    d.units.forEach(function (u) {
+      (u.items || []).forEach(function (n) {
+        if (seen[n]) return; seen[n] = 1;
+        var it = itemByName(n);
+        var recipe = it ? [compByKey(it.a), compByKey(it.b)].filter(Boolean).map(function (c) { return c.n; }).join(' + ') : '';
+        chips.push('<button type="button" class="t257-item" data-t257-item="' + esc(n) + '" aria-pressed="false"'
+          + ' title="' + esc(n + (recipe ? ' = ' + recipe : '') + (it && it.e ? ' · ' + it.e : '')) + '">'
+          + itemIco(it ? it.i : '', n, 'ico--xs') + '<span>' + esc(n) + '</span>'
+          + '<small>' + esc(u.n) + '</small></button>');
+      });
+    });
+    return chips.join('');
+  }
   function deckPanel(d) {
-    var timeline = d.lv ? d.lv.split('·').map(function (t) { return t.trim(); }).filter(Boolean) : [];
-    var left = '<div class="dp-sec"><h3>빌드업 · 레벨링</h3>'
-      + (timeline.length ? '<div class="dp-timeline">' + timeline.map(function (t) {
-          return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' : '')
-      + (d.early ? '<p class="dp-early-callout">' + esc(d.early) + '</p>' : '')
-      + (d.plan && d.plan.length ? '<ul class="dp-plan" style="margin-top:6px">' + d.plan.map(function (pl) {
-          return '<li><b>' + esc(pl.s) + '</b><span>' + esc(pl.t) + '</span></li>'; }).join('') + '</ul>' : '')
+    var steps = (d.leveling_steps && d.leveling_steps.length)
+      ? d.leveling_steps.map(function (x) { return { s: x.stage, t: x.text }; })
+      : (d.plan || []);
+    var when = d.when_to_play
+      ? '<p class="t257-when"><b>언제 가나요?</b> ' + esc(d.when_to_play) + '</p>' : '';
+    var posTip = d.positioning_tip || d.boardTip || '';
+    var diff = (d.difficulty && d.difficulty.level)
+      ? '<span class="t257-diff">난이도 ' + esc(d.difficulty.level) + '</span>' : '';
+    var tabs = [{ k: 'early', label: '초반' }];
+    if (d.mid_board) tabs.push({ k: 'mid', label: '중반' });
+    tabs.push({ k: 'final', label: '최종' });
+    var boardSec = '<div class="dp-sec"><h3>최종 배치 4×7 · 단계별 보드</h3>'
+      + '<div class="nx2-segment t257-boardtabs" role="group" aria-label="' + esc(d.name) + ' 보드 단계">'
+      + tabs.map(function (t) {
+          return '<button type="button" data-t257-board="' + t.k + '" data-deck="' + esc(d.id) + '"'
+            + ' aria-pressed="' + (t.k === 'final') + '">' + t.label + '</button>';
+        }).join('') + '</div>'
+      + tabs.map(function (t) {
+          return '<div class="t257-boardpane" data-t257-pane="' + t.k + '"'
+            + (t.k === 'final' ? '' : ' hidden') + '>' + t257BoardPane(d, t.k) + '</div>';
+        }).join('')
+      + (posTip ? '<p class="t257-pos"><b>배치 핵심</b> ' + esc(posTip) + '</p>' : '')
+      + '</div>';
+    var alt = (d.item_alternatives && d.item_alternatives.length)
+      ? d.item_alternatives
+      : d.units.filter(function (u) { return u.itemAlt && u.itemAlt.length; })
+          .map(function (u) { return { unit: u.n, alternatives: u.itemAlt, note: u.note || null }; });
+    var left = '<div class="dp-sec"><h3>빌드업 · 레벨링 타임라인</h3>'
+      + (steps.length ? '<ol class="t257-timeline dp-timeline">' + steps.map(function (pl) {
+          return '<li><b>' + esc(pl.s) + '</b><span>' + esc(pl.t) + '</span></li>'; }).join('') + '</ol>' : '')
       + '</div>'
-      + (d.itemOrder ? '<div class="dp-sec"><h3>아이템 · 초밥 우선순위</h3>'
-          + renderItemOrderVisual(d.itemOrder)
-          + '<p style="font-size:12px">' + esc(d.itemOrder) + '</p></div>' : '')
+      + '<div class="dp-sec"><h3>아이템 · 초밥 우선순위 · 조합식</h3>'
+      + '<div class="t257-items">' + t257ItemChips(d) + '</div>'
+      + '<p class="t257-tip" data-t257-tip role="status">아이템을 누르거나 가리키면 조합식과 효과가 나옵니다.</p>'
+      + (alt.length ? '<p class="t257-alt"><b>대체 아이템</b> ' + alt.map(function (a) {
+          return esc(a.unit) + ': ' + a.alternatives.map(esc).join(' · ')
+            + (a.note ? ' (' + esc(a.note) + ')' : '');
+        }).join(' / ') + '</p>' : '')
+      + (d.itemOrder ? '<p class="t257-alt"><b>우선순위</b> ' + esc(d.itemOrder) + '</p>' : '')
+      + '</div>'
       + (d.traits && d.traits.length ? '<div class="dp-sec"><h3>시너지</h3><span class="tchips">'
           + traitChips(d) + '</span></div>' : '');
-    var right = '<div class="dp-sec"><h3>최종 배치 4×7</h3>' + deckBoard(d)
-      + (d.boardTip ? '<details class="dp-tip-fold"><summary>배치 설명 보기</summary><p>' + esc(d.boardTip) + '</p></details>' : '') + '</div>';
-    return '<div class="deck-panel" id="deck-panel-' + d.id + '">'
-      + '<div class="deck-panel-grid"><div>' + left + '</div><div>' + right + '</div></div>'
+    var augSec = '<div class="dp-sec"><h3>추천 증강 <small>19.1 기준</small></h3>'
+      + t257AugGroups(d) + '</div>';
+    return '<div class="deck-panel t257-guide" id="deck-panel-' + d.id + '">'
+      + '<div class="t257-topbar">' + t257CopyBtn(d, '⧉ 팀 코드 복사')
+      + '<small>챔피언만 담긴 코드예요. 성급·아이템·배치는 따로 맞춰 주세요.</small>' + diff + '</div>'
+      + when
+      + '<div class="deck-panel-grid"><div>' + left + augSec + '</div><div>' + boardSec + '</div></div>'
       + '<div class="dp-actions"><button type="button" onclick="openDeck(\'' + d.id + '\')">덱 상세 · 증강 보기</button></div>'
       + '</div>';
   }
@@ -5684,7 +5805,12 @@
       return '<div class="deck-wrap"><div class="deck' + (cmpOn ? ' is-cmp' : '') + (open ? ' is-open open' : '') + '" data-id="' + d.id + '" data-tier="' + esc(d.tier) + '">'
         + '<span class="tier t-' + d.tier.toLowerCase() + '">' + d.tier + '</span>'
         + '<span class="dk-name"><strong><span class="dk-rank">' + (idx + 1) + '</span> ' + esc(d.name) + '</strong>'
-        + '<span class="dk-tempo">' + esc(d.tempo) + ((d.traits_meta||[]).some(function(m){return m.provisional;}) ? ' <small class="syn-prov" title="확정 집계 전 잠정 값 · 증강 티어 19.1 기준">잠정 집계</small>' : '') + '</span></span>'
+        + '<span class="dk-tempo">' + esc(d.tempo)
+        + (d.tier_before && d.tier_before !== d.tier
+            ? '<span class="t257-change ' + (d.tier < d.tier_before ? 'is-up' : 'is-down') + '">'
+              + esc(d.tier_before) + '→' + esc(d.tier) + '</span>' : '')
+        + ((d.difficulty && d.difficulty.level) ? '<span class="t257-diff">난이도 ' + esc(d.difficulty.level) + '</span>' : '')
+        + ((d.traits_meta||[]).some(function(m){return m.provisional;}) ? ' <small class="syn-prov" title="확정 집계 전 잠정 값 · 증강 티어 19.1 기준">잠정 집계</small>' : '') + '</span></span>'
         + '<span class="dk-units" role="group" aria-label="시너지와 핵심 유닛">' + syn
         + '<span class="dk-unit-strip">' + units + '</span></span>'
         + '<div class="dk-items" role="group" aria-label="' + esc(d.carry) + ' 캐리 아이템 3슬롯">' + slots + '</div>'
@@ -5692,6 +5818,7 @@
         + '<button type="button" class="dk-cmp" data-cmp="' + d.id + '" aria-pressed="' + cmpOn + '"'
         + ' aria-label="' + esc(d.name) + ' 비교에 ' + (cmpOn ? '서 빼기' : '넣기') + ' (최대 3덱)"'
         + ' onclick="toggleCompare(\'' + d.id + '\')">' + (cmpOn ? '비교 중' : '비교') + '</button>'
+        + t257CopyBtn(d)
         + '<button type="button" class="dk-expand" data-expand="' + d.id + '" aria-expanded="' + open + '"'
         + ' aria-controls="deck-panel-' + d.id + '" aria-label="' + esc(d.name) + ' 빌드업·배치 ' + (open ? '접기' : '펼치기') + '"'
         + ' onclick="toggleDeckExpand(\'' + d.id + '\')"><span aria-hidden="true">' + (open ? '▴' : '▾') + '</span></button>'
@@ -6987,6 +7114,8 @@
   window.toggleDeckItem = toggleDeckItem;
   window.setDeckQ = setDeckQ;
   window.setDeckTrait = setDeckTrait;
+  window.setDeckItem = setDeckItem;
+  window.__t257bRerender = function () { renderDecks(); };
   window.toggleDeckExpand = toggleDeckExpand;
   window.setDeckSort = setDeckSort;
   window.resetDeckFilters = resetDeckFilters;
@@ -7021,6 +7150,7 @@
   } catch (e) {}
 
   renderTraits();
+  renderDeckItemFilter();
   renderDeckToolbar();
   renderDecks();
   /* Full-row click to expand/collapse (ignore nested buttons/items/links) */
