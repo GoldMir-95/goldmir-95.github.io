@@ -50,6 +50,7 @@
   /* ---------------- 순수 로직 (DOM 없음 — node에서 그대로 검증 가능) ---------------- */
 
   function isObj(v) { return !!v && typeof v === "object" && !Array.isArray(v); }
+  function patchLabel(v) { var p = String(v || ""); return p === "19.2" ? "19.2b" : p; }
 
   function validData(d) {
     return isObj(d) && Array.isArray(d.components) && d.components.length > 0 &&
@@ -359,7 +360,7 @@
      개인 선택 해시는 주소창에만 남기고 공유문 URL은 고정한다. */
   var SHARE_URL = "https://tierq.pages.dev/tft/";
   function buildShareText(data, owned, rows) {
-    var patch = data && data.patch && data.patch.currentVersion ? String(data.patch.currentVersion) : "";
+    var patch = data && data.patch && data.patch.currentVersion ? patchLabel(data.patch.currentVersion) : "";
     var names = ((data && data.components) || []).filter(function (c) { return (owned || {})[c.k] > 0; })
       .map(function (c) { return c.n + (owned[c.k] > 1 ? "×" + owned[c.k] : ""); });
     var total = ownedTotal(owned || {});
@@ -503,7 +504,7 @@
       return { root: root, rank: function () { return []; }, clear: function () {}, getOwned: function () { return {}; } };
     }
 
-    var patch = data.patch && data.patch.currentVersion ? String(data.patch.currentVersion) : "";
+    var patch = data.patch && data.patch.currentVersion ? patchLabel(data.patch.currentVersion) : "";
     /* 228-B 문구 다이어트: 긴 기준 문장 → 패치 뱃지 + 칩 */
     var basisChips = (patch ? '<span class="tq228-patch">패치 ' + esc(patch) + "</span>" : "") +
       '<span class="tq228-chip">덱 ' + data.decks.length + "종</span>" +
@@ -1030,7 +1031,7 @@
   /* LIVE 바 문구를 두 구간으로: a = 패치·갱신 나이, b = 시각(압축 13:24 KST)·분석 보드 수.
      390px에서는 두 줄로 쌓여 잘림 없이 전부 보인다. */
   function liveTextParts(data) {
-    var patch = data && data.patch ? String(data.patch) : "";
+    var patch = data && data.patch ? (String(data.patch) === "19.2" ? "19.2b" : String(data.patch)) : "";
     var age = ageLabel(ageMinutes(data));
     var clock = clockKst(data);
     var boards = (data && isFinite(data.boards) && Number(data.boards) > 0)
@@ -1358,6 +1359,177 @@
       }).observe(rows, { childList: true });
     }
     refresh(false);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* 257-B: TFT 덱 가이드 — /assets/data/tft/meta.json(257-A 계약) 소비.
+ * team_code 는 verified 인 덱만 복사 가능, null/미검증은 가짜 코드를 만들지 않는다.
+ * meta 미도착·404 면 live-meta team_code 로 폴백하고, 둘 다 실패하면 버튼을 비활성으로 둔다.
+ * difficulty/when_to_play/mid_board 등 null 필드는 병합만 하고 화면에서 숨긴다(인라인 패널 규칙). */
+(function (global) {
+  "use strict";
+  var META_URL = "/assets/data/tft/meta.json";
+  var LIVE_URL = "/assets/data/tft/live-meta.json";
+  var TIMEOUT_MS = 4500;
+  var FIELDS = ["team_code", "team_code_status", "team_code_set", "tier_before",
+    "playstyle", "difficulty", "when_to_play", "leveling_steps", "early_board",
+    "mid_board", "item_alternatives", "positioning_tip", "recommended_augments"];
+
+  function validTeamCode(deck) {
+    return !!(deck && deck.team_code_status === "verified" &&
+      typeof deck.team_code === "string" &&
+      /^02[0-9a-f]{30}TFTSet19$/.test(deck.team_code));
+  }
+  function mergeMeta(pageData, meta) {
+    if (!pageData || !Array.isArray(pageData.decks) || !meta || !Array.isArray(meta.decks)) return 0;
+    var byId = {};
+    meta.decks.forEach(function (d) { if (d && d.id) byId[d.id] = d; });
+    var n = 0;
+    pageData.decks.forEach(function (d) {
+      var m = byId[d.id];
+      if (!m) return;
+      FIELDS.forEach(function (f) { if (f in m) d[f] = m[f]; });
+      if (!validTeamCode(d)) d.team_code = null;
+      n++;
+    });
+    return n;
+  }
+  function markUnavailable(pageData) {
+    if (!pageData || !Array.isArray(pageData.decks)) return;
+    pageData.decks.forEach(function (d) {
+      if (!d.team_code_status) d.team_code_status = "unavailable";
+    });
+  }
+  var api = { META_URL: META_URL, LIVE_URL: LIVE_URL, validTeamCode: validTeamCode,
+    mergeMeta: mergeMeta, markUnavailable: markUnavailable };
+  global.TIERQ257B_TFT = api;
+  if (typeof module !== "undefined" && module.exports) module.exports.t257b = api;
+  if (typeof document === "undefined" || typeof fetch === "undefined") return;
+
+  function pageData() {
+    if (global.TIERQ_TFT_DATA) return global.TIERQ_TFT_DATA;
+    var el = document.getElementById("tft-data");
+    if (!el) return null;
+    try { return JSON.parse(el.textContent); } catch (e) { return null; }
+  }
+  function fetchJson(url) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS) : null;
+    return fetch(url, { headers: { Accept: "application/json" }, signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function (d) { if (timer) clearTimeout(timer); return d; })
+      .catch(function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+  function rerender() {
+    if (typeof global.__t257bRerender === "function") global.__t257bRerender();
+  }
+  var toastTimer = null;
+  function toast(text) {
+    var el = document.getElementById("t257-toast");
+    if (!el) return;
+    el.textContent = text;
+    el.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.hidden = true; }, 2600);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try {
+        if (document.execCommand("copy")) resolve(); else reject(new Error("copy"));
+      } catch (e) { reject(e); }
+      ta.remove();
+    });
+  }
+  function deckById(id) {
+    var pd = pageData();
+    if (!pd || !Array.isArray(pd.decks)) return null;
+    for (var i = 0; i < pd.decks.length; i++) if (pd.decks[i].id === id) return pd.decks[i];
+    return null;
+  }
+  function onCopy(btn) {
+    var deck = deckById(btn.getAttribute("data-t257-copy"));
+    if (!validTeamCode(deck)) { toast("이 덱은 검증된 팀 코드가 없어요."); return; }
+    copyText(deck.team_code).then(function () {
+      btn.classList.add("is-copied");
+      setTimeout(function () { btn.classList.remove("is-copied"); }, 1600);
+      toast(deck.name + " 팀 코드를 복사했어요. 챔피언만 담겨 있어요.");
+    }).catch(function () {
+      toast("복사에 실패했어요. 코드: " + deck.team_code);
+    });
+  }
+  function onBoardTab(btn) {
+    var panel = btn.closest ? btn.closest(".deck-panel") : null;
+    if (!panel) return;
+    var key = btn.getAttribute("data-t257-board");
+    panel.querySelectorAll("[data-t257-board]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
+    panel.querySelectorAll("[data-t257-pane]").forEach(function (pane) {
+      pane.hidden = pane.getAttribute("data-t257-pane") !== key;
+    });
+  }
+  function itemTip(btn) {
+    var panel = btn.closest ? btn.closest(".deck-panel") : null;
+    var pd = pageData();
+    if (!panel || !pd) return;
+    var name = btn.getAttribute("data-t257-item");
+    var it = null;
+    (pd.items || []).forEach(function (x) { if (x.n === name) it = x; });
+    if (!it) return;
+    var comp = {};
+    (pd.components || []).forEach(function (c) { comp[c.k] = c.n; });
+    var recipe = [comp[it.a], comp[it.b]].filter(Boolean).join(" + ");
+    var tip = panel.querySelector("[data-t257-tip]");
+    if (tip) tip.textContent = name + (recipe ? " = " + recipe : "") + (it.e ? " · " + it.e : "");
+    panel.querySelectorAll("[data-t257-item]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b === btn));
+    });
+  }
+  function boot() {
+    document.addEventListener("click", function (ev) {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      var copy = t.closest("[data-t257-copy]");
+      if (copy && !copy.disabled) { onCopy(copy); return; }
+      var tab = t.closest("[data-t257-board]");
+      if (tab) { onBoardTab(tab); return; }
+      var item = t.closest("[data-t257-item]");
+      if (item) itemTip(item);
+    });
+    document.addEventListener("mouseover", function (ev) {
+      var t = ev.target;
+      var item = t && t.closest ? t.closest("[data-t257-item]") : null;
+      if (item) itemTip(item);
+    });
+    document.addEventListener("focusin", function (ev) {
+      var t = ev.target;
+      var item = t && t.closest ? t.closest("[data-t257-item]") : null;
+      if (item) itemTip(item);
+    });
+    fetchJson(META_URL)
+      .then(function (meta) {
+        if (!mergeMeta(pageData(), meta)) throw new Error("schema");
+        rerender();
+      })
+      .catch(function () {
+        return fetchJson(LIVE_URL).then(function (live) {
+          if (!mergeMeta(pageData(), live)) throw new Error("schema");
+          rerender();
+        });
+      })
+      .catch(function () {
+        markUnavailable(pageData());
+        rerender();
+      });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
