@@ -1,10 +1,12 @@
 /* 257-B TFT 덱 가이드 UI — Design System v2 토큰(nexa-chrome.css) 소비.
    고정 높이 예약으로 메타 fetch 전후 CLS 0, 390px 가로 스크롤 0, 터치 44px. */
 
-/* 행 그리드에 팀 코드 복사 열 추가 (데스크톱) */
+/* 행 그리드에 팀 코드 복사 열 추가 (데스크톱)
+   257-B 보완: 복사 열(44px)만 더하고 나머지 비율은 기존 고밀도 행(1fr/2.05fr/148/1fr/54/44)을 그대로 둔다.
+   유닛 204px·지표 160px 고정은 1280px 이상에서 유닛·지표 글자가 이웃 열과 겹치고 행이 149px로 부풀었다. */
 html[data-nxs-game="tft"] .tft-tablecard .deck-head,
 html[data-nxs-game="tft"] .tft-tablecard .deck {
-  grid-template-columns: 36px minmax(140px, 1fr) 204px 112px minmax(148px, 160px) 52px 44px 44px;
+  grid-template-columns: 36px minmax(156px, 1fr) minmax(380px, 2.05fr) 148px minmax(210px, 1fr) 54px 44px 44px;
   grid-template-areas: "tier name units items stats cmp copy exp";
 }
 html[data-nxs-game="tft"] .tft-tablecard .deck-head .h-copy { grid-area: copy; text-align: center; }
