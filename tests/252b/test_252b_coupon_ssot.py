@@ -5,8 +5,11 @@
 """
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 HUBS = {
@@ -52,6 +55,7 @@ def test_hubs_have_no_local_coupon_lists():
         assert "nexa-shared-data.js" in html, game
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="node 없음 — 쿠폰 SSOT 카운트 검사 생략")
 def test_static_counts_match_ssot_active():
     data = ssot_counts()
     gi, sr, wu = (read(HUBS[g]) for g in ("genshin", "starrail", "wuwa"))
@@ -67,6 +71,7 @@ def test_static_counts_match_ssot_active():
     assert hero == data["games"]["starrail"]["active"][:3]
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="node 없음 — 쿠폰 SSOT 카운트 검사 생략")
 def test_checked_label_uses_verified_at():
     data = ssot_counts()
     for path in HUBS.values():
