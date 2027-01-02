@@ -26,6 +26,7 @@
 사용 예
 -------
   python3 scripts/refresh_tft_live.py            # 라이브 수집 → 전부 갱신
+  python3 scripts/refresh_tft_live.py --with-ssot-fill  # 267-A: 수집 직후 265-A SSOT 보강도 같은 흐름으로
   python3 scripts/refresh_tft_live.py --json     # 기계 판독용 요약 1줄
   python3 scripts/refresh_tft_live.py --offline  # 캐시만(네트워크 없음 · CI/테스트)
   python3 scripts/refresh_tft_live.py --build-only  # 수집 없이 현재 meta·deltas 로 live-meta 만 재생성
@@ -49,6 +50,10 @@ LIVE_PATH = ROOT / "data" / "generated" / "tft-live-meta.json"
 SNAPSHOT_DIR = ROOT / "data" / "meta-snapshots"
 SYNC_SCRIPT = ROOT / "scripts" / "sync_tft_meta.py"
 DELTAS_SCRIPT = ROOT / "scripts" / "compute_meta_deltas.py"
+# 267-A: --with-ssot-fill 로 265-A SSOT 보강 파이프라인을 같은 흐름에 연결한다.
+SSOT_SCRIPT = ROOT / "scripts" / "refresh_tft_ssot_fill.py"
+SSOT_FILL_PATH = ROOT / "data" / "tft" / "sources" / "tftanalytics_fill_TFTSet19.json"
+SSOT_GRADES_PATH = ROOT / "data" / "tft" / "sources" / "cdragon_tft_augment_grades_ko_kr.json"
 
 KST = timezone(timedelta(hours=9))
 # 247-A: 계약 v1.1 = v1.0 + delta_baseline_date("YYYY-MM-DD" | null). v1.0 응답 읽기·검증은 그대로 허용(하위 호환 100%).
@@ -490,17 +495,21 @@ def _read_json(path: Path):
 
 
 def refresh(*, offline: bool = False, build_only: bool = False, now: datetime | None = None,
-            run=_run) -> dict:
-    """수집→덴타→오늘자 스냅샷→live-meta 원자적 갱신. 실패 시 RefreshError(기존 파일 복원 완료 상태).
+            with_ssot_fill: bool = False, run=_run) -> dict:
+    """수집→(선택)SSOT 보강→델타→오늘자 스냅샷→live-meta 원자적 갱신. 실패 시 RefreshError(기존 파일 복원 완료 상태).
 
     247-A: 같은 날 재실행하면 오늘자 스냅샷 `data/meta-snapshots/tft-YYYY-MM-DD.json` 을 그날의 최신 값으로 덮어쓴다.
     이 스냅샷은 오늘 덴타 기준이 아니라 **내일의 기준**이다(compute_meta_deltas 는 오늘 이전 날짜 스냅샷만 기준으로 고름).
+    267-A: with_ssot_fill=True 면 수집 직후 `scripts/refresh_tft_ssot_fill.py --json`(offline 이면 --offline)을
+    실행한다. 실패하면 이 실행에서 바뀔 수 있는 파일(meta·deltas·live-meta·오늘자 스냅샷·SSOT 스냅샷)을
+    시작 전 바이트로 모두 되돌린다 — 옵션 기본값 False 로 기존 호출과 100% 호환.
     """
     now = now or kst_now()
     targets = [META_PATH, DELTAS_PATH, LIVE_PATH]
     backups = {p: (p.read_bytes() if p.exists() else None) for p in targets}
     notes: list[str] = []
     snap_path: Path | None = None
+    ssot_summary: dict | None = None
 
     def remember(path: Path) -> None:
         """새 파일을 원본성 추적 대상에 포함(실패 시 이 파일도 시작 전 상태로 복원)."""
@@ -535,6 +544,35 @@ def refresh(*, offline: bool = False, build_only: bool = False, now: datetime | 
                 f"sync: patch {sync_summary.get('patch_version')} · 덱 {sync_summary.get('decks')} · "
                 f"OP.GG 조합 {sync_summary.get('opgg_comps')} · 보드 {sync_summary.get('opgg_analyzed_boards')}"
             )
+
+        # 267-A: 265-A SSOT 보강(난이도·추천 증강 등급 등)을 같은 흐름에 연결.
+        # 수집된 meta 를 입력으로 쓰므로 스냅샷·델타·live-meta 보다 먼저 돈다.
+        if with_ssot_fill and not build_only:
+            remember(SSOT_FILL_PATH)
+            remember(SSOT_GRADES_PATH)
+            ssot_cmd = [sys.executable, str(SSOT_SCRIPT), "--json"]
+            if offline:
+                ssot_cmd.append("--offline")
+            proc_ssot = run(ssot_cmd)
+            if proc_ssot.returncode != 0:
+                detail = (proc_ssot.stdout or proc_ssot.stderr or "").strip().replace("\n", " ")[:400]
+                raise RefreshError(
+                    f"refresh_tft_ssot_fill 실패 rc={proc_ssot.returncode}: {detail}")
+            try:
+                ssot_summary = json.loads(proc_ssot.stdout)
+            except json.JSONDecodeError as exc:
+                raise RefreshError(f"refresh_tft_ssot_fill JSON 출력 파싱 실패: {exc}") from exc
+            if not isinstance(ssot_summary, dict) or not ssot_summary.get("ok"):
+                problems = ssot_summary.get("problems") if isinstance(ssot_summary, dict) else None
+                raise RefreshError(
+                    "refresh_tft_ssot_fill ok=false: "
+                    + "; ".join(str(p) for p in (problems or []))[:400])
+            notes.append(
+                "ssot-fill: ok · mode "
+                f"{ssot_summary.get('mode')} · meta-light {ssot_summary.get('meta_light_bytes')}B"
+                f" · changed {len(ssot_summary.get('changed_files') or [])}건")
+        elif with_ssot_fill and build_only:
+            notes.append("build-only: ssot-fill 생략")
 
         # 247-A: 오늘자 일별 스냅샷을 먼저 저장한다 — compute_meta_deltas 는 오늘 날짜 스냅샷을 기준에서 제외하므로
         # (오늘 이전 날짜 중 가장 최신이 기준) 델타“가 이 스냅샷을 “직전”으로 잘못 삼지 않는다.
@@ -582,7 +620,7 @@ def refresh(*, offline: bool = False, build_only: bool = False, now: datetime | 
             snapshot_rel = str(snap_path.relative_to(ROOT)).replace("\\", "/")
         except ValueError:
             snapshot_rel = str(snap_path)
-    return {
+    summary = {
         "ok": True,
         "as_of": payload["as_of"],
         "as_of_kst": payload["as_of_kst"],
@@ -600,6 +638,15 @@ def refresh(*, offline: bool = False, build_only: bool = False, now: datetime | 
         "changed_files": changed,
         "notes": notes,
     }
+    if ssot_summary is not None:
+        summary["ssot_fill"] = {
+            "ok": bool(ssot_summary.get("ok")),
+            "mode": ssot_summary.get("mode"),
+            "changed_files": ssot_summary.get("changed_files") or [],
+            "meta_light_bytes": ssot_summary.get("meta_light_bytes"),
+            "problems": ssot_summary.get("problems") or [],
+        }
+    return summary
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -607,6 +654,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--offline", action="store_true", help="네트워크 없이 캐시만으로 재정규화")
     ap.add_argument("--build-only", action="store_true", help="수집 없이 현재 meta·deltas 로 live-meta 만 재생성")
     ap.add_argument("--json", action="store_true", help="요약을 JSON 한 줄로 출력")
+    ap.add_argument("--with-ssot-fill", action="store_true",
+                    help="267-A: 수집 직후 refresh_tft_ssot_fill.py --json 을 같은 흐름에서 실행(실패 시 전체 원복)")
     ap.add_argument("--as-of", default=None, help="checked_age_min 기준 시각 ISO(기본: 지금 KST)")
     ap.add_argument("--check-payload", action="store_true", help="저장된 tft-live-meta.json 계약 검증만 수행")
     args = ap.parse_args(argv)
@@ -630,7 +679,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.as_of:
         now = _parse_iso(args.as_of)
     try:
-        summary = refresh(offline=args.offline, build_only=args.build_only, now=now)
+        summary = refresh(offline=args.offline, build_only=args.build_only, now=now,
+                          with_ssot_fill=args.with_ssot_fill)
     except RefreshError as exc:
         print(f"[live] ERROR: {exc}", file=sys.stderr)
         return 2
