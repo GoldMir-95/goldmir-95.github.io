@@ -7109,9 +7109,13 @@
   }
   function m1aShareUrl(hash){ return T259B_TFT_URL+'#'+hash; } /* 259-B: 미러에서도 운영 주소로 공유 */
   function m1aCopy(text, btn, doneLabel){
-    function done(){ if(!btn) return; var old=btn.textContent;
+    /* 262-B: 더블클릭 시 '복사됨'이 origLabel로 캡처돼 고착되던 P3 수리 —
+       최초 라벨을 dataset.origLabel에 고정하고 타이머를 리셋한다. */
+    function done(){ if(!btn) return;
+      if(!btn.dataset.origLabel) btn.dataset.origLabel=btn.textContent;
       btn.textContent=doneLabel||'링크 복사됨';
-      setTimeout(function(){ btn.textContent=old; },1800); }
+      if(btn._m1aCopyTimer) clearTimeout(btn._m1aCopyTimer);
+      btn._m1aCopyTimer=setTimeout(function(){ btn.textContent=btn.dataset.origLabel; },1800); }
     if(navigator.clipboard&&navigator.clipboard.writeText)
       navigator.clipboard.writeText(text).then(done,function(){ m1aCopyFallback(text); done(); });
     else { m1aCopyFallback(text); done(); }

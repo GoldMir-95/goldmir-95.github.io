@@ -1138,3 +1138,31 @@ body[data-page="hub"] .nh-tabs [role="tab"] small { display: none; }
   body[data-page="hub"] .nh-nav-badge { box-sizing: border-box; min-width: 108px; justify-content: center; }
   body[data-page="hub"] .nh-nav .nh-nav-badge[hidden] { display: inline-flex !important; visibility: hidden; }
 }
+
+/* 262-B: 3언어 홈 칩 넘침 보정 (2027-01-02 실측 390px)
+   en/zh-Hant 홈 .nh-chip은 nowrap+ellipsis+flex-shrink로 "Item combine
+   calculator"(scrollWidth 191 > clientWidth 65)처럼 심하게 잘렸다.
+   한국어 홈은 한 줄 말줄임(카드 높이 통일) 유지, en/zh만 줄바꿈 허용+
+   컨테이너 wrap으로 전문 표시. 정적 CSS라 CLS 영향 없음. */
+html[lang="en"] .nh-chips, html[lang="zh-Hant"] .nh-chips { flex-wrap: wrap; overflow: visible; }
+html[lang="en"] .nh-chip, html[lang="zh-Hant"] .nh-chip {
+  white-space: normal; overflow: visible; text-overflow: clip;
+  overflow-wrap: anywhere; min-height: 28px;
+}
+html[lang="en"] .nh-tabs [role="tab"], html[lang="zh-Hant"] .nh-tabs [role="tab"] {
+  white-space: normal; overflow-wrap: anywhere; height: auto; min-height: 44px;
+}
+
+/* 262-B Queue 2: 홈 카테고리 탭 .nx2-segv2 세그먼트 규격 마감
+   (260-B는 항목 radius만 통일 — 컨테이너·선택 상태까지 segv2 규격으로) */
+.nh-tabs {
+  gap: 2px; padding: 2px; box-sizing: border-box;
+  border: 1px solid #2C3450; border-radius: 10px; background: #111521;
+}
+.nh-tabs [role="tab"] { border-color: transparent; background: transparent; border-radius: 8px; }
+.nh-tabs [role="tab"]:hover { border-color: #22283A; }
+.nh-tabs [role="tab"][aria-selected="true"] {
+  background: #171D2E; border-color: #2C3450;
+  box-shadow: inset 0 -2px 0 #ff2e63; font-weight: 800;
+}
+.nh-tabs [role="tab"]:focus-visible { outline: 2px solid #ff2e63; outline-offset: 2px; }
