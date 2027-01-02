@@ -5,9 +5,9 @@
   "pages": {
     "about": {
       "title": {
-        "ko": "사이트 소개",
-        "en": "About TIERQ",
-        "zh-Hant": "關於 TIERQ"
+        "ko": "사이트 소개 — 다루는 게임과 편집·검증 원칙",
+        "en": "About — 14 Game Hubs, Tools and Editorial Policy",
+        "zh-Hant": "關於我們 — 收錄的 14 款遊戲與編輯查核原則"
       },
       "description": {
         "ko": "TIERQ는 14개 게임 타이틀의 티어표·캐릭터 도감·계산기·지도·가이드와 리딤 코드·게임 캘린더·업데이트 피드·MY TIERQ를 한 곳에 모은 비공식 정보 사이트입니다. 다루는 게임과 편집·검증 원칙을 소개합니다.",
@@ -198,14 +198,14 @@
     },
     "contact": {
       "title": {
-        "ko": "문의",
-        "en": "Contact",
-        "zh-Hant": "聯絡我們"
+        "ko": "문의 — 정정 요청·데이터 오류·제휴·보도 안내",
+        "en": "Contact — Corrections, Data Errors & Press",
+        "zh-Hant": "聯絡我們 — 更正、資料錯誤與媒體洽詢"
       },
       "description": {
         "ko": "TIERQ에 정정 요청, 데이터 오류, 링크 문제, 제휴·보도 문의를 보내는 방법과 응답 기준을 안내합니다.",
         "en": "How to send corrections, data errors, broken links or press and partnership questions to TIERQ, and when to expect a reply.",
-        "zh-Hant": "向 TIERQ 提出更正、資料錯誤、連結問題或合作與媒體洽詢的方式與回覆說明。"
+        "zh-Hant": "向 TIERQ 提出更正、資料錯誤、連結問題或合作與媒體洽詢的方式；本站由一人營運，回覆約需 2 至 3 個工作日。"
       },
       "summary": {
         "ko": "사이트 내용에 대한 문의는 이메일로 받습니다. 게임 계정·환불 문의는 각 게임사 고객센터로 보내 주세요.",
@@ -323,9 +323,9 @@
     },
     "privacy": {
       "title": {
-        "ko": "개인정보처리방침",
-        "en": "Privacy Policy",
-        "zh-Hant": "隱私權政策"
+        "ko": "개인정보처리방침 — 처리 정보와 쿠키·선택권",
+        "en": "Privacy Policy — Cookies, Storage and Your Choices",
+        "zh-Hant": "隱私權政策 — Cookie、儲存的使用方式與選擇權"
       },
       "description": {
         "ko": "TIERQ가 어떤 정보를 처리하고 어떤 정보를 처리하지 않는지, 쿠키·브라우저 저장소 사용과 이용자의 선택권을 정리했습니다.",
@@ -560,14 +560,14 @@
     },
     "terms": {
       "title": {
-        "ko": "이용약관",
-        "en": "Terms of Use",
-        "zh-Hant": "使用條款"
+        "ko": "이용약관 — 정보의 성격·보증·책임의 한계",
+        "en": "Terms of Use — Information, Warranty and Liability",
+        "zh-Hant": "使用條款 — 資訊性質、保證範圍與責任限制"
       },
       "description": {
         "ko": "TIERQ를 이용할 때 적용되는 조건 — 정보의 성격, 보증의 범위, 지식재산권, 금지 행위, 책임의 한계를 정리했습니다.",
         "en": "The terms that apply when you use TIERQ — the nature of the information, the scope of any warranty, intellectual property, prohibited use and limits of liability.",
-        "zh-Hant": "使用 TIERQ 時適用的條款：資訊性質、保證範圍、智慧財產權、禁止行為與責任限制。"
+        "zh-Hant": "使用 TIERQ 時適用的條款：資訊性質、保證範圍、智慧財產權、禁止行為與責任限制；本條款依大韓民國法令解釋。"
       },
       "summary": {
         "ko": "정보 제공 사이트입니다. 정확성을 위해 노력하지만 보증하지 않으며, 게임사와 무관한 비공식 사이트입니다.",

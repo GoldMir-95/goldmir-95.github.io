@@ -7,6 +7,8 @@
 형식이다(tests/235a test_five_game_tool_pages_title_meta_jsonld_audit 의 단언과 동일).
 235-A 감사에서 브랜드 접미 포함 61자(arc-raiders/weapon-loadout-tier)·65자
 (maplestory/boss-crystal-calculator)로 기록된 2건을 ≤60자로 줄였다.
+279-A: 메이플 계산기 제목은 표시 폭 90 초과(93폭)를 없애기 위해 "· 검은 마법사"를 덜어
+58폭(렌더링 52자)으로 — 243-B 의 ≤60자 제약도 그대로 만족한다.
 길이는 Python len()(유니코드 코드포인트 수)으로 센다 — 235-A·scripts/audit_seo_indexing.py 와 동일.
 
 버전 근거: data/games/arc-raiders/loadout-compare-v2.json patch_version=2.12.0
@@ -33,7 +35,7 @@ CASES = [
     ("arc-raiders-weapon-loadout-tier", "아크 레이더스",
      "아크 레이더스 무기 티어·로드아웃 — 26종 DPS·장갑 관통·탄약 무게", 58),
     ("maplestory-boss-crystal-calculator", "메이플스토리",
-     "메이플스토리 주간 보스 결정석 계산기 — 상위 12종·파티 분배·검은 마법사", 59),
+     "메이플스토리 주간 보스 결정석 계산기 — 상위 12종·파티 분배", 52),
 ]
 
 
