@@ -3046,6 +3046,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     var softBox = document.getElementById("code-soft");
     var softLabel = document.getElementById("code-soft-label");
     if (softLabel) softLabel.hidden = !g.soft.length;
+    if (softBox) softBox.hidden = !g.soft.length;
     if (softBox) softBox.innerHTML = g.soft.map(function (c) {
       return '<div class="wu-code-row">' +
         '<button type="button" class="wu-code" id="code-' + esc(c.code) + '" onclick="copyCode(\'' + c.code + '\')" aria-label="' + esc(c.code) + ' 복사">' +
