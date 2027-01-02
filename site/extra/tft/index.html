@@ -6410,7 +6410,7 @@
     });
 
     document.getElementById('modal').classList.add('open');
-    document.body.classList.add('t259b-modal-open');
+    if (document.body.classList) document.body.classList.add('t259b-modal-open');
     var tabBtns = document.querySelectorAll('#modal-box [data-dg-sec]');
     Array.prototype.forEach.call(tabBtns, function (b) {
       b.addEventListener('click', function () {
@@ -6458,7 +6458,7 @@
     if(state.modal && !skipBack && location.hash.indexOf('#deck-')===0){history.back(); return;}
     state.modal = null;
     document.getElementById('modal').classList.remove('open');
-    document.body.classList.remove('t259b-modal-open');
+    if (document.body.classList) document.body.classList.remove('t259b-modal-open');
     document.body.style.overflow = '';
   }
 
