@@ -114,6 +114,12 @@ def static_checks(js):
         'okMsg === "쿠폰 코드 복사됐어요"',
         'genshin: "원신"', 'tft: "TFT", pokemon:', '"arc-raiders": "아크 레이더스"',
         "var s = ({",
+        # 263-B 배너 패턴 번역의 ko 원본 키 (en/zh 표시는 tests/263b 런타임 검증)
+        '["증바람", "ARAM"', '["패치 예정", "patch upcoming"',
+        '["최신 업데이트", "latest update"', '["만료 임박", "expiring soon"',
+        '["(미검증)", "(unverified)"', 'patch_upcoming: ["패치 예정"',
+        'update_recent: ["최신 업데이트"', 'coupon_expiring: ["쿠폰 만료 임박"',
+        'coupon_unverified: ["쿠폰 만료 임박 (미검증)"',
     )
     bad = [ln.strip() for ln in body.splitlines()
            if HANGUL.search(ln) and not any(a in ln for a in allow)]

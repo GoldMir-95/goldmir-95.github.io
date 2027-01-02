@@ -1,6 +1,6 @@
-/* 262-B i18n: document.documentElement.lang(ko/en/zh-Hant) 분기 — en/zh-Hant 화면에
-   이 파일이 주입하는 한국어 0자, ko 문구는 기존과 동일. 데이터 원본(덱·챔피언·배너 제목 등)
-   자체의 언어는 데이터 소스 몫이라 여기서 번역하지 않는다. */
+/* 262-B/263-B i18n: document.documentElement.lang(ko/en/zh-Hant) 분기 — en/zh-Hant 화면에
+   이 파일이 주입하는 한국어 0자, ko 문구는 기존과 동일. 배너 제목은 데이터 원본이
+   한국어 단일본이라 런타임 패턴 번역 + 미번역 잔여 시 유형 라벨 폴백으로 0자를 보장한다. */
 var NX132B_I18N = (function () {
   var raw = (typeof document !== "undefined" && document.documentElement
     && document.documentElement.lang) || "ko";
@@ -1503,6 +1503,39 @@ if (typeof window !== "undefined") window.__NX132B_I18N__ = NX132B_I18N;
     if (loc && t.indexOf(loc) !== -1) return true;
     return false;
   }
+  /* 263-B Queue 1: 배너 제목 런타임 번역. 알려진 패턴은 치환하고, 한글 잔여가
+     남으면 게임명+유형 라벨로 폴백해 en/zh-Hant 한국어 0자를 보장한다. */
+  var BANNER_WORDS = [
+    ["증바람", "ARAM", "咆哮深淵"],
+    ["패치 예정", "patch upcoming", "更新即將到來"],
+    ["최신 업데이트", "latest update", "最新更新"],
+    ["만료 임박", "expiring soon", "即將到期"],
+    ["(미검증)", "(unverified)", "(未驗證)"]
+  ];
+  var BANNER_TYPE_LABEL = {
+    patch_upcoming: ["패치 예정", "Patch upcoming", "更新即將到來"],
+    update_recent: ["최신 업데이트", "Latest update", "最新更新"],
+    coupon_expiring: ["쿠폰 만료 임박", "Coupon expiring soon", "優惠券即將到期"],
+    coupon_unverified: ["쿠폰 만료 임박 (미검증)", "Coupon expiring soon (unverified)", "優惠券即將到期 (未驗證)"]
+  };
+  function translateBannerTitle(title, gameKey, type) {
+    var t = String(title || "");
+    if (LANG132 === "ko") return t;
+    var idx = LANG132 === "en" ? 1 : 2;
+    Object.keys(GAME_KO).sort(function (a, b) {
+      return GAME_KO[b].length - GAME_KO[a].length;
+    }).forEach(function (k) {
+      if (GAME_KO[k] && GAME_NAME[k]) t = t.split(GAME_KO[k]).join(GAME_NAME[k]);
+    });
+    BANNER_WORDS.forEach(function (w) { t = t.split(w[0]).join(w[idx]); });
+    t = t.replace(/\s+/g, " ").trim();
+    if (/[\uAC00-\uD7A3]/.test(t)) {
+      var label = BANNER_TYPE_LABEL[type];
+      var name = GAME_NAME[gameKey] || "";
+      t = (name ? name + " " : "") + (label ? label[idx] : (LANG132 === "en" ? "Update" : "更新"));
+    }
+    return t;
+  }
   function normalizeBanner(b, i) {
     if (!b || typeof b !== "object") return null;
     var code = b.code || b.coupon || b.coupon_code || b.couponCode || "";
@@ -1539,6 +1572,7 @@ if (typeof window !== "undefined") window.__NX132B_I18N__ = NX132B_I18N;
     return !(d.t && nowMs - d.t < 24 * 60 * 60 * 1000);
   }
   window.__NX140B__ = { normalizeBanner: normalizeBanner, bannerVisible: bannerVisible,
+    translateBannerTitle: translateBannerTitle,
     liveDday: liveDday, bannerPath: "../data/generated/home-alerts-banner.json" };
 
   function ready(fn) {
@@ -1597,7 +1631,7 @@ if (typeof window !== "undefined") window.__NX132B_I18N__ = NX132B_I18N;
             ? ((GAME_NAME[b.game] || b.game) + " · ") : "";
           var dd = b._liveDday;
           var dSuffix = (dd === null || isNaN(dd)) ? "" : (dd === 0 ? tr("dueToday") : " D-" + dd);
-          var label = prefix + b.title + dSuffix;
+          var label = prefix + translateBannerTitle(b.title, b.game, b.type) + dSuffix;
           var showCode = !!(b.code && b.title.indexOf(b.code) === -1);
           var main;
           if (b.code) {
