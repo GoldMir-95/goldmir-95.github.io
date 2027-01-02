@@ -2126,3 +2126,42 @@ html[data-theme="light"] {
 @media (prefers-reduced-motion: reduce) {
   .nx2-segment > button, .nx2-tier { transition: none !important; animation: none !important; }
 }
+
+/* ==========================================================================
+   258-B Design System v2 전사 확산 (홈·lol·arc·maple·wuwa·codes 공통)
+   레이아웃 치수는 바꾸지 않는다: 헤어라인은 inset 그림자로, 숫자는 tabular로,
+   호버는 보더 글로우(150ms)만 얹어 CLS 0을 유지한다. 게임별 악센트 유지.
+   ========================================================================== */
+:root { --nx2-accent: var(--nx-accent, #7c5cd6); --nx2-glow: color-mix(in srgb, var(--nx2-accent) 38%, transparent); }
+html[data-nxs-game="lol"] { --nx2-accent: #c8aa6e; }
+html[data-nxs-game="arc-raiders"] { --nx2-accent: #f97316; }
+html[data-nxs-game="maplestory"] { --nx2-accent: #f59e0b; }
+html[data-nxs-game="wuwa"] { --nx2-accent: #22d3ee; }
+html[data-nxs-game="codes"] { --nx2-accent: #34d399; }
+html[data-nxs-game="tft"] { --nx2-accent: #f5c542; }
+html[data-theme="light"][data-nxs-game="lol"] { --nx2-accent: #8a6d2f; }
+html[data-theme="light"][data-nxs-game="arc-raiders"] { --nx2-accent: #c2410c; }
+html[data-theme="light"][data-nxs-game="maplestory"] { --nx2-accent: #b45309; }
+html[data-theme="light"][data-nxs-game="wuwa"] { --nx2-accent: #0e7490; }
+html[data-theme="light"][data-nxs-game="codes"] { --nx2-accent: #047857; }
+/* 수치 정렬: 표·통계·카운트 전부 tabular */
+table, .stat, .kpi, [class*="-stat"], [class*="count"], time { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+/* 카드·패널 헤어라인 + 호버 글로우 (치수 불변) */
+.card, .nx-card, .nx-panel, .nh-card {
+  box-shadow: inset 0 0 0 1px var(--nx2-hairline);
+  transition: box-shadow 150ms ease;
+}
+@media (hover: hover) {
+  .card:hover, .nx-card:hover, .nx-panel:hover, .nh-card:hover {
+    box-shadow: inset 0 0 0 1px var(--nx2-hairline-strong), 0 0 0 1px var(--nx2-glow);
+  }
+}
+/* 칩·배지·필터 버튼: 슬림 세그먼트 리듬 (높이·패딩은 기존 유지) */
+.chip, .badge, .tag, [class*="-chip"]:not([class*="-chips"]) { border-radius: 999px; }
+button:focus-visible, a:focus-visible, [role="tab"]:focus-visible {
+  outline: 2px solid var(--nx2-accent); outline-offset: 2px;
+}
+::selection { background: var(--nx2-glow); }
+@media (prefers-reduced-motion: reduce) {
+  .card, .nx-card, .nx-panel, .nh-card { transition: none !important; }
+}
