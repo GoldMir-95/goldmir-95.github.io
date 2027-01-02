@@ -9,7 +9,8 @@ HUBS = ["lol", "arc-raiders", "maplestory", "wuwa", "codes", "tft"]
 def test_accent_per_game():
     for g in HUBS:
         assert f'html[data-nxs-game="{g}"]' in CSS, g
-    assert 'html[data-theme="light"][data-nxs-game="lol"]' in CSS
+    for g in HUBS:
+        assert f'html[data-theme="light"][data-nxs-game="{g}"]' in CSS, g
 
 
 def test_cls_safe_no_layout_props_in_spread_block():
