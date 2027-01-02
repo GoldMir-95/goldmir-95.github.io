@@ -6273,7 +6273,14 @@
       ? d.traits_meta.map(function (m) { return m.short_label || m.name; })
       : (d.traits || []);
     if (fmt === 'oneline') {
-      return head + ' · ' + units.map(function (u) { return u.n; }).join(', ') + ' · ' + url;
+      /* 260-B: 한줄에도 상세와 같은 라이브 핵심 수치를 싣는다(없는 수치는 생략, 가짜 수치 금지). */
+      var st1 = d.stats || {};
+      var nums = [];
+      if (st1.avg) nums.push('평균 ' + st1.avg + '등');
+      if (st1.top4) nums.push('TOP4 ' + st1.top4);
+      if (st1.win) nums.push('1등 ' + st1.win);
+      return head + (nums.length ? ' · ' + nums.join(' · ') : '')
+        + ' · ' + units.map(function (u) { return u.n; }).join(', ') + ' · ' + url;
     }
     if (fmt === 'board') {
       var grid = [];
@@ -6340,8 +6347,10 @@
     var favOn = b069IsFav(d.id);
     var tabsHtml = [['overview', '개요'], ['units', '구성원'], ['board', '배치'], ['leveling', '레벨업'], ['augments', '증강']]
       .map(function (t, i) {
-        return '<button type="button" role="tab" aria-selected="' + (i === 0) + '" data-dg-sec="' + t[0] + '">' + t[1] + '</button>';
+        return '<button type="button" role="tab" id="dg-tab-' + t[0] + '" aria-selected="' + (i === 0) + '" aria-controls="dg-sec-' + t[0] + '" tabindex="' + (i === 0 ? '0' : '-1') + '" data-dg-sec="' + t[0] + '">' + t[1] + '</button>';
       }).join('');
+    /* 260-B: '전체' 탭 — 섹션 전환 방식에서도 기존 전체 보기 유지. 기본 선택은 개요(스크롤 축소). */
+    tabsHtml = '<button type="button" role="tab" id="dg-tab-all" aria-selected="false" aria-controls="dg-sec-overview dg-sec-units dg-sec-board dg-sec-leveling dg-sec-augments" tabindex="-1" data-dg-sec="all">전체</button>' + tabsHtml;
     var statNote = '표본 ' + (d.stats.games || '—')
       + (D.patch.currentVersion ? ' · 패치 ' + esc(String(D.patch.currentVersion) === '19.2' ? '19.2b' : D.patch.currentVersion) : '')
       + ' · ' + esc(D.patch.liveChecked || D.patch.checked || '2026-12-29') + ' 확인';
@@ -6354,6 +6363,7 @@
         '<div class="m-actions nx2-segv2 t259b-actions" role="group" aria-label="덱 작업">' +
           '<button type="button" id="b069-fav" aria-pressed="' + favOn + '" aria-label="' + (favOn ? '즐겨찾기 해제' : '즐겨찾기') + '" title="' + (favOn ? '즐겨찾기 해제' : '즐겨찾기') + '">' + t259bIcon('star') + '</button>' +
           '<button type="button" id="dg-copy" aria-label="링크 복사" title="링크 복사">' + t259bIcon('link') + '</button>' +
+          '<button type="button" id="dg-quick-copy" class="t260b-quick" aria-label="한줄 요약 복사" title="한줄 요약 복사">한줄 복사</button>' +
           '<button type="button" id="b070-memo" data-070b="deck-memo" aria-label="한 판 메모 복사" title="한 판 메모 복사">' + t259bIcon('memo') + '</button>' +
           '<button type="button" id="dg-share" aria-expanded="false" aria-controls="dg-share-wrap" aria-label="덱 카드 공유" title="덱 카드 공유">' + t259bIcon('share') + '</button>' +
         '</div>' +
@@ -6361,6 +6371,7 @@
       '</div>' +
       '<nav class="dg-nav nx2-segv2 t259b-tabs" role="tablist" aria-label="덱 상세 탭">' + tabsHtml + '</nav>' +
       '<div class="m-body">' +
+        '<p class="t260b-toast" id="dg-quick-toast" role="status" aria-live="polite"></p>' +
         '<div class="t259b-share-wrap" id="dg-share-wrap" hidden>' +
           '<div class="t259b-share-head"><b>공유 포맷</b>' +
             '<div class="nx2-segv2 t259b-share-fmts" role="group" aria-label="공유 포맷 선택">' +
@@ -6409,17 +6420,45 @@
       });
     });
 
-    document.getElementById('modal').classList.add('open');
-    if (document.body.classList) document.body.classList.add('t259b-modal-open');
-    var tabBtns = document.querySelectorAll('#modal-box [data-dg-sec]');
-    Array.prototype.forEach.call(tabBtns, function (b) {
-      b.addEventListener('click', function () {
-        var key = b.getAttribute('data-dg-sec');
-        var sec = document.querySelector('#modal-box [data-sec="' + key + '"]');
-        if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        Array.prototype.forEach.call(tabBtns, function (x) { x.setAttribute('aria-selected', String(x === b)); });
+    /* 260-B: 탭 = 스크롤 이동이 아니라 섹션 전환. 선택 섹션만 표시해 모바일 스크롤을 줄이고,
+       '전체' 탭에서만 5개 섹션을 모두 보인다. 패널 id·role·hidden은 모달이 열리기 전에 배선한다. */
+    var tabBtns = Array.prototype.slice.call(document.querySelectorAll('#modal-box [data-dg-sec]'));
+    var secEls = Array.prototype.slice.call(document.querySelectorAll('#modal-box [data-sec]'));
+    secEls.forEach(function (s) {
+      var k = s.getAttribute('data-sec');
+      s.id = 'dg-sec-' + k;
+      s.setAttribute('role', 'tabpanel');
+      s.setAttribute('aria-labelledby', 'dg-tab-' + k);
+      if (k !== 'overview') s.setAttribute('hidden', '');
+    });
+    function t260bSelectTab(btn, focus) {
+      var key = btn.getAttribute('data-dg-sec');
+      tabBtns.forEach(function (x) {
+        var on = x === btn;
+        x.setAttribute('aria-selected', String(on));
+        x.tabIndex = on ? 0 : -1;
+      });
+      secEls.forEach(function (s) {
+        if (key === 'all' || s.getAttribute('data-sec') === key) s.removeAttribute('hidden');
+        else s.setAttribute('hidden', '');
+      });
+      var modalEl = document.getElementById('modal');
+      if (modalEl) modalEl.scrollTop = 0;
+      if (focus) btn.focus();
+    }
+    tabBtns.forEach(function (b, i) {
+      b.addEventListener('click', function () { t260bSelectTab(b, false); });
+      b.addEventListener('keydown', function (e) {
+        var n = null;
+        if (e.key === 'ArrowRight') n = tabBtns[(i + 1) % tabBtns.length];
+        else if (e.key === 'ArrowLeft') n = tabBtns[(i - 1 + tabBtns.length) % tabBtns.length];
+        else if (e.key === 'Home') n = tabBtns[0];
+        else if (e.key === 'End') n = tabBtns[tabBtns.length - 1];
+        if (n) { e.preventDefault(); t260bSelectTab(n, true); }
       });
     });
+    document.getElementById('modal').classList.add('open');
+    if (document.body.classList) document.body.classList.add('t259b-modal-open');
     /* 259-B: 공유 포맷 미리보기는 기본 숨김 — 공유 버튼을 눌렀을 때만 연다. */
     var fmt = t259bStoredFmt();
     var shareBtn = document.getElementById('dg-share');
@@ -6447,6 +6486,19 @@
     var fv=document.getElementById('b069-fav');
     if(fv)fv.onclick=function(){ var on=b069ToggleFav(d.id); fv.setAttribute('aria-pressed',String(on)); fv.setAttribute('aria-label', on?'즐겨찾기 해제':'즐겨찾기'); fv.title = on?'즐겨찾기 해제':'즐겨찾기'; };
     if(cp)cp.onclick=function(){ m1aCopy(m1aShareUrl(m1aDeckHash(d.id)), cp, '복사됨'); };
+    /* 260-B: 한줄 복사 퀵 버튼 — 공유 팝오버를 열지 않고 기존 한줄 공유 텍스트를 즉시 복사 + 토스트. */
+    var qc=document.getElementById('dg-quick-copy');
+    if(qc)qc.onclick=function(){
+      m1aCopy(t259bShareText(d, 'oneline'), qc, '복사됨');
+      var toast=document.getElementById('dg-quick-toast');
+      if(toast){
+        toast.textContent='';
+        toast.classList.add('is-on');
+        setTimeout(function(){ toast.textContent='한줄 요약을 복사했어요.'; }, 40);
+        if(toast._t260bTimer) clearTimeout(toast._t260bTimer);
+        toast._t260bTimer=setTimeout(function(){ toast.classList.remove('is-on'); toast.textContent=''; }, 2400);
+      }
+    };
     var mm=document.getElementById('b070-memo'); /* 070-B */
     if(mm)mm.onclick=function(){ var txt=b070DeckMemo(d);
       function done(){ mm.classList.add('is-copied'); mm.setAttribute('aria-label','메모 복사됨');

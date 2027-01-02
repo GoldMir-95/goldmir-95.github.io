@@ -1474,6 +1474,8 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
   }
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
+<link rel="stylesheet" href="{{BASE}}/assets/css/tierq-259b-v2-controls.css?v={{BUILD_ID}}">
+<link rel="stylesheet" href="{{BASE}}/assets/css/tierq-260b-segv2.css?v={{BUILD_ID}}">
 </head>
 <body>
 
@@ -1677,7 +1679,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
             </div>
 
             <div class="db-filters">
-              <div class="db-filter-row">
+              <div class="db-filter-row nx2-segv2">
                 <span class="db-filter-label">속성</span>
                 <button type="button" class="db-chip active" data-filter-group="attr" data-filter-value="all" onclick="setDbFilter('attr','all')">전체</button>
                 <button type="button" class="db-chip" style="--attr-color:#ff7a4d" data-filter-group="attr" data-filter-value="ignis" onclick="setDbFilter('attr','ignis')"><svg class="glyph" aria-hidden="true"><use href="#el-ignis"></use></svg>연소</button>
@@ -1689,7 +1691,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
                 <button type="button" class="db-chip" style="--attr-color:#d98a5b" data-filter-group="attr" data-filter-value="ferrugo" onclick="setDbFilter('attr','ferrugo')"><svg class="glyph" aria-hidden="true"><use href="#el-ferrugo"></use></svg>부식</button>
               </div>
               <details class="nx100b-adv" id="nx100b-db-adv"><summary>상세 필터 · 역할·등급·보유 ▾</summary>
-              <div class="db-filter-row">
+              <div class="db-filter-row nx2-segv2">
                 <span class="db-filter-label">역할</span>
                 <button type="button" class="db-chip active" data-filter-group="role" data-filter-value="all" onclick="setDbFilter('role','all')">전체</button>
                 <button type="button" class="db-chip" data-filter-group="role" data-filter-value="dealer" onclick="setDbFilter('role','dealer')"><svg class="glyph" aria-hidden="true"><use href="#role-dealer"></use></svg>메인 딜러</button>
@@ -1697,7 +1699,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
                 <button type="button" class="db-chip" data-filter-group="role" data-filter-value="support" onclick="setDbFilter('role','support')"><svg class="glyph" aria-hidden="true"><use href="#role-support"></use></svg>서포터</button>
                 <button type="button" class="db-chip" data-filter-group="role" data-filter-value="sustain" onclick="setDbFilter('role','sustain')"><svg class="glyph" aria-hidden="true"><use href="#role-sustain"></use></svg>생존</button>
               </div>
-              <div class="db-filter-row">
+              <div class="db-filter-row nx2-segv2">
                 <span class="db-filter-label">등급</span>
                 <button type="button" class="db-chip active" data-filter-group="rarity" data-filter-value="all" onclick="setDbFilter('rarity','all')">전체</button>
                 <button type="button" class="db-chip" data-filter-group="rarity" data-filter-value="5" onclick="setDbFilter('rarity','5')">5성</button>
@@ -1705,7 +1707,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
                 <span class="db-filter-label" style="width:auto;margin-left:6px">획득</span>
                 <button type="button" class="db-chip" id="db-free-toggle" data-filter-group="free" data-filter-value="free" onclick="setDbFilter('free','free')">무료만</button>
               </div>
-              <div class="db-filter-row db-filter-row--owned">
+              <div class="db-filter-row db-filter-row--owned nx2-segv2">
                 <span class="db-filter-label">보유</span>
                 <button type="button" class="db-chip" id="db-owned-toggle" data-filter-group="owned" data-filter-value="owned" aria-pressed="false" onclick="setDbFilter('owned','owned')"><svg class="glyph" aria-hidden="true"><use href="#i-check"></use></svg>내 보유 캐릭터만<span class="n" id="db-owned-count">0명</span></button>
                 <button type="button" class="btn btn--quiet btn--sm" onclick="clearOwnedRoster()">보유 초기화</button>
@@ -1732,7 +1734,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
       <!-- 임무 검색 -->
       <section class="panel" id="tab-search" role="tabpanel" aria-label="임무 검색" data-component="MissionSearchClient" hidden>
         <div class="search-card">
-          <div class="chip-row">
+          <div class="chip-row nx2-segv2">
             <span class="chip-label">바로가기</span>
             <button type="button" class="chip" onclick="goTab('roster')">캐릭터 도감 20명</button>
             <button type="button" class="chip" onclick="goCalc('stamina')">활력 240 계산기</button>
@@ -1742,7 +1744,7 @@ section[data-sub="coupon"] [data-100b-sec]:not([data-100b-sec~="coupon"]){displa
             <button type="button" class="chip" onclick="goTab('board')">게이트 8종 파밍</button>
           </div>
 
-          <div class="chip-row" id="filter-row" hidden>
+          <div class="chip-row nx2-segv2" id="filter-row" hidden>
             <span class="chip-label">분류</span>
             <button type="button" class="chip active" data-filter="all" onclick="setMissionFilter('all')">전체</button>
             <button type="button" class="chip" data-filter="단서" onclick="setMissionFilter('단서')">단서 · 추리</button>

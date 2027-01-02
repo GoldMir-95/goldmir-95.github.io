@@ -331,7 +331,8 @@ body[data-page="hub"] main { display: block; }
   gap: 5px;
   height: 44px;
   padding: 0 12px;
-  border-radius: 999px;
+  /* 260-B: 홈 카테고리 필터 .nx2-segv2 규격 통일 (항목 radius 8px · 44px) */
+  border-radius: 8px;
   border: 1px solid #22283A;
   background: #131722;
   color: #94A3B8;
