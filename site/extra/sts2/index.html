@@ -551,6 +551,7 @@
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-202b-parity.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
+<link rel="stylesheet" href="{{BASE}}/assets/css/tierq-259b-v2-controls.css?v={{BUILD_ID}}">
 </head>
 <body>
 
@@ -616,7 +617,7 @@
 
     <!-- ================= 캐릭터 · 카드 ================= -->
     <section class="nx-panel" id="view-cards" role="tabpanel" aria-labelledby="tab-cards" data-sub="cards">
-      <div class="nx102b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-cards">
+      <div class="nx102b-subtabs nx2-segv2" role="group" aria-label="보기 전환" data-sub-panel="view-cards">
         <button type="button" data-sub-key="cards" aria-pressed="true" onclick="setSub102b('view-cards','cards')">캐릭터 · 카드 티어</button>
         <button type="button" data-sub-key="extra" aria-pressed="false" onclick="setSub102b('view-cards','extra')">키워드 · 유물 · 포션</button>
       </div>
@@ -627,7 +628,7 @@
           <span class="nx-sp">누르면 아래 표가 바뀝니다</span>
         </div>
         <div class="nx-cb">
-          <div class="st-chips" id="char-chips" role="group" aria-label="캐릭터 선택"></div>
+          <div class="st-chips nx2-segv2 nx2-segv2--wrap" id="char-chips" role="group" aria-label="캐릭터 선택"></div>
           <p class="nx-note" style="margin-top:10px">
             해금은 순서대로 이어집니다 — 아이언클래드 → 사일런트 → 리젠트 → 네크로바인더 → 디펙트 → 더 풀.
             직전 캐릭터로 <b>한 판을 끝내기만</b> 하면 되고, 이겨야 할 필요는 없습니다.
@@ -679,12 +680,12 @@
                    placeholder="카드명·효과 검색 — 예: Corruption, Exhaust, 블록" aria-label="카드 검색" aria-keyshortcuts="/" title="/ 키로 검색창 이동 · Esc로 검색어 지우기">
             <button type="button" class="e65-clear" id="card-search-clear" onclick="resetCardFilter()" hidden>초기화</button>
           </div>
-          <div class="st-filters" id="tier-filters" role="group" aria-label="티어 필터"></div>
+          <div class="st-filters nx2-segv2" id="tier-filters" role="group" aria-label="티어 필터"></div>
           </div>
           <div class="nx102b-filter-row">
           <details class="nx102b-adv" id="nx102b-adv-filter"><summary>상세 필터 · 유형 · 코스트 ▾</summary>
-          <div class="e65-types" id="type-filters" role="group" aria-label="카드 유형 필터"></div>
-          <div class="e66-costs" id="cost-filters" data-066e="cost-filter" role="group" aria-label="카드 코스트 필터"></div>
+          <div class="e65-types nx2-segv2 nx2-segv2--wrap" id="type-filters" role="group" aria-label="카드 유형 필터"></div>
+          <div class="e66-costs nx2-segv2 nx2-segv2--wrap" id="cost-filters" data-066e="cost-filter" role="group" aria-label="카드 코스트 필터"></div>
           </details>
           <div class="e69-sort"><label for="card-sort">정렬</label><select id="card-sort" onchange="onCardSort(this.value)"><option value="tier">티어순</option><option value="cost">코스트 낮은순</option><option value="name">카드명순</option></select><button type="button" class="e73-markonly" id="card-mark-only" data-073e="mark-only" aria-pressed="false" onclick="toggleCardMarkOnly()">★ 북마크만 <span id="card-mark-count">0</span></button><span class="e73-markhint">카드명 옆 ★로 저장</span><span id="card-count" aria-live="polite"></span></div>
           </div>
@@ -740,7 +741,7 @@
 
     <!-- ================= 초보 가이드 (058-D) ================= -->
     <section class="nx-panel" id="view-guide" role="tabpanel" aria-labelledby="tab-guide" hidden data-sub="start">
-      <div class="nx102b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-guide">
+      <div class="nx102b-subtabs nx2-segv2" role="group" aria-label="보기 전환" data-sub-panel="view-guide">
         <button type="button" data-sub-key="start" aria-pressed="true" onclick="setSub102b('view-guide','start')">입문 · 첫 주</button>
         <button type="button" data-sub-key="deck" aria-pressed="false" onclick="setSub102b('view-guide','deck')">덱 방향 · 루틴</button>
         <button type="button" data-sub-key="tips" aria-pressed="false" onclick="setSub102b('view-guide','tips')">실수 · 10분 루틴</button>
@@ -825,7 +826,7 @@
 
     <!-- ================= 덱 빌드 ================= -->
     <section class="nx-panel" id="view-builds" role="tabpanel" aria-labelledby="tab-builds" hidden data-sub="arch">
-      <div class="nx102b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-builds">
+      <div class="nx102b-subtabs nx2-segv2" role="group" aria-label="보기 전환" data-sub-panel="view-builds">
         <button type="button" data-sub-key="arch" aria-pressed="true" onclick="setSub102b('view-builds','arch')">아키타입</button>
         <button type="button" data-sub-key="builder" aria-pressed="false" onclick="setSub102b('view-builds','builder')">빌더 · 시너지</button>
         <button type="button" data-sub-key="coop" aria-pressed="false" onclick="setSub102b('view-builds','coop')">협동 플레이</button>
@@ -837,7 +838,7 @@
           <span class="nx-sp">카드를 누르면 덱 플랜이 열립니다</span>
         </div>
         <div class="nx-cb">
-          <div class="st-chips" id="arch-chips" role="group" aria-label="빌드 캐릭터 선택"></div>
+          <div class="st-chips nx2-segv2 nx2-segv2--wrap" id="arch-chips" role="group" aria-label="빌드 캐릭터 선택"></div>
           <div class="st-arch-grid" id="arch-list"></div>
         </div>
       </div>
@@ -886,7 +887,7 @@
 
     <!-- ================= 패치 · 팁 ================= -->
     <section class="nx-panel" id="view-patch" role="tabpanel" aria-labelledby="tab-patch" hidden data-sub="patch">
-      <div class="nx102b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-patch">
+      <div class="nx102b-subtabs nx2-segv2" role="group" aria-label="보기 전환" data-sub-panel="view-patch">
         <button type="button" data-sub-key="patch" aria-pressed="true" onclick="setSub102b('view-patch','patch')">버전 · 타임라인</button>
         <button type="button" data-sub-key="content" aria-pressed="false" onclick="setSub102b('view-patch','content')">막 · 보스 · 모드</button>
         <button type="button" data-sub-key="tips" aria-pressed="false" onclick="setSub102b('view-patch','tips')">실전 팁 · FAQ</button>
