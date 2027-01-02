@@ -7109,9 +7109,14 @@
   }
   function m1aShareUrl(hash){ return T259B_TFT_URL+'#'+hash; } /* 259-B: 미러에서도 운영 주소로 공유 */
   function m1aCopy(text, btn, doneLabel){
-    function done(){ if(!btn) return; var old=btn.textContent;
+    function done(){ if(!btn) return;
+      /* 274-A: 1.8초 안에 연속 클릭해도 '복사됨' 라벨이 고착되지 않게 최초 문구를 1회만 저장하고
+         이전 복원 타이머를 해제한다. */
+      if(btn.dataset.origLabel===undefined) btn.dataset.origLabel=btn.textContent;
+      if(btn._m1aCopyTimer) clearTimeout(btn._m1aCopyTimer);
       btn.textContent=doneLabel||'링크 복사됨';
-      setTimeout(function(){ btn.textContent=old; },1800); }
+      btn._m1aCopyTimer=setTimeout(function(){
+        btn.textContent=btn.dataset.origLabel; btn._m1aCopyTimer=null; },1800); }
     if(navigator.clipboard&&navigator.clipboard.writeText)
       navigator.clipboard.writeText(text).then(done,function(){ m1aCopyFallback(text); done(); });
     else { m1aCopyFallback(text); done(); }

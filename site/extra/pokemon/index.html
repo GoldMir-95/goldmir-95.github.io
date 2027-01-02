@@ -748,6 +748,12 @@ html:not(.pk-ready) .nx-rail{visibility:hidden;min-height:1932px}
 @media (max-width:399px){#view-rank .card-head:has(>#rank-title):not(:has(>.nx141-autocalc)){min-height:171px}}
 .pk-recent{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .scope-tag,.badge-mega{white-space:nowrap;word-break:keep-all;flex-shrink:0}
+/* 274-A: 2027 신년 캠페인 카드 (k-ny2027) */
+.pk-ny2027{border-color:rgba(255,203,5,.42);background:linear-gradient(135deg,var(--gold-soft),var(--panel) 42%)}
+.pk-ny2027-rewards{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:0;list-style:none}
+.pk-ny2027-rewards li{padding:2px 9px;border-radius:999px;background:var(--gold-soft);border:1px solid rgba(255,203,5,.35);color:var(--gold-2);font-size:12px;font-weight:800;white-space:nowrap}
+.pk-ny2027 .src a{color:var(--gold);font-weight:700;text-decoration:underline}
+.pk-ny2027 .src a:hover{color:var(--gold-2)}
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/tierq-259b-v2-controls.css?v={{BUILD_ID}}">
@@ -815,6 +821,21 @@ html:not(.pk-ready) .nx-rail{visibility:hidden;min-height:1932px}
       <div class="nx102b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="view-rank">
         <button type="button" data-sub-key="rank" aria-pressed="true" onclick="setSub102b('view-rank','rank')">사용률 TOP 10</button>
         <button type="button" data-sub-key="trend" aria-pressed="false" onclick="setSub102b('view-rank','trend')">커뮤니티 · 변동</button>
+      </div>
+
+      <!-- 274-A: 포켓몬 챔피언스 2027 신년 캠페인 카드 — 271-A 캘린더 k-ny2027 과 같은 공식 출처(897) -->
+      <div class="card pk-ny2027" id="pk-ny2027" data-event-id="k-ny2027" data-component="PokemonNewYearCampaign">
+        <div class="card-head">
+          <h2>New Year's Campaign 2027! Mega Evolve Ampharos! <span class="scope-tag">진행 중</span></h2>
+          <span class="hint spacer">~ 01-14 10:59 KST</span>
+        </div>
+        <div class="card-body">
+          <ul class="pk-ny2027-rewards" aria-label="캠페인 보상">
+            <li>앰파르</li><li>앰파르나이트</li><li>2,027 VP</li>
+          </ul>
+          <p class="note">기간 중 플레이하면 게임 내 <b>우편함</b>으로 보상을 받습니다. · <b>2027-01-01 11:00 ~ 01-14 10:59 KST</b> (EN 공식 공지 897 기준)</p>
+        </div>
+        <p class="src">JA 공지는 01-14 23:59 JST로 종료 시각이 13시간 다름 · <b>한국어 공지 미게시</b>로 한국 종료 시각 미확정 · 출처: <a href="https://champions-news.pokemon-home.com/en/page/897.html" target="_blank" rel="noopener noreferrer">포켓몬 챔피언스 공식 공지 — New Year's Campaign 2027 (EN)</a> · 확인 2027-01-02 15:35 KST</p>
       </div>
 
       <div class="card pk-gift" id="pk-gift" data-component="PokemonGiftCountdown">
