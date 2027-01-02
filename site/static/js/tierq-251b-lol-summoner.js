@@ -53,8 +53,26 @@
     1900: "URF", 2300: "Brawl", 2400: "ARAM: Mayhem"
   };
   function isNum(v) { return typeof v === "number" && isFinite(v); }
+  /* 274-A: 269-A 한글명 맵(tierq-269a-lol-names.js)이 로드돼 있을 때만 챔피언·큐를 한국어로 바꾼다.
+     맵이 없으면 기존 출력(챔피언 영문 원문 · QUEUE_NAMES) 그대로 — 무회귀. */
+  function lolNames() {
+    return (typeof window !== "undefined" && window.TIERQ_LOL_NAMES) ? window.TIERQ_LOL_NAMES : null;
+  }
+  function championLabel(raw) {
+    var names = lolNames();
+    if (names && typeof names.formatChampion === "function") {
+      var ko = names.formatChampion(raw);
+      if (typeof ko === "string" && ko) return ko;
+    }
+    return raw;
+  }
   function queueName(q) {
     if (!isNum(q)) return null;
+    var names = lolNames();
+    if (names && typeof names.formatQueue === "function") {
+      var ko = names.formatQueue(q);
+      if (typeof ko === "string" && ko) return ko;
+    }
     var k = String(Math.trunc(q));
     return Object.prototype.hasOwnProperty.call(QUEUE_NAMES, k) ? QUEUE_NAMES[k] : null;
   }
@@ -81,8 +99,9 @@
   }
   function matchRowHtml(m) {
     if (!m || typeof m !== "object") return "";
-    var champ = typeof m.champion === "string" ? m.champion.trim() : "";
-    if (!champ || typeof m.win !== "boolean") return ""; /* 승패·챔피언이 없으면 그리지 않는다 */
+    var champRaw = typeof m.champion === "string" ? m.champion.trim() : "";
+    if (!champRaw || typeof m.win !== "boolean") return ""; /* 승패·챔피언이 없으면 그리지 않는다 */
+    var champ = championLabel(champRaw);
     var kdaBit = "";
     if (isNum(m.kills) && isNum(m.deaths) && isNum(m.assists)) {
       var kda = fmtKda(m.kda);
@@ -115,7 +134,7 @@
     var kda = fmtKda(summary.avg_kda);
     if (kda != null) bits.push('<span class="t268a-msum-item">평균 KDA <b>' + kda + "</b></span>");
     var main = typeof summary.main_champion === "string" ? summary.main_champion.trim() : "";
-    if (main) bits.push('<span class="t268a-msum-item">주력 챔피언 <b>' + esc(main) + "</b></span>");
+    if (main) bits.push('<span class="t268a-msum-item">주력 챔피언 <b>' + esc(championLabel(main)) + "</b></span>");
     return bits.length ? '<p class="t268a-msum">' + bits.join("") + "</p>" : "";
   }
   function matchSectionHtml(data) {
