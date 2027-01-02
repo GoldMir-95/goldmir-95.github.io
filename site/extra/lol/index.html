@@ -1689,6 +1689,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 <link rel="stylesheet" href="{{BASE}}/assets/css/lol-solo.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/tierq-251b-lol-summoner.css?v={{BUILD_ID}}">
+<link rel="stylesheet" href="{{BASE}}/assets/css/tierq-259b-v2-controls.css?v={{BUILD_ID}}">
 </head>
 <body>
 
@@ -1753,7 +1754,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     <!-- 250-B: 소환사 전적검색 입구 MVP (tierq-api /api/lol/summoner, 고정 높이 CLS 0) -->
     <section class="t251b" id="tierq-251b-summoner" aria-label="소환사 전적검색">
       <div class="t251b-head"><h2>소환사 전적검색</h2><p>닉네임#태그로 레벨·솔로/자유 랭크를 바로 확인</p></div>
-      <form role="search">
+      <form role="search" class="nx2-segv2 nx2-segv2--field t251b-seg">
         <input type="text" name="riotId" autocomplete="off" spellcheck="false" maxlength="40"
                aria-label="Riot ID (닉네임#태그)" placeholder="닉네임#KR1">
         <button type="submit" class="t251b-submit">조회</button>

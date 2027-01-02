@@ -1478,6 +1478,8 @@
 <link rel="stylesheet" href="{{BASE}}/assets/css/tierq-211b-tft.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/tierq-257b-tft.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
+<link rel="stylesheet" href="{{BASE}}/assets/css/tierq-259b-v2-controls.css?v={{BUILD_ID}}">
+<link rel="stylesheet" href="{{BASE}}/assets/css/tierq-259b-tft-modal.css?v={{BUILD_ID}}">
 </head>
 <body>
 
@@ -5652,23 +5654,29 @@
     return deckBoard(d);
   }
   function t257AugGroups(d) {
-    var rec = (d.recommended_augments && d.recommended_augments.length)
-      ? d.recommended_augments.map(function (a) { return { n: a.name, w: a.reason || '' }; })
-      : (d.augs || []);
+    /* 259-B: 증강 등급은 SSOT/meta-light.json 의 recommended_augments[].grade
+       (73/73 — 실버 14 · 골드 29 · 프리즘 30)를 최우선 소비한다. 등급 출처가 없을 때만
+       허브 D.augments(20종 표)로 폴백하고, 그것도 없으면 등급을 지어내지 않고 '그 외 추천'에 둔다. */
+    var ra = (d.recommended_augments && d.recommended_augments.length) ? d.recommended_augments : null;
+    var rec = ra
+      ? ra.map(function (a) { return { n: a.name, w: a.reason || '', g: a.grade || '' }; })
+      : (d.augs || []).map(function (a) { return { n: a.n, w: a.w || '', g: '' }; });
     if (!rec.length) return '';
-    var grade = {};
-    (D.augments || []).forEach(function (a) { grade[a.n] = a.g; });
+    var table = {};
+    (D.augments || []).forEach(function (a) { table[a.n] = a.g; });
     var order = ['실버', '골드', '프리즘', '그 외 추천'];
     var groups = {};
     rec.forEach(function (a) {
-      var g = grade[a.n];
+      var g = (a.g && order.indexOf(a.g) >= 0) ? a.g : table[a.n];
       if (order.indexOf(g) < 0) g = '그 외 추천'; /* 등급 출처 없는 증강은 등급을 지어내지 않는다 */
       (groups[g] = groups[g] || []).push(a);
     });
     return order.filter(function (g) { return groups[g]; }).map(function (g) {
-      return '<div class="t257-aug-group"><span class="t257-aug-grade g-' + esc(g) + '">' + esc(g) + '</span>'
+      return '<div class="t257-aug-group" data-grade="' + esc(g) + '">'
+        + '<div class="t259b-aug-grouphead"><b>' + esc(g) + '</b><span>' + groups[g].length + '개</span></div>'
         + '<ul class="t257-aug-list">' + groups[g].map(function (a) {
-            return '<li><b>' + esc(a.n) + '</b>' + (a.w ? ' — ' + esc(a.w) : '') + '</li>';
+            return '<li><span class="t257-aug-grade g-' + esc(g) + '">' + esc(g) + '</span>'
+              + '<span class="t259b-aug-text"><b>' + esc(a.n) + '</b>' + (a.w ? ' — ' + esc(a.w) : '') + '</span></li>';
           }).join('') + '</ul></div>';
     }).join('');
   }
@@ -6244,6 +6252,72 @@
       '<p class="board-legend">위쪽이 전열 · 아래쪽이 후열 · 금색 테두리 = 핵심 캐리</p>';
   }
 
+  /* 259-B: 공유 텍스트·메모·링크의 단일 주소. 미러 도메인에서 열어도 항상 운영 주소로
+     출력하고, 수치는 라이브 하이드레이션이 반영된 D.decks(같은 d 객체)를 그대로 쓴다. */
+  var T259B_TFT_URL = 'https://tierq.pages.dev/tft/';
+  function t259bIcon(name) {
+    var p = {
+      star: '<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8L3.6 9.6l5.8-.8z"/>',
+      link: '<path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1.2-1.2"/>',
+      memo: '<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4"/><path d="M8 12h8M8 16h6"/>',
+      share: '<circle cx="18" cy="5" r="2.3"/><circle cx="6" cy="12" r="2.3"/><circle cx="18" cy="19" r="2.3"/><path d="M8.1 10.9l7.8-4.6M8.1 13.1l7.8 4.6"/>'
+    }[name] || '';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + p + '</svg>';
+  }
+  function t259bShareUrl(d) { return T259B_TFT_URL + '#deck-' + d.id; }
+  function t259bShareText(d, fmt) {
+    var url = t259bShareUrl(d);
+    var units = d.units || [];
+    var head = '[TIERQ TFT] ' + d.tier + '티어 ' + d.name;
+    var traits = (d.traits_meta && d.traits_meta.length)
+      ? d.traits_meta.map(function (m) { return m.short_label || m.name; })
+      : (d.traits || []);
+    if (fmt === 'oneline') {
+      return head + ' · ' + units.map(function (u) { return u.n; }).join(', ') + ' · ' + url;
+    }
+    if (fmt === 'board') {
+      var grid = [];
+      for (var r = 0; r < 4; r++) grid.push(['·', '·', '·', '·', '·', '·', '·']);
+      units.forEach(function (u) {
+        var m = /^([0-3])-([0-6])$/.exec(u.pos || '');
+        if (m) grid[+m[1]][+m[2]] = u.n.slice(0, 2);
+      });
+      return head + '\n배치(앞줄→뒷줄)\n' + grid.map(function (row) { return row.join(' | '); }).join('\n')
+        + '\n' + units.map(function (u) {
+            return u.n + (u.items && u.items.length ? ': ' + u.items.join('/') : '');
+          }).join('\n')
+        + '\n' + url;
+    }
+    var st = d.stats || {};
+    return head + '\n시너지: ' + traits.join(' · ')
+      + '\n배치: ' + units.map(function (u) {
+          return u.n + (u.pos ? '(' + u.pos + ')' : '')
+            + (u.items && u.items.length ? ' ' + u.items.join('/') : '');
+        }).join(' · ')
+      + '\n평균 ' + (st.avg || '—') + '등 · TOP4 ' + (st.top4 || '—')
+      + (st.win ? ' · 1등 ' + st.win : '')
+      + '\n' + url;
+  }
+  function t259bStoredFmt() {
+    try {
+      var v = JSON.parse(localStorage.getItem('nexa:tft:share-fmt:v1') || 'null');
+      return (v === 'oneline' || v === 'detail' || v === 'board') ? v : 'detail';
+    } catch (e) { return 'detail'; }
+  }
+  function t259bRenderShare(d, fmt) {
+    var prev = document.getElementById('dg-share-preview');
+    if (!prev) return;
+    prev.textContent = t259bShareText(d, fmt);
+    Array.prototype.forEach.call(document.querySelectorAll('#modal-box [data-share-fmt]'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-share-fmt') === fmt));
+    });
+  }
+  window.m1aShareCopy = function (btn) {
+    var prev = document.getElementById('dg-share-preview');
+    var txt = prev ? prev.textContent : '';
+    if (!txt) return;
+    m1aCopy(txt, btn, '복사됨');
+  };
   function openDeck(id, opts) { opts=opts||{};
     var d = deckById(id);
     if (!d) return;
@@ -6263,37 +6337,62 @@
         '<span class="uis">' + (its || '<span class="pos">아이템 없음</span>') + '</span>' +
         '<span class="pos">' + (u.pos ? esc(u.pos) : '') + '</span>' + alt + '</div>';
     }).join('');
+    var favOn = b069IsFav(d.id);
+    var tabsHtml = [['overview', '개요'], ['units', '구성원'], ['board', '배치'], ['leveling', '레벨업'], ['augments', '증강']]
+      .map(function (t, i) {
+        return '<button type="button" role="tab" aria-selected="' + (i === 0) + '" data-dg-sec="' + t[0] + '">' + t[1] + '</button>';
+      }).join('');
+    var statNote = '표본 ' + (d.stats.games || '—')
+      + (D.patch.currentVersion ? ' · 패치 ' + esc(String(D.patch.currentVersion) === '19.2' ? '19.2b' : D.patch.currentVersion) : '')
+      + ' · ' + esc(D.patch.liveChecked || D.patch.checked || '2026-12-29') + ' 확인';
 
     document.getElementById('modal-box').innerHTML =
-      '<div class="m-head">' +
+      '<div class="m-head t259b-head">' +
         '<span class="tier t-' + d.tier.toLowerCase() + '">' + d.tier + '</span>' +
-        '<div><h3 id="m-title">' + esc(d.name) + '</h3>' +
+        '<div class="m-title"><h3 id="m-title">' + esc(d.name) + '</h3>' +
         '<small>' + esc(d.tempo) + ' · ' + esc(d.lv) + ' · 캐리 ' + esc(d.carry) + '</small></div>' +
+        '<div class="m-actions nx2-segv2 t259b-actions" role="group" aria-label="덱 작업">' +
+          '<button type="button" id="b069-fav" aria-pressed="' + favOn + '" aria-label="' + (favOn ? '즐겨찾기 해제' : '즐겨찾기') + '" title="' + (favOn ? '즐겨찾기 해제' : '즐겨찾기') + '">' + t259bIcon('star') + '</button>' +
+          '<button type="button" id="dg-copy" aria-label="링크 복사" title="링크 복사">' + t259bIcon('link') + '</button>' +
+          '<button type="button" id="b070-memo" data-070b="deck-memo" aria-label="한 판 메모 복사" title="한 판 메모 복사">' + t259bIcon('memo') + '</button>' +
+          '<button type="button" id="dg-share" aria-expanded="false" aria-controls="dg-share-wrap" aria-label="덱 카드 공유" title="덱 카드 공유">' + t259bIcon('share') + '</button>' +
+        '</div>' +
         '<button type="button" class="m-close" onclick="closeModal()" aria-label="닫기">✕</button>' +
       '</div>' +
-      '<nav class="dg-nav" aria-label="가이드 목차">'+['개요','구성원','배치','레벨업','증강'].map(function(s,i){return '<button type="button" data-dg-sec="'+i+'">'+s+'</button>';}).join('')+'<button type="button" id="b069-fav" aria-pressed="'+b069IsFav(d.id)+'">'+(b069IsFav(d.id)?'★ 즐겨찾기 해제':'☆ 즐겨찾기')+'</button><button type="button" id="dg-copy">링크 복사</button><button type="button" id="b070-memo" data-070b="deck-memo">한 판 메모 복사</button></nav>'+
+      '<nav class="dg-nav nx2-segv2 t259b-tabs" role="tablist" aria-label="덱 상세 탭">' + tabsHtml + '</nav>' +
       '<div class="m-body">' +
-        '<div class="m-stats">' +
-          '<div><b>' + d.stats.avg + '</b><span>평균 등수</span></div>' +
-          '<div><b>' + d.stats.top4 + '</b><span>순방률</span></div>' +
-          (d.stats.win ? '<div><b>' + d.stats.win + '</b><span>1등 확률</span></div>' : '') +
-          '<div><b>' + d.stats.pick + '</b><span>픽률</span></div>' +
-          '<div><b class="mono" style="font-size:11.5px">' + d.stats.games + '</b><span>표본</span></div>' +
+        '<div class="t259b-share-wrap" id="dg-share-wrap" hidden>' +
+          '<div class="t259b-share-head"><b>공유 포맷</b>' +
+            '<div class="nx2-segv2 t259b-share-fmts" role="group" aria-label="공유 포맷 선택">' +
+              '<button type="button" data-share-fmt="oneline" aria-pressed="false">한줄</button>' +
+              '<button type="button" data-share-fmt="detail" aria-pressed="true">상세</button>' +
+              '<button type="button" data-share-fmt="board" aria-pressed="false">배치표</button>' +
+            '</div>' +
+            '<button type="button" class="t259b-share-copy" id="dg-share-copy" onclick="m1aShareCopy(this)" aria-label="현재 포맷으로 공유문 복사">복사</button>' +
+          '</div>' +
+          '<pre class="t259b-share-preview" id="dg-share-preview" aria-live="polite"></pre>' +
         '</div>' +
-        '<div class="m-sec"><p class="lbl">특성</p><span class="tchips" data-component="SynergyTags">' +
-          traitChips(d) + '</span></div>' +
-        '<div class="m-sec"><p class="lbl">유닛 · 아이템 <span style="text-transform:none;font-weight:600">(아이템을 누르면 조합표로 이동)</span></p>' +
+        '<div class="m-stats t259b-statbar">' +
+          '<div><span>평균 등수</span><b>' + d.stats.avg + '</b></div>' +
+          '<div><span>순방률</span><b>' + (d.stats.top4 || '—') + '</b></div>' +
+          '<div><span>1등 확률</span><b>' + (d.stats.win || '—') + '</b></div>' +
+          '<div><span>픽률</span><b>' + (d.stats.pick || '—') + '</b></div>' +
+        '</div>' +
+        '<p class="t259b-statnote">' + statNote + '</p>' +
+        '<div class="m-sec" data-sec="overview"><p class="lbl">특성</p><span class="tchips" data-component="SynergyTags">' +
+          traitChips(d) + '</span>' +
+          (d.when_to_play ? '<p class="m-lead t259b-when" style="margin-top:8px"><b>언제 가나요?</b> ' + esc(d.when_to_play) + '</p>' : '') +
+          '<p class="m-lead" style="margin-top:8px"><b>초반 빌드업</b> ' + esc(d.early) + '</p></div>' +
+        '<div class="m-sec" data-sec="units"><p class="lbl">유닛 · 아이템 <span style="text-transform:none;font-weight:600">(아이템을 누르면 조합표로 이동)</span></p>' +
           '<div class="unit-rows">' + units + '</div></div>' +
-        '<div class="m-sec"><p class="lbl">초반 빌드업</p><p class="m-lead">' + esc(d.early) + '</p></div>' +
-        '<div class="m-sec"><p class="lbl">배치</p>' + deckBoard(d) +
+        '<div class="m-sec" data-sec="board"><p class="lbl">배치</p>' + deckBoard(d) +
           '<p class="m-lead" style="margin-top:6px">' + esc(d.boardTip) + '</p></div>' +
-        '<div class="m-sec"><p class="lbl">레벨업 · 리롤 타이밍</p><ul class="plan">' +
+        '<div class="m-sec" data-sec="leveling"><p class="lbl">레벨업 · 리롤 타이밍</p><ul class="plan">' +
           d.plan.map(function (p) { return '<li><b>' + esc(p.s) + '</b><span>' + esc(p.t) + '</span></li>'; }).join('') +
-        '</ul></div>' +
-        '<div class="m-sec"><p class="lbl">코어 순서</p><p class="m-lead">' + esc(d.itemOrder) + '</p></div>' +
-        '<div class="m-sec"><p class="lbl">추천 증강 · 왜 가는지</p><ul class="aug-list">' +
-          d.augs.map(function (a) { return '<li><b>' + esc(a.n) + '</b><span>' + esc(a.w) + '</span></li>'; }).join('') +
-        '</ul></div>' +
+        '</ul><p class="lbl" style="margin-top:8px">코어 순서</p><p class="m-lead">' + esc(d.itemOrder) + '</p></div>' +
+        '<div class="m-sec t259b-augs" data-sec="augments"><p class="lbl">추천 증강 · 왜 가는지</p>' +
+          t257AugGroups(d) +
+        '</div>' +
         '<p class="nx-note">' + esc(d.note) + '</p>' +
         '<div class="dg-foot"><button type="button" id="dg-prev">← 이전 덱</button><span>'+(D.decks.indexOf(d)+1)+' / '+D.decks.length+'</span><button type="button" id="dg-next">다음 덱 →</button></div>'+
         '<p class="m-src">집계 출처: <a href="' + d.src + '" target="_blank" rel="noopener nofollow">19.2 메타 집계 원본</a> · ' + esc(D.patch.liveChecked || D.patch.checked || '2026-12-29') + ' 확인</p>' +
@@ -6311,18 +6410,47 @@
     });
 
     document.getElementById('modal').classList.add('open');
-    var secs=document.querySelectorAll('#modal-box .m-sec');
-    Array.prototype.forEach.call(document.querySelectorAll('#modal-box [data-dg-sec]'),function(b){b.addEventListener('click',function(){var s=secs[+b.getAttribute('data-dg-sec')]; if(s)s.scrollIntoView({behavior:'smooth',block:'start'});});});
+    document.body.classList.add('t259b-modal-open');
+    var tabBtns = document.querySelectorAll('#modal-box [data-dg-sec]');
+    Array.prototype.forEach.call(tabBtns, function (b) {
+      b.addEventListener('click', function () {
+        var key = b.getAttribute('data-dg-sec');
+        var sec = document.querySelector('#modal-box [data-sec="' + key + '"]');
+        if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        Array.prototype.forEach.call(tabBtns, function (x) { x.setAttribute('aria-selected', String(x === b)); });
+      });
+    });
+    /* 259-B: 공유 포맷 미리보기는 기본 숨김 — 공유 버튼을 눌렀을 때만 연다. */
+    var fmt = t259bStoredFmt();
+    var shareBtn = document.getElementById('dg-share');
+    var shareWrap = document.getElementById('dg-share-wrap');
+    if (shareBtn && shareWrap) {
+      shareBtn.addEventListener('click', function () {
+        var willOpen = shareWrap.hasAttribute('hidden');
+        if (willOpen) { shareWrap.removeAttribute('hidden'); shareBtn.setAttribute('aria-expanded', 'true'); }
+        else { shareWrap.setAttribute('hidden', ''); shareBtn.setAttribute('aria-expanded', 'false'); }
+        if (willOpen) t259bRenderShare(d, fmt);
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('#modal-box [data-share-fmt]'), function (b) {
+        b.addEventListener('click', function () {
+          fmt = b.getAttribute('data-share-fmt');
+          try { localStorage.setItem('nexa:tft:share-fmt:v1', JSON.stringify(fmt)); } catch (e) {}
+          t259bRenderShare(d, fmt);
+        });
+      });
+      t259bRenderShare(d, fmt);
+    }
     var idx=D.decks.indexOf(d);
     var pv=document.getElementById('dg-prev'), nx=document.getElementById('dg-next'), cp=document.getElementById('dg-copy');
     if(pv)pv.onclick=function(){openDeck(D.decks[(idx-1+D.decks.length)%D.decks.length].id);};
     if(nx)nx.onclick=function(){openDeck(D.decks[(idx+1)%D.decks.length].id);};
     var fv=document.getElementById('b069-fav');
-    if(fv)fv.onclick=function(){ var on=b069ToggleFav(d.id); fv.setAttribute('aria-pressed',String(on)); fv.textContent=on?'★ 즐겨찾기 해제':'☆ 즐겨찾기'; };
+    if(fv)fv.onclick=function(){ var on=b069ToggleFav(d.id); fv.setAttribute('aria-pressed',String(on)); fv.setAttribute('aria-label', on?'즐겨찾기 해제':'즐겨찾기'); fv.title = on?'즐겨찾기 해제':'즐겨찾기'; };
     if(cp)cp.onclick=function(){ m1aCopy(m1aShareUrl(m1aDeckHash(d.id)), cp, '복사됨'); };
     var mm=document.getElementById('b070-memo'); /* 070-B */
     if(mm)mm.onclick=function(){ var txt=b070DeckMemo(d);
-      function done(){ mm.textContent='메모 복사됨'; }
+      function done(){ mm.classList.add('is-copied'); mm.setAttribute('aria-label','메모 복사됨');
+        setTimeout(function(){ mm.classList.remove('is-copied'); mm.setAttribute('aria-label','한 판 메모 복사'); }, 1600); }
       if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done,done); else done(); };
     document.body.style.overflow = 'hidden';
   }
@@ -6330,6 +6458,7 @@
     if(state.modal && !skipBack && location.hash.indexOf('#deck-')===0){history.back(); return;}
     state.modal = null;
     document.getElementById('modal').classList.remove('open');
+    document.body.classList.remove('t259b-modal-open');
     document.body.style.overflow = '';
   }
 
@@ -6537,7 +6666,8 @@
     });
   }
   function b070DeckMemo(d){
-    var lines=['[NEXA TFT] '+d.name+' ('+d.tier+' 티어 · '+d.tempo+')',
+    /* 259-B: 라이브 하이드레이션 반영 수치 + 운영 주소(tierq.pages.dev)로 동기화 */
+    var lines=['[TIERQ TFT] '+d.name+' ('+d.tier+' 티어 · '+d.tempo+')',
       '평균 등수 '+d.stats.avg+' · 순방률 '+d.stats.top4+' · 픽률 '+d.stats.pick+' (19.2 메타 집계)',
       '캐리: '+d.carry+' / 운영: '+d.lv, '', '구성원'];
     d.units.forEach(function(u){
@@ -6546,7 +6676,8 @@
     lines.push('', '코어 순서: '+d.itemOrder, '', '레벨업·리롤');
     d.plan.forEach(function(p){ lines.push('- '+p.s+': '+p.t); });
     lines.push('', '추천 증강: '+d.augs.slice(0,3).map(function(a){return a.n;}).join(' · '),
-      '배치: '+d.boardTip);
+      '배치: '+d.boardTip,
+      (typeof t259bShareUrl === 'function' ? t259bShareUrl(d) : ('https://tierq.pages.dev/tft/#deck-' + d.id)));
     return lines.join('\n');
   }
 
@@ -6924,7 +7055,7 @@
         m1aJump('m1a-calc');
       }); });
   }
-  function m1aShareUrl(hash){ return location.href.split('#')[0]+'#'+hash; }
+  function m1aShareUrl(hash){ return T259B_TFT_URL+'#'+hash; } /* 259-B: 미러에서도 운영 주소로 공유 */
   function m1aCopy(text, btn, doneLabel){
     function done(){ if(!btn) return; var old=btn.textContent;
       btn.textContent=doneLabel||'링크 복사됨';
@@ -7115,7 +7246,16 @@
   window.setDeckQ = setDeckQ;
   window.setDeckTrait = setDeckTrait;
   window.setDeckItem = setDeckItem;
-  window.__t257bRerender = function () { renderDecks(); };
+  window.__t257bRerender = function () { renderDecks(); t259bRefreshModalAugs(); };
+  function t259bRefreshModalAugs() {
+    if (!state.modal) return;
+    var box = document.querySelector('#modal-box .t259b-augs');
+    if (!box) return;
+    var d = deckById(state.modal);
+    if (!d) return;
+    var lbl = box.querySelector('p.lbl');
+    box.innerHTML = (lbl ? lbl.outerHTML : '') + t257AugGroups(d);
+  }
   window.toggleDeckExpand = toggleDeckExpand;
   window.setDeckSort = setDeckSort;
   window.resetDeckFilters = resetDeckFilters;
@@ -7182,6 +7322,29 @@
 
   m1aApplyHash(); /* M1-A: 기존 #deck-<id>·#tab-<탭> 호환 + 공유 파라미터 */
   window.addEventListener('hashchange', m1aApplyHash);
+
+  /* 259-B: 증강 등급 73/73 즉시 점등 — SSOT 경량본(meta-light.json)의 recommended_augments[].grade 를
+     먼저 소비한다. meta.json 병합(257-B)이 먼저 도착했으면 같은 이름·등급으로 멱등하게 덮어쓴다. */
+  (function t259bLoadMetaLight() {
+    if (typeof fetch !== 'function') return;
+    fetch('/assets/data/tft/meta-light.json', { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (ml) {
+        if (!ml || !Array.isArray(ml.decks) || !ml.decks.length) return;
+        var byId = {}; D.decks.forEach(function (d) { byId[d.id] = d; });
+        var n = 0;
+        ml.decks.forEach(function (x) {
+          var d = x && byId[x.id];
+          if (!d || !Array.isArray(x.recommended_augments) || !x.recommended_augments.length) return;
+          d.recommended_augments = x.recommended_augments;
+          n++;
+        });
+        if (!n) return;
+        renderDecks();
+        t259bRefreshModalAugs();
+      })
+      .catch(function () {});
+  })();
 })();
 </script>
 <script src="{{BASE}}/assets/js/chrome.js?v={{BUILD_ID}}" defer></script>
