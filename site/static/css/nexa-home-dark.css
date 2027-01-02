@@ -1152,6 +1152,17 @@ html[lang="en"] .nh-chip, html[lang="zh-Hant"] .nh-chip {
 html[lang="en"] .nh-tabs [role="tab"], html[lang="zh-Hant"] .nh-tabs [role="tab"] {
   white-space: normal; overflow-wrap: anywhere; height: auto; min-height: 44px;
 }
+/* 262-B Queue 2: 위 보정은 탭 안 텍스트 줄바꿈뿐이라 390px에서 카테고리 탭
+   5개가 flex:1 1 0으로 탭당 73px까지 압축됐다("Open-world RPG"가 3줄로
+   접힘, 실측 scrollWidth=clientWidth라 잘림은 없으나 가독성 부족).
+   en/zh-Hant만 컨테이너 wrap + 자연 폭으로 풀어 두 줄로 전문 표시한다.
+   한국어 홈(균등 분할 한 줄)은 그대로 유지. */
+@media (max-width: 640px) {
+  html[lang="en"] .nh-tabs, html[lang="zh-Hant"] .nh-tabs { flex-wrap: wrap; overflow: visible; }
+  html[lang="en"] .nh-tabs [role="tab"], html[lang="zh-Hant"] .nh-tabs [role="tab"] {
+    flex: 1 1 auto; white-space: nowrap; overflow-wrap: normal;
+  }
+}
 
 /* 262-B Queue 2: 홈 카테고리 탭 .nx2-segv2 세그먼트 규격 마감
    (260-B는 항목 radius만 통일 — 컨테이너·선택 상태까지 segv2 규격으로) */

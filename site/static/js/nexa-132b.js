@@ -1,6 +1,177 @@
+/* 262-B i18n: document.documentElement.lang(ko/en/zh-Hant) 분기 — en/zh-Hant 화면에
+   이 파일이 주입하는 한국어 0자, ko 문구는 기존과 동일. 데이터 원본(덱·챔피언·배너 제목 등)
+   자체의 언어는 데이터 소스 몫이라 여기서 번역하지 않는다. */
+var NX132B_I18N = (function () {
+  var raw = (typeof document !== "undefined" && document.documentElement
+    && document.documentElement.lang) || "ko";
+  var lang = /^en/i.test(raw) ? "en" : (/^zh/i.test(raw) ? "zh-Hant" : "ko");
+  var idx = lang === "en" ? 1 : (lang === "zh-Hant" ? 2 : 0);
+  /* [ko, en, zh-Hant] */
+  var STR = {
+    readingProgress: ["읽기 진행", "Reading progress", "閱讀進度"],
+    copied: ["복사됐어요", "Copied", "已複製"],
+    copyFail: ["복사에 실패했어요", "Copy failed", "複製失敗"],
+    tftDeckResume: ["TFT 덱 {id}", "TFT deck {id}", "TFT 牌組 {id}"],
+    todayRoutine: ["오늘의 루틴", "Today's routine", "今日日常"],
+    couponCopyAria: ["{label} 쿠폰 {code} 복사", "Copy {label} coupon {code}", "複製{label}優惠券 {code}"],
+    resumeLink: ["이어보기 · {label}", "Continue · {label}", "繼續查看 · {label}"],
+    couponCopied: ["쿠폰 코드 복사됐어요", "Coupon code copied", "優惠券代碼已複製"],
+    resumeChecklist: ["이어하기 · 체크리스트 {done}/{total}", "Continue · Checklist {done}/{total}", "繼續 · 清單 {done}/{total}"],
+    quickPick: ["★ 빠른선택", "★ Quick picks", "★ 快速選擇"],
+    quickPickNote: ["도감에서 ★를 누르면 여기 고정돼요", "Tap ★ in the codex to pin champions here", "在圖鑑點 ★ 即可固定在這裡"],
+    kindTank: ["탱", "Tank", "坦克"],
+    kindBasic: ["기본", "Standard", "基本"],
+    situationalBuilds: ["상황별 템트리", "Situational builds", "情境出裝"],
+    arcAugment: ["증강", "Augment", "強化"],
+    arcShield: ["실드", "Shield", "護盾"],
+    arcPrimary: ["주무기", "Primary weapon", "主武器"],
+    arcSecondaryShort: ["보조", "Secondary", "副武器"],
+    arcSecondary: ["보조무기", "Secondary weapon", "副武器"],
+    arcMap: ["맵", "Map", "地圖"],
+    loadoutSummary: ["로드아웃 정리", "Loadout summary", "配置總覽"],
+    noSkillTree: ["스킬트리 데이터는 아직 없어 표시하지 않아요", "Skill tree data isn't available yet, so it isn't shown", "尚無技能樹資料，因此不顯示"],
+    pivotTitle: ["내 아이템으로 덱 추천", "Find decks by my items", "依我的裝備推薦牌組"],
+    itemTypeAria: ["아이템 종류", "Item type", "裝備類型"],
+    compTab: ["기본 재료 (8)", "Components (8)", "基本素材 (8)"],
+    fullTab: ["완성 아이템 (36)", "Completed items (36)", "完成裝備 (36)"],
+    ownedItemsAria: ["보유 아이템 선택", "Select owned items", "選擇持有裝備"],
+    pickMax3: ["아이템 최대 3개 선택", "Pick up to 3 items", "最多選擇 3 件裝備"],
+    removeItemAria: ["{name} 빼기", "Remove {name}", "移除{name}"],
+    reset: ["초기화", "Reset", "重置"],
+    max3Toast: ["최대 3개까지 고를 수 있어요", "You can pick up to 3 items", "最多可選 3 件"],
+    pivotStat: ["{hit}/{picked} 일치 · {avg}등", "{hit}/{picked} match · avg {avg}", "{hit}/{picked} 符合 · 平均 {avg} 名"],
+    noPivotDeck: ["맞는 S/A 덱이 없어요. 다른 아이템을 골라 보세요.", "No matching S/A decks. Try different items.", "沒有符合的 S/A 牌組，請換其他裝備試試。"],
+    deckShare: ["덱 카드 공유", "Share deck card", "分享牌組卡"],
+    tierSuffix: ["{tier}티어", "{tier}-tier", "{tier} 級"],
+    shareSynergy: ["시너지: {traits}", "Traits: {traits}", "羈絆：{traits}"],
+    sharePlacement: ["배치: {units}", "Board: {units}", "站位：{units}"],
+    shareBoardHead: ["배치(앞줄→뒷줄)", "Board (front → back)", "站位（前排→後排）"],
+    shareAvg: ["\n평균 {avg}등 · TOP4 {top4}", "\nAvg {avg} · TOP4 {top4}", "\n平均 {avg} 名 · TOP4 {top4}"],
+    deckCopied: ["덱 카드 복사됐어요", "Deck card copied", "牌組卡已複製"],
+    reportBtn: ["정보 제보", "Report info", "回報資訊"],
+    reportDraftAria: ["정보 제보 초안", "Report draft", "回報草稿"],
+    reportQuickTitle: ["3초 제보", "Quick report", "快速回報"],
+    reportKindAria: ["제보 종류", "Report type", "回報類型"],
+    kindCoupon: ["쿠폰", "Coupon", "優惠券"],
+    kindDataError: ["데이터 오류", "Data error", "資料錯誤"],
+    kindOther: ["기타", "Other", "其他"],
+    reportBodyAria: ["제보 내용", "Report details", "回報內容"],
+    reportPlaceholderLong: ["한 줄이면 돼요 (예: 코드 XXX 만료됐어요)", "One line is enough (e.g. code XXX has expired)", "一行即可（例如：代碼 XXX 已過期）"],
+    copyReport: ["제보문 복사", "Copy report", "複製回報內容"],
+    close: ["닫기", "Close", "關閉"],
+    reportSheetNote: ["전송되지 않아요. 이 기기에 초안만 저장되고, 복사한 글을 원하는 곳에 붙여넣으면 돼요.", "Nothing is sent. Only a draft is saved on this device; paste the copied text wherever you like.", "不會傳送。只會在此裝置儲存草稿，將複製的內容貼到你想貼的地方即可。"],
+    reportCopyText: ["[NEXA 제보 · {kind}] {text}\n페이지: {path}", "[NEXA report · {kind}] {text}\nPage: {path}", "[NEXA 回報 · {kind}] {text}\n頁面：{path}"],
+    reportEmpty: ["(내용 없음)", "(no details)", "（無內容）"],
+    reportCopied: ["제보문 복사됐어요", "Report copied", "回報內容已複製"],
+    shareFormat: ["공유 포맷", "Share format", "分享格式"],
+    fmtOneline: ["한줄", "One line", "一行"],
+    fmtDetail: ["상세", "Details", "詳細"],
+    fmtBoard: ["배치표", "Board", "站位表"],
+    copyThisFormat: ["이 포맷으로 복사", "Copy in this format", "以此格式複製"],
+    todAria: ["플레이 시간대별 동선 필터", "Route filter by play session length", "依遊玩時段篩選路線"],
+    todTitle: ["플레이 시간대", "Play session", "遊玩時段"],
+    todLong: ["낮 · 긴 동선", "Day · Long route", "白天 · 長路線"],
+    todMid: ["황혼 · 보통", "Dusk · Medium", "黃昏 · 中等"],
+    todShort: ["심야 · 짧게", "Late night · Short", "深夜 · 短路線"],
+    todNote: ["게임 내 시간 제한이 아니라 내 플레이 길이에 맞춘 동선 구분이에요", "This groups routes by how long you plan to play, not by an in-game time limit", "這是依你的遊玩長度區分路線，並非遊戲內時間限制"],
+    roadmapTab: ["초반 로드맵", "Early roadmap", "前期路線"],
+    roadmapOrder: ["성장 순서", "Growth order", "成長順序"],
+    roadmapAria: ["초반 성장 로드맵 체크리스트", "Early-game growth roadmap checklist", "前期成長路線清單"],
+    roadmapTitle: ["초반 성장 로드맵", "Early-game growth roadmap", "前期成長路線"],
+    roadmapNote: ["기존 초반 루틴 항목을 순서대로 모았어요. 체크는 이 브라우저에만 저장돼요.", "Existing early-routine items, in order. Checks are saved only in this browser.", "依序彙整既有的前期日常項目。勾選只儲存在此瀏覽器。"],
+    roadmapProgressAria: ["로드맵 진행률", "Roadmap progress", "路線進度"],
+    roadmapStep: ["{n}단계", "Step {n}", "第 {n} 步"],
+    roadmapOrderProgress: ["성장 순서 · {done}/{total}", "Growth order · {done}/{total}", "成長順序 · {done}/{total}"],
+    hardMatchup: ["힘든 상대", "Tough matchups", "難打的對手"],
+    easyMatchup: ["수월한 상대", "Favorable matchups", "好打的對手"],
+    matchupTitle: ["상대 대응", "Matchup help", "對手應對"],
+    compTips: ["상대 조합 팁", "vs. team comp tips", "對敵方陣容技巧"],
+    matchupTab: ["매치업", "Matchups", "對位"],
+    autoCalc: ["행 클릭 시 상성 바로보기 {state}", "Show type matchup on row click: {state}", "點選列時直接查看屬性相剋：{state}"],
+    stateOn: ["켬", "On", "開"],
+    stateOff: ["끔", "Off", "關"],
+    arcDamage: [" · 피해 {v}", " · Damage {v}", " · 傷害 {v}"],
+    arcRpm: [" · 연사 {v}", " · Fire rate {v}", " · 射速 {v}"],
+    arcMag: [" · 탄창 {v}", " · Magazine {v}", " · 彈匣 {v}"],
+    loadoutInteractive: ["로드아웃 인터랙티브", "Interactive loadout", "互動配置"],
+    arcInteractiveNote: ["스킬트리 데이터는 아직 없어 표시하지 않아요. 칩을 누르면 해당 선택칸으로 이동해요.", "Skill tree data isn't available yet, so it isn't shown. Tap a chip to jump to that slot.", "尚無技能樹資料，因此不顯示。點選標籤可前往對應欄位。"],
+    copyResultLink: ["결과 링크 복사", "Copy result link", "複製結果連結"],
+    resultLinkCopied: ["결과 링크 복사됐어요", "Result link copied", "結果連結已複製"],
+    restoredInputs: ["공유 링크의 입력값을 복원했어요", "Restored the inputs from the shared link", "已還原分享連結中的輸入值"],
+    reportPlaceholderShort: ["한 줄이면 돼요", "One line is enough", "一行即可"],
+    piiWarning: ["개인정보(이메일·전화번호 등)로 보이는 내용이 있어요. 지우고 복사하는 걸 권장해요.", "This looks like it contains personal info (email, phone, etc.). We recommend removing it before copying.", "內容看似包含個人資訊（電子郵件、電話等），建議刪除後再複製。"],
+    reportModalNote: ["전송되지 않아요. 이 기기에 초안만 저장돼요. 이름·연락처 같은 개인정보는 적지 마세요.", "Nothing is sent. Only a draft is saved on this device. Don't include personal info like your name or contact details.", "不會傳送。只會在此裝置儲存草稿。請勿填寫姓名、聯絡方式等個人資訊。"],
+    reportCopyTextModal: ["[NEXA 제보] {text}\n페이지: {path}", "[NEXA report] {text}\nPage: {path}", "[NEXA 回報] {text}\n頁面：{path}"],
+    reportMissingBtn: ["찾는 정보 제보하기", "Report missing info", "回報找不到的資訊"],
+    searchEmptyContext: ["검색 결과가 0건이었어요", "Search returned no results", "搜尋結果為 0 筆"],
+    missionReportBtn: ["이 임무 정보 제보", "Report this mission", "回報此任務資訊"],
+    missionContext: ["임무: {name}", "Mission: {name}", "任務：{name}"],
+    missionDetail: ["임무 상세", "Mission details", "任務詳情"],
+    details: ["자세히", "Details", "詳細"],
+    collapse: ["접기", "Collapse", "收合"],
+    patchBasis: ["패치 {ver} 기준", "Based on patch {ver}", "以 {ver} 版本為準"],
+    patchBannerCloseAria: ["패치 배너 닫기", "Close patch banner", "關閉版本橫幅"],
+    patchBannerBody: ["이 허브 데이터는 패치 {ver} 기준으로 확인됐어요. 핫픽스로 수치가 바뀌면 데이터 기준일이 함께 갱신돼요.", "This hub's data was verified against patch {ver}. If a hotfix changes values, the data date is updated too.", "此專區資料已依 {ver} 版本確認。若熱修復調整數值，資料日期也會一併更新。"],
+    dueToday: [" 오늘 마감", " · Due today", " · 今日截止"],
+    bannerCloseAria: ["{label} 배너 닫기", "Close banner: {label}", "關閉橫幅：{label}"]
+  };
+  function tr(key, vars) {
+    var row = STR[key];
+    var s = row ? row[idx] : key;
+    if (vars) Object.keys(vars).forEach(function (n) {
+      s = s.split("{" + n + "}").join(String(vars[n]));
+    });
+    return s;
+  }
+  /* TFT 아이템명: 데이터 키는 한국어 원본 유지, 표시만 언어별 (en/zh 공식 명칭) */
+  var ITEM_I18N = { "B.F. 대검": ["B.F. Sword", "B.F.大劍"], "곡궁": ["Recurve Bow", "反曲弓"], "쓸데없이 큰 지팡이": ["Needlessly Large Rod", "無用大棒"], "여신의 눈물": ["Tear of the Goddess", "女神之淚"], "쇠사슬 조끼": ["Chain Vest", "鎖子甲"], "음전자 망토": ["Negatron Cloak", "負極斗篷"], "거인의 허리띠": ["Giant's Belt", "巨人腰帶"], "연습용 장갑": ["Sparring Gloves", "練習拳套"], "죽음의 검": ["Deathblade", "死亡之刃"], "거인 학살자": ["Giant Slayer", "巨人殺手"], "마법공학 총검": ["Hextech Gunblade", "海克斯科技槍刃"], "쇼진의 창": ["Spear of Shojin", "朔極之矛"], "밤의 끝자락": ["Edge of Night", "夜之鋒刃"], "피바라기": ["Bloodthirster", "嗜血者"], "스테락의 도전": ["Sterak's Gage", "史特拉克手套"], "무한의 대검": ["Infinity Edge", "無盡之刃"], "붉은 덩굴정령": ["Red Buff", "紅霸符"], "구인수의 격노검": ["Guinsoo's Rageblade", "鬼索的狂暴之刃"], "공허의 지팡이": ["Void Staff", "虛空之杖"], "거인의 결의": ["Titan's Resolve", "泰坦的堅決"], "크라켄의 분노": ["Kraken's Fury", "海妖之怒"], "내셔의 이빨": ["Nashor's Tooth", "納什之牙"], "최후의 속삭임": ["Last Whisper", "最後的耳語"], "라바돈의 죽음모자": ["Rabadon's Deathcap", "滅世者死亡之帽"], "대천사의 지팡이": ["Archangel's Staff", "大天使之杖"], "크라운가드": ["Crownguard", "王冠守衛"], "이온 충격기": ["Ionic Spark", "離子火花"], "모렐로노미콘": ["Morellonomicon", "莫雷洛秘典"], "보석 건틀릿": ["Jeweled Gauntlet", "寶石手套"], "푸른 파수꾼": ["Blue Buff", "藍霸符"], "수호자의 맹세": ["Protector's Vow", "守護者誓言"], "적응형 투구": ["Adaptive Helm", "適應性頭盔"], "정령의 형상": ["Spirit Visage", "振奮盔甲"], "정의의 손길": ["Hand of Justice", "正義之手"], "덤불 조끼": ["Bramble Vest", "荊棘背心"], "가고일 돌갑옷": ["Gargoyle Stoneplate", "石像鬼石板甲"], "태양불꽃 망토": ["Sunfire Cape", "日炎斗篷"], "굳건한 심장": ["Steadfast Heart", "堅定之心"], "용의 발톱": ["Dragon's Claw", "巨龍之爪"], "저녁갑주": ["Evenshroud", "暮光帷幕"], "수은": ["Quicksilver", "水銀"], "워모그의 갑옷": ["Warmog's Armor", "暖心甲"], "타격대의 철퇴": ["Striker's Flail", "打擊者連枷"], "도적의 장갑": ["Thief's Gloves", "竊賊手套"] };
+  var COMP_SHORT_I18N = { "B.F. 대검": ["대검", "Sword", "大劍"], "곡궁": ["곡궁", "Bow", "弓"], "쓸데없이 큰 지팡이": ["지팡이", "Rod", "大棒"], "여신의 눈물": ["눈물", "Tear", "眼淚"], "쇠사슬 조끼": ["조끼", "Vest", "鎖子甲"], "음전자 망토": ["망토", "Cloak", "斗篷"], "거인의 허리띠": ["허리띠", "Belt", "腰帶"], "연습용 장갑": ["장갑", "Gloves", "手套"] };
+  function itemLabel(name) {
+    if (lang === "ko") return name;
+    var v = ITEM_I18N[name];
+    return v ? v[idx - 1] : name;
+  }
+  function compShort(name) {
+    var v = COMP_SHORT_I18N[name];
+    return v ? v[idx] : name;
+  }
+  /* 홈 배너 게임명 접두사 (ko 값은 기존 GAME_KO 와 동일) */
+  var GAME_NAMES = {
+    ko: { genshin: "원신", starrail: "스타레일", wuwa: "명조", lol: "LoL",
+      tft: "TFT", pokemon: "포켓몬 챔피언스", "silver-palace": "실버 팰리스",
+      "arc-raiders": "아크 레이더스", maplestory: "메이플스토리", sts2: "슬더스2" },
+    en: { genshin: "Genshin Impact", starrail: "Honkai: Star Rail", wuwa: "Wuthering Waves",
+      lol: "LoL", tft: "TFT", pokemon: "Pokémon Champions", "silver-palace": "Silver Palace",
+      "arc-raiders": "ARC Raiders", maplestory: "MapleStory", sts2: "Slay the Spire 2" },
+    "zh-Hant": { genshin: "原神", starrail: "崩壞：星穹鐵道", wuwa: "鳴潮", lol: "LoL",
+      tft: "TFT", pokemon: "寶可夢冠軍", "silver-palace": "白銀之城",
+      "arc-raiders": "ARC Raiders", maplestory: "新楓之谷", sts2: "殺戮尖塔 2" }
+  };
+  /* 쿠폰 라벨이 한국어 게임명 그대로면 표시 언어의 게임명으로 교체 (그 외 데이터 라벨은 원본 유지) */
+  function gameLabelByKoName(label) {
+    if (lang === "ko") return label;
+    var keys = Object.keys(GAME_NAMES.ko);
+    for (var i = 0; i < keys.length; i++) {
+      if (GAME_NAMES.ko[keys[i]] === label) return GAME_NAMES[lang][keys[i]];
+    }
+    return label;
+  }
+  return { lang: lang, tr: tr, strings: STR, itemLabel: itemLabel, compShort: compShort,
+    gameNames: GAME_NAMES, gameLabelByKoName: gameLabelByKoName };
+})();
+var NX132B_TR = NX132B_I18N.tr;
+if (typeof window !== "undefined") window.__NX132B_I18N__ = NX132B_I18N;
+
 /* 132~134-B 품질 마감 공용 델타 — 없는 요소는 조용히 건너뜀, 수치 날조 없음 */
 (function () {
   "use strict";
+  /* 262-B: 부분 추출 실행(순수 헬퍼 테스트)에서도 ko 기본값 유지 */
+  var tr = (typeof NX132B_TR === "function") ? NX132B_TR : function (k, v) {
+    var s = ({ readingProgress: "읽기 진행" })[k] || k;
+    if (v) Object.keys(v).forEach(function (n) { s = s.split("{" + n + "}").join(String(v[n])); });
+    return s;
+  };
+  var LANG132 = (typeof NX132B_I18N !== "undefined") ? NX132B_I18N.lang : "ko";
   var game = document.documentElement.getAttribute("data-nxs-game") || "";
 
   /* 132-B(1) 실버: 임무리스트 상위 5개를 TOP5 칩으로 (목록 실데이터에서만) */
@@ -57,7 +228,7 @@
     var bar = document.createElement("div");
     bar.className = "nx134-progress";
     bar.setAttribute("role", "progressbar");
-    bar.setAttribute("aria-label", "읽기 진행");
+    bar.setAttribute("aria-label", tr("readingProgress"));
     bar.setAttribute("aria-valuemin", "0");
     bar.setAttribute("aria-valuemax", "100");
     bar.setAttribute("aria-valuenow", "0");
@@ -78,6 +249,13 @@
 /* ===== 138~141-B: 루틴 스트립·피벗·공유카드·빠른선택·제보 draft (로컬만, 새 수치 없음) ===== */
 (function () {
   "use strict";
+  /* 262-B: 부분 추출 실행(순수 헬퍼 테스트)에서도 ko 기본값 유지 */
+  var tr = (typeof NX132B_TR === "function") ? NX132B_TR : function (k, v) {
+    var s = ({ copied: "복사됐어요", copyFail: "복사에 실패했어요" })[k] || k;
+    if (v) Object.keys(v).forEach(function (n) { s = s.split("{" + n + "}").join(String(v[n])); });
+    return s;
+  };
+  var LANG132 = (typeof NX132B_I18N !== "undefined") ? NX132B_I18N.lang : "ko";
   function ready(fn) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
     else fn();
@@ -105,8 +283,8 @@
     t._h = setTimeout(function () { t.classList.remove("on"); }, 2200);
   }
   function copyText(text, okMsg) {
-    function done() { toast(okMsg || "복사됐어요"); }
-    function fail() { toast("복사에 실패했어요"); }
+    function done() { toast(okMsg || tr("copied")); }
+    function fail() { toast(tr("copyFail")); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, fail);
     } else {
@@ -159,7 +337,7 @@
     }
   }, true);
   if (game === "tft" && /^#deck-/.test(location.hash)) {
-    recordResume("TFT 덱 " + location.hash.slice(6), location.pathname + location.hash);
+    recordResume(tr("tftDeckResume", { id: location.hash.slice(6) }), location.pathname + location.hash);
   }
 
   ready(function () {
@@ -187,22 +365,27 @@
               window.NEXA_CODES.classifyCodeStatus(c, new Date()) !== "expired";
           }).sort(function (a, b) { return a._dday - b._dday; }).slice(0, 3);
         }
-        var resume = lsGet(RESUME_KEY, []).slice(0, 3);
+        /* 262-B: 다른 언어에서 저장된 이어보기 라벨(한글)이 en/zh 화면에 새지 않게 제외 */
+        var resume = lsGet(RESUME_KEY, []).filter(function (r) {
+          return r && (LANG132 === "ko" || !/[\uAC00-\uD7A3]/.test(r.label || ""));
+        }).slice(0, 3);
         if (coupons.length || resume.length) {
           var strip = document.createElement("div");
           strip.className = "nx138-routine"; strip.setAttribute("data-component", "GamerRoutineStrip");
-          strip.innerHTML = "<b>오늘의 루틴</b>"
+          strip.innerHTML = "<b>" + esc(tr("todayRoutine")) + "</b>"
             + coupons.map(function (c) {
+                var clabel = (typeof NX132B_I18N !== "undefined")
+                  ? NX132B_I18N.gameLabelByKoName(c._norm.label || c.label) : (c._norm.label || c.label);
                 return '<button type="button" class="nx138-chip nx138-coupon" data-code="' + esc(c._norm.code)
-                  + '" aria-label="' + esc((c._norm.label || c.label) + " 쿠폰 " + c._norm.code + " 복사") + '">'
-                  + esc(c._norm.label || c.label) + " <code>" + esc(c._norm.code) + "</code> <em>D-" + c._dday + "</em></button>";
+                  + '" aria-label="' + esc(tr("couponCopyAria", { label: clabel, code: c._norm.code })) + '">'
+                  + esc(clabel) + " <code>" + esc(c._norm.code) + "</code> <em>D-" + c._dday + "</em></button>";
               }).join("")
             + resume.map(function (r) {
-                return '<a class="nx138-chip" href="' + esc(r.url) + '">이어보기 · ' + esc(r.label) + "</a>";
+                return '<a class="nx138-chip" href="' + esc(r.url) + '">' + esc(tr("resumeLink", { label: r.label })) + "</a>";
               }).join("");
           strip.querySelectorAll(".nx138-coupon").forEach(function (b) {
             b.addEventListener("click", function () {
-              copyText(b.getAttribute("data-code"), "쿠폰 코드 복사됐어요");
+              copyText(b.getAttribute("data-code"), tr("couponCopied"));
             });
           });
           var jump = home.querySelector(".nh-jump");
@@ -223,7 +406,7 @@
           var chip = document.createElement("button");
           chip.type = "button"; chip.className = "nx138-chip nx138-resume-chip";
           chip.setAttribute("data-component", "SilverResumeChip");
-          chip.textContent = "이어하기 · 체크리스트 " + doneN + "/" + totalN;
+          chip.textContent = tr("resumeChecklist", { done: doneN, total: totalN });
           chip.addEventListener("click", function () {
             if (typeof window.goTab === "function") window.goTab("routine");
             var el = document.getElementById("daily-routine-list");
@@ -251,12 +434,12 @@
           };
           var pin = document.createElement("div");
           pin.className = "nx138-favpin"; pin.setAttribute("data-component", "LolFavQuickPick");
-          pin.innerHTML = "<b>★ 빠른선택</b>" + (favs.filter(function (id) { return byId[id]; }).length
+          pin.innerHTML = "<b>" + esc(tr("quickPick")) + "</b>" + (favs.filter(function (id) { return byId[id]; }).length
             ? favs.filter(function (id) { return byId[id]; }).slice(0, 8).map(function (id) {
                 return '<button type="button" class="nx138-chip nx138-chip--ico" data-fav="' + esc(id) + '">'
                   + lolIco(id, byId[id].name) + '<span>' + esc(byId[id].name) + "</span></button>";
               }).join("")
-            : '<span class="nx138-note">도감에서 ★를 누르면 여기 고정돼요</span>');
+            : '<span class="nx138-note">' + esc(tr("quickPickNote")) + '</span>');
           pin.querySelectorAll("[data-fav]").forEach(function (b) {
             b.addEventListener("click", function () {
               if (typeof window.pickChamp === "function") window.pickChamp(b.getAttribute("data-fav"));
@@ -272,10 +455,10 @@
           box.className = "nx138-builds"; box.setAttribute("data-component", "LolBuildSwitch");
           flow.parentNode.insertBefore(box, flow.nextSibling);
           var classify = function (label) {
-            if (/주문|마법|\bAP\b/.test(label)) return "AP";
-            if (/탱|방어|체력|브루저/.test(label)) return "탱";
-            if (/공격|치명|물리|\bAD\b|공속|속도/.test(label)) return "AD";
-            return "기본";
+            if (/주문|마법|魔法|法術|\bAP\b|ability power/i.test(label)) return "AP";
+            if (/탱|방어|체력|브루저|坦克|防禦|生命|\btank\b|defen[cs]e|health|bruiser/i.test(label)) return "tank";
+            if (/공격|치명|물리|\bAD\b|공속|속도|攻擊|暴擊|物理|attack|critical/i.test(label)) return "AD";
+            return "basic";
           };
           var renderBuilds = function () {
             var nameEl = document.getElementById("pick-name");
@@ -287,13 +470,14 @@
               return { key: k, label: champ.builds[k].label || k,
                 items: champ.builds[k].items || [], kind: classify(champ.builds[k].label || "") };
             });
-            var kinds = ["AP", "AD", "탱", "기본"].filter(function (k) {
+            var kinds = ["AP", "AD", "tank", "basic"].filter(function (k) {
               return variants.some(function (v) { return v.kind === k; });
             });
-            box.innerHTML = "<b>상황별 템트리</b>"
+            var kindLabel = { AP: "AP", AD: "AD", tank: tr("kindTank"), basic: tr("kindBasic") };
+            box.innerHTML = "<b>" + esc(tr("situationalBuilds")) + "</b>"
               + kinds.map(function (k, i) {
                   return '<button type="button" class="nx138-chip" data-kind="' + k
-                    + '" aria-pressed="' + (i === 0) + '">' + k + "</button>";
+                    + '" aria-pressed="' + (i === 0) + '">' + esc(kindLabel[k]) + "</button>";
                 }).join("")
               + '<div class="nx138-build-out" aria-live="polite"></div>';
             var show = function (kind) {
@@ -328,16 +512,16 @@
         if (planner && !planner.querySelector(".nx138-arc-sum")) {
           var sum = document.createElement("div");
           sum.className = "nx138-arc-sum"; sum.setAttribute("data-component", "ArcLoadoutSummary");
-          var fields = [["pl-aug", "증강"], ["pl-shield", "실드"], ["pl-w1", "주무기"],
-            ["pl-w2", "보조"], ["pl-map", "맵"]];
+          var fields = [["pl-aug", tr("arcAugment")], ["pl-shield", tr("arcShield")], ["pl-w1", tr("arcPrimary")],
+            ["pl-w2", tr("arcSecondaryShort")], ["pl-map", tr("arcMap")]];
           var renderSum = function () {
-            sum.innerHTML = "<b>로드아웃 정리</b>" + fields.map(function (f) {
+            sum.innerHTML = "<b>" + esc(tr("loadoutSummary")) + "</b>" + fields.map(function (f) {
               var el = document.getElementById(f[0]);
               var txt = el && el.options && el.selectedIndex >= 0
                 ? el.options[el.selectedIndex].textContent.trim() : "";
               return txt ? '<span class="nx138-chip">' + f[1] + " · " + esc(txt) + "</span>" : "";
             }).join("")
-            + '<span class="nx138-note">스킬트리 데이터는 아직 없어 표시하지 않아요</span>';
+            + '<span class="nx138-note">' + esc(tr("noSkillTree")) + '</span>';
           };
           planner.addEventListener("change", renderSum);
           var grid = planner.querySelector(".pl-grid");
@@ -372,6 +556,10 @@
             "B.F. 대검":"대검","곡궁":"곡궁","쓸데없이 큰 지팡이":"지팡이","여신의 눈물":"눈물",
             "쇠사슬 조끼":"조끼","음전자 망토":"망토","거인의 허리띠":"허리띠","연습용 장갑":"장갑"
           };
+          var itemLabel = (typeof NX132B_I18N !== "undefined") ? NX132B_I18N.itemLabel
+            : function (n) { return n; };
+          var compShortLabel = (typeof NX132B_I18N !== "undefined") ? NX132B_I18N.compShort
+            : function (n) { return COMP_SHORT[n] || n; };
           var itemImg = function (name, sz) {
             var id = TFT_ITEM_DD[name];
             if (!id) return "";
@@ -414,14 +602,14 @@
           var panel = document.createElement("div");
           panel.className = "nx138-pivot"; panel.setAttribute("data-component", "TftItemPivot");
           panel.innerHTML = '<button type="button" class="nx138-chip nx138-pivot-toggle" aria-expanded="false">'
-            + '<span>내 아이템으로 덱 추천</span><span class="nx138-pv-cnt">0/3</span><span aria-hidden="true">▾</span></button>'
+            + '<span>' + esc(tr("pivotTitle")) + '</span><span class="nx138-pv-cnt">0/3</span><span aria-hidden="true">▾</span></button>'
             + '<div class="nx138-pivot-body" hidden>'
             + '<div class="nx138-pv-bar">'
-            + '<div class="nx138-pv-tabs" role="tablist" aria-label="아이템 종류">'
-            + '<button type="button" role="tab" class="nx138-pv-tab" data-pv-tab="comp" aria-selected="true">기본 재료 (8)</button>'
-            + '<button type="button" role="tab" class="nx138-pv-tab" data-pv-tab="full" aria-selected="false">완성 아이템 (36)</button>'
+            + '<div class="nx138-pv-tabs" role="tablist" aria-label="' + esc(tr("itemTypeAria")) + '">'
+            + '<button type="button" role="tab" class="nx138-pv-tab" data-pv-tab="comp" aria-selected="true">' + esc(tr("compTab")) + '</button>'
+            + '<button type="button" role="tab" class="nx138-pv-tab" data-pv-tab="full" aria-selected="false">' + esc(tr("fullTab")) + '</button>'
             + '</div><div class="nx138-pv-picked" aria-live="polite"></div></div>'
-            + '<div class="nx138-pivot-chips" data-pv-grid role="group" aria-label="보유 아이템 선택"></div>'
+            + '<div class="nx138-pivot-chips" data-pv-grid role="group" aria-label="' + esc(tr("ownedItemsAria")) + '"></div>'
             + '<div class="nx138-pivot-out" aria-live="polite"></div></div>';
           var pvAnchor = (rows.parentNode && rows.parentNode.querySelector && rows.parentNode.querySelector(".deck-head")) || rows;
           rows.parentNode.insertBefore(panel, pvAnchor);
@@ -438,13 +626,14 @@
           var renderPicked = function () {
             cntBadge.textContent = picked.length + "/3";
             if (!picked.length) {
-              pickedEl.innerHTML = '<span class="nx138-note">아이템 최대 3개 선택</span>';
+              pickedEl.innerHTML = '<span class="nx138-note">' + esc(tr("pickMax3")) + '</span>';
               return;
             }
             pickedEl.innerHTML = picked.map(function (n) {
-              return '<button type="button" class="nx138-pv-sel" data-pv-rm="' + esc(n) + '" aria-label="' + esc(n) + ' 빼기">'
-                + itemImg(n, 22) + '<span>' + esc(COMP_SHORT[n] || n) + ' ×</span></button>';
-            }).join("") + '<button type="button" class="nx138-pv-clear" data-pv-clear>초기화</button>';
+              return '<button type="button" class="nx138-pv-sel" data-pv-rm="' + esc(n)
+                + '" aria-label="' + esc(tr("removeItemAria", { name: itemLabel(n) })) + '">'
+                + itemImg(n, 22) + '<span>' + esc(compShortLabel(n)) + ' ×</span></button>';
+            }).join("") + '<button type="button" class="nx138-pv-clear" data-pv-clear>' + esc(tr("reset")) + '</button>';
             pickedEl.querySelectorAll("[data-pv-rm]").forEach(function (b) {
               b.addEventListener("click", function () {
                 var idx = picked.indexOf(b.getAttribute("data-pv-rm"));
@@ -463,16 +652,16 @@
             gridEl.innerHTML = list.map(function (n) {
               var on = picked.indexOf(n) >= 0;
               return '<button type="button" class="nx138-pv-tile" data-item="' + esc(n)
-                + '" title="' + esc(n) + '" aria-pressed="' + on + '">'
+                + '" title="' + esc(itemLabel(n)) + '" aria-pressed="' + on + '">'
                 + itemImg(n, pvTab === "comp" ? 32 : 28)
-                + '<span>' + esc(pvTab === "comp" ? (COMP_SHORT[n] || n) : n) + '</span></button>';
+                + '<span>' + esc(pvTab === "comp" ? compShortLabel(n) : itemLabel(n)) + '</span></button>';
             }).join("");
             gridEl.querySelectorAll("[data-item]").forEach(function (b) {
               b.addEventListener("click", function () {
                 var n = b.getAttribute("data-item"), i = picked.indexOf(n);
                 if (i >= 0) picked.splice(i, 1);
                 else if (picked.length < 3) picked.push(n);
-                else { toast("최대 3개까지 고를 수 있어요"); return; }
+                else { toast(tr("max3Toast")); return; }
                 renderGrid(); renderPicked(); renderPivot();
               });
             });
@@ -484,15 +673,15 @@
               var dItems = deckItems(r.deck);
               var icons = dItems.map(function (n) {
                 var isHit = picked.some(function (p) { return matchesPick(n, p); });
-                return '<span class="nx138-pv-item' + (isHit ? ' is-hit' : '') + '" title="' + esc(n) + '">'
+                return '<span class="nx138-pv-item' + (isHit ? ' is-hit' : '') + '" title="' + esc(itemLabel(n)) + '">'
                   + itemImg(n, 24) + '</span>';
               }).join("");
               return '<button type="button" class="nx138-pivot-row" data-deck="' + esc(r.deck.id) + '">'
                 + '<span class="nx138-pv-rtop"><span class="nx138-pv-tier">' + esc(r.deck.tier) + '</span>'
                 + '<b>' + esc(r.deck.name) + '</b>'
-                + '<span class="nx138-pv-stat">' + r.hit.length + '/' + picked.length + ' 일치 · ' + esc(r.deck.stats.avg) + '등</span></span>'
+                + '<span class="nx138-pv-stat">' + esc(tr("pivotStat", { hit: r.hit.length, picked: picked.length, avg: r.deck.stats.avg })) + '</span></span>'
                 + '<span class="nx138-pv-items">' + icons + '</span></button>';
-            }).join("") : '<p class="nx138-note">맞는 S/A 덱이 없어요. 다른 아이템을 골라 보세요.</p>';
+            }).join("") : '<p class="nx138-note">' + esc(tr("noPivotDeck")) + '</p>';
             out.querySelectorAll("[data-deck]").forEach(function (b) {
               b.addEventListener("click", function () {
                 var id = b.getAttribute("data-deck");
@@ -523,18 +712,19 @@
             if (!deck) return;
             var btn = document.createElement("button");
             btn.type = "button"; btn.className = "nx138-share"; btn.textContent = "덱 카드 공유";
+            if (LANG132 !== "ko") btn.textContent = tr("deckShare"); /* 262-B */
             btn.addEventListener("click", function () {
               var url = "https://tierq.pages.dev/tft/#deck-" + deck.id;
-              var text = "[TIERQ TFT] " + deck.tier + "티어 " + deck.name + "\n시너지: "
-                + (deck.traits_meta || []).map(function (m) { return m.short_label; }).join(" · ")
-                + "\n배치: " + (deck.units || []).map(function (u) {
+              var text = "[TIERQ TFT] " + tr("tierSuffix", { tier: deck.tier }) + " " + deck.name + "\n"
+                + tr("shareSynergy", { traits: (deck.traits_meta || []).map(function (m) { return m.short_label; }).join(" · ") })
+                + "\n" + tr("sharePlacement", { units: (deck.units || []).map(function (u) {
                     return u.n + (u.pos ? "(" + u.pos + ")" : "")
-                      + (u.items && u.items.length ? " " + u.items.join("/") : "");
-                  }).join(" · ")
+                      + (u.items && u.items.length ? " " + u.items.map(itemLabel).join("/") : "");
+                  }).join(" · ") })
                 + "\n" + url;
               if (navigator.share) {
                 navigator.share({ title: deck.name, text: text, url: url }).catch(function () {});
-              } else copyText(text, "덱 카드 복사됐어요");
+              } else copyText(text, tr("deckCopied"));
               recordResume("TFT " + deck.name, location.pathname + "#deck-" + deck.id);
             });
             var nav = modalBox.querySelector(".dg-nav");
@@ -553,27 +743,31 @@
       if (footer && !document.querySelector(".nx138-report-btn")) {
         var rbtn = document.createElement("button");
         rbtn.type = "button"; rbtn.className = "nx138-chip nx138-report-btn";
-        rbtn.textContent = "정보 제보";
+        rbtn.textContent = tr("reportBtn");
         rbtn.addEventListener("click", function () {
           var old = document.querySelector(".nx138-sheet");
           if (old) { old.remove(); return; }
-          var draft = lsGet("nexa:report-draft:v1", { kind: "쿠폰", text: "" });
+          var draft = lsGet("nexa:report-draft:v1", { kind: "coupon", text: "" });
           var sheet = document.createElement("div");
           sheet.className = "nx138-sheet"; sheet.setAttribute("role", "dialog");
-          sheet.setAttribute("aria-label", "정보 제보 초안");
+          sheet.setAttribute("aria-label", tr("reportDraftAria"));
           sheet.setAttribute("data-component", "ReportDraftSheet");
-          sheet.innerHTML = "<b>3초 제보</b>"
-            + '<div class="nx138-sheet-kinds" role="group" aria-label="제보 종류">'
-            + ["쿠폰", "데이터 오류", "기타"].map(function (k) {
+          /* 262-B: 저장 kind 는 언어 중립 키, 구형 한국어 값은 마이그레이션 */
+          var KIND_KEYS = { coupon: "kindCoupon", "data-error": "kindDataError", other: "kindOther" };
+          draft.kind = { "쿠폰": "coupon", "데이터 오류": "data-error", "기타": "other" }[draft.kind] || draft.kind;
+          if (!KIND_KEYS[draft.kind]) draft.kind = "coupon";
+          sheet.innerHTML = "<b>" + esc(tr("reportQuickTitle")) + "</b>"
+            + '<div class="nx138-sheet-kinds" role="group" aria-label="' + esc(tr("reportKindAria")) + '">'
+            + Object.keys(KIND_KEYS).map(function (k) {
                 return '<button type="button" class="nx138-chip" data-kind="' + k
-                  + '" aria-pressed="' + (draft.kind === k) + '">' + k + "</button>";
+                  + '" aria-pressed="' + (draft.kind === k) + '">' + esc(tr(KIND_KEYS[k])) + "</button>";
               }).join("") + "</div>"
-            + '<textarea rows="3" aria-label="제보 내용" placeholder="한 줄이면 돼요 (예: 코드 XXX 만료됐어요)">'
+            + '<textarea rows="3" aria-label="' + esc(tr("reportBodyAria")) + '" placeholder="' + esc(tr("reportPlaceholderLong")) + '">'
             + esc(draft.text || "") + "</textarea>"
             + '<div class="nx138-sheet-actions">'
-            + '<button type="button" class="nx138-chip nx138-sheet-copy">제보문 복사</button>'
-            + '<button type="button" class="nx138-chip nx138-sheet-close">닫기</button></div>'
-            + '<p class="nx138-note">전송되지 않아요. 이 기기에 초안만 저장되고, 복사한 글을 원하는 곳에 붙여넣으면 돼요.</p>';
+            + '<button type="button" class="nx138-chip nx138-sheet-copy">' + esc(tr("copyReport")) + '</button>'
+            + '<button type="button" class="nx138-chip nx138-sheet-close">' + esc(tr("close")) + '</button></div>'
+            + '<p class="nx138-note">' + esc(tr("reportSheetNote")) + '</p>';
           document.body.appendChild(sheet);
           var ta = sheet.querySelector("textarea");
           var save = function () {
@@ -590,8 +784,8 @@
           });
           sheet.querySelector(".nx138-sheet-copy").addEventListener("click", function () {
             save();
-            copyText("[NEXA 제보 · " + draft.kind + "] " + (ta.value.trim() || "(내용 없음)")
-              + "\n페이지: " + location.pathname, "제보문 복사됐어요");
+            copyText(tr("reportCopyText", { kind: tr(KIND_KEYS[draft.kind]),
+              text: ta.value.trim() || tr("reportEmpty"), path: location.pathname }), tr("reportCopied"));
           });
           sheet.querySelector(".nx138-sheet-close").addEventListener("click", function () {
             save(); sheet.remove();
@@ -608,6 +802,15 @@
    원칙: 기존 실데이터만 사용, 새 수치 없음, 외부 전송 없음(로컬 저장·복사만). */
 (function () {
   "use strict";
+  /* 262-B: 부분 추출 실행(순수 헬퍼 테스트)에서도 ko 기본값 유지 */
+  var tr = (typeof NX132B_TR === "function") ? NX132B_TR : function (k, v) {
+    var s = ({ copied: "복사됐어요", copyFail: "복사에 실패했어요", tierSuffix: "{tier}티어", shareSynergy: "시너지: {traits}", sharePlacement: "배치: {units}", shareBoardHead: "배치(앞줄→뒷줄)", shareAvg: "\n평균 {avg}등 · TOP4 {top4}" })[k] || k;
+    if (v) Object.keys(v).forEach(function (n) { s = s.split("{" + n + "}").join(String(v[n])); });
+    return s;
+  };
+  var LANG132 = (typeof NX132B_I18N !== "undefined") ? NX132B_I18N.lang : "ko";
+  var itemLabel = (typeof NX132B_I18N !== "undefined") ? NX132B_I18N.itemLabel
+    : function (n) { return n; };
   function ready(fn) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn);
     else fn();
@@ -635,8 +838,8 @@
     t._h = setTimeout(function () { t.classList.remove("on"); }, 2200);
   }
   function copyText(text, okMsg) {
-    function done() { toast(okMsg || "복사됐어요"); }
-    function fail() { toast("복사에 실패했어요"); }
+    function done() { toast(okMsg || tr("copied")); }
+    function fail() { toast(tr("copyFail")); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, fail);
     } else {
@@ -653,7 +856,7 @@
   /* TFT 공유 포맷 3종: 한줄 / 상세 / 배치표(4행×7열, pos="행-열" 실데이터만) */
   function tftShareText(deck, format, url) {
     var units = deck.units || [];
-    var head = "[TIERQ TFT] " + deck.tier + "티어 " + deck.name;
+    var head = "[TIERQ TFT] " + tr("tierSuffix", { tier: deck.tier }) + " " + deck.name;
     if (format === "oneline") {
       return head + " · " + units.map(function (u) { return u.n; }).join(", ") + " · " + url;
     }
@@ -665,18 +868,18 @@
         if (m) grid[+m[1]][+m[2]] = u.n.slice(0, 2);
       });
       var lines = grid.map(function (row) { return row.join(" | "); });
-      return head + "\n배치(앞줄→뒷줄)\n" + lines.join("\n")
+      return head + "\n" + tr("shareBoardHead") + "\n" + lines.join("\n")
         + "\n" + units.map(function (u) {
-            return u.n + (u.items && u.items.length ? ": " + u.items.join("/") : "");
+            return u.n + (u.items && u.items.length ? ": " + u.items.map(itemLabel).join("/") : "");
           }).join("\n")
         + "\n" + url;
     }
-    return head + "\n시너지: " + (deck.traits_meta || []).map(function (m) { return m.short_label; }).join(" · ")
-      + "\n배치: " + units.map(function (u) {
+    return head + "\n" + tr("shareSynergy", { traits: (deck.traits_meta || []).map(function (m) { return m.short_label; }).join(" · ") })
+      + "\n" + tr("sharePlacement", { units: units.map(function (u) {
           return u.n + (u.pos ? "(" + u.pos + ")" : "")
-            + (u.items && u.items.length ? " " + u.items.join("/") : "");
-        }).join(" · ")
-      + (deck.stats ? "\n평균 " + deck.stats.avg + "등 · TOP4 " + deck.stats.top4 : "")
+            + (u.items && u.items.length ? " " + u.items.map(itemLabel).join("/") : "");
+        }).join(" · ") })
+      + (deck.stats ? tr("shareAvg", { avg: deck.stats.avg, top4: deck.stats.top4 }) : "")
       + "\n" + url;
   }
   /* 도구 URL 파라미터 코덱: {키:값} ↔ ?s=키.값~키.값 (값은 encodeURIComponent, 길이 상한) */
@@ -727,12 +930,12 @@
           var fmt = lsGet("nexa:tft:share-fmt:v1", "detail");
           var box = document.createElement("div");
           box.className = "nx140-sharefmt"; box.setAttribute("data-component", "TftShareFormat");
-          box.innerHTML = "<b>공유 포맷</b>"
-            + [["oneline", "한줄"], ["detail", "상세"], ["board", "배치표"]].map(function (f) {
+          box.innerHTML = "<b>" + esc(tr("shareFormat")) + "</b>"
+            + [["oneline", "fmtOneline"], ["detail", "fmtDetail"], ["board", "fmtBoard"]].map(function (f) {
                 return '<button type="button" class="nx138-chip" data-fmt="' + f[0]
-                  + '" aria-pressed="' + (fmt === f[0]) + '">' + f[1] + "</button>";
+                  + '" aria-pressed="' + (fmt === f[0]) + '">' + esc(tr(f[1])) + "</button>";
               }).join("")
-            + '<button type="button" class="nx138-chip nx140-share-copy">이 포맷으로 복사</button>'
+            + '<button type="button" class="nx138-chip nx140-share-copy">' + esc(tr("copyThisFormat")) + '</button>'
             + '<pre class="nx140-share-preview" aria-live="polite"></pre>';
           var render = function () {
             box.querySelector(".nx140-share-preview").textContent = tftShareText(deck, fmt, url);
@@ -747,7 +950,7 @@
             });
           });
           box.querySelector(".nx140-share-copy").addEventListener("click", function () {
-            copyText(tftShareText(deck, fmt, url), "덱 카드 복사됐어요");
+            copyText(tftShareText(deck, fmt, url), tr("deckCopied"));
           });
           var nav = modalBox.querySelector(".dg-nav");
           if (nav && nav.parentNode) nav.parentNode.insertBefore(box, nav.nextSibling);
@@ -767,15 +970,15 @@
         if (mapCard && !mapCard.querySelector(".nx140-timeofday") && typeof window.setSpTacticalFilter === "function") {
           var tod = document.createElement("div");
           tod.className = "nx140-timeofday"; tod.setAttribute("role", "group");
-          tod.setAttribute("aria-label", "플레이 시간대별 동선 필터");
+          tod.setAttribute("aria-label", tr("todAria"));
           tod.setAttribute("data-component", "SilverTimeOfDayFilter");
           /* 게임 내 시간 제한이 아님을 명시: 낮=긴 동선, 황혼=보통, 심야=짧게 마무리 */
-          tod.innerHTML = "<b>플레이 시간대</b>"
-            + [["long", "낮 · 긴 동선"], ["mid", "황혼 · 보통"], ["short", "심야 · 짧게"]].map(function (f) {
+          tod.innerHTML = "<b>" + esc(tr("todTitle")) + "</b>"
+            + [["long", "todLong"], ["mid", "todMid"], ["short", "todShort"]].map(function (f) {
                 return '<button type="button" class="nx138-chip" data-tod="' + f[0]
-                  + '" aria-pressed="false">' + f[1] + "</button>";
+                  + '" aria-pressed="false">' + esc(tr(f[1])) + "</button>";
               }).join("")
-            + '<span class="nx138-note">게임 내 시간 제한이 아니라 내 플레이 길이에 맞춘 동선 구분이에요</span>';
+            + '<span class="nx138-note">' + esc(tr("todNote")) + '</span>';
           tod.querySelectorAll("[data-tod]").forEach(function (b) {
             b.addEventListener("click", function () {
               var on = b.getAttribute("aria-pressed") === "true";
@@ -803,7 +1006,7 @@
             btn.type = "button"; btn.className = "nx-tab"; btn.setAttribute("role", "tab");
             btn.setAttribute("data-tab", "roadmap"); btn.setAttribute("aria-selected", "false");
             btn.setAttribute("aria-controls", "tab-roadmap");
-            btn.innerHTML = "초반 로드맵 <small>성장 순서</small>";
+            btn.innerHTML = esc(tr("roadmapTab")) + " <small>" + esc(tr("roadmapOrder")) + "</small>";
             btn.addEventListener("click", function () {
               if (typeof window.switchTab === "function") window.switchTab("roadmap");
             });
@@ -811,17 +1014,17 @@
             var saved = lsGet("nexa:silver:roadmap:v1", {});
             var panel = document.createElement("section");
             panel.className = "panel"; panel.id = "tab-roadmap";
-            panel.setAttribute("role", "tabpanel"); panel.setAttribute("aria-label", "초반 성장 로드맵 체크리스트");
+            panel.setAttribute("role", "tabpanel"); panel.setAttribute("aria-label", tr("roadmapAria"));
             panel.hidden = true;
             panel.innerHTML = '<div class="card" data-component="SilverRoadmapChecklist">'
-              + "<h3>초반 성장 로드맵</h3>"
-              + '<p class="nx138-note">기존 초반 루틴 항목을 순서대로 모았어요. 체크는 이 브라우저에만 저장돼요.</p>'
-              + '<div class="nx140-road-progress" role="progressbar" aria-label="로드맵 진행률"'
+              + "<h3>" + esc(tr("roadmapTitle")) + "</h3>"
+              + '<p class="nx138-note">' + esc(tr("roadmapNote")) + '</p>'
+              + '<div class="nx140-road-progress" role="progressbar" aria-label="' + esc(tr("roadmapProgressAria")) + '"'
               + ' aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>'
               + '<ol class="nx140-road-list">'
               + items.map(function (it, i) {
                   return '<li><label><input type="checkbox" data-road="' + esc(it.key) + '"'
-                    + (saved[it.key] ? " checked" : "") + "> <b>" + (i + 1) + "단계</b> "
+                    + (saved[it.key] ? " checked" : "") + "> <b>" + esc(tr("roadmapStep", { n: i + 1 })) + "</b> "
                     + esc(it.label) + "</label></li>";
                 }).join("")
               + "</ol></div>";
@@ -832,7 +1035,7 @@
               var bar = panel.querySelector(".nx140-road-progress");
               bar.setAttribute("aria-valuenow", String(pct));
               bar.querySelector("i").style.width = pct + "%";
-              btn.querySelector("small").textContent = "성장 순서 · " + done + "/" + items.length;
+              btn.querySelector("small").textContent = tr("roadmapOrderProgress", { done: done, total: items.length });
             };
             panel.querySelectorAll("[data-road]").forEach(function (cb) {
               cb.addEventListener("change", function () {
@@ -868,7 +1071,7 @@
               return "<p><b>" + esc(s.when) + "</b> → " + esc(s.item && s.item.name) + "</p>";
             }).join("") + (champ.mayhemTip ? '<p class="nx138-note">' + esc(champ.mayhemTip) + "</p>" : "");
             var counterList = function (list, label) {
-              return "<p><b>" + label + "</b></p>" + (list || []).map(function (x) {
+              return "<p><b>" + esc(label) + "</b></p>" + (list || []).map(function (x) {
                 var foe = byId[x.id];
                 var cid = foe ? foe.id : x.id;
                 var nm = foe ? foe.name : x.id;
@@ -877,12 +1080,12 @@
                 return '<p class="nx138-matchup-row">' + img + "<span><b>" + esc(nm) + "</b> — " + esc(x.why) + "</span></p>";
               }).join("");
             };
-            var matchupHtml = counterList(champ.counters && champ.counters.hard, "힘든 상대")
-              + counterList(champ.counters && champ.counters.easy, "수월한 상대");
-            mbox.innerHTML = "<b>상대 대응</b>"
-              + [["comp", "상대 조합 팁"], ["matchup", "매치업"]].map(function (v) {
+            var matchupHtml = counterList(champ.counters && champ.counters.hard, tr("hardMatchup"))
+              + counterList(champ.counters && champ.counters.easy, tr("easyMatchup"));
+            mbox.innerHTML = "<b>" + esc(tr("matchupTitle")) + "</b>"
+              + [["comp", "compTips"], ["matchup", "matchupTab"]].map(function (v) {
                   return '<button type="button" class="nx138-chip" data-view="' + v[0]
-                    + '" aria-pressed="' + (view === v[0]) + '">' + v[1] + "</button>";
+                    + '" aria-pressed="' + (view === v[0]) + '">' + esc(tr(v[1])) + "</button>";
                 }).join("")
               + '<div class="nx140-matchup-out" aria-live="polite">'
               + (view === "comp" ? compHtml : matchupHtml) + "</div>";
@@ -929,7 +1132,7 @@
           toggle.setAttribute("data-component", "PokemonAutoCalcToggle");
           var syncToggle = function () {
             toggle.setAttribute("aria-pressed", String(!!auto));
-            toggle.textContent = "행 클릭 시 상성 바로보기 " + (auto ? "켬" : "끔");
+            toggle.textContent = tr("autoCalc", { state: tr(auto ? "stateOn" : "stateOff") });
           };
           toggle.addEventListener("click", function () {
             auto = !auto; lsSet("nexa:pokemon:auto-calc:v1", auto); syncToggle();
@@ -963,8 +1166,8 @@
           } catch (e2) {}
           var ibox = document.createElement("div");
           ibox.className = "nx141-arc-interactive"; ibox.setAttribute("data-component", "ArcLoadoutInteractive");
-          var slotFields = [["pl-aug", "증강"], ["pl-shield", "실드"], ["pl-w1", "주무기"],
-            ["pl-w2", "보조무기"], ["pl-map", "맵"]];
+          var slotFields = [["pl-aug", tr("arcAugment")], ["pl-shield", tr("arcShield")], ["pl-w1", tr("arcPrimary")],
+            ["pl-w2", tr("arcSecondary")], ["pl-map", tr("arcMap")]];
           var renderArc = function () {
             var chips = slotFields.map(function (f) {
               var el = document.getElementById(f[0]);
@@ -982,14 +1185,14 @@
                 var ww = weapons[n];
                 return name.indexOf(n) >= 0 || (ww.ko && name.indexOf(ww.ko) >= 0);
               }).map(function (n) { return weapons[n]; })[0];
-              return w ? "<p><b>" + esc(w.ko ? (w.ko + " (" + w.n + ")") : w.n) + "</b> " + esc(w.cls || "")
-                + (w.dmg ? " · 피해 " + esc(w.dmg) : "") + (w.rpm ? " · 연사 " + esc(w.rpm) : "")
-                + (w.mag ? " · 탄창 " + esc(w.mag) : "")
+              return w ? "<p><b>" + esc(LANG132 === "ko" && w.ko ? (w.ko + " (" + w.n + ")") : w.n) + "</b> " + esc(w.cls || "")
+                + (w.dmg ? esc(tr("arcDamage", { v: w.dmg })) : "") + (w.rpm ? esc(tr("arcRpm", { v: w.rpm })) : "")
+                + (w.mag ? esc(tr("arcMag", { v: w.mag })) : "")
                 + (w.one ? "<br>" + esc(w.one) : "") + "</p>" : "";
             }).join("");
-            ibox.innerHTML = "<b>로드아웃 인터랙티브</b>" + chips
+            ibox.innerHTML = "<b>" + esc(tr("loadoutInteractive")) + "</b>" + chips
               + (spec ? '<div class="nx141-arc-spec" aria-live="polite">' + spec + "</div>" : "")
-              + '<span class="nx138-note">스킬트리 데이터는 아직 없어 표시하지 않아요. 칩을 누르면 해당 선택칸으로 이동해요.</span>';
+              + '<span class="nx138-note">' + esc(tr("arcInteractiveNote")) + '</span>';
             ibox.querySelectorAll("[data-focus]").forEach(function (b) {
               b.addEventListener("click", function () {
                 var el = document.getElementById(b.getAttribute("data-focus"));
@@ -1035,10 +1238,10 @@
           var shareBtn = document.createElement("button");
           shareBtn.type = "button"; shareBtn.className = "nx138-chip nx141-tool-share";
           shareBtn.setAttribute("data-component", "ToolShareUrl");
-          shareBtn.textContent = "결과 링크 복사";
+          shareBtn.textContent = tr("copyResultLink");
           shareBtn.addEventListener("click", function () {
             syncUrl();
-            copyText(location.href, "결과 링크 복사됐어요");
+            copyText(location.href, tr("resultLinkCopied"));
           });
           tc.insertBefore(shareBtn, tc.firstChild);
           /* 복원: ?s= 값이 실제 필드와 맞을 때만 적용하고 기존 계산기를 다시 돌린다 */
@@ -1057,7 +1260,7 @@
               el.dispatchEvent(new Event("change", { bubbles: true }));
             });
             restoring = false;
-            if (applied) toast("공유 링크의 입력값을 복원했어요");
+            if (applied) toast(tr("restoredInputs"));
           }
         }
       }
@@ -1103,22 +1306,20 @@
     var openReportModal = function (contextLabel) {
       var old = document.querySelector(".nx144-modal");
       if (old) { old.remove(); return; }
-      var draft = lsGet("nexa:report-draft:v1", { kind: "쿠폰", text: "" });
+      var draft = lsGet("nexa:report-draft:v1", { kind: "coupon", text: "" });
       var modal = document.createElement("div");
       modal.className = "nx144-modal"; modal.setAttribute("role", "dialog");
-      modal.setAttribute("aria-modal", "true"); modal.setAttribute("aria-label", "정보 제보");
+      modal.setAttribute("aria-modal", "true"); modal.setAttribute("aria-label", tr("reportBtn"));
       modal.setAttribute("data-component", "ReportModal");
-      modal.innerHTML = "<b>정보 제보</b>"
+      modal.innerHTML = "<b>" + esc(tr("reportBtn")) + "</b>"
         + (contextLabel ? '<p class="nx138-note">' + esc(contextLabel) + "</p>" : "")
-        + '<textarea rows="3" aria-label="제보 내용" placeholder="한 줄이면 돼요">'
+        + '<textarea rows="3" aria-label="' + esc(tr("reportBodyAria")) + '" placeholder="' + esc(tr("reportPlaceholderShort")) + '">'
         + esc(draft.text || "") + "</textarea>"
-        + '<p class="nx144-pii" role="alert" hidden>개인정보(이메일·전화번호 등)로 보이는 내용이 있어요. '
-        + "지우고 복사하는 걸 권장해요.</p>"
+        + '<p class="nx144-pii" role="alert" hidden>' + esc(tr("piiWarning")) + "</p>"
         + '<div class="nx138-sheet-actions">'
-        + '<button type="button" class="nx138-chip nx144-copy">제보문 복사</button>'
-        + '<button type="button" class="nx138-chip nx144-close">닫기</button></div>'
-        + '<p class="nx138-note">전송되지 않아요. 이 기기에 초안만 저장돼요. '
-        + "이름·연락처 같은 개인정보는 적지 마세요.</p>";
+        + '<button type="button" class="nx138-chip nx144-copy">' + esc(tr("copyReport")) + '</button>'
+        + '<button type="button" class="nx138-chip nx144-close">' + esc(tr("close")) + '</button></div>'
+        + '<p class="nx138-note">' + esc(tr("reportModalNote")) + "</p>";
       document.body.appendChild(modal);
       var ta = modal.querySelector("textarea");
       var pii = modal.querySelector(".nx144-pii");
@@ -1129,8 +1330,8 @@
       ta.addEventListener("input", check); check();
       modal.querySelector(".nx144-copy").addEventListener("click", function () {
         check();
-        copyText("[NEXA 제보] " + (ta.value.trim() || "(내용 없음)")
-          + "\n페이지: " + location.pathname, "제보문 복사됐어요");
+        copyText(tr("reportCopyTextModal", { text: ta.value.trim() || tr("reportEmpty"),
+          path: location.pathname }), tr("reportCopied"));
       });
       modal.querySelector(".nx144-close").addEventListener("click", function () { modal.remove(); });
       modal.addEventListener("keydown", function (e) { if (e.key === "Escape") modal.remove(); });
@@ -1141,8 +1342,8 @@
         if (empty.querySelector(".nx144-report-btn")) return;
         var b = document.createElement("button");
         b.type = "button"; b.className = "nx138-chip nx144-report-btn";
-        b.textContent = "찾는 정보 제보하기";
-        b.addEventListener("click", function () { openReportModal("검색 결과가 0건이었어요"); });
+        b.textContent = tr("reportMissingBtn");
+        b.addEventListener("click", function () { openReportModal(tr("searchEmptyContext")); });
         empty.appendChild(b);
       });
       if (game === "silver-palace") {
@@ -1150,10 +1351,10 @@
         if (detail && !detail.querySelector(".nx144-report-btn")) {
           var db = document.createElement("button");
           db.type = "button"; db.className = "nx138-chip nx144-report-btn";
-          db.textContent = "이 임무 정보 제보";
+          db.textContent = tr("missionReportBtn");
           db.addEventListener("click", function () {
             var h = detail.querySelector("h3, h4");
-            openReportModal(h ? "임무: " + h.textContent.trim() : "임무 상세");
+            openReportModal(h ? tr("missionContext", { name: h.textContent.trim() }) : tr("missionDetail"));
           });
           detail.appendChild(db);
         }
@@ -1185,13 +1386,20 @@
             var bodyEl = banner.querySelector(".nx144-banner-body");
             bodyEl.hidden = !bodyEl.hidden;
             this.setAttribute("aria-expanded", String(!bodyEl.hidden));
-            this.textContent = bodyEl.hidden ? "자세히" : "접기";
+            this.textContent = bodyEl.hidden ? tr("details") : tr("collapse");
           });
           banner.querySelector(".nx144-banner-close").addEventListener("click", function () {
             lsSet(dismissKey, true); banner.remove();
           });
         }
         var existing = document.querySelector(".nx144-patch-banner");
+        if (existing && !lsGet(dismissKey, false)) {
+          /* 262-B: 미리 그려진 배너의 정적 문구도 표시 언어로 다시 그림 (ko 마크업 동일) */
+          existing.innerHTML = "<b>" + tr("patchBasis", { ver: '<span class="nx144-pb-ver">' + esc(bannerVer) + "</span>" }) + "</b>"
+            + '<button type="button" class="nx138-chip nx144-banner-fold" aria-expanded="false">' + esc(tr("details")) + "</button>"
+            + '<button type="button" class="nx138-chip nx144-banner-close" aria-label="' + esc(tr("patchBannerCloseAria")) + '">' + esc(tr("close")) + "</button>"
+            + '<p class="nx144-banner-body" hidden>' + tr("patchBannerBody", { ver: '<span class="nx144-pb-ver">' + esc(displayVer) + "</span>" }) + "</p>";
+        }
         if (existing) {
           /* 140-D W-1: lol 허브는 첫 페인트 전에 페이지 인라인 스크립트가 배너를 미리 그려 둔다 —
              여기서는 버전 문구를 채우고 접기·닫기 동작만 연결한다(중복 삽입·레이아웃 밀림 없음). */
@@ -1203,11 +1411,10 @@
           var banner = document.createElement("div");
           banner.className = "nx144-patch-banner";
           banner.setAttribute("data-component", "PatchBanner");
-          banner.innerHTML = "<b>패치 " + esc(displayVer) + " 기준</b>"
-            + '<button type="button" class="nx138-chip nx144-banner-fold" aria-expanded="false">자세히</button>'
-            + '<button type="button" class="nx138-chip nx144-banner-close" aria-label="패치 배너 닫기">닫기</button>'
-            + '<p class="nx144-banner-body" hidden>이 허브 데이터는 패치 ' + esc(displayVer)
-            + " 기준으로 확인됐어요. 핫픽스로 수치가 바뀌면 데이터 기준일이 함께 갱신돼요.</p>";
+          banner.innerHTML = "<b>" + esc(tr("patchBasis", { ver: displayVer })) + "</b>"
+            + '<button type="button" class="nx138-chip nx144-banner-fold" aria-expanded="false">' + esc(tr("details")) + "</button>"
+            + '<button type="button" class="nx138-chip nx144-banner-close" aria-label="' + esc(tr("patchBannerCloseAria")) + '">' + esc(tr("close")) + "</button>"
+            + '<p class="nx144-banner-body" hidden>' + esc(tr("patchBannerBody", { ver: displayVer })) + "</p>";
           var main = document.querySelector("main") || document.body;
           main.appendChild(banner); /* CLS: 첫 화면 밀림 방지 */
           bindPatchBanner(banner);
@@ -1223,6 +1430,13 @@
    파일 없음/로드 실패/빈 배열이면 조용히 숨기고 레이아웃을 만들지 않는다. */
 (function () {
   "use strict";
+  /* 262-B: 부분 추출 실행(순수 헬퍼 테스트)에서도 ko 기본값 유지 */
+  var tr = (typeof NX132B_TR === "function") ? NX132B_TR : function (k, v) {
+    var s = ({ copied: "복사됐어요", copyFail: "복사에 실패했어요", couponCopied: "쿠폰 코드 복사됐어요", todayRoutine: "오늘의 루틴", dueToday: " 오늘 마감", couponCopyAria: "{label} 쿠폰 {code} 복사", bannerCloseAria: "{label} 배너 닫기" })[k] || k;
+    if (v) Object.keys(v).forEach(function (n) { s = s.split("{" + n + "}").join(String(v[n])); });
+    return s;
+  };
+  var LANG132 = (typeof NX132B_I18N !== "undefined") ? NX132B_I18N.lang : "ko";
   function esc(s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -1243,8 +1457,10 @@
     clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove("on"); }, 2200);
   }
   function copyText(text, okMsg) {
-    function done() { toast(okMsg || "복사됐어요"); }
-    function fail() { toast("복사에 실패했어요"); }
+    /* 262-B: 호출부의 ko 마커 문구는 표시 언어로 변환 */
+    if (okMsg === "쿠폰 코드 복사됐어요") okMsg = tr("couponCopied");
+    function done() { toast(okMsg || tr("copied")); }
+    function fail() { toast(tr("copyFail")); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, fail);
     } else {
@@ -1261,6 +1477,7 @@
     tft: "TFT", pokemon: "포켓몬 챔피언스", "silver-palace": "실버 팰리스",
     "arc-raiders": "아크 레이더스", maplestory: "메이플스토리", sts2: "슬더스2"
   };
+  var GAME_NAME = (typeof NX132B_I18N !== "undefined" && NX132B_I18N.gameNames[LANG132]) || GAME_KO;
   function parseBannerDate(subtitle, id) {
     var m = /\b(20\d{2}-\d{2}-\d{2})\b/.exec(String(subtitle || ""));
     if (!m) m = /\b(20\d{2}-\d{2}-\d{2})\b/.exec(String(id || ""));
@@ -1282,6 +1499,8 @@
     if (t.toLowerCase().indexOf(g.toLowerCase()) !== -1) return true;
     var ko = GAME_KO[g];
     if (ko && t.indexOf(ko) !== -1) return true;
+    var loc = GAME_NAME[g];
+    if (loc && t.indexOf(loc) !== -1) return true;
     return false;
   }
   function normalizeBanner(b, i) {
@@ -1365,7 +1584,7 @@
         if (!strip) {
           strip = document.createElement("div");
           strip.className = "nx138-routine"; strip.setAttribute("data-component", "GamerRoutineStrip");
-          strip.innerHTML = "<b>오늘의 루틴</b>";
+          strip.innerHTML = "<b>" + esc(tr("todayRoutine")) + "</b>";
           var jump = home.querySelector(".nh-jump");
           if (jump && jump.nextSibling) home.insertBefore(strip, jump.nextSibling);
           else home.insertBefore(strip, home.firstChild);
@@ -1375,16 +1594,16 @@
           var wrap = document.createElement("span");
           wrap.className = "nx140-banner"; wrap.setAttribute("data-component", "HomeAlertBanner");
           var prefix = (!bannerHasGameName(b.title, b.game))
-            ? ((GAME_KO[b.game] || b.game) + " · ") : "";
+            ? ((GAME_NAME[b.game] || b.game) + " · ") : "";
           var dd = b._liveDday;
-          var dSuffix = (dd === null || isNaN(dd)) ? "" : (dd === 0 ? " 오늘 마감" : " D-" + dd);
+          var dSuffix = (dd === null || isNaN(dd)) ? "" : (dd === 0 ? tr("dueToday") : " D-" + dd);
           var label = prefix + b.title + dSuffix;
           var showCode = !!(b.code && b.title.indexOf(b.code) === -1);
           var main;
           if (b.code) {
             main = document.createElement("button");
             main.type = "button"; main.className = "nx138-chip nx140-banner-main";
-            main.setAttribute("aria-label", label + " 쿠폰 " + b.code + " 복사");
+            main.setAttribute("aria-label", tr("couponCopyAria", { label: label, code: b.code }));
             main.innerHTML = esc(label) + (showCode ? " <code>" + esc(b.code) + "</code>" : "");
             main.addEventListener("click", function () {
               copyText(b.code, "쿠폰 코드 복사됐어요");
@@ -1399,7 +1618,7 @@
           }
           var close = document.createElement("button");
           close.type = "button"; close.className = "nx140-banner-close";
-          close.setAttribute("aria-label", label + " 배너 닫기");
+          close.setAttribute("aria-label", tr("bannerCloseAria", { label: label }));
           close.textContent = "×";
           close.addEventListener("click", function () {
             var d = lsGet("nexa:home-banner-dismiss:v1", {});

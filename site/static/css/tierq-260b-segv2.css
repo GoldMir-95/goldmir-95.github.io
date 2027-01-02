@@ -79,6 +79,24 @@
 }
 .pk-recent .pk-recent-clear { padding: 6px 12px; }
 
+/* 262-B /pokemon/ 390px 탭 잘림 해소 (CSS 전용, pokemon/index.html 무수정).
+   원인: nexa-oneflow.css ≤640px 규칙이 .nx-tab을 flex:1 1 auto 균등 분할하고
+   small을 숨기는데, 포켓몬은 같은 행에 배틀 형식 모드 세그먼트(.nx-tabbar-meta
+   약 110px)가 있어 탭 컨테이너가 244px로 줄고 탭당 약 45px가 됐다. 실측
+   타입 상성·사용률 표(scrollWidth 45 > clientWidth 43)·초보 가이드(55 > 51)
+   3건이 잘렸다. 탭 행을 전폭으로 내리고 모드 세그먼트를 다음 행 우측으로
+   보내 탭당 약 71px을 확보하고, 패딩·자간을 줄여 라벨 전문이 들어가게 한다.
+   data-nxs-game="pokemon" 스코프라 silver-palace 등 다른 허브 무회귀. */
+@media (max-width: 640px) {
+  html[data-nxs-game="pokemon"] .nx-tabbar-inner { flex-wrap: wrap; row-gap: 4px; padding-block: 4px; }
+  html[data-nxs-game="pokemon"] .nx-tabs { flex: 1 1 100%; overflow-x: visible; padding-block: 2px; }
+  html[data-nxs-game="pokemon"] .nx-tabs .nx-tab {
+    flex: 1 1 auto; min-width: 0; padding: 8px 2px;
+    font-size: 12px; letter-spacing: -0.02em; white-space: nowrap;
+  }
+  html[data-nxs-game="pokemon"] .nx-tabbar-meta { flex: 1 1 100%; margin-left: 0; padding-left: 0; justify-content: flex-end; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .db-chip, .chip-row .chip, .mode button, .type-chips button { transition: none !important; }
 }
