@@ -121,11 +121,17 @@ html[data-nxs-game="tft"] .tft-tablecard .deck-head .h-exp { grid-area: exp; }
 /* ⑦ 증강 등급 그룹 */
 .t257-aug-group { margin-top: 8px; }
 .t257-aug-group:first-of-type { margin-top: 0; }
+.t259b-aug-grouphead {
+  display: flex; align-items: baseline; gap: 5px; margin-bottom: 4px;
+  font-size: 11.5px; font-weight: 800; color: var(--text-3);
+}
+.t259b-aug-grouphead b { color: var(--text-2); font-size: 12px; }
 .t257-aug-grade {
   display: inline-block; margin-bottom: 5px; padding: 1px 8px; border-radius: 999px;
   border: 1px solid var(--nx2-hairline-strong, var(--line-2));
   font-size: 11.5px; font-weight: 800; color: var(--text-2);
 }
+.t257-aug-list .t257-aug-grade { margin: 0 5px 0 0; padding: 0 6px; line-height: 1.5; vertical-align: baseline; }
 .t257-aug-grade.g-프리즘 { color: var(--nx-violet, #a78bfa); }
 .t257-aug-grade.g-골드 { color: var(--gold-2); }
 .t257-aug-grade.g-실버 { color: var(--text-2); }

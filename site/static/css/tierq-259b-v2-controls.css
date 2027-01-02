@@ -1,0 +1,161 @@
+/* TIERQ 259-B — 5대 게임 필터/컨트롤 Design System v2 슬림 세그먼트 통일.
+   대상: /tft/ 모달 탭·공유 포맷 · /lol/ 전적검색 입력창 · /arc-raiders/ 무기·로드아웃 필터
+         · /maplestory/ 보스 결정석 계산기 · /codes/ 게임 필터 칩.
+   규격: border-radius 10px · 44px 터치 타깃 · tabular 수치 · 게임 악센트(--nx2-accent) 유지. */
+
+/* ① 공통 v2 슬림 세그먼트 */
+.nx2-segv2 {
+  display: flex; align-items: center; gap: 2px;
+  padding: 2px; box-sizing: border-box;
+  border: 1px solid var(--nx2-hairline-strong, var(--line-2, var(--line)));
+  border-radius: 10px;
+  background: var(--nx2-surface-1, var(--panel-2));
+  max-width: 100%; overflow-x: auto; scrollbar-width: none;
+}
+.nx2-segv2::-webkit-scrollbar { display: none; }
+.nx2-segv2 > button,
+.nx2-segv2 > a,
+.nx2-segv2-item {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 44px; min-width: 44px; padding: 6px 11px; box-sizing: border-box;
+  border: 1px solid transparent; border-radius: 8px;
+  background: transparent; color: var(--nx2-seg-ink, var(--text-2));
+  font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.2;
+  white-space: nowrap; cursor: pointer; flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.nx2-segv2 > button:hover { color: var(--nx2-seg-on-ink, var(--text)); border-color: var(--nx2-hairline, var(--line)); }
+.nx2-segv2 > button[aria-pressed="true"],
+.nx2-segv2 > button[aria-selected="true"] {
+  background: var(--nx2-seg-on-bg, var(--panel-3, var(--panel-2)));
+  color: var(--nx2-seg-on-ink, var(--text));
+  border-color: var(--nx2-hairline-strong, var(--line-2));
+  box-shadow: inset 0 -2px 0 var(--nx2-accent, var(--gold));
+  font-weight: 800;
+}
+.nx2-segv2 > button:focus-visible { outline: 2px solid var(--nx2-accent, var(--gold)); outline-offset: 2px; }
+.nx2-segv2 > button small { font-size: 11.5px; font-weight: 700; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.nx2-segv2 > button[aria-pressed="true"] small,
+.nx2-segv2 > button[aria-selected="true"] small { color: var(--nx2-accent, var(--gold-2)); }
+.nx2-segv2--wrap { flex-wrap: wrap; overflow-x: visible; }
+.nx2-segv2--grid { display: grid; grid-template-columns: repeat(6, minmax(44px, 1fr)); }
+.nx2-segv2--grid > button { width: 100%; padding-inline: 4px; }
+
+/* ② 텍스트 입력형 (LoL 소환사 전적검색 · 검색 입력) */
+.nx2-segv2--field { padding: 2px; }
+.nx2-segv2--field > input,
+.nx2-segv2--field > select {
+  flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 6px 12px; box-sizing: border-box;
+  border: 0; border-radius: 8px; background: transparent; color: var(--text);
+  font: inherit; font-size: 14px; outline: none;
+}
+.nx2-segv2--field > input::placeholder { color: var(--text-3); }
+.nx2-segv2--field:focus-within {
+  border-color: var(--nx2-accent, var(--gold));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--nx2-accent, var(--gold)) 30%, transparent);
+}
+
+/* ③ /lol/ 소환사 전적검색 입력창 — 폼 자체를 v2 세그먼트 컨트롤로 */
+.t251b form.nx2-segv2 {
+  display: flex; gap: 2px; padding: 2px; border-radius: 10px;
+  border: 1px solid var(--nx2-hairline-strong, var(--line-2));
+  background: var(--nx2-surface-1, var(--panel-2));
+}
+.t251b form.nx2-segv2 > input {
+  flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 12px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--text);
+  font: inherit; font-size: 15px;
+}
+.t251b form.nx2-segv2 > input:focus-visible { outline: 2px solid var(--nx2-accent, var(--accent)); outline-offset: -2px; }
+.t251b form.nx2-segv2 > .t251b-submit {
+  flex: 0 0 auto; min-width: 72px; min-height: 44px; padding: 0 16px;
+  border: 1px solid var(--nx2-hairline-strong, var(--line-2)); border-radius: 8px;
+  background: var(--nx2-seg-on-bg, var(--panel));
+  color: var(--nx2-seg-on-ink, var(--text)); font: inherit; font-size: 14px; font-weight: 800;
+  box-shadow: inset 0 -2px 0 var(--nx2-accent, var(--accent));
+}
+.t251b form.nx2-segv2 > .t251b-submit:focus-visible { outline: 2px solid var(--nx2-accent, var(--accent)); outline-offset: 2px; }
+.t251b .t251b-chip { border-radius: 8px; min-height: 44px; }
+
+/* ④ /arc-raiders/ 무기 필터 그룹 + 로드아웃 플래너 필드 */
+.arc-adv-body .fbar .fgroup.nx2-segv2 {
+  flex-wrap: nowrap; gap: 2px; padding: 2px; overflow-x: auto;
+  border: 1px solid var(--nx2-hairline-strong, var(--line-2));
+  border-radius: 10px; background: var(--nx2-surface-1, var(--panel-2));
+}
+.arc-adv-body .fbar .fgroup.nx2-segv2 > span.lb {
+  padding: 0 8px; margin: 0; font-size: 11.5px; font-weight: 800; letter-spacing: .04em;
+  color: var(--text-3); white-space: nowrap;
+}
+.arc-adv-body .fbar .fgroup.nx2-segv2 .chip {
+  min-height: 44px; min-width: 44px; padding: 6px 11px; border-radius: 8px;
+  border-color: transparent; background: transparent; color: var(--nx2-seg-ink, var(--text-2));
+  font-size: 12.5px; font-weight: 700;
+  display: inline-flex; align-items: center;
+}
+.arc-adv-body .fbar .fgroup.nx2-segv2 .chip:hover { color: var(--text); border-color: var(--nx2-hairline, var(--line)); }
+.arc-adv-body .fbar .fgroup.nx2-segv2 .chip[aria-pressed="true"] {
+  background: var(--nx2-seg-on-bg, var(--panel-3, var(--panel-2)));
+  color: var(--nx2-seg-on-ink, var(--text));
+  border-color: var(--nx2-hairline-strong, var(--line-2));
+  box-shadow: inset 0 -2px 0 var(--nx2-accent, var(--gold));
+  font-weight: 800;
+}
+#planner-form .pl-grid .field select,
+#planner-form .pl-grid .field input[type="number"] {
+  min-height: 44px; padding: 8px 10px; border-radius: 10px;
+  border: 1px solid var(--nx2-hairline-strong, var(--line-2));
+  background: var(--nx2-surface-1, var(--panel-2)); color: var(--text);
+  font-size: 13px; font-variant-numeric: tabular-nums;
+}
+#planner-form .pl-grid .field select:focus-visible,
+#planner-form .pl-grid .field input[type="number"]:focus-visible {
+  outline: 2px solid var(--nx2-accent, #f97316); outline-offset: 1px;
+}
+
+/* 5) /maplestory/ 보스 결정석 계산기 — 분배 인원 세그먼트 + 입력 */
+#party-chips.nx2-segv2 {
+  display: grid; grid-template-columns: repeat(6, minmax(44px, 1fr));
+  gap: 2px; padding: 2px; border-radius: 10px; overflow: visible;
+  border: 1px solid var(--nx2-hairline-strong, var(--line-2));
+  background: var(--nx2-surface-1, var(--panel-2));
+}
+#party-chips.nx2-segv2 .chip {
+  width: 100%; min-height: 44px; min-width: 44px; padding: 8px 4px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid transparent; border-radius: 8px; background: transparent;
+  font-size: 14px; font-weight: 800; color: var(--nx2-seg-ink, var(--text-2));
+}
+#party-chips.nx2-segv2 .chip[aria-pressed="true"] {
+  background: var(--nx2-seg-on-bg, var(--panel-3, var(--panel-2)));
+  color: var(--nx2-seg-on-ink, var(--text));
+  border-color: var(--nx2-hairline-strong, var(--line-2));
+  box-shadow: inset 0 -2px 0 var(--nx2-accent, var(--gold));
+}
+#other-id90, #boss-search, #boss-search-clear { border-radius: 10px; min-height: 44px; }
+
+/* 6) /codes/ 게임 필터 칩 — v2 슬림 세그먼트 */
+.co-toolbar .co-chips.nx2-segv2 {
+  display: flex; flex-wrap: wrap; gap: 2px; padding: 2px;
+  border-radius: 10px; overflow-x: visible;
+  border: 1px solid var(--nx2-hairline-strong, var(--line-2));
+  background: var(--nx2-surface-1, var(--panel-2));
+}
+.co-toolbar .co-chips.nx2-segv2 .co-chip {
+  min-height: 44px; min-width: 44px; padding: 0 11px; border-radius: 8px;
+  border-color: transparent; background: transparent;
+  display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 700;
+  color: var(--nx2-seg-ink, var(--text-2));
+}
+.co-toolbar .co-chips.nx2-segv2 .co-chip[aria-pressed="true"] {
+  background: var(--nx2-seg-on-bg, var(--panel-3, var(--panel-2)));
+  color: var(--nx2-seg-on-ink, var(--text));
+  border-color: var(--nx2-hairline-strong, var(--line-2));
+  box-shadow: inset 0 -2px 0 var(--nx2-accent, #34d399);
+}
+@media (max-width: 760px) {
+  .co-toolbar .co-chips.nx2-segv2 { flex-wrap: nowrap; overflow-x: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx2-segv2 > button, .nx2-segv2 .chip, .nx2-segv2 .co-chip { transition: none !important; }
+}
