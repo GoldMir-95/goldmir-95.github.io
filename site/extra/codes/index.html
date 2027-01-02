@@ -912,8 +912,28 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
   body .co-toolbar .co-sort{min-height:52px}
   @media (min-width:761px){body .co-toolbar #chips-active{min-height:102px}}
   @media (max-width:760px){body .co-toolbar #chips-active{min-height:50px}}
+
+  /* 262-B /codes/ 390×844 잔여 CLS 0.014627(co-toolbar·nx-cb·co-sum-item) 제거.
+     실측(로컬 빌드 헤드리스, 초기=boot 예약+빈 칩/다음바+KPI 0 vs 최종):
+     툴바는 260-B 예약으로 전 폭 pre=final(390:175px·1280:227px)이라 남은 원인은 둘.
+     ① #co-next boot 예약 122px(≤640)가 최종 높이(360:142.3·390:108.3·430~640:87.6·
+        641~720:95.4·760+:61px)와 어긋나 boot 해제 때 툴바·목록이 위아래로 밀렸다.
+        폭 구간별 최종 높이를 boot·상시 양쪽에 같은 값으로 예약해 해제 전후 높이를
+        고정한다(내용이 짧아져도 빈 공간만 남고 시프트는 없음).
+     ② KPI 숫자(0→35·0/0→16/16)가 넓어지며 요약 줄 wrap이 바뀌어(600px 실측
+        41.8→64.4px) co-sum-item 이하가 밀렸다. 숫자 슬롯 폭을 ch 단위로 고정해
+        폰트와 무관하게 렌더 전후 요약 폭·줄 수를 동일하게 한다. 이에 따라
+        ≤380px 요약 boot 예약 91px(최종 68.5px로 축소 시프트 유발)은 해제한다. */
+  body .co-summary #kpi-active,body .co-summary #kpi-soon{display:inline-block;min-width:2ch;text-align:right}
+  body .co-summary #kpi-unused{display:inline-block;min-width:5ch;text-align:right}
+  @media (max-width:380px){html.nx-codes-boot #co-summary{min-height:0}}
+  body #co-next,html.nx-codes-boot #co-next{min-height:61px}
+  @media (max-width:740px){body #co-next,html.nx-codes-boot #co-next{min-height:95.5px}}
+  @media (max-width:640px){body #co-next,html.nx-codes-boot #co-next{min-height:88px}}
+  @media (max-width:395px){body #co-next,html.nx-codes-boot #co-next{min-height:108.5px}}
+  @media (max-width:370px){body #co-next,html.nx-codes-boot #co-next{min-height:142.5px}}
 </style>
-<noscript><style>html.nx-codes-boot #co-next{min-height:0!important}html.nx-codes-boot #panel-active .co-toolbar{min-height:0!important}html.nx-codes-boot #panel-active .nx-cb{min-height:0!important}html.nx-codes-boot #chips-active{min-height:0!important}</style></noscript>
+<noscript><style>body #co-next{min-height:0!important}html.nx-codes-boot #co-next{min-height:0!important}html.nx-codes-boot #panel-active .co-toolbar{min-height:0!important}html.nx-codes-boot #panel-active .nx-cb{min-height:0!important}html.nx-codes-boot #chips-active{min-height:0!important}</style></noscript>
 <link rel="stylesheet" href="{{BASE}}/assets/css/tierq-259b-v2-controls.css?v={{BUILD_ID}}">
 </head>
 <body>

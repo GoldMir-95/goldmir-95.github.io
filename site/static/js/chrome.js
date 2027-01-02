@@ -1143,6 +1143,14 @@
         }
         return null;
       };
+      /* 263-B: 복사 완료 문구는 페이지 언어(documentElement.lang)로 분기 (가이드 코드복사와 같은 패턴) */
+      var copiedLabel = function () {
+        var lang = "";
+        try { lang = String(document.documentElement.lang || "ko").toLowerCase(); } catch (error) {}
+        return lang.indexOf("zh") === 0 ? "✓ 已複製"
+          : lang.indexOf("en") === 0 ? "✓ Copied"
+          : "✓ 복사됨";
+      };
       /* 124-B 복사 토스트 UX 통일: 시각 피드백과 같은 문구를 단일 라이브 리전으로 안내 */
       var copyLive = null;
       var announceCopied = function () {
@@ -1156,7 +1164,7 @@
             document.body.appendChild(copyLive);
           }
           copyLive.textContent = "";
-          window.setTimeout(function () { copyLive.textContent = "✓ 복사됨"; }, 30);
+          window.setTimeout(function () { copyLive.textContent = copiedLabel(); }, 30);
         } catch (error) {}
       };
       var flashCopied = function (el, label) {
@@ -1164,7 +1172,7 @@
         announceCopied();
         if (label && label._nxCopyOrig === undefined) label._nxCopyOrig = label.textContent;
         el.classList.add("is-copied");
-        if (label) label.textContent = "✓ 복사됨";
+        if (label) label.textContent = copiedLabel();
         var prev = copyTimers ? copyTimers.get(el) : null;
         if (prev) window.clearTimeout(prev);
         var timer = window.setTimeout(function () {

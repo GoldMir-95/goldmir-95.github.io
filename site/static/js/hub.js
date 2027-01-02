@@ -722,6 +722,25 @@
     : { cont: "이어하기", uncopied: "미복사 쿠폰", unit: "개", copy: "쿠폰 복사",
         copied: "쿠폰 코드 복사됐어요", fail: "복사에 실패했어요", today: "오늘 마감",
         tomorrow: "내일 마감", ddayPre: "D-", ddaySuf: " 마감", pinBadge: "쿠폰" };
+  /* 263-B: 쿠폰 칩 게임명 — 데이터 label은 한국어 단일본이라 표시 언어로 교체한다
+     (nexa-132b.js gameLabelByKoName 매핑의 쿠폰 게임 부분집합, ko는 원본 그대로). */
+  var GAME_NAMES = {
+    ko: { genshin: "원신", wuwa: "명조", starrail: "스타레일",
+          pokemon: "포켓몬 챔피언스", silver: "실버 팰리스" },
+    en: { genshin: "Genshin Impact", wuwa: "Wuthering Waves", starrail: "Honkai: Star Rail",
+          pokemon: "Pokémon Champions", silver: "Silver Palace" },
+    zh: { genshin: "原神", wuwa: "鳴潮", starrail: "崩壞：星穹鐵道",
+          pokemon: "寶可夢冠軍", silver: "白銀之城" }
+  };
+  function gameLabelByKoName(label) {
+    if (lang !== "en" && lang !== "zh") return label;
+    if (GAME_NAMES[lang][label]) return GAME_NAMES[lang][label]; /* label 없이 g 슬러그만 온 경우 */
+    var keys = Object.keys(GAME_NAMES.ko);
+    for (var i = 0; i < keys.length; i++) {
+      if (GAME_NAMES.ko[keys[i]] === label) return GAME_NAMES[lang][keys[i]];
+    }
+    return label;
+  }
 
   function readList(key) {
     try {
@@ -963,10 +982,11 @@
     urgent.forEach(function (it) {
       var c = it.code;
       var when = deadlineLabel(it.info.dday);
+      var glabel = gameLabelByKoName(c.label || c.g);
       html += '<button type="button" class="nx138-chip nx138-coupon" data-nx203-copy="' +
         esc(c.g + ":" + c.code) + '" data-code="' + esc(c.code) + '" aria-label="' +
-        esc((c.label || c.g) + " " + c.code + " " + L.copy) + '">' +
-        esc(c.label || c.g) + " <code>" + esc(c.code) + "</code> <em>" + esc(when) + "</em></button>";
+        esc(glabel + " " + c.code + " " + L.copy) + '">' +
+        esc(glabel) + " <code>" + esc(c.code) + "</code> <em>" + esc(when) + "</em></button>";
     });
     strip.innerHTML = html;
     Array.prototype.forEach.call(strip.querySelectorAll("[data-nx203-copy]"), function (btn) {

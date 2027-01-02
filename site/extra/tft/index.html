@@ -7111,7 +7111,7 @@
   function m1aCopy(text, btn, doneLabel){
     function done(){ if(!btn) return;
       /* 274-A: 1.8초 안에 연속 클릭해도 '복사됨' 라벨이 고착되지 않게 최초 문구를 1회만 저장하고
-         이전 복원 타이머를 해제한다. */
+         이전 복원 타이머를 해제한다. (262-B 동일 수리 통합 — 274-A 구현 채택) */
       if(btn.dataset.origLabel===undefined) btn.dataset.origLabel=btn.textContent;
       if(btn._m1aCopyTimer) clearTimeout(btn._m1aCopyTimer);
       btn.textContent=doneLabel||'링크 복사됨';
