@@ -1,0 +1,84 @@
+/* 260-B Queue 2-1: .nx2-segv2 규격 확산 — /silver-palace/ · /pokemon/ 전용.
+   규격(tierq-259b-v2-controls.css): 컨테이너 border-radius:10px,
+   내부 항목 border-radius:8px · min-height:44px · min-width:44px.
+   단독 칩/입력은 컨테이너 규격인 10px + min-height:44px 로 통일합니다.
+   이 파일은 위 두 페이지에서만 로드합니다(다른 허브의 동명 클래스와 충돌 방지).
+   배지·진행바·초상·카드 위 소형 토글(.db-add/.db-own)·닫기 X(.pk-cmp-x)는
+   필터/칩 컨트롤이 아니므로 제외합니다. */
+
+/* ── /silver-palace/ ─────────────────────────────────────────────── */
+/* 도감 필터 행 · 임무 검색 칩 행: 컨테이너에 .nx2-segv2 부여됨 */
+.db-filters .db-filter-row.nx2-segv2,
+.chip-row.nx2-segv2 {
+  flex-wrap: nowrap; gap: 2px; padding: 2px;
+  border-radius: 10px; overflow-x: auto;
+}
+.db-filter-row.nx2-segv2 .db-filter-label,
+.chip-row.nx2-segv2 .chip-label { padding: 0 8px; margin: 0; flex: none; }
+.db-filter-row.nx2-segv2 .db-chip,
+.chip-row.nx2-segv2 .chip {
+  min-height: 44px; min-width: 44px; padding: 6px 11px;
+  border-radius: 8px; border-color: transparent; background: transparent;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12.5px; font-weight: 700; white-space: nowrap; flex: none;
+}
+.db-filter-row.nx2-segv2 .db-chip:hover,
+.chip-row.nx2-segv2 .chip:hover { color: var(--text); border-color: var(--line); }
+.db-filter-row.nx2-segv2 .db-chip.active,
+.chip-row.nx2-segv2 .chip.active {
+  color: var(--gold-2); border-color: var(--gold-line); background: var(--gold-soft);
+  box-shadow: inset 0 -2px 0 var(--gold); font-weight: 800;
+}
+.db-filter-row--owned .db-owned-party { margin-left: auto; flex: none; }
+
+/* 단독 칩·프리셋·점프 버튼 */
+.e73-recent button,
+.e65-jump button,
+.e66-preset,
+.sp-calc-jump button,
+.sp-share-btn {
+  min-height: 44px; min-width: 44px; padding: 6px 12px;
+  border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+  white-space: nowrap;
+}
+/* 편성 모드/팀 전환 */
+.squad-mode-btn, .squad-team { min-height: 44px; border-radius: 10px; }
+/* 검색 입력·정렬·지우기 */
+.db-search, .e65-search input, .e66-search input, .search-input {
+  min-height: 44px; border-radius: 10px; box-sizing: border-box;
+}
+.db-search { display: flex; align-items: center; }
+.e65-clear, .e65-sort select { min-height: 44px; border-radius: 10px; box-sizing: border-box; }
+
+/* ── /pokemon/ ───────────────────────────────────────────────────── */
+/* 배틀 형식 모드: 컨테이너에 .nx2-segv2 부여됨 */
+.mode.nx2-segv2 { border-radius: 10px; padding: 2px; gap: 2px; overflow-x: auto; }
+.mode.nx2-segv2 button {
+  min-height: 44px; min-width: 44px; padding: 6px 11px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+}
+/* 타입 칩 필터: 타입색 배경 유지, 규격만 통일 */
+.type-chips button {
+  min-height: 44px; min-width: 44px; padding: 6px 11px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+}
+/* 도구 줄 입력·즐겨찾기 토글 */
+.pk-tools input, .pk-tools select, .pk-tools .pk-favonly {
+  min-height: 44px; border-radius: 10px; box-sizing: border-box;
+}
+/* 단독 칩·액션 버튼 */
+.pk-recent button,
+.speed-duel button,
+.party-suggest button,
+.team-load, .build-copy,
+.pk-cmp-head button, .pk-reset,
+.gd-btn, .quick .more, .calc-restore,
+.pk-gift-copy, .pk-calc148 {
+  min-height: 44px; min-width: 44px; padding: 6px 12px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+}
+.pk-recent .pk-recent-clear { padding: 6px 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .db-chip, .chip-row .chip, .mode button, .type-chips button { transition: none !important; }
+}
