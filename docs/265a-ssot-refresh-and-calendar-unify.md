@@ -82,6 +82,7 @@
 - **`10M1NTRNR` 경고 0**: 오늘 로그 전체에 `10M1NTRNR` 문자열 **0회**(해당 쿠폰은 2027-01-01 00:00 만료 전환 완료 · 캘린더 `k-code` checked 2027-01-01 00:00 KST).
 - **`team_code` 11/11 보존**: 실행 headSha `31f27550` 의 `data/tft/meta.json` → `team_code_status == "verified"` & `^02[0-9a-f]{30}TFTSet19$` **11/11**. 265-A 갱신 후 `data/tft/meta.json` 도 11/11(가드가 강제) · `tft_team_code.py --check` `verified 11 · null 0`.
 - 부수: `NEEDS_REVIEW=1` 로 `auto/review-23b037aff345` 브랜치가 만들어졌으나 PR 생성 스텝이 `GitHub Actions is not permitted to create or approve pull requests` 로 실패 → 연결 PR 0건 고아 브랜치로 남음(§3-B 에서 정리). sts2 경고가 해소되지 않는 한 매일 같은 브랜치가 다시 생긴다.
+- **CI 영향**: `check_build.py` 는 경고가 1건이라도 있으면 exit 1 이다. 그래서 2027-01-02 02:23Z `source` 로 머지된 PR #448(`8627e583`)의 배포 run `53235363292` 도 `Check build` 에서 `오류 0 · 경고 1 → exit 1` 로 실패했고(기준선 자체가 red), 이 Draft PR #449 의 CI 도 같은 지점(`Check build` · 오류 0 · 경고 1 · sts2)만 실패했다. 코드 오류가 아니라 sts2 신선도 경고 때문에 생기는 실패다(별도 차수에서 sts2 재확인·`data/apps.json` `sts2.updated` 갱신 필요 · 본 PR 에서는 sts2 편집 미수정).
 
 ---
 
@@ -114,15 +115,17 @@
 ## 4. 검증 명령·수치 (최종)
 ```bash
 TZ=UTC python3 scripts/build.py --clean          # rc 0
-TZ=UTC python3 scripts/check_build.py            # 콘텐츠 123 · HTML 162 · 오류 0 · 경고 1 (기준선 동일: sts2 22일 미갱신)
+TZ=UTC python3 scripts/check_build.py            # 콘텐츠 123 · HTML 162 · 오류 0 · 경고 1 (기준선 동일: sts2 22일 미갱신 → exit 1)
 python3 scripts/refresh_tft_ssot_fill.py --check  # ok · meta-light 48,293B · team_code 11/11
 python3 scripts/tft_academy_ssot.py --check       # ok (difficulty 10·when 8·early units 9·mid 9·grades 73)
 python3 scripts/tft_team_code.py --check          # 11 decks · verified 11 · null 0
 python3 scripts/sync_calendar_ssot.py --check     # 드리프트 0
 python3 scripts/build_overlay_bundle.py --check   # up to date
-python3 -m pytest tests/265a tests/264a tests/257a tests/262a tests/079 tests/140d -q
+python3 -m pytest tests/265a tests/264a tests/257a tests/257b tests/259a tests/260a tests/262a tests/235b tests/079 tests/140d -q   # 83 passed, 7 skipped (node 없음)
 ```
 - `site/static/js/nexa-shared-data.js` sha256 **`f42837a6b47fa2a998791883c2e93dda354418afa0d1098af59966eeb1a968b1`** 불변(무수정).
+- PR **#449** (Draft · base `source` · head `feat/265a-tft-refresh-feed-ssot-and-ops` · HEAD `a3549fe3f2a7e6a5ee67b3354c247311436c6e86` · MERGEABLE). `source` 는 02:23Z PR #448 머지로 `8627e583` 로 이동(변경 2파일 — `nexa-chrome.css`·`tests/258b` — 265-A 파일과 겹침 0).
+- PR CI: `Build and test` 가 `Check build` 에서 실패 — 로그 `콘텐츠 페이지 123개 · HTML 162개 · 오류 0 · 경고 1` + `신선도: sts2 허브가 22일째 미갱신` (같은 시각 `source` #448 머지 run `53235363292` 도 동일 실패).
 
 ## 5. 남은 리스크·후속
 1. **sts2 허브 신선도 경고(기준선부터 존재, 날짜 경과로 표면화)** — 오늘 auto-refresh `WARNINGS=1`/`NEEDS_REVIEW=1` · `check_build` 경고 1. 해소하려면 `site/extra/sts2/index.html` 데이터를 2027-01-02 기준으로 재확인하고 `data/apps.json` `sts2.updated`(현재 2026-12-11)를 갱신해야 한다(265-A 범위 밖 · 별도 차수 필요). 그때까지 auto-refresh 가 매일 `auto/review-23b037aff345` 를 다시 만들 수 있다.
