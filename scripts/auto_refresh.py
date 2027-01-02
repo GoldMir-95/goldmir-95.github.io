@@ -185,22 +185,41 @@ def detect_steam(appid: int, fixture_dir: Path | None) -> list[dict]:
 VERSION_RE = re.compile(r"(?:v(?:ersion)?\.?\s*)?(\d+\.\d+(?:\.\d+)?)", re.I)
 
 
-def patch_detections_detailed(
-        labels: dict[str, str],
-        fixture_dir: Path | None) -> tuple[list[str], list[dict]]:
-    """(전체 감지 문장, 조치 필요 항목). 조치 필요만 NEEDS_REVIEW 를 켠다.
+def _updated_hint(slug: str) -> str:
+    """data/apps.json 의 현재 updated 표기를 붙여 갱신 후보 판단을 돕는다."""
+    try:
+        apps = json.loads(APPS.read_text(encoding="utf-8")).get("apps", {})
+        updated = str((apps.get(slug) or {}).get("updated") or "")
+    except (OSError, ValueError):
+        updated = ""
+    return f" (현재 data/apps.json updated {updated or '없음'})"
 
-    기존에는 새 패치 감지가 있어도 NEEDS_REVIEW=0 이라 워크플로가
-    아무것도 올리지 않았다 (061-C). 각 조치 항목은 날짜·남은 기간 같은
-    휘발성 값 없이 slug+버전으로 만든 안정 키를 가진다.
+
+def patch_scan_detailed(
+        labels: dict[str, str],
+        fixture_dir: Path | None) -> tuple[list[str], list[dict], list[dict]]:
+    """(전체 감지 문장, 조치 필요 항목, updated 갱신 후보).
+
+    · 조치 필요 항목만 NEEDS_REVIEW 를 켠다 — 날짜·남은 기간 같은 휘발성 값
+      없이 slug+버전으로 만든 안정 키를 가진다(061-C).
+    · 공식 뉴스/버전 소스가 확인됐는데 패치 변동이 없으면 `data/apps.json`
+      `updated` 갱신 후보(info)로 남긴다. 21일 경과로 CI 가 갑자기 깨지기
+      전에 공식 확인 근거로 갱신할 수 있게 하려는 것이다(CI 비차단).
     """
     notes: list[str] = []
     actionable: list[dict] = []
+    candidates: list[dict] = []
 
     def act(key: str, msg: str) -> None:
         notes.append(msg)
         actionable.append({"level": "warn", "category": "patch",
                            "key": key, "message": msg})
+
+    def candidate(slug: str, source: str, observed: str, msg: str) -> None:
+        candidates.append({"level": "info", "category": "updated-candidate",
+                           "key": f"updated-candidate:{slug}", "slug": slug,
+                           "source": source, "observed": observed,
+                           "message": msg})
 
     cfg = {}
     if SOURCES.exists():
@@ -220,6 +239,10 @@ def patch_detections_detailed(
                     f"\"{label}\" — 패치 데이터 갱신 필요 여부 확인")
             else:
                 notes.append(f"LoL: Data Dragon {dd['latest']} = 현재 라벨 일치")
+                candidate("lol", "datadragon", dd["latest"],
+                          f"lol: Data Dragon {dd['latest']} = 현재 라벨 일치"
+                          " — 공식 소스 확인·패치 변동 없음 → data/apps.json"
+                          f" updated 갱신 후보{_updated_hint('lol')}")
 
     for game in cfg.get("steam_games", []):
         items = detect_steam(game["appid"], fixture_dir)
@@ -243,8 +266,13 @@ def patch_detections_detailed(
                 break
         else:
             if items:
+                title = items[0].get("title", "")
                 notes.append(f"{game['slug']}: Steam 최신 뉴스에 새 버전 표기 없음"
-                             f" (\"{items[0].get('title','')}\")")
+                             f" (\"{title}\")")
+                candidate(game["slug"], "steam", title,
+                          f"{game['slug']}: Steam 공식 뉴스 \"{title}\" 확인"
+                          " — 패치 변동 없음 → data/apps.json updated 갱신 후보"
+                          + _updated_hint(game["slug"]))
 
     for src in cfg.get("http_version_sources", []):
         ver = detect_http_version(src, fixture_dir)
@@ -260,6 +288,18 @@ def patch_detections_detailed(
                 f" ({src.get('url','')})")
         else:
             notes.append(f"{src['slug']}: 공개 소스 {ver} = 현재 라벨 일치")
+            candidate(src["slug"], "http", ver,
+                      f"{src['slug']}: 공개 소스 {ver} = 현재 라벨 일치"
+                      " — 패치 변동 없음 → data/apps.json updated 갱신 후보"
+                      + _updated_hint(src["slug"]))
+    return notes, actionable, candidates
+
+
+def patch_detections_detailed(
+        labels: dict[str, str],
+        fixture_dir: Path | None) -> tuple[list[str], list[dict]]:
+    """하위 호환 2-튜플 래퍼(전체 감지 문장, 조치 필요 항목)."""
+    notes, actionable, _ = patch_scan_detailed(labels, fixture_dir)
     return notes, actionable
 
 
@@ -561,17 +601,27 @@ def hub_updated_warnings(now: datetime, apps_path: Path = APPS,
                 "warn", "hub-updated", f"hub-updated:{slug}:{updated}",
                 f"{slug}: 허브 갱신일 {updated} — {age}일 경과"
                 f" (기준 {max_age_days}일) 데이터 재확인 후 updated 갱신 필요"))
+        elif max_age_days - 3 <= age < max_age_days:
+            # D-3 사전 예고: 18~20일 경과(info) — 21일 초과 CI 경고 전에
+            # 공식 뉴스 확인으로 updated 를 갱신할 수 있게 미리 알린다(비차단).
+            days_left = max_age_days - age
+            warns.append(_warn(
+                "info", "hub-updated-pre", f"hub-updated-pre:{slug}:{updated}",
+                f"{slug}: 허브 갱신일 {updated} — {age}일 경과"
+                f" (기준 {max_age_days}일 · D-{days_left} 사전 예고) "
+                "공식 뉴스로 최신 확인되면 updated 갱신 권장(CI 비차단)"))
     return warns
 
 
 def collect_warnings(text: str, labels: dict[str, str], now: datetime,
                      expiry_days: int = 7) -> list[dict]:
-    """긴급 먼저, 그다음 만료 임박 순서를 유지한 전체 신선도 경고."""
+    """긴급 먼저, 그다음 경고, 마지막 정보(info) 순서의 전체 신선도 경고."""
     warns = upcoming_expiry_detailed(text, now, expiry_days) + \
         expired_mention_warnings(text, now) + \
         freshness_warnings_detailed(text, labels, now) + \
         hub_updated_warnings(now)
-    return sorted(warns, key=lambda w: w["level"] != "urgent")
+    order = {"urgent": 0, "warn": 1, "info": 2}
+    return sorted(warns, key=lambda w: order.get(w.get("level"), 1))
 
 
 def fingerprint(items: list[dict]) -> str:
@@ -587,7 +637,11 @@ def fingerprint(items: list[dict]) -> str:
 
 
 def needs_review(warnings: list[dict], actionable: list[dict]) -> bool:
-    return bool(warnings or actionable)
+    """조치 필요 패치 또는 info 가 아닌 경고만 검토 대상으로 본다.
+
+    D-3 사전 예고(info)는 CI 비차단 — NEEDS_REVIEW·--strict 를 켜지 않는다.
+    """
+    return bool(actionable) or any(w.get("level") != "info" for w in warnings)
 
 
 # 071-F: 보고서 첫 화면 요약 — 검토자가 섹션을 다 읽기 전에
@@ -598,6 +652,8 @@ CATEGORY_LABELS = {
     "guide-expired": "가이드 본문 만료 코드 잔재",
     "hub-meta-expired": "허브 메타 만료 코드 잔재",
     "hub-updated": "허브 갱신일 방치",
+    "hub-updated-pre": "허브 갱신일 D-3 사전 예고",
+    "updated-candidate": "updated 갱신 후보",
     "verified": "쿠폰 점검일",
     "calendar": "캘린더 일정 점검일",
     "label": "버전 라벨 불일치",
@@ -607,7 +663,11 @@ CATEGORY_LABELS = {
 
 def summary_counts(moved: list, warnings: list[dict],
                    actionable: list[dict]) -> dict:
-    """기계·사람 공용 요약 건수 (071-F). 카테고리는 안정 키 순서 유지."""
+    """기계·사람 공용 요약 건수 (071-F). 카테고리는 안정 키 순서 유지.
+
+    info(D-3 사전 예고)는 CI 비차단이라 warnings 건수에 넣지 않는다.
+    """
+    blocking = [w for w in warnings if w.get("level") != "info"]
     by_category: dict[str, int] = {}
     for item in warnings + actionable:
         cat = str(item.get("category") or "기타")
@@ -615,7 +675,7 @@ def summary_counts(moved: list, warnings: list[dict],
     return {
         "moved": len(moved),
         "actionable": len(actionable),
-        "warnings": len(warnings),
+        "warnings": len(blocking),
         "urgent": sum(1 for w in warnings if w.get("level") == "urgent"),
         "by_category": dict(sorted(by_category.items())),
     }
@@ -624,7 +684,9 @@ def summary_counts(moved: list, warnings: list[dict],
 def summary_lines(moved: list, warnings: list[dict],
                   actionable: list[dict]) -> list[str]:
     counts = summary_counts(moved, warnings, actionable)
-    status = ("확인 필요" if (warnings or actionable)
+    blocking = [w for w in warnings if w.get("level") != "info"]
+    info_n = len(warnings) - len(blocking)
+    status = ("확인 필요" if (blocking or actionable)
               else "이상 없음 — 조치 불필요")
     lines = ["## 한눈에 보기", "",
              f"- 상태: **{status}**",
@@ -632,6 +694,8 @@ def summary_lines(moved: list, warnings: list[dict],
              f"- 조치 필요 패치 감지: {counts['actionable']}건",
              f"- 신선도 경고: {counts['warnings']}건"
              f" (긴급 {counts['urgent']}건)"]
+    if info_n:
+        lines.append(f"- D-3 사전 예고(정보 · CI 비차단): {info_n}건")
     if counts["by_category"]:
         detail = " · ".join(
             f"{CATEGORY_LABELS.get(cat, cat)} {n}건"
@@ -684,11 +748,13 @@ def main() -> int:
         return 2
 
     labels = current_labels()
-    detections, actionable = patch_detections_detailed(labels,
-                                                       args.fixture_dir)
+    detections, actionable, renewal_candidates = patch_scan_detailed(
+        labels, args.fixture_dir)
     warnings = collect_warnings(new_text, labels, now, args.expiry_days)
     review = needs_review(warnings, actionable)
     urgent = sum(1 for w in warnings if w["level"] == "urgent")
+    info_n = sum(1 for w in warnings if w.get("level") == "info")
+    warning_n = len(warnings) - info_n
     fp = fingerprint(warnings + actionable)
     act_msgs = {a["message"] for a in actionable}
 
@@ -707,6 +773,11 @@ def main() -> int:
     lines += ["", "## 패치 감지 (반자동 — 확인 후 수동 갱신)"]
     lines += [f"- {'[조치 필요] ' if n in act_msgs else ''}{n}"
               for n in detections] or ["- 감지 결과 없음(소스 조회 실패 포함)"]
+    lines += ["", "## apps.json updated 갱신 후보 (공식 뉴스 확인 · 패치 변동 없음)"]
+    if renewal_candidates:
+        lines += [f"- [후보] {c['message']}" for c in renewal_candidates]
+    else:
+        lines.append("- 후보 없음")
     lines += ["", "## 신선도 경고 (만료 임박·점검일 경과·라벨 불일치·본문 잔재)"]
     if warnings:
         # 071-F: 종류별 소제목으로 묶어 같은 종류를 한 번에 처리하게 합니다.
@@ -719,7 +790,8 @@ def main() -> int:
             group = [w for w in warnings
                      if str(w.get("category") or "기타") == cat]
             lines.append(f"### {CATEGORY_LABELS.get(cat, cat)} ({len(group)}건)")
-            lines += [f"- [{'긴급' if w['level'] == 'urgent' else '경고'}] "
+            level_label = {"urgent": "긴급", "warn": "경고", "info": "정보"}
+            lines += [f"- [{level_label.get(w['level'], '경고')}] "
                       f"{w['message']}" for w in group]
     else:
         lines.append("- 경고 없음")
@@ -748,13 +820,15 @@ def main() -> int:
             "summary": summary_counts(moved, warnings, actionable),
             "fingerprint": fp, "warnings": warnings,
             "actionable": actionable, "detections": detections,
+            "renewal_candidates": renewal_candidates,
         }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     # 워크플로가 PR 필요 여부를 알 수 있게 기계 판독용 한 줄.
     # GITHUB_OUTPUT 이 있으면 grep 없이 바로 step output 으로도 내보낸다.
     print(f"CHANGED={'1' if moved else '0'} MOVED={len(moved)} "
           f"DETECTIONS={len(detections)} ACTIONABLE={len(actionable)} "
-          f"WARNINGS={len(warnings)} URGENT={urgent} "
-          f"NEEDS_REVIEW={'1' if review else '0'} FINGERPRINT={fp}")
+          f"WARNINGS={warning_n} URGENT={urgent} "
+          f"NEEDS_REVIEW={'1' if review else '0'} FINGERPRINT={fp} "
+          f"CANDIDATES={len(renewal_candidates)} INFO={info_n}")
     gh_out = os.environ.get("GITHUB_OUTPUT")
     if gh_out:
         with open(gh_out, "a", encoding="utf-8") as fh:

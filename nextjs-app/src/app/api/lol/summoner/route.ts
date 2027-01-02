@@ -9,6 +9,7 @@
  *
  * 응답 (계약 전문: docs/247a-lol-summoner-api-contract.md)
  *   · 200 configured:true  { ok, configured:true, region, regional_routing, riot_id, account, summoner, leagues[], source:"riot-api", fetched_at, cache_ttl_sec:300, stale_while_revalidate_sec:600, note }
+ *                          267-A: RIOT_API_KEY 활성 시 + matches[] · match_summary · match_status · match_note (최근 5~10판 Match-V5 요약)
  *   · 200 configured:false RIOT_API_KEY 미설정 — Riot API 를 호출하지 않고 account:null · summoner:null · leagues:[] · reason:"riot_api_key_missing"
  *                           (추측·가짜 전적 0건 · Cache-Control: no-store)
  *   · 400 invalid_riot_id / invalid_region
@@ -27,7 +28,6 @@
  */
 import { NextResponse } from "next/server";
 import {
-  getLolSummoner,
   normalizeRegion,
   parseRiotId,
   LOL_DEFAULT_REGION,
@@ -39,6 +39,9 @@ import {
   LOL_SUMMONER_NO_STORE,
   LOL_SUMMONER_SECURITY_HEADERS,
 } from "@/lib/riot-lol";
+// 267-A: 키가 있으면 최근 5~10판 Match-V5 요약을 summoner 페이로드에 얹는다.
+// 키 미설정 시 getLolSummonerWithMatches 는 247-A not_configured 페이로드를 그대로 돌려준다.
+import { getLolSummonerWithMatches } from "@/lib/riot-lol-matches";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -82,7 +85,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     const region = normalizeRegion(regionRaw === null ? LOL_DEFAULT_REGION : regionRaw);
     if (!region) return fail(400, "invalid_region", cors);
 
-    const outcome = await getLolSummoner({ id, region, env: process.env });
+    const outcome = await getLolSummonerWithMatches({ id, region, env: process.env });
     if (outcome.kind === "not_configured") {
       return jsonResponse(outcome.payload, 200, { ...cors, "X-LoL-Summoner-Status": "not-configured" }, LOL_SUMMONER_NO_STORE);
     }

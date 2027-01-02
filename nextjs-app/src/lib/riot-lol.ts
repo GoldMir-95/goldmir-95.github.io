@@ -169,7 +169,7 @@ export interface LolSummonerErrorPayload {
 }
 
 export type LolSummonerOutcome =
-  | { kind: "ok"; payload: LolSummonerPayload; cacheHit: boolean }
+  | { kind: "ok"; payload: LolSummonerPayload; cacheHit: boolean; riotPuuid: string }
   | { kind: "not_configured"; payload: LolSummonerNotConfiguredPayload }
   | { kind: "error"; status: number; error: LolSummonerErrorCode; retryAfterSec?: number; riotStatus?: number };
 
@@ -213,6 +213,8 @@ export function normalizeLeagueEntries(raw: unknown): LolSummonerLeagueEntry[] {
 interface CacheEntry {
   payload: LolSummonerPayload;
   fetchedAt: number;
+  /** 서버 내부 전용 — Match-V5 조회 키. 응답 payload 에는 넣지 않는다. */
+  riotPuuid: string;
 }
 
 const summonerCache = new Map<string, CacheEntry>();
@@ -246,7 +248,7 @@ function rememberInCache(key: string, entry: CacheEntry): void {
 // --------------------------------------------------------------------------- #
 const LOL_USER_AGENT = "TIERQ-LoL-Summoner/247A (https://tierq.pages.dev)";
 
-async function riotGetJson(
+export async function riotGetJson(
   url: string,
   apiKey: string,
   fetchImpl: typeof fetch,
@@ -336,6 +338,7 @@ export async function getLolSummoner(opts: GetLolSummonerOptions): Promise<LolSu
         kind: "ok",
         cacheHit: true,
         payload: { ...hit.payload, fetched_at: new Date(hit.fetchedAt).toISOString() },
+        riotPuuid: hit.riotPuuid,
       };
     }
     if (hit) summonerCache.delete(key);
@@ -436,6 +439,6 @@ export async function getLolSummoner(opts: GetLolSummonerOptions): Promise<LolSu
       : "Riot API 실측 응답 그대로 — 가공·추정 0. PUUID 는 응답에 넣지 않습니다.",
   };
 
-  rememberInCache(key, { payload, fetchedAt: now });
-  return { kind: "ok", payload, cacheHit: false };
+  rememberInCache(key, { payload, fetchedAt: now, riotPuuid: puuid });
+  return { kind: "ok", payload, cacheHit: false, riotPuuid: puuid };
 }
