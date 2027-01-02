@@ -30,11 +30,17 @@ BANNER = ROOT / "data" / "generated" / "home-alerts-banner.json"
 def test_b1_my_today_height_reserved_before_first_render():
     html = MY.read_text(encoding="utf-8")
     assert 'class="nx-my-boot"' in html.split("\n")[1]
-    assert "html.nx-my-boot .of-card.of-today{min-height:302px}" in html
-    assert "min-width:759px){html.nx-my-boot .of-card.of-today{min-height:388px}}" in html
-    assert "min-width:760px){html.nx-my-boot .of-card.of-today{min-height:337px}}" in html
-    assert "html.nx-my-boot .of-dock{min-height:49px}" in html
-    assert "html.nx-my-boot .of-dock{min-height:55px}" in html
+    # 265-A 기준선 정합: 140-D 당시의 `html.nx-my-boot .of-card.of-today{...}` 예약 규칙은
+    # 235-B(커밋 e8a13c89, 2026-12-30)가 `nx-my-boot` 예약을 걷어내고 최종 실측 높이 예약으로 대체했다.
+    # (tests/235b/test_235b_feed_my_cls_reserve.py::MyReserve 가 새 계약을 검증한다.)
+    assert ".of-card.of-today{min-height:337px" in html
+    assert ".of-card.of-today{min-height:302px" in html
+    assert "html.nx-of-favs .of-card.of-today{min-height:315px" in html
+    assert "html.nx-of-favs .of-card.of-today{min-height:300px" in html
+    assert ".of-card.of-today{min-height:315px" in html
+    assert ".of-card.of-today{min-height:300px" in html
+    # 예약은 235-B 부터 `nx-my-boot` 클래스가 아니라 최종 높이 규칙 + 공통 oneflow 예약(:where)이 맡는다.
+    assert "html.nx-my-boot .of-card.of-today" not in html
     assert "#ov-period,#task-period{min-width:274px}" in html
 
 

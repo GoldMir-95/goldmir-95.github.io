@@ -5692,7 +5692,7 @@
       "source_url": "https://raw.communitydragon.org/latest/cdragon/tft/ko_kr.json",
       "source_file_sha256": "24d9bccc1720a3b83e05c50b278b14118bf1055fe45a9c0452f02e66aac530ef",
       "cdragon_version": "16.24.8469498+branch.releases-16-24.content.release",
-      "fetched_at": "2027-01-01T22:42:30+09:00",
+      "fetched_at": "2027-01-02T11:15:43+09:00",
       "snapshot": "data/tft/sources/cdragon_tft_augment_grades_ko_kr.json",
       "grade_labels": {
         "Silver": "실버",
@@ -5712,7 +5712,7 @@
     "external_fill": {
       "schema_version": "1.0",
       "snapshot": "data/tft/sources/tftanalytics_fill_TFTSet19.json",
-      "fetched_at": "2027-01-01T22:45:00+09:00",
+      "fetched_at": "2027-01-02T11:15:43+09:00",
       "patch_label": "19.2b",
       "providers": {
         "tftacademy": {
@@ -5731,7 +5731,7 @@
           "source": "tftanalytics",
           "comp_slug": "ahri-fast-8-3",
           "comp_page": "https://tftanalytics.com/ko/comps/ahri-fast-8-3",
-          "comp_updated_at": "2027-01-01T12:45:14Z",
+          "comp_updated_at": "2027-01-02T02:13:47Z",
           "match": {
             "overlap": 8,
             "our_units": 8,
@@ -5752,7 +5752,7 @@
           "source": "tftanalytics",
           "comp_slug": "ashe-reroll",
           "comp_page": "https://tftanalytics.com/ko/comps/ashe-reroll",
-          "comp_updated_at": "2027-01-01T12:45:14Z",
+          "comp_updated_at": "2027-01-02T00:48:06Z",
           "match": {
             "overlap": 8,
             "our_units": 8,
@@ -5773,7 +5773,7 @@
           "source": "tftanalytics",
           "comp_slug": "illbeats-reroll-3mg8uykuebtqmipehvh1l2vbftb",
           "comp_page": "https://tftanalytics.com/ko/comps/illbeats-reroll-3mg8uykuebtqmipehvh1l2vbftb",
-          "comp_updated_at": "2027-01-01T12:45:14Z",
+          "comp_updated_at": "2027-01-02T00:48:06Z",
           "match": {
             "overlap": 7,
             "our_units": 7,
@@ -5796,7 +5796,7 @@
           "source": "tftanalytics",
           "comp_slug": "jax-reroll",
           "comp_page": "https://tftanalytics.com/ko/comps/jax-reroll",
-          "comp_updated_at": "2027-01-01T12:45:14Z",
+          "comp_updated_at": "2027-01-02T02:13:47Z",
           "match": {
             "overlap": 8,
             "our_units": 8,
@@ -5817,7 +5817,7 @@
           "source": "tftanalytics",
           "comp_slug": "bridge-429003",
           "comp_page": "https://tftanalytics.com/ko/comps/bridge-429003",
-          "comp_updated_at": "2027-01-01T12:45:14Z",
+          "comp_updated_at": "2027-01-02T00:48:06Z",
           "match": {
             "overlap": 8,
             "our_units": 8,
@@ -5838,7 +5838,7 @@
           "source": "tftanalytics",
           "comp_slug": "kayle-fast-8",
           "comp_page": "https://tftanalytics.com/ko/comps/kayle-fast-8",
-          "comp_updated_at": "2027-01-01T12:45:14Z",
+          "comp_updated_at": "2027-01-02T02:13:47Z",
           "match": {
             "overlap": 9,
             "our_units": 9,
@@ -5859,7 +5859,7 @@
           "source": "tftanalytics",
           "comp_slug": "bridge-429001",
           "comp_page": "https://tftanalytics.com/ko/comps/bridge-429001",
-          "comp_updated_at": "2027-01-01T12:45:14Z",
+          "comp_updated_at": "2027-01-02T02:13:53Z",
           "match": {
             "overlap": 7,
             "our_units": 7,
@@ -5882,7 +5882,7 @@
           "source": "tftacademy",
           "comp_slug": "set-19-pentakayle",
           "comp_page": "https://tftacademy.com/tierlist/comps/set-19-pentakayle",
-          "comp_updated_at": "2026-12-31 04:43:40.584Z",
+          "comp_updated_at": "2027-01-02 01:19:01.881Z",
           "match": {
             "overlap": 7,
             "our_units": 9,
@@ -5905,7 +5905,7 @@
           "source": "tftanalytics",
           "comp_slug": "vayne-fast-8",
           "comp_page": "https://tftanalytics.com/ko/comps/vayne-fast-8",
-          "comp_updated_at": "2027-01-01T12:45:14Z",
+          "comp_updated_at": "2027-01-02T02:13:47Z",
           "match": {
             "overlap": 8,
             "our_units": 8,
@@ -5928,7 +5928,7 @@
           "source": "tftanalytics",
           "comp_slug": "bridge-429002",
           "comp_page": "https://tftanalytics.com/ko/comps/bridge-429002",
-          "comp_updated_at": "2027-01-01T12:45:14Z",
+          "comp_updated_at": "2027-01-02T02:13:47Z",
           "match": {
             "overlap": 8,
             "our_units": 8,
@@ -5947,7 +5947,7 @@
       },
       "unmatched": {
         "qiyana": {
-          "reason": "로컬 'True Damage 키아나 리롤'과 최종 로스터가 일치하는 1차 출처 공략이 없다. TFT Analytics 'True Damage Qiyana Reroll' 은 4/8, TFTAcademy 'Renegade Qiyana Reroll' 도 4/8 겹쳐 다른 변형으로 판단해 difficulty·when_to_play·early_board.units·mid_board 를 모두 null 로 남겼다.",
+          "reason": "로컬 'True Damage 키아나 리롤' 덱과 최종 로스터가 일치(겹침 ≥ 7 · 캐리 일치)하는 1차 출처 공략이 없다. 상위 후보: tftanalytics 'bridge-429059' 4/8, tftacademy 'set-19-samira-qiyana' 4/8 — 다른 변형으로 판단해 difficulty·when_to_play·early_board.units·mid_board 를 모두 null 로 남겼다.",
           "candidates": [
             {
               "source": "tftanalytics",
