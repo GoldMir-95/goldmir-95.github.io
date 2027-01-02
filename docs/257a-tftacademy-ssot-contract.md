@@ -1,6 +1,13 @@
 # 257-A — TFTAcademy 9대 기능용 `/tft/` SSOT 계약 · 팀 플래너 코드 규격
 
 > **264-A 갱신(2027-01-01)**: `difficulty`·`when_to_play`·`early_board`(summary·units)·`mid_board` 를 검증된 1차 출처(TFT Analytics 한국어 공략 API · TFTAcademy · CommunityDragon)로 보강했고, `recommended_augments[].grade`(실버/골드/프리즘)를 추가했다. 보강 스냅샷·매칭 규칙·채움 메트릭스는 `docs/264a-tft-ssot-fill.md` 에 있다. 아래 표의 ``null 예정`` 표현은 264-A 이전 257-A 기준선 기록으로 남긴다.
+>
+> **265-A 갱신(2027-01-02)**: 두 보강 스냅샷을 **한 명령**으로 다시 받아 검증하고 `scripts/tft_academy_ssot.py --apply` 까지 원자적으로 실행하는 `scripts/refresh_tft_ssot_fill.py` 를 추가했다(§5).
+> - `python3 scripts/refresh_tft_ssot_fill.py` — 네트워크 재수집 → 스냅샷 생성·검증 → `tft_academy_ssot.py --apply` → `--check` → **meta-light.json < 50,000B 가드** → team_code 11/11 → 한 번에 커밋(실패 시 기존 스냅샷·meta.json 보존).
+> - `--offline [--raw-dir DIR]` — 네트워크 없이 raw 캐시가 있으면 재구축, 없으면 커밋된 스냅샷 재검증·재적용.
+> - `--check` — 읽기 전용 정합 검사(스냅샷 스키마 · meta ↔ 스냅샷 · fill_counts · meta-light 50KB · team_code 11/11 · sha256 추적).
+> - 자동 매칭 규칙(264-A 와 동일): 최종 로스터(`board_layout`) 겹침 ≥ 7 이고 `main_carry == 로컬 덱 캐리` 인 TFT Analytics 공략만 채택(현재 9덱: ashe·jhin·kayle·draven·jax·viego·malzahar·ahri·vayne). 매칭이 없으면 TFTAcademy 후보(겹침 ≥ 7 · 캐리 이름 일치)의 **난이도만** 채택(morde `set-19-pentakayle`). 둘 다 없으면 4필드 `null` + `unmatched` 증거(qiyana).
+> - 2027-01-02 11:15 KST 실실행 결과: 값 변경 0(`difficulty` 10 · `when_to_play` 8 · `early_board.units` 9 · `mid_board` 9 · 증강 등급 73/73 유지) — `fetched_at`·`comp_updated_at`·`api_sha256` 만 갱신. 스냅샷 sha256 은 `docs/264a-tft-ssot-fill.md` 머리말의 265-A 갱신 줄 참조.
 
 - 작성: 2027-01-01 KST · 착수 기준 `origin/source` `08232fb9` (PR #434) · 병합 시점 최신 `source` `027aa14e` (PR #435 `/pokemon/` 빈 상자·낡은 테스트 6종, 257-A 와 파일 겹침 0)
 - 산출물: `data/tft/meta.json` 확장(전 덱 11개) · `data/tft/sources/teamplanner_TFTSet19.json` · `scripts/tft_team_code.py` · `scripts/tft_academy_ssot.py` · `tests/257a/test_257a_tftacademy_ssot.py`
@@ -178,3 +185,26 @@ python3 tests/257a/test_257a_tftacademy_ssot.py
 
 - **소비 규칙**: `null`/`[]` 은 §1-B 규칙과 같다(빈 카드·플레이스홀더 금지). `recommended_augments` 는 `augment_patch`(`19.1`) 기준임을 함께 표시한다. `team_code` 가 `null` 이거나 `^02[0-9a-f]{30}TFTSet19$` 형식이 아니면 복사 버튼을 숨긴다.
 - **크기**: `meta.json` 146,003B 대비 260-A 당시 약 33.9KB(압축 JSON, 약 23%)였다. **264-A 이후** `meta.json` 183KB 대비 **48.3KB(약 47.2KiB · 50KB 미만)** 이며, 테스트 `tests/260a` 가 `meta-light.json < meta.json` 과 `team_code` 11/11 · 9필드 동일을 검증한다. 264-A 보강 필드(`difficulty`·`when_to_play`·`early_board`·`mid_board`·`recommended_augments[].grade`)는 meta-light 에도 원문 그대로 실린다.
+
+---
+
+## 5. 보강 스냅샷 자동 갱신 파이프라인 — `scripts/refresh_tft_ssot_fill.py` (265-A)
+
+264-A 스냅샷(§1-B 의 `difficulty`·`when_to_play`·`early_board`·`mid_board`·증강 등급)을 **한 명령**으로 다시 받아 검증하고 `tft_academy_ssot.py --apply` 까지 실행한다.
+
+```bash
+python3 scripts/refresh_tft_ssot_fill.py                 # 수집 → 스냅샷 생성·검증 → --apply → --check → 가드 → 원자적 커밋
+python3 scripts/refresh_tft_ssot_fill.py --dry-run       # 수집·검증만(파일 쓰기 없음)
+python3 scripts/refresh_tft_ssot_fill.py --raw-dir DIR   # 원본 응답을 DIR 에 캐시(다음 --offline 입력)
+python3 scripts/refresh_tft_ssot_fill.py --offline       # 네트워크 없이: raw 캐시 있으면 재구축, 없으면 커밋 스냅샷 재검증·재적용
+python3 scripts/refresh_tft_ssot_fill.py --check         # 읽기 전용 정합 검사(스냅샷 ↔ meta ↔ meta-light 50KB ↔ team_code 11/11)
+```
+
+- **원자성**: 새 스냅샷·`meta.json` 은 임시 디렉터리에서 만들고 아래를 모두 통과한 뒤에만 `os.replace` 로 바꿔 쓴다. 하나라도 실패하면 기존 스냅샷·`meta.json` 을 그대로 둔다(쓰기 도중 예외 시 원본 바이트 복원).
+  1. 스냅샷 생성·사전 검증: `stage_boards` 2·3 스테이지 `derived is False`, `units` 좌표 `행-열`(0~3, 0~6) 중복 0, 챔피언·아이템 이름 해석(아이템은 TFT Analytics `name_local` == cdragon 한국어명), 빈 문자열·플레이스홀더 0.
+  2. `tft_academy_ssot.py --apply` → `tft_academy_ssot.py --check` (임시 경로).
+  3. **`meta-light.json` < 50,000B 가드** (`build_tft_meta_light(meta)` 압축 JSON + 개행, 2027-01-02 실측 48,293B).
+  4. `team_code` verified 11/11.
+- **매칭 규칙**: TFT Analytics 공략 목록(`/comps?lang=ko`)에서 최종 로스터(`board_layout`) 겹침 ≥ 7 · `main_carry` == 로컬 덱 캐리인 공략만 채택(동률 시 겹침↑ → Jaccard↑ → slug 순). 매칭이 없는 덱은 TFTAcademy 공략 목록에서 겹침 ≥ 7 · `mainChampion` 이름이 덱 캐리 문자열에 있는 후보의 **난이도만** 채택. 둘 다 없으면 4필드 `null` 유지 + `unmatched` 후보 증거 기록. 로스터 이름을 해석할 수 없는 공략은 채택하지 않는다.
+- **연계**: `scripts/sync_tft_meta.py` 의 `apply_257a_ssot()` 가 같은 `tft_academy_ssot.apply_to_meta()` 를 호출하므로, 이 스크립트로 스냅샷을 갱신한 뒤 OP.GG 동기화(`--write`)를 돌려도 보강 필드가 유지된다(`sync_tft_meta.py --check --with-hub` 로 확인).
+- **검증 기록**: 2027-01-02 실실행·`--check`·`--offline`·실패 보존 가드 결과는 `docs/265a-ssot-refresh-and-calendar-unify.md` §1, 가드 테스트는 `tests/265a/test_265a_ssot_refresh_and_calendar.py`.

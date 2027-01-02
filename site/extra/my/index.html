@@ -1825,26 +1825,38 @@
   }
 
   /* ================================================================== 일정 */
-  /* 게임 캘린더의 일정 중 앞으로의 것만 옮겼습니다. g 값은 nexa:cal:games 의 키와 같습니다. */
-  var EVENTS = [
-    { id: "t-patch", g: "tft", t: "patch", short: "TFT 19.2 패치", title: "롤토체스 19.2 패치 적용 (한국 서버)", start: "2026-12-16" },
-    { id: "g-maint", g: "genshin", t: "maint", short: "원신 7.3 점검", title: "원신 7.3 「그녀가 사랑한 세상」 업데이트 점검", start: "2026-12-16T07:00" },
-    { id: "g-open", g: "genshin", t: "patch", short: "원신 7.3 개막", title: "원신 7.3 개막 · 전반 기원 「극야의 첫 여명」", start: "2026-12-16T12:00" },
-    { id: "s-code", g: "starrail", t: "code", short: "HYFXOXO 만료", title: "스타레일 2026HYFXOXO · REDVELVETFR1 코드 만료", start: "2026-12-18T00:59" },
-    { id: "k-go", g: "pokemon", t: "event", short: "GO 연동 종료", title: "포켓몬 챔피언스 · Pokémon GO 연동 캠페인 종료", start: "2026-12-18T23:59" },
-    { id: "k-mc", g: "pokemon", t: "cup", short: "월간 챌린지 개최", title: "포켓몬 챔피언스 Monthly Challenge Series 2026.12 개최", start: "2026-12-18T11:00", end: "2026-12-21T10:59" },
-    { id: "g-quest", g: "genshin", t: "event", short: "7.3 Discord Quest", title: "원신 7.3 Discord Quest — PC에서 15분 플레이하고 원석 받기", start: "2026-12-16T13:00", end: "2026-12-31T00:59" },
-    { id: "w-maint", g: "wuwa", t: "maint", short: "명조 4.0 점검", title: "명조 4.0 업데이트 점검 (05:00~12:00 KST)", start: "2026-12-22T05:00" },
-    { id: "p-code", g: "silver", t: "code", short: "SILVERPALACE1214 만료", title: "실버 팰리스 SILVERPALACE1214 쿠폰 만료", start: "2026-12-22T00:59", end: "2026-12-22T00:59" },
-    { id: "s-maint", g: "starrail", t: "maint", short: "스타레일 4.8 점검", title: "스타레일 4.8 「필름에서 온 여행객」 업데이트 점검", start: "2026-12-23T07:00" },
-    { id: "k-gc", g: "pokemon", t: "cup", short: "글로벌 챌린지 개최", title: "포켓몬 챔피언스 Global Challenge 2027 III 개최", start: "2026-12-25T11:00", end: "2026-12-28T10:59" },
-    { id: "g-code2", g: "genshin", t: "code", short: "PJ2KEBRAYSRM 만료", title: "원신 PJ2KEBRAYSRM 코드 만료", start: "2026-12-30" },
-    { id: "k-code", g: "pokemon", t: "code", short: "10M1NTRNR 만료", title: "포켓몬 챔피언스 10M1NTRNR 시리얼 코드 만료", start: "2026-12-31" },
-    { id: "p-banner", g: "silver", t: "banner", short: "신데렐라 픽업 종료", title: "실버 팰리스 한정 공연 「개미의 복수」 종료 — 신데렐라", start: "2027-01-04T11:59" },
-    { id: "k-bp", g: "pokemon", t: "event", short: "배틀패스 M-9 종료", title: "포켓몬 챔피언스 배틀패스 시즌 M-9 종료", start: "2027-01-06T10:59" },
-    { id: "a-release", g: "ananta", t: "release", short: "무한대 출시 예정", title: "무한대(ANANTA) 전 세계 동시 출시 예정", start: "2027-01-15" }
-  ];
-  var EVENT_GAMES = { genshin: "원신", starrail: "스타레일", wuwa: "명조", silver: "실팰", pokemon: "포켓몬", tft: "TFT", ananta: "ANANTA" };
+  /* 게임 캘린더(SSOT) EVENTS 에서 생성합니다 — g 값은 nexa:cal:games 의 키와 같습니다. */
+  /* calendar-ssot:start key=my-events ref=2027-01-02 — site/extra/calendar/index.html EVENTS 에서 자동 생성 · 직접 수정 금지 */
+    var EVENTS = [
+      {id: "g-maint", g: "genshin", t: "maint", short: "원신 7.3 점검", title: "원신 7.3 「그녀가 사랑한 세상」 업데이트 점검", start: "2026-12-16T07:00", end: "2026-12-16T12:00", checked: "2027-01-01 18:05 KST"},
+      {id: "g-open", g: "genshin", t: "patch", short: "원신 7.3 개막", title: "원신 7.3 「그녀가 사랑한 세상」 개막 · 전반 기원 「극야의 첫 여명」", start: "2026-12-16T12:00", checked: "2027-01-01 18:05 KST"},
+      {id: "g-code1", g: "genshin", t: "code", short: "POYMANSXF877 만료", title: "원신 POYMANSXF877 코드 만료", start: "2026-12-16T01:00", checked: "2027-01-01 18:05 KST"},
+      {id: "g-code2", g: "genshin", t: "code", short: "PJ2KEBRAYSRM 만료됨", title: "원신 PJ2KEBRAYSRM 코드 만료됨 (12-30)", start: "2026-12-30", checked: "2026-12-30 00:50 KST"},
+      {id: "s-code", g: "starrail", t: "code", short: "HYFXOXO 만료", title: "스타레일 2026HYFXOXO · REDVELVETFR1 코드 만료", start: "2026-12-18T00:59", checked: "2027-01-01 18:05 KST"},
+      {id: "s-maint", g: "starrail", t: "maint", short: "스타레일 4.8 점검", title: "스타레일 4.8 「필름에서 온 여행객」 업데이트 점검", start: "2026-12-23T07:00", end: "2026-12-23T12:00", checked: "2027-01-01 18:05 KST"},
+      {id: "s-open", g: "starrail", t: "patch", short: "스타레일 4.8 개막", title: "스타레일 4.8 버전 개막", start: "2026-12-23T12:00", checked: "2027-01-01 18:05 KST"},
+      {id: "s-gift", g: "starrail", t: "event", short: "오프닝 기프트 마감", title: "스타레일 오프닝 기프트 수령 마감 — 아케론·단항•음월·경원 중 1명", start: "2026-12-23T06:59", checked: "2027-01-01 18:05 KST"},
+      {id: "w-maint", g: "wuwa", t: "maint", short: "명조 4.0 점검", title: "명조 4.0 「저물어 가는 고향, 아물지 않은 상처」 업데이트 점검", start: "2026-12-22T05:00", end: "2026-12-22T12:00", checked: "2027-01-01 18:05 KST"},
+      {id: "w-open", g: "wuwa", t: "patch", short: "명조 4.0 개막", title: "명조 4.0 개막 · 연간 대형 스토리 「영원을 밝힐 불씨」", start: "2026-12-22T12:00", checked: "2027-01-01 18:05 KST"},
+      {id: "p-code", g: "silver", t: "code", short: "SILVERPALACE1214 만료", title: "실버 팰리스 SILVERPALACE1214 쿠폰 만료", start: "2026-12-22T00:59", checked: "2027-01-01 18:05 KST"},
+      {id: "p-banner", g: "silver", t: "banner", short: "신데렐라 픽업 종료", title: "실버 팰리스 한정 공연 「개미의 복수」 종료 — 신데렐라", start: "2027-01-04T11:59", checked: "2027-01-01 18:05 KST"},
+      {id: "k-mc", g: "pokemon", t: "cup", short: "월간 챌린지 개최", title: "포켓몬 챔피언스 Monthly Challenge Series 2026.12 개최", start: "2026-12-18T11:00", end: "2026-12-21T10:59", checked: "2027-01-01 18:05 KST"},
+      {id: "k-gc", g: "pokemon", t: "cup", short: "글로벌 챌린지 개최", title: "포켓몬 챔피언스 Global Challenge 2027 III 개최", start: "2026-12-25T11:00", end: "2026-12-28T10:59", checked: "2027-01-01 18:05 KST"},
+      {id: "k-code", g: "pokemon", t: "code", short: "10M1NTRNR 만료됨", title: "포켓몬 챔피언스 10M1NTRNR 시리얼 코드 만료", start: "2026-12-31", checked: "2027-01-01 00:00 KST"},
+      {id: "k-go", g: "pokemon", t: "event", short: "GO 연동 캠페인 종료", title: "포켓몬 챔피언스 · Pokémon GO 연동 캠페인 종료", start: "2026-12-18T23:59", checked: "2027-01-01 18:05 KST"},
+      {id: "k-bp", g: "pokemon", t: "event", short: "배틀패스 M-9 종료", title: "포켓몬 챔피언스 배틀패스 시즌 M-9 종료", start: "2027-01-06T10:59", checked: "2027-01-01 18:05 KST"},
+      {id: "t-patch", g: "tft", t: "patch", short: "TFT 19.2 패치", title: "롤토체스 19.2 패치 적용 (한국 서버)", start: "2026-12-16", checked: "2027-01-01 18:05 KST"},
+      {id: "t-next", g: "tft", t: "patch", short: "TFT 다음 패치", title: "롤토체스 다음 패치 예정 (19.2 이후)", start: "2027-01-06", checked: "2027-01-01 18:05 KST"},
+      {id: "l-next", g: "lol", t: "patch", short: "LoL 27.1 패치", title: "리그 오브 레전드 27.1 패치 예정 · 2026 랭크 시즌 3 종료", start: "2027-01-07", checked: "2027-01-01 18:05 KST"},
+      {id: "g-quest", g: "genshin", t: "event", short: "7.3 Discord Quest", title: "원신 7.3 Discord Quest — PC에서 15분 플레이하고 원석 받기", start: "2026-12-16T13:00", end: "2026-12-31T00:59", checked: "2026-12-30 00:50 KST"},
+      {id: "a-release", g: "ananta", t: "release", short: "무한대 출시 예정", title: "무한대(ANANTA) 전 세계 동시 출시 예정", start: "2027-01-15", checked: "2027-01-01 18:05 KST"},
+      {id: "past-p-launch", g: "silver", t: "release", short: "실버 팰리스 출시", title: "실버 팰리스 1.0 정식 출시", start: "2026-12-14", checked: "2027-01-01 18:05 KST"},
+      {id: "past-g-code", g: "genshin", t: "code", short: "7.3 방송 코드 만료", title: "원신 7.3 방송 코드 3종 만료", start: "2026-12-07T13:00", checked: "2027-01-01 18:05 KST"},
+      {id: "past-w-code", g: "wuwa", t: "code", short: "4.0 방송 코드 만료", title: "명조 4.0 프리뷰 코드 3종 만료", start: "2026-12-14T01:00", checked: "2027-01-01 18:05 KST"},
+      {id: "past-s-code", g: "starrail", t: "code", short: "4.8 방송 코드 만료", title: "스타레일 4.8 방송 코드 3종 만료", start: "2026-12-14T01:00", checked: "2027-01-01 18:05 KST"}
+    ];
+  /* calendar-ssot:end */
+  var EVENT_GAMES = { genshin: "원신", starrail: "스타레일", wuwa: "명조", silver: "실팰", pokemon: "포켓몬", tft: "TFT", lol: "LoL", ananta: "ANANTA" };
   var TYPE_LABEL = { patch: "패치", maint: "점검", code: "코드 만료", banner: "픽업 종료", event: "이벤트", release: "출시", cup: "대회" };
   /* 104-A: 아직 오지 않은 출시 일정은 ‘출시 예정’으로 표시합니다. 지난 출시는 ‘출시’. */
   function eventTypeLabel(ev) {

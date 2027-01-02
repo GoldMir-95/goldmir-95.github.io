@@ -515,6 +515,8 @@
           var modalBox = document.getElementById("modal-box");
           var injectShare = function () {
             if (!modalBox || modalBox.querySelector(".nx138-share")) return;
+            /* 259-B: /tft/ 모달 헤더 액션 그룹의 '덱 카드 공유'가 대신한다 — 구 알약 버튼 주입 비활성 */
+            if (modalBox.querySelector(".t259b-share-wrap")) return;
             var title = modalBox.querySelector("#m-title");
             if (!title) return;
             var deck = (T.decks || []).filter(function (d) { return d.name === title.textContent.trim(); })[0];
@@ -522,8 +524,8 @@
             var btn = document.createElement("button");
             btn.type = "button"; btn.className = "nx138-share"; btn.textContent = "덱 카드 공유";
             btn.addEventListener("click", function () {
-              var url = location.origin + location.pathname + "#deck-" + deck.id;
-              var text = "[NEXA TFT] " + deck.tier + "티어 " + deck.name + "\n시너지: "
+              var url = "https://tierq.pages.dev/tft/#deck-" + deck.id;
+              var text = "[TIERQ TFT] " + deck.tier + "티어 " + deck.name + "\n시너지: "
                 + (deck.traits_meta || []).map(function (m) { return m.short_label; }).join(" · ")
                 + "\n배치: " + (deck.units || []).map(function (u) {
                     return u.n + (u.pos ? "(" + u.pos + ")" : "")
@@ -651,7 +653,7 @@
   /* TFT 공유 포맷 3종: 한줄 / 상세 / 배치표(4행×7열, pos="행-열" 실데이터만) */
   function tftShareText(deck, format, url) {
     var units = deck.units || [];
-    var head = "[NEXA TFT] " + deck.tier + "티어 " + deck.name;
+    var head = "[TIERQ TFT] " + deck.tier + "티어 " + deck.name;
     if (format === "oneline") {
       return head + " · " + units.map(function (u) { return u.n; }).join(", ") + " · " + url;
     }
@@ -715,11 +717,13 @@
         var modalBox = document.getElementById("modal-box");
         var injectShareFmt = function () {
           if (!T || !modalBox || modalBox.querySelector(".nx140-sharefmt")) return;
+          /* 259-B: /tft/ 모달이 자체 공유 팝오버(기본 숨김·라이브 수치·운영 주소)를 쓴다 — 구 주입 박스 비활성 */
+          if (modalBox.querySelector(".t259b-share-wrap")) return;
           var title = modalBox.querySelector("#m-title");
           if (!title) return;
           var deck = (T.decks || []).filter(function (d) { return d.name === title.textContent.trim(); })[0];
           if (!deck) return;
-          var url = location.origin + location.pathname + "#deck-" + deck.id;
+          var url = "https://tierq.pages.dev/tft/#deck-" + deck.id; /* 259-B: 미러에서도 운영 주소로 공유 */
           var fmt = lsGet("nexa:tft:share-fmt:v1", "detail");
           var box = document.createElement("div");
           box.className = "nx140-sharefmt"; box.setAttribute("data-component", "TftShareFormat");

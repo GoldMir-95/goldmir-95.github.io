@@ -422,8 +422,9 @@ def check_sts2(data: dict, faq: list) -> None:
     allc = chars + [fool]
 
     meta = data["data_meta"]
-    check(f"{cid}: 허브 meta · data_meta 일치(v0.111.1·2026-11-17 / v0.115.0·2026-12-11 / checked 2026-12-15)",
-          meta["hub_checked"] == st["meta"]["checked"] == "2026-12-15"
+    # 266-A(2027-01-02): sts2 허브 공식 출처 재확인 → st-data.meta.checked 2027-01-02 갱신(패치 변동 없음).
+    check(f"{cid}: 허브 meta · data_meta 일치(v0.111.1·2026-11-17 / v0.115.0·2026-12-11 / checked 2027-01-02)",
+          meta["hub_checked"] == st["meta"]["checked"] == "2027-01-02"
           and meta["main_version"] == st["meta"]["main"] == "v0.111.1"
           and meta["main_date"] == st["meta"]["mainDate"] == "2026-11-17"
           and meta["beta_version"] == st["meta"]["beta"] == "v0.115.0"

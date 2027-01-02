@@ -83,7 +83,10 @@ check("codes: expiryIssueUrl prefills code + game + date", "function expiryIssue
 check("codes: redeem toast has 만료됨 action", "data-toast-expired=\"" in codes and "toast-act--expired" in codes)
 check("codes: return banner has 만료됨 button + handler", 'id="co-return-expired"' in codes and "returnExpiredBtn" in codes and "setReportedExpired(p.id, true);" in codes)
 check("codes: reported expired toggles renderAllScoped + emits sync", "function setReportedExpired" in codes and "renderAllScoped(new Date());" in codes)
-check("codes: details text distinguishes 사용 완료 vs 만료됨", "‘사용 완료’와 ‘만료됨’의 차이" in codes and "nexa:codes:reportedExpired" in codes.split("‘사용 완료’와 ‘만료됨’의 차이")[1][:400])
+# 265-A 기준선 정합: 문구가 다듬어져 저장 키를 이 문단 안에 직접 쓰지 않는다(키는 페이지 JS 의 LS_REPORTED_EXPIRED 로 존재).
+# 의미(사용 완료 = 개인 기록 · 만료됨 = 코드 자체가 죽음 · 만료됨·내가 제보)를 문단에서 확인하고, 저장 키는 페이지 전체에서 확인한다.
+_details_seg = codes.split('‘사용 완료’와 ‘만료됨’의 차이')[1][:900]
+check("codes: details text distinguishes 사용 완료 vs 만료됨", "내 계정에서 이미 썼다는 개인 기록" in _details_seg and "코드 자체가 죽어" in _details_seg and "만료됨 · 내가 제보" in _details_seg and "nexa:codes:reportedExpired" in codes)
 check("codes: cross-tab storage listener for reported key", 'window.addEventListener("storage"' in codes and "e.key !== LS_REPORTED_EXPIRED" in codes)
 check("codes: 079 exposes reported helpers", "reportedKey: LS_REPORTED_EXPIRED" in codes and "setReportedExpired: setReportedExpired" in codes and "expiryIssueUrl: expiryIssueUrl" in codes)
 check("codes: src & dist aligned (unused/unused-loaded feature present)", "co-chip-unused" in codes_src and "data-mark-expired" in codes_src and "readGameParam" in codes_src)
@@ -140,5 +143,16 @@ handoff = (ROOT / "HANDOFF.md").read_text(encoding="utf-8")
 check("docs: CHANGELOG has 079 entry", "079 UX 2차" in changelog)
 check("docs: HANDOFF has 079 entry", "079 UX 2차" in handoff)
 
-print(f"\n{passed} passed, {failed} failed")
-raise SystemExit(0 if failed == 0 else 1)
+# 265-A: 스크립트형 테스트를 pytest 가 수집해도 INTERNALERROR(SystemExit) 없이 실행되도록
+#   결과 출력·종료 코드는 __main__ 에서만 내고, pytest 진입점은 서브프로세스로 본 스크립트를 돌린다(064f 방식).
+if __name__ == "__main__":
+    print(f"\n{passed} passed, {failed} failed")
+    raise SystemExit(0 if failed == 0 else 1)
+
+
+def test_ux_polish_079() -> None:
+    import subprocess
+    import sys
+    res = subprocess.run([sys.executable, str(Path(__file__).resolve())], capture_output=True, text=True)
+    assert res.returncode == 0, (res.stdout[-2000:] + res.stderr[-500:])
+    assert "failed" in res.stdout and " 0 failed" in res.stdout, res.stdout[-500:]

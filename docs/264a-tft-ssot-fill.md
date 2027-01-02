@@ -5,8 +5,13 @@
 - 원칙: **1차 출처에서 직접 확인한 값만.** 로스터가 일치하지 않거나 출처가 없는 항목은 `null` 유지(추측·날조 0건).
 - 생성기: `scripts/tft_academy_ssot.py` (`apply_257a_ssot()` 가 스냅샷 2개를 읽어 재실행·OP.GG 동기화 때도 보강을 그대로 유지)
 - 스냅샷(커밋):
-  - `data/tft/sources/tftanalytics_fill_TFTSet19.json` — sha256 `5bac4c75eaa9324b6ff2193413963b510472a4ee993d2788064e9661a6c74312` (39,734B)
-  - `data/tft/sources/cdragon_tft_augment_grades_ko_kr.json` — sha256 `951dd8278c91e84e2d7e4c5d966a2b512ba212054cada683e0a3fe06abd682f3` (56,227B)
+  - `data/tft/sources/tftanalytics_fill_TFTSet19.json` — sha256 `5bac4c75eaa9324b6ff2193413963b510472a4ee993d2788064e9661a6c74312` (39,734B) — 264-A 수집 시점 값
+  - `data/tft/sources/cdragon_tft_augment_grades_ko_kr.json` — sha256 `951dd8278c91e84e2d7e4c5d966a2b512ba212054cada683e0a3fe06abd682f3` (56,227B) — 264-A 수집 시점 값
+
+> **265-A 갱신 (2027-01-02 11:15 KST)**: `scripts/refresh_tft_ssot_fill.py` 한 명령으로 두 스냅샷을 다시 받아 재검증·`tft_academy_ssot.py --apply` 했다. 값(`difficulty`·`when_to_play`·보드·증강 등급)은 동일하고 `fetched_at`·`comp_updated_at`·`api_sha256` 만 바뀌었다.
+> - `tftanalytics_fill_TFTSet19.json` — sha256 `c69c388c864fb6efa713e57138ccfab7d11bded56de37d14793412c372cc4a7c` (39,682B) · `fetched_at` `2027-01-02T11:15:43+09:00`
+> - `cdragon_tft_augment_grades_ko_kr.json` — sha256 `ee1d957a7c94c94fd91f1b36ac39c0d45cb2a67e7073f2422a4af844fce7690f` (56,227B) · `fetched_at` `2027-01-02T11:15:43+09:00`
+> - `meta.json` 183,320B · `meta-light.json` 48,293B(50KB 미만) · `fill_counts` 동일 · `team_code` 11/11 verified. 상세는 `docs/265a-ssot-refresh-and-calendar-unify.md` §1.
 
 ---
 

@@ -67,6 +67,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import base64  # noqa: E402  (073-F 공유 카드 번들 디코드)
 import game_data  # noqa: E402  (게임 자료 SSOT 로더 — data/game-data/ → assets/data/game-data/)
 import tool_content  # noqa: E402  (094-B 독립 도구 페이지 본문 렌더러)
+import sync_calendar_ssot as calendar_ssot  # noqa: E402  (265-A 캘린더 일정 단일 SSOT → /feed/·/my/)
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -7701,6 +7702,13 @@ ul{{list-style:none;padding:0;display:flex;gap:1rem}} a{{color:{esc(game.theme_v
             if rel == f"{top}/index.html":
                 # 088-C: 독립 허브 14종에 공통 언어 전환기·검색 ?q= 링크·정책 링크 5종을 주입합니다.
                 text = self.unify_extra_chrome(text, top, EXTRA_APPS[top].get("lang", self.default_lang))
+            if rel == "feed/index.html":
+                # 265-A: /feed/ 정적 일정 목록(이번 주 확인할 것·noscript)을 캘린더 EVENTS(단일 SSOT)에서
+                #   빌드일(KST) 기준으로 다시 그립니다(원본 사본이 낡아도 산출물은 항상 캘린더와 드리프트 0).
+                text = calendar_ssot.inject_feed(text, self.build_date)
+            elif rel == "my/index.html":
+                # 265-A: /my/ EVENTS 를 캘린더 EVENTS(단일 SSOT)에서 다시 그립니다.
+                text = calendar_ssot.inject_my(text, self.build_date)
             # 정적 사전 렌더링(046-A): 자리표시자를 둔 허브만 요약 섹션으로 치환하고,
             # 없는 허브 index 는 건너뛴 목록으로 로그에 남깁니다(점진 적용).
             if PRERENDER_PLACEHOLDER in text:

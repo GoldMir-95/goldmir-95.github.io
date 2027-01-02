@@ -1187,9 +1187,9 @@
   "url": "/sts2/card-character-tier/",
   "anchor": "#tab-cards",
   "checked_at": "2026-12-24",
-  "hub_source": "site/extra/sts2/index.html — <script id=\"st-data\"> meta(main v0.111.1 · 2026-11-17, beta v0.115.0 · 2026-12-11, checked 2026-12-15), chars 5명·fool 1명(베타), cards 71항목·relics 48항목·arche 22종 · selectChar()·renderCards()·renderBuilder()·loadDeck()·toggleCardMark() · localStorage nexa:sts2:deck·nexa:sts2:card-marks·nexa:sts2:theme",
+  "hub_source": "site/extra/sts2/index.html — <script id=\"st-data\"> meta(main v0.111.1 · 2026-11-17, beta v0.115.0 · 2026-12-11, checked 2027-01-02), chars 5명·fool 1명(베타), cards 71항목·relics 48항목·arche 22종 · selectChar()·renderCards()·renderBuilder()·loadDeck()·toggleCardMark() · localStorage nexa:sts2:deck·nexa:sts2:card-marks·nexa:sts2:theme",
   "data_meta": {
-    "hub_checked": "2026-12-15",
+    "hub_checked": "2027-01-02",
     "main_version": "v0.111.1",
     "main_date": "2026-11-17",
     "beta_version": "v0.115.0",
@@ -1672,7 +1672,7 @@
   ],
   "rules": {
     "tier": "티어(S·A·B)는 허브 평가로 공식 통계가 아니다. 정식 v0.111.1 기준 5캐릭터 65카드 항목 집계.",
-    "fool_beta": "더 풀(The Fool)은 v0.113.0 베타 패치(2026-11-13)에서 추가된 6번째 캐릭터로, 2026-12-15 기준 베타 전용이며 카드 티어는 \"-\"(미평가)이다.",
+    "fool_beta": "더 풀(The Fool)은 v0.113.0 베타 패치(2026-11-13)에서 추가된 6번째 캐릭터로, 2027-01-02 기준 베타 전용이며 카드 티어는 \"-\"(미평가)이다.",
     "unlock_order": "해금 순서: 아이언클래드(처음부터) → 사일런트 → 리젠트 → 네크로바인더 → 디펙트 → 더 풀.",
     "s_count": "S티어 카드는 5캐릭터 각 4장(총 20장) — Demon Form·Corruption·Barricade·Dominate 등.",
     "scope": "카드 항목은 캐릭터별 핵심 13장(더 풀 6장)만 담은 허브 편집 목록이며 전체 카드 풀이 아니다."
@@ -1719,7 +1719,7 @@
 [
   {
     "q": "슬레이 더 스파이어 2의 최신 버전은 무엇인가요?",
-    "a": "2026-12-15 기준 정식(메인)은 v0.111.1(2026-11-17), 공개 베타는 v0.115.0(2026-12-11)입니다. v0.115.0은 연휴 전 마지막 정기 패치(핫픽스 제외)로 공지됐습니다.",
+    "a": "2027-01-02 기준 정식(메인)은 v0.111.1(2026-11-17), 공개 베타는 v0.115.0(2026-12-11)입니다. v0.115.0은 연휴 전 마지막 정기 패치(핫픽스 제외)로 공지됐습니다.",
     "official": true,
     "sources": [
       "https://steamcommunity.com/ogg/2868840/announcements/detail/708914425087656393",
@@ -1729,7 +1729,7 @@
   },
   {
     "q": "더 풀(The Fool)은 정식에서 플레이할 수 있나요?",
-    "a": "아니요. 더 풀은 v0.113.0 베타 패치(2026-11-13)에서 Blitz·Dread 모드와 함께 추가된 6번째 캐릭터로, 2026-12-15 기준 공개 베타 전용입니다. 정식 v0.111.1에는 들어가지 않았고 정식 반영 시점은 아직 공지되지 않았습니다.",
+    "a": "아니요. 더 풀은 v0.113.0 베타 패치(2026-11-13)에서 Blitz·Dread 모드와 함께 추가된 6번째 캐릭터로, 2027-01-02 기준 공개 베타 전용입니다. 정식 v0.111.1에는 들어가지 않았고 정식 반영 시점은 아직 공지되지 않았습니다.",
     "official": true,
     "sources": [
       "https://steamcommunity.com/ogg/2868840/announcements/detail/708914333639245838",
