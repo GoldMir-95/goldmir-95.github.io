@@ -437,7 +437,7 @@ def test_audit_cli_json_schema_and_baseline():
     s = rep["summary"]
     assert s["errors"] == 0 and s["error_checks"] == 0, "치명 결함 0 기준선"
     assert s["status"] == "pass"
-    assert s["warnings"] == 93 and s["warning_checks"] == 5
+    assert s["warnings"] == 4 and s["warning_checks"] == 1  # 278-A·279-A 통합 후 기준선
     assert s["infos"] == 57
 
     # --- sitemap ---
@@ -451,11 +451,11 @@ def test_audit_cli_json_schema_and_baseline():
     # --- 핵심 집계 ---
     c = rep["checks"]
     expect = {
-        "description_too_long": 44,
-        "description_truncated": 29,
-        "title_too_short": 9,
-        "description_too_short": 8,
-        "title_too_long": 3,
+        "description_too_long": 0,
+        "description_truncated": 0,
+        "title_too_short": 0,
+        "description_too_short": 4,
+        "title_too_long": 0,
         "multilingual_gap": 32,
         "description_duplicate_with_noindex": 8,
         "canonical_noindex_delegates": 5,
@@ -476,19 +476,19 @@ def test_audit_cli_json_schema_and_baseline():
     for cid in zeros:
         assert c[cid]["count"] == 0, f"{cid} 는 0이어야 한다: {c[cid]['pages'][:5]}"
     assert "hreflang_not_reciprocal" in rep["clean_checks"] and "sitemap_missing_indexable" in rep["clean_checks"]
-    assert len(rep["clean_checks"]) == 27
+    assert len(rep["clean_checks"]) == 31
     # 루트 hreflang 포털은 240-A·241-A 유지 결정 예외(info)로 기록
     assert c["root_hreflang_portal"]["pages"] == ["/"]
     assert rep["hreflang"]["root_portal_exception"] is True and rep["hreflang"]["ok"] is True
 
     # 우선순위 TOP 10: 4번째 줄까지 실제 결함 항목 · 1순위는 설명 과다 길이
     top = rep["priority_targets"]
-    assert len(top) >= 10
-    assert [t["rank"] for t in top[:10]] == list(range(1, 11))
-    assert top[0]["id"] == "description_too_long" and top[0]["pages_affected"] == 44
-    assert top[1]["id"] == "description_truncated" and top[1]["pages_affected"] == 29
-    assert top[2]["id"] == "multilingual_gap" and top[2]["pages_affected"] == 32
-    assert {t["id"] for t in top[:5]} == {"description_too_long", "description_truncated", "multilingual_gap", "title_too_short", "description_too_short"}
+    assert len(top) >= 8
+    assert [t["rank"] for t in top[:8]] == list(range(1, 9))
+    assert top[0]["id"] == "multilingual_gap" and top[0]["pages_affected"] == 32
+    assert top[1]["id"] == "description_duplicate_with_noindex" and top[1]["pages_affected"] == 8
+    assert top[2]["id"] == "description_too_short" and top[2]["pages_affected"] == 4
+    assert {t["id"] for t in top[:5]} == {"multilingual_gap", "description_duplicate_with_noindex", "description_too_short", "canonical_noindex_delegates", "hreflang_external_cluster"}
 
 
 def test_audit_markdown_output():
@@ -498,11 +498,11 @@ def test_audit_markdown_output():
     assert "## 277-A SEO 성장 감사 결과" in md
     assert "| 순위 | 결함 ID | 영향 페이지 | 기대 유입·클릭 효과 | 최소 수정 파일 |" in md
     assert "`description_too_long`" in md and "`description_truncated`" in md
-    assert "errors 0" in md and "warnings 93" in md
+    assert "errors 0" in md and "warnings 4" in md
     assert "### 전체 검사 집계" in md
     # 우선순위 표는 최대 10행
     rows = re.findall(r"^\| \d+ \| `", md, re.M)
-    assert len(rows) == 10
+    assert len(rows) == 8
 
 
 def test_audit_out_file(tmp_path):

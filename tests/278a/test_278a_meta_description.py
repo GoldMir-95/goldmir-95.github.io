@@ -90,7 +90,7 @@ BEFORE_TOO_SHORT = [
 ]
 # 범위 밖 allowlist: scripts/coupon_pages.py 의 desc_tpl 이 자체 렌더(meta_description 미경유).
 # 후속 PR 에서 이 모듈을 Site.meta_description 으로 연결하면 빈 집합이 되어도 통과한다.
-OUT_OF_SCOPE_TOO_LONG = {"/codes/genshin/", "/codes/starrail/", "/codes/wuwa/"}
+OUT_OF_SCOPE_TOO_LONG = set()  # rehearsal: 279-A(#468) /codes/ 설명 해소로 범위 밖 예외 불필요
 
 
 # --------------------------------------------------------------------------- #
