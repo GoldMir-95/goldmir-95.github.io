@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "kind": "tft-ssot-external-fill",
   "set": "TFTSet19",
-  "fetched_at": "2027-01-01T22:45:00+09:00",
+  "fetched_at": "2027-01-02T11:15:43+09:00",
   "patch_label": "19.2b",
   "sources": {
     "tftanalytics": {
@@ -18,7 +18,8 @@
         "3": "어려움"
       },
       "difficulty_source": "각 공략 페이지 머리말의 '난이도: 쉬움/보통/어려움' 문구 = API difficulty 1/2/3 (페이지 실측 확인)",
-      "name_resolution": "챔피언: API champion_name(영문) → data/tft/sources/teamplanner_TFTSet19.json display_name 완전일치 → cdragon sets[19].champions apiName → 한국어 name·cost, champion_id 는 team planner 정규화 id. item: API 의 숫자 item id → /items 의 riot_id → cdragon items[].apiName → 한국어 name (같은 17개 id 에 대해 /items name_local 과 cdragon 한국어 name 이 17/17 일치 확인)."
+      "name_resolution": "챔피언: API champion_name(영문) → data/tft/sources/teamplanner_TFTSet19.json display_name 완전일치 → cdragon sets[19].champions apiName → 한국어 name·cost, champion_id 는 team planner 정규화 id. item: API 의 숫자 item id → /items 의 riot_id → cdragon items[].apiName → 한국어 name (같은 id 에 대해 /items name_local 과 cdragon 한국어 name 완전일치만 채택).",
+      "match_rule": "최종 로스터(board_layout) 겹침 ≥ 7 · main_carry == 로컬 덱 캐리인 공략만 채택(추측 0건)."
     },
     "tftacademy": {
       "name": "TFTAcademy (공개 덱 목록 API)",
@@ -30,11 +31,11 @@
         "MEDIUM": "보통",
         "HARD": "어려움"
       },
-      "note": "morde 난이도 1건에만 사용 (TFT Analytics 에 같은 로스터 공략이 없음)."
+      "note": "TFT Analytics 에 일치 공략이 없는 덱의 난이도 1건에만 사용(로스터 겹침 ≥ 7 · 캐리 일치)."
     }
   },
   "paragraph_mapping": {
-    "when_to_play": "when_to_play_local 에서 'Stage N:' 으로 시작하지 않는 도입 문단(있을 때만). Stage 2/3/4 문단은 보드 설명·leveling_steps 와 중복이라 넣지 않는다. viego 는 도입 문단 없이 Stage 2 문단부터 시작해 when_to_play=null.",
+    "when_to_play": "when_to_play_local 에서 'Stage N:' 으로 시작하지 않는 도입 문단(있을 때만). Stage 2/3/4 문단은 보드 설명·leveling_steps 와 중복이라 넣지 않는다. 도입 문단이 없으면 when_to_play=null.",
     "early_board.summary": "when_to_play_local 의 'Stage 2:' 문단 = early_board.units(2스테이지 4레벨 보드)를 그대로 설명하는 원문.",
     "mid_board.summary": "when_to_play_local 의 'Stage 3:' 문단 = mid_board.units(3스테이지 6레벨 보드)를 설명하는 원문."
   },
@@ -45,8 +46,8 @@
       "comp_name": "Ashe Slowroll",
       "comp_page": "https://tftanalytics.com/ko/comps/ashe-reroll",
       "api_url": "https://api.tftanalytics.com/comps/ashe-reroll?lang=ko",
-      "api_sha256": "41f27fde55e12a7f0631036574e750e7c04521d4172bbfefa0cd523389010169",
-      "comp_updated_at": "2027-01-01T12:45:14Z",
+      "api_sha256": "965350c618547efa224ad020453aaf29aba75537e6884d70aee7fb2205deeec9",
+      "comp_updated_at": "2027-01-02T00:48:06Z",
       "match": {
         "overlap": 8,
         "our_units": 8,
@@ -175,8 +176,8 @@
       "comp_name": "Klasik Jhin",
       "comp_page": "https://tftanalytics.com/ko/comps/bridge-429003",
       "api_url": "https://api.tftanalytics.com/comps/bridge-429003?lang=ko",
-      "api_sha256": "584c0b4ecad8f04f18ce3463259a8750ef386b4cac39c97f1a7aa350bcc2a09f",
-      "comp_updated_at": "2027-01-01T12:45:14Z",
+      "api_sha256": "28c72e9fc07acb58ac9dc665b88c0e52568b3afc9824ddbf6cec4938204b5be7",
+      "comp_updated_at": "2027-01-02T00:48:06Z",
       "match": {
         "overlap": 8,
         "our_units": 8,
@@ -300,8 +301,8 @@
       "comp_name": "Kayle Fast 8",
       "comp_page": "https://tftanalytics.com/ko/comps/kayle-fast-8",
       "api_url": "https://api.tftanalytics.com/comps/kayle-fast-8?lang=ko",
-      "api_sha256": "edd007d95f7123d43a60a7077c37c4cc232645ea21a20edd15328e61c423b61f",
-      "comp_updated_at": "2027-01-01T12:45:14Z",
+      "api_sha256": "4d5c204fb21e5b970310dae150e1540e1d6b889d908ad055a2854a7e41985612",
+      "comp_updated_at": "2027-01-02T02:13:47Z",
       "match": {
         "overlap": 9,
         "our_units": 9,
@@ -428,8 +429,8 @@
       "comp_name": "Draven Slowroll",
       "comp_page": "https://tftanalytics.com/ko/comps/illbeats-reroll-3mg8uykuebtqmipehvh1l2vbftb",
       "api_url": "https://api.tftanalytics.com/comps/illbeats-reroll-3mg8uykuebtqmipehvh1l2vbftb?lang=ko",
-      "api_sha256": "9a716cc27e6e9aed8008d42b4c291f56f49ad920b3f5124f3fe433ed83b11bca",
-      "comp_updated_at": "2027-01-01T12:45:14Z",
+      "api_sha256": "ce86fa22dc7ae8096da0cca2b5d50decbbc7e2b17c13a1214a5d97060020b62d",
+      "comp_updated_at": "2027-01-02T00:48:06Z",
       "match": {
         "overlap": 7,
         "our_units": 7,
@@ -559,8 +560,8 @@
       "comp_name": "Jax Slowroll",
       "comp_page": "https://tftanalytics.com/ko/comps/jax-reroll",
       "api_url": "https://api.tftanalytics.com/comps/jax-reroll?lang=ko",
-      "api_sha256": "7131dba6f68cca648c363ce3f328884d8aa349601fa022dcb6da297d4c5244b4",
-      "comp_updated_at": "2027-01-01T12:45:14Z",
+      "api_sha256": "660404bf228ad615ad0e6496416d37393a3b535073a05d25ad44bf6bd2b7250e",
+      "comp_updated_at": "2027-01-02T02:13:47Z",
       "match": {
         "overlap": 8,
         "our_units": 8,
@@ -689,8 +690,8 @@
       "comp_name": "Biçici Viego Reroll",
       "comp_page": "https://tftanalytics.com/ko/comps/bridge-429002",
       "api_url": "https://api.tftanalytics.com/comps/bridge-429002?lang=ko",
-      "api_sha256": "d10ee0b0679f7e6ebd57127c44c46d24d343c6f94b3653ab6c68f520169bd216",
-      "comp_updated_at": "2027-01-01T12:45:14Z",
+      "api_sha256": "1be61ebabb8b47a9f502c08c7f441ff7e1ac1cae65cdbe16d173fa380e2c53c7",
+      "comp_updated_at": "2027-01-02T02:13:47Z",
       "match": {
         "overlap": 8,
         "our_units": 8,
@@ -817,8 +818,8 @@
       "comp_name": "Deha Malzahar Baron Reroll",
       "comp_page": "https://tftanalytics.com/ko/comps/bridge-429001",
       "api_url": "https://api.tftanalytics.com/comps/bridge-429001?lang=ko",
-      "api_sha256": "e4a76e6b8511cac36ad870d52a5c8206915a6e9bc078967053fc35902b4fbd43",
-      "comp_updated_at": "2027-01-01T12:45:14Z",
+      "api_sha256": "86945579c560028ee2114034d0cc9c515b8e892e479f76455517d9c87479abcc",
+      "comp_updated_at": "2027-01-02T02:13:53Z",
       "match": {
         "overlap": 7,
         "our_units": 7,
@@ -947,8 +948,8 @@
       "comp_name": "Ahri Fast 8",
       "comp_page": "https://tftanalytics.com/ko/comps/ahri-fast-8-3",
       "api_url": "https://api.tftanalytics.com/comps/ahri-fast-8-3?lang=ko",
-      "api_sha256": "bd974c25866078da7362ffdd3c189969ee8869c364b3998e9aad3d1c96602443",
-      "comp_updated_at": "2027-01-01T12:45:14Z",
+      "api_sha256": "cd8bc334fcb6ac8f4eed410759364a22bccb089bf8f5b60645eda83ac15adc81",
+      "comp_updated_at": "2027-01-02T02:13:47Z",
       "match": {
         "overlap": 8,
         "our_units": 8,
@@ -1073,8 +1074,8 @@
       "comp_name": "Vayne Fast 8",
       "comp_page": "https://tftanalytics.com/ko/comps/vayne-fast-8",
       "api_url": "https://api.tftanalytics.com/comps/vayne-fast-8?lang=ko",
-      "api_sha256": "4b205e3fceeb83b0a745d442e0a0a1e8b1992fed88a1cb3c720bb535da77dc30",
-      "comp_updated_at": "2027-01-01T12:45:14Z",
+      "api_sha256": "0a8ba57625ea9b49e81f50a02e25bcb18b697f0beafb6e8d46348784785581a5",
+      "comp_updated_at": "2027-01-02T02:13:47Z",
       "match": {
         "overlap": 8,
         "our_units": 8,
@@ -1206,8 +1207,8 @@
       "comp_title": "Pentakill Kayle Yorick Mordekaiser",
       "comp_page": "https://tftacademy.com/tierlist/comps/set-19-pentakayle",
       "api_url": "https://tftacademy.com/api/tierlist/comps?set=19",
-      "api_sha256": "a068e6a3a6cc4dbb69257772ed46a9ea641772ca93a27829dee89a446ccc87e4",
-      "comp_updated_at": "2026-12-31 04:43:40.584Z",
+      "api_sha256": "a452c928fbcba3a0c45f03058d890d05380cefa1d2d69f1c25a9617fc1e45e1b",
+      "comp_updated_at": "2027-01-02 01:19:01.881Z",
       "match": {
         "overlap": 7,
         "our_units": 9,
@@ -1229,12 +1230,12 @@
       "when_to_play": null,
       "early_board": null,
       "mid_board": null,
-      "note": "TFTAcademy 'PentaKayle' — 최종 보드 챔피언 8명 중 7명이 로컬 덱과 일치(스웨인↔애니, 나르 추가 변형)하고 캐리 케일·모데카이저가 같으며 hub early 서술(올라프·나르·애니·카서스)이 이 공략의 earlyComp 와 일치한다. TFTAcademy API 는 earlyComp 에 배치 좌표(pos)가 없어 early_board.units 는 채우지 않았고, mid 보드 필드도 없다. TFT Analytics 'Mordekaiser Fast 9'(mordekaiser-fast-9)는 최종 보드 5/9만 겹치는 다른 변형(패스트 9)이라 쓰지 않았다."
+      "note": "TFTAcademy 'PentaKayle' — 최종 보드 챔피언 8명 중 7명이 로컬 덱과 일치하고 캐리가 같아 난이도만 채택했다. TFTAcademy API 는 earlyComp 에 배치 좌표(pos)가 없어 early_board.units 를 채우지 않았고, mid 보드 필드도 없다. TFT Analytics 에는 로스터 겹침 ≥ 7 · 캐리 일치 공략이 없었다."
     }
   },
   "unmatched": {
     "qiyana": {
-      "reason": "로컬 'True Damage 키아나 리롤'과 최종 로스터가 일치하는 1차 출처 공략이 없다. TFT Analytics 'True Damage Qiyana Reroll' 은 4/8, TFTAcademy 'Renegade Qiyana Reroll' 도 4/8 겹쳐 다른 변형으로 판단해 difficulty·when_to_play·early_board.units·mid_board 를 모두 null 로 남겼다.",
+      "reason": "로컬 'True Damage 키아나 리롤' 덱과 최종 로스터가 일치(겹침 ≥ 7 · 캐리 일치)하는 1차 출처 공략이 없다. 상위 후보: tftanalytics 'bridge-429059' 4/8, tftacademy 'set-19-samira-qiyana' 4/8 — 다른 변형으로 판단해 difficulty·when_to_play·early_board.units·mid_board 를 모두 null 로 남겼다.",
       "candidates": [
         {
           "source": "tftanalytics",
