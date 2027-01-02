@@ -36,6 +36,7 @@ import json
 import math
 import re
 import sys
+import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
@@ -48,6 +49,81 @@ STALE_DAYS = 7
 COUPON_GAMES = ("genshin", "wuwa", "starrail")
 CODES_HUB_URL = "/codes/"
 HUB_LINK_SENTINEL = "<!--CP:GAME-LINKS-->"
+
+# 279-A: 검색 스니펫(meta description) '표시 폭' 상한 — 전각(한글·한자·가나)=2, 그 밖=1.
+#   277-A SEO 감사 기준(설명 <= 200폭) 안에서 20폭 여유를 둔 180폭이 목표입니다.
+#   desc_tpl 세 문장이 168~178폭으로 스스로 끝나고, 코드 개수가 늘어 넘칠 때만
+#   _fit_desc_width 가 문장 경계에서 자릅니다(278-A build.py 표시 폭 규칙과 같은 눈금).
+DESC_DISPLAY_MAX = 180
+DESC_DISPLAY_MIN = 80
+_DESC_SENTENCE_END = ".!?…。！？"
+_DESC_SENTENCE_CLOSE = "”’\"'」』】）)]"
+_DESC_TERMINAL = (".", "!", "?", "…", "。", "！", "？", "”", "’", "\"", "'", "」", "』", "】", ")", "）", "]")
+_DESC_TRAILING_TRIM = ",;:·—–-、/"
+
+
+def _display_width(text: str) -> int:
+    """279-A: 검색 스니펫 표시 폭 — 전각(CJK·한글) 2, 영문·숫자·기호 1."""
+    return sum(2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1 for ch in text)
+
+
+def _fit_desc_width(text: str, limit: int = DESC_DISPLAY_MAX) -> str:
+    """279-A: 설명이 표시 폭 limit 을 넘으면 문장 경계에서 자릅니다(말줄임 … 금지).
+
+    · 상한 안에 들어오는 마지막 '종결부호(+닫는 괄호·따옴표)' 뒤에서 자릅니다.
+    · 그 문장이 80폭 미만이면 단어 경계에서 자르고 종결부호(.)로 마감합니다.
+    """
+    text = " ".join(str(text).split())
+    if _display_width(text) <= limit:
+        return text
+    n = len(text)
+    best_end, best_width = 0, 0
+    i = 0
+    while i < n:
+        ch = text[i]
+        if ch in _DESC_SENTENCE_END:
+            j = i + 1
+            while j < n and text[j] in _DESC_SENTENCE_CLOSE:
+                j += 1
+            if j >= n or text[j].isspace() or ch in "。！？":
+                end_w = _display_width(text[:j])
+                if end_w <= limit:
+                    best_end, best_width = j, end_w
+                else:
+                    break  # 표시 폭은 뒤로 갈수록 커지므로 이후 문장 끝은 모두 상한 초과
+            i = j
+            continue
+        i += 1
+    if best_end and best_width >= DESC_DISPLAY_MIN:
+        return text[:best_end]
+    # 문장 경계가 없거나 너무 짧음: 단어 경계에서 자르고 종결부호로 마감합니다.
+    budget = limit - 1
+    cut, acc = 0, 0
+    for m in re.finditer(r"\S+", text):
+        w = _display_width(m.group(0))
+        if acc + w > budget:
+            break
+        acc += w
+        cut = m.end()
+        if cut < n:
+            acc += 1  # 공백 1폭
+    if cut <= 0:
+        # 띄어쓰기 없는 한자·가나 문장: 글자 경계로 예산을 채웁니다.
+        for idx, ch in enumerate(text):
+            cw = 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
+            if acc + cw > budget:
+                break
+            acc += cw
+            cut = idx + 1
+        if cut <= 0:
+            cut = 1
+    seg = text[:cut].rstrip().rstrip(_DESC_TRAILING_TRIM).rstrip()
+    if not seg:
+        seg = text[:cut]
+    if not seg.endswith(_DESC_TERMINAL):
+        seg += "."
+    return seg
+
 
 # 208-A: 표시 문구의 독립 단어 NEXA 를 config.json site_name 으로 치환합니다.
 # NEXA_CODES · nexa:codes:used · nexa-*.png 같은 내부 식별자는 단어 경계 규칙으로 건드리지 않습니다.
@@ -88,9 +164,8 @@ PAGE_CONFIG = {
         "hub": "genshin",
         "title": "원신 리딤 코드 목록 — 유효 코드 복사·공식 교환 바로가기 | NEXA",
         "desc_tpl": (
-            "원신 리딤 코드를 공식 확인 {valid}개·미확인 {unconf}개·만료 {expired}개로 나눠 정리했습니다. "
-            "코드를 눌러 복사하고 ‘바로 교환 ↗’으로 공식 교환 페이지를 열어 리딤 확인만 누르세요. "
-            "{verified} 점검, 만료 시각은 KST 기준입니다."
+            "원신 리딤 코드를 {date} 기준 공식 확인 {valid}개·미확인 {unconf}개·만료 {expired}개로 정리했습니다. "
+            "코드를 눌러 복사하고 ‘바로 교환 ↗’으로 공식 교환 페이지를 열어 리딤 확인만 누르세요."
         ),
         "lede_tpl": (
             "지금 쓸 수 있는 원신 리딤 코드를 복사하고 공식 교환 페이지로 바로 이동하세요. "
@@ -136,9 +211,8 @@ PAGE_CONFIG = {
         "hub": "starrail",
         "title": "붕괴: 스타레일 리딤 코드 목록 — 유효 코드 복사·공식 교환 바로가기 | NEXA",
         "desc_tpl": (
-            "붕괴: 스타레일 리딤 코드를 공식 확인 {valid}개·미확인 {unconf}개·만료 {expired}개로 나눠 정리했습니다. "
-            "코드를 눌러 복사하고 ‘바로 교환 ↗’으로 공식 교환 페이지를 열어 교환 확인만 누르세요. "
-            "{verified} 점검, 만료 시각은 KST 기준입니다."
+            "붕괴: 스타레일 리딤 코드를 {date} 기준 공식 확인 {valid}개·미확인 {unconf}개·만료 {expired}개로 정리했습니다. "
+            "코드를 눌러 복사하고 ‘바로 교환 ↗’으로 공식 교환 페이지를 열어 교환 확인만 누르세요."
         ),
         "lede_tpl": (
             "지금 쓸 수 있는 붕괴: 스타레일 리딤 코드를 복사하고 공식 교환 페이지로 바로 이동하세요. "
@@ -184,9 +258,8 @@ PAGE_CONFIG = {
         "hub": "wuwa",
         "title": "명조 리딤 코드 목록 — 유효 코드 복사·게임 내 입력 방법 | NEXA",
         "desc_tpl": (
-            "명조 리딤 코드를 공식 확인 {valid}개·미확인 {unconf}개·만료 {expired}개로 나눠 정리했습니다. "
-            "코드를 복사해 게임 안(터미널 → 설정 → 기타 설정 → 교환 코드)에 붙여넣는 방법을 안내합니다. "
-            "{verified} 점검, 만료 시각은 KST 기준입니다."
+            "명조 리딤 코드를 {date} 기준 공식 확인 {valid}개·미확인 {unconf}개·만료 {expired}개로 정리했습니다. "
+            "코드를 복사해 게임 안(터미널 → 설정 → 기타 설정 → 교환 코드)에 붙여넣는 방법을 안내합니다."
         ),
         "lede_tpl": (
             "지금 쓸 수 있는 명조 리딤 코드를 복사해 게임 안에 붙여넣으세요. 웹 교환 페이지는 없습니다. "
@@ -860,7 +933,11 @@ def coupon_page_records(site, *, data: dict | None = None) -> list[dict]:
         url = f"{base}/codes/{game}/"
         h1 = f"{cfg['game_label']} 리딤 코드"
         description = cfg["desc_tpl"].format(valid=counts["valid"], unconf=counts["unconf"],
-                                             expired=counts["expired"], verified=data["verified_at"])
+                                             expired=counts["expired"], verified=data["verified_at"],
+                                             date=verified_date)
+        # 279-A: 검색 스니펫 표시 폭(<=180폭 — 277-A 감사 200폭 이하). 데이터 개수가 늘어
+        #   desc_tpl 이 180폭을 넘으면 문장 경계에서 자릅니다.
+        description = _fit_desc_width(description)
         if len(description) > 180:
             raise ValueError(f"coupon_pages: {game} description 이 {len(description)}자 — 180자 이하로 줄일 것")
         title = _brandify(cfg["title"], site_name)
