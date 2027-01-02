@@ -7109,13 +7109,14 @@
   }
   function m1aShareUrl(hash){ return T259B_TFT_URL+'#'+hash; } /* 259-B: 미러에서도 운영 주소로 공유 */
   function m1aCopy(text, btn, doneLabel){
-    /* 262-B: 더블클릭 시 '복사됨'이 origLabel로 캡처돼 고착되던 P3 수리 —
-       최초 라벨을 dataset.origLabel에 고정하고 타이머를 리셋한다. */
     function done(){ if(!btn) return;
-      if(!btn.dataset.origLabel) btn.dataset.origLabel=btn.textContent;
-      btn.textContent=doneLabel||'링크 복사됨';
+      /* 274-A: 1.8초 안에 연속 클릭해도 '복사됨' 라벨이 고착되지 않게 최초 문구를 1회만 저장하고
+         이전 복원 타이머를 해제한다. (262-B 동일 수리 통합 — 274-A 구현 채택) */
+      if(btn.dataset.origLabel===undefined) btn.dataset.origLabel=btn.textContent;
       if(btn._m1aCopyTimer) clearTimeout(btn._m1aCopyTimer);
-      btn._m1aCopyTimer=setTimeout(function(){ btn.textContent=btn.dataset.origLabel; },1800); }
+      btn.textContent=doneLabel||'링크 복사됨';
+      btn._m1aCopyTimer=setTimeout(function(){
+        btn.textContent=btn.dataset.origLabel; btn._m1aCopyTimer=null; },1800); }
     if(navigator.clipboard&&navigator.clipboard.writeText)
       navigator.clipboard.writeText(text).then(done,function(){ m1aCopyFallback(text); done(); });
     else { m1aCopyFallback(text); done(); }

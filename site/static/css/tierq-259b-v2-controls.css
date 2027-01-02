@@ -159,3 +159,81 @@
 @media (prefers-reduced-motion: reduce) {
   .nx2-segv2 > button, .nx2-segv2 .chip, .nx2-segv2 .co-chip { transition: none !important; }
 }
+
+/* 7) 261-B Queue A — .nx2-segv2 규격 최종 확산: /genshin/ · /starrail/ · /wuwa/ · /sts2/.
+   컨테이너(필터 행·정렬/보기·최근 본 캐릭터·프리셋·서브탭·캐릭터/티어/유형/코스트 필터)에
+   .nx2-segv2 를 부여했고, 단독 pill 칩·버튼·입력은 컨테이너 규격(10px·44px)으로 통일한다.
+   공유 클래스(d66/d69/d71/d73/e65 등)는 .nx2-segv2 컨테이너·허브 전용 클래스·섹션 id 로
+   스코프해 이 CSS 를 함께 로드하는 다른 허브(lol·codes·maplestory·silver-palace·pokemon)에
+   새지 않게 했다. 배지·카드 위 소형 토글(gi/sr/wu-qa·e73-mark)·닫기 X·진행바·코드 복사
+   라벨(span)·퀵 진입 카드(gi/sr/wu-quick-btn·e65-q)는 필터/세그먼트가 아니라 제외. */
+/* hidden 컨테이너(최근 본 캐릭터·code-soft 등) 동작 보존 — segv2 display:flex 가 덮지 않게 */
+.nx2-segv2[hidden] { display: none !important; }
+
+/* 서브탭: 구 14px/10px 규격을 10px/8px 로, 버튼 균등 stretch 는 유지 */
+.nx099b-subtabs.nx2-segv2, .nx102b-subtabs.nx2-segv2 {
+  padding: 2px; gap: 2px; border-radius: 10px;
+}
+.nx099b-subtabs.nx2-segv2 > button, .nx102b-subtabs.nx2-segv2 > button {
+  flex: 1 0 auto; min-height: 44px; min-width: 44px; border-radius: 8px;
+}
+/* 스타레일 파티 기준 세그먼트(구 .nx-seg) */
+.nx-seg.nx2-segv2 { padding: 2px; gap: 2px; border-radius: 10px; }
+
+/* 필터 행 라벨(원소/역할/… · 정렬 · 보기 · 최근 본 캐릭터 · 유형/코스트) */
+.gi-frow.nx2-segv2 .gi-flabel, .sr-frow.nx2-segv2 .sr-flabel, .wu-frow.nx2-segv2 .wu-flabel {
+  width: auto; padding: 0 6px 0 8px; flex: none; white-space: nowrap;
+}
+.d66-sort.nx2-segv2 > span, .d73-view.nx2-segv2 > span,
+.d66-recent.nx2-segv2 .d66-recent-label,
+.e65-types.nx2-segv2 .e65-tlabel, .e66-costs.nx2-segv2 .e65-tlabel {
+  padding: 0 8px; margin: 0; flex: none; white-space: nowrap;
+}
+/* 최근 본 캐릭터 칩: 인라인 소형 규칙(min-height:32px)보다 우선해 항목 규격 적용 */
+.d66-recent.nx2-segv2 .d66-chip, .d66-recent.nx2-segv2 .d66-clear {
+  min-height: 44px; min-width: 44px; padding: 6px 11px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+}
+/* 활성 상태(.active/.is-on)는 허브 인라인 색상을 유지하고 악센트 밑줄만 통일 */
+.gi-frow.nx2-segv2 > button.active, .sr-frow.nx2-segv2 > button.active,
+.wu-frow.nx2-segv2 > button.active,
+.d66-sort.nx2-segv2 > button.is-on, .d73-view.nx2-segv2 > button.is-on,
+.st-chips.nx2-segv2 > button.is-on, .st-filters.nx2-segv2 > button.is-on,
+.e65-types.nx2-segv2 > button.is-on, .e66-costs.nx2-segv2 > button.is-on {
+  box-shadow: inset 0 -2px 0 var(--nx2-accent, var(--gold)); font-weight: 800;
+}
+/* sts2 캐릭터 칩 CLS 예약 높이: 컨테이너 padding·테두리(6px)만큼 상향해 최종 높이와 일치 */
+.st-chips.nx2-segv2 { min-height: 98px; }
+@media (max-width: 900px) {
+  .st-chips.nx2-segv2 { flex-wrap: nowrap; overflow-x: auto; min-height: 50px; }
+}
+/* 모바일 필터 행은 codes 패턴대로 1줄 가로 스크롤(필터 바 2줄 상한) */
+@media (max-width: 760px) {
+  .gi-frow.nx2-segv2, .sr-frow.nx2-segv2, .wu-frow.nx2-segv2 {
+    flex-wrap: nowrap; overflow-x: auto;
+  }
+}
+
+/* 단독 pill 칩·버튼·토글 — 컨테이너 규격 10px · 44px (260-B 단독 칩 방식) */
+.gi-btn, .sr-btn, .wu-btn, .sr-hero-codes .sr-btn,
+.gi-owned-toggle, .sr-owned-toggle, .wu-owned-toggle,
+.gi-pick, .sr-pick, .wu-pick,
+.sr-hero-code, .wu-pity-copy,
+#char-modal-nav .d66-chip, .d69-cond, .d69-reset, .d71-next button, .d71-reset,
+.gi-reset, .sr-reset, .wu-reset,
+.d73-chip, .d73-face, button.d73-team,
+#view-cards .e65-clear, .e73-markonly, .e71-strong, .e66-coreall {
+  min-height: 44px; min-width: 44px; border-radius: 10px; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+}
+.gi-pick, .sr-pick, .wu-pick, #char-modal-nav .d66-chip { padding: 6px 11px; }
+/* 검색 입력 컨테이너·입력·정렬 select — 10px · 44px (내부 지우기 X 는 제외) */
+.gi-search, .sr-search, .wu-search,
+#view-cards .e65-search input, .e71-relicbar input, .e69-sort select, .st-pick {
+  min-height: 44px; border-radius: 10px; box-sizing: border-box;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gi-frow.nx2-segv2 > button, .sr-frow.nx2-segv2 > button, .wu-frow.nx2-segv2 > button,
+  .st-chips.nx2-segv2 > button, .st-filters.nx2-segv2 > button,
+  .gi-btn, .sr-btn, .wu-btn, .gi-pick, .sr-pick, .wu-pick { transition: none !important; }
+}

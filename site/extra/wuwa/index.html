@@ -856,6 +856,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 </style>
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-202b-parity.css?v={{BUILD_ID}}">
 <link rel="stylesheet" href="{{BASE}}/assets/css/nexa-203b-a11y.css?v={{BUILD_ID}}">
+<link rel="stylesheet" href="{{BASE}}/assets/css/tierq-259b-v2-controls.css?v={{BUILD_ID}}">
 </head>
 <body>
 
@@ -1011,20 +1012,20 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
             </div>
 
             <div class="wu-filters" style="margin-top:10px">
-              <div class="wu-frow" id="filter-el">
+              <div class="wu-frow nx2-segv2 nx2-segv2--wrap" id="filter-el">
                 <span class="wu-flabel">속성</span>
               </div>
               <details class="nx099b-adv" id="nx099b-adv-filter"><summary>상세 필터 ▾</summary>
-              <div class="wu-frow" id="filter-role">
+              <div class="wu-frow nx2-segv2 nx2-segv2--wrap" id="filter-role">
                 <span class="wu-flabel">역할</span>
               </div>
-              <div class="wu-frow" id="filter-tier">
+              <div class="wu-frow nx2-segv2 nx2-segv2--wrap" id="filter-tier">
                 <span class="wu-flabel">티어</span>
               </div>
-              <div class="wu-frow" id="filter-rarity">
+              <div class="wu-frow nx2-segv2 nx2-segv2--wrap" id="filter-rarity">
                 <span class="wu-flabel">등급</span>
               </div>
-              <div class="wu-frow" id="filter-wp" data-073d="wp">
+              <div class="wu-frow nx2-segv2 nx2-segv2--wrap" id="filter-wp" data-073d="wp">
                 <span class="wu-flabel">무기</span>
               </div>
               </details>
@@ -1032,7 +1033,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 
             <div class="d69-applied" id="applied-069" data-069d="applied" tabindex="-1" hidden></div>
             <p class="d69-filter-note">칩 숫자는 검색어와 다른 조건을 유지했을 때 그 조건을 골랐을 때의 결과 수입니다.</p>
-            <div class="d66-tools" data-066d="tools"><div class="d66-sort" role="group" aria-label="캐릭터 정렬"><span>정렬</span><button type="button" class="d66-chip" data-sort="tier" aria-pressed="false" onclick="setRosterSort('tier')">티어순</button><button type="button" class="d66-chip" data-sort="name" aria-pressed="false" onclick="setRosterSort('name')">이름순</button><button type="button" class="d66-chip" data-sort="ver" aria-pressed="false" onclick="setRosterSort('ver')">최신순</button><button type="button" class="d66-chip" data-sort="rarity" aria-pressed="false" onclick="setRosterSort('rarity')">등급순</button></div><div class="d73-view" role="group" aria-label="보기 방식"><span>보기</span><button type="button" class="d66-chip" data-view="card" aria-pressed="true" onclick="setRosterView073('card')">카드</button><button type="button" class="d66-chip" data-view="tier" aria-pressed="false" onclick="setRosterView073('tier')">티어표</button></div><div class="d66-recent" id="recent-strip" hidden></div><div class="d66-compare" id="compare-panel" hidden></div></div>
+            <div class="d66-tools" data-066d="tools"><div class="d66-sort nx2-segv2" role="group" aria-label="캐릭터 정렬"><span>정렬</span><button type="button" class="d66-chip" data-sort="tier" aria-pressed="false" onclick="setRosterSort('tier')">티어순</button><button type="button" class="d66-chip" data-sort="name" aria-pressed="false" onclick="setRosterSort('name')">이름순</button><button type="button" class="d66-chip" data-sort="ver" aria-pressed="false" onclick="setRosterSort('ver')">최신순</button><button type="button" class="d66-chip" data-sort="rarity" aria-pressed="false" onclick="setRosterSort('rarity')">등급순</button></div><div class="d73-view nx2-segv2" role="group" aria-label="보기 방식"><span>보기</span><button type="button" class="d66-chip" data-view="card" aria-pressed="true" onclick="setRosterView073('card')">카드</button><button type="button" class="d66-chip" data-view="tier" aria-pressed="false" onclick="setRosterView073('tier')">티어표</button></div><div class="d66-recent nx2-segv2 nx2-segv2--wrap" id="recent-strip" hidden></div><div class="d66-compare" id="compare-panel" hidden></div></div>
             <div class="d73-owned" id="owned-summary-073" data-073d="owned"></div><div class="d73-board" id="tier-board-073" data-073d="tierboard" hidden></div><div class="wu-grid" id="roster-grid" style="margin-top:12px"></div>
             <div class="wu-empty" id="roster-empty" data-069d="empty" role="status" aria-live="polite" hidden>
               <p id="roster-empty-msg">조건에 맞는 공명자가 없습니다.</p>
@@ -1077,7 +1078,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 
       <!-- ======================================================== 초보 가이드 (052-B) -->
       <section class="nx-panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden data-sub="start">
-      <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="panel-guide">
+      <div class="nx099b-subtabs nx2-segv2" role="group" aria-label="보기 전환" data-sub-panel="panel-guide">
         <button type="button" data-sub-key="start" aria-pressed="true" onclick="setSub099b('panel-guide','start')">입문 · 첫 주</button>
         <button type="button" data-sub-key="party" aria-pressed="false" onclick="setSub099b('panel-guide','party')">파티 · 루틴</button>
         <button type="button" data-sub-key="tips" aria-pressed="false" onclick="setSub099b('panel-guide','tips')">실수 · 10분 루틴</button>
@@ -1192,7 +1193,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 
       <!-- ======================================================== 역경의 탑 -->
       <section class="nx-panel" id="panel-tower" role="tabpanel" aria-labelledby="tab-tower" hidden data-sub="builder">
-      <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="panel-tower">
+      <div class="nx099b-subtabs nx2-segv2" role="group" aria-label="보기 전환" data-sub-panel="panel-tower">
         <button type="button" data-sub-key="builder" aria-pressed="true" onclick="setSub099b('panel-tower','builder')">파티 빌더</button>
         <button type="button" data-sub-key="guide" aria-pressed="false" onclick="setSub099b('panel-tower','guide')">구조 · 폐허 공략</button>
       </div>
@@ -1223,7 +1224,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 
             <div class="wu-synergy" id="party-synergy"></div>
 
-            <div class="wu-presets" id="party-presets"></div>
+            <div class="wu-presets nx2-segv2 nx2-segv2--wrap" id="party-presets"></div>
 
             <div class="wu-field" style="margin-top:12px">
               <label for="party-memo">시너지·운용 메모 (이 브라우저에만 저장 · 공유에 포함 안 됨)</label>
@@ -1313,7 +1314,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 
       <!-- ======================================================== 파밍 루틴 -->
       <section class="nx-panel" id="panel-routine" role="tabpanel" aria-labelledby="tab-routine" hidden data-sub="check">
-      <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="panel-routine">
+      <div class="nx099b-subtabs nx2-segv2" role="group" aria-label="보기 전환" data-sub-panel="panel-routine">
         <button type="button" data-sub-key="check" aria-pressed="true" onclick="setSub099b('panel-routine','check')">루틴 체크 · 소모처</button>
         <button type="button" data-sub-key="schedule" aria-pressed="false" onclick="setSub099b('panel-routine','schedule')">주요 일정</button>
       </div>
@@ -1382,7 +1383,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
 
       <!-- ======================================================== 리딤 코드 -->
       <section class="nx-panel" id="panel-codes" role="tabpanel" aria-labelledby="tab-codes" hidden data-sub="codes">
-      <div class="nx099b-subtabs" role="group" aria-label="보기 전환" data-sub-panel="panel-codes">
+      <div class="nx099b-subtabs nx2-segv2" role="group" aria-label="보기 전환" data-sub-panel="panel-codes">
         <button type="button" data-sub-key="codes" aria-pressed="true" onclick="setSub099b('panel-codes','codes')">리딤 코드</button>
         <button type="button" data-sub-key="guide" aria-pressed="false" onclick="setSub099b('panel-codes','guide')">다음 코드 안내</button>
       </div>
