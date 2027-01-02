@@ -2132,6 +2132,7 @@ html[data-theme="light"] {
    레이아웃 치수는 바꾸지 않는다: 헤어라인은 inset 그림자로, 숫자는 tabular로,
    호버는 보더 글로우(150ms)만 얹어 CLS 0을 유지한다. 게임별 악센트 유지.
    ========================================================================== */
+/* 게임별 악센트: 다크/라이트 쌍 전 허브 (라이트는 포커스 링 3:1 이상) */
 :root { --nx2-accent: var(--nx-accent, #7c5cd6); --nx2-glow: color-mix(in srgb, var(--nx2-accent) 38%, transparent); }
 html[data-nxs-game="lol"] { --nx2-accent: #c8aa6e; }
 html[data-nxs-game="arc-raiders"] { --nx2-accent: #f97316; }
@@ -2139,30 +2140,62 @@ html[data-nxs-game="maplestory"] { --nx2-accent: #f59e0b; }
 html[data-nxs-game="wuwa"] { --nx2-accent: #22d3ee; }
 html[data-nxs-game="codes"] { --nx2-accent: #34d399; }
 html[data-nxs-game="tft"] { --nx2-accent: #f5c542; }
+html[data-nxs-game="genshin"] { --nx2-accent: #a78bfa; }
+html[data-nxs-game="starrail"] { --nx2-accent: #93c5fd; }
+html[data-nxs-game="pokemon"] { --nx2-accent: #facc15; }
+html[data-nxs-game="silver-palace"] { --nx2-accent: #c4b5fd; }
+html[data-nxs-game="sts2"] { --nx2-accent: #f87171; }
+html[data-nxs-game="ananta"] { --nx2-accent: #38bdf8; }
 html[data-theme="light"][data-nxs-game="lol"] { --nx2-accent: #8a6d2f; }
 html[data-theme="light"][data-nxs-game="arc-raiders"] { --nx2-accent: #c2410c; }
 html[data-theme="light"][data-nxs-game="maplestory"] { --nx2-accent: #b45309; }
 html[data-theme="light"][data-nxs-game="wuwa"] { --nx2-accent: #0e7490; }
 html[data-theme="light"][data-nxs-game="codes"] { --nx2-accent: #047857; }
-html[data-theme="light"][data-nxs-game="tft"] { --nx2-accent: #8a6a00; }
-/* 수치 정렬: 표·통계·카운트 전부 tabular */
-table, .stat, .kpi, [class*="-stat"], [class*="count"], time { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
-/* 카드·패널 헤어라인 + 호버 글로우 (치수 불변) */
-.card, .nx-card, .nx-panel, .nh-card {
-  box-shadow: inset 0 0 0 1px var(--nx2-hairline);
-  transition: box-shadow 150ms ease;
+html[data-theme="light"][data-nxs-game="tft"] { --nx2-accent: #b45309; }
+html[data-theme="light"][data-nxs-game="genshin"] { --nx2-accent: #6d28d9; }
+html[data-theme="light"][data-nxs-game="starrail"] { --nx2-accent: #1d4ed8; }
+html[data-theme="light"][data-nxs-game="pokemon"] { --nx2-accent: #a16207; }
+html[data-theme="light"][data-nxs-game="silver-palace"] { --nx2-accent: #6d28d9; }
+html[data-theme="light"][data-nxs-game="sts2"] { --nx2-accent: #b91c1c; }
+html[data-theme="light"][data-nxs-game="ananta"] { --nx2-accent: #0369a1; }
+/* 홈: html 악센트가 없어 카드 인라인 --nh-accent(build.py 단일 출처)를 승계.
+   --nx2-glow는 :root에서 계산돼 상속되므로 함께 재바인딩한다. */
+.nh-card[data-slug] {
+  --nx2-accent: var(--nh-accent, #7c5cd6);
+  --nx2-glow: color-mix(in srgb, var(--nx2-accent) 38%, transparent);
+}
+/* 수치 정렬: 표·통계·카운트 전부 tabular (토큰 끝 일치만, -state/-status 제외) */
+table, .stat, .kpi, [class$="-stat"], [class*="-stat "], [class$="-stats"], [class*="-stats "],
+[class$="-count"], [class*="-count "], time { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+/* 카드 헤어라인 + 호버 글로우 (치수 불변, 기존 카드 그림자 보존).
+   .nx-panel은 탭 래퍼라 제외(이중 박스 방지). 섹션 패널은 헤어라인만. */
+.card, .nx-card, .nh-card, .nx-tile, .cp-card, .of-card,
+.b067-card, .b070-solo-card, .bstage-card, .combo-card, .flex-card, .roster-card, .t251b-card,
+.arc-card, .load-card, .map-card, .qe-card, .wcard, .nx166-card, .nx175-card, .wu-card, .tq211-card,
+.c074-panel, .lsx-panel, .deck-panel {
+  box-shadow: inset 0 0 0 1px var(--nx2-hairline), var(--nx-shadow-card, 0 0 #0000);
+  transition: box-shadow 150ms ease, transform 160ms ease, border-color 150ms ease, background-color 150ms ease;
 }
 @media (hover: hover) {
-  .card:hover, .nx-card:hover, .nx-panel:hover, .nh-card:hover {
+  .card:hover, .nx-card:hover, .nx-tile:hover, .cp-card:hover, .of-card:hover,
+  .b067-card:hover, .b070-solo-card:hover, .bstage-card:hover, .combo-card:hover, .flex-card:hover,
+  .roster-card:hover, .t251b-card:hover, .arc-card:hover, .load-card:hover, .map-card:hover,
+  .qe-card:hover, .wcard:hover, .nx166-card:hover, .nx175-card:hover, .wu-card:hover, .tq211-card:hover {
+    box-shadow: inset 0 0 0 1px var(--nx2-hairline-strong), 0 0 0 1px var(--nx2-glow), var(--nx-shadow-card, 0 0 #0000);
+  }
+  /* 홈 카드: home-dark 평탄화 규칙보다 높은 특이도로 게임색 글로우 적용 */
+  body[data-page="hub"] .nh-card[data-slug]:hover,
+  body[data-page="hub"] .nh-card[data-slug]:focus-within {
+    border-color: color-mix(in srgb, var(--nx2-accent) 55%, #22283A);
     box-shadow: inset 0 0 0 1px var(--nx2-hairline-strong), 0 0 0 1px var(--nx2-glow);
   }
 }
-/* 칩·배지·필터 버튼: 슬림 세그먼트 리듬 (높이·패딩은 기존 유지) */
-.chip, .badge, .tag, [class*="-chip"]:not([class*="-chips"]) { border-radius: 999px; }
+/* 칩·배지: 토큰 끝이 -chip인 경우만 (컨테이너·부분 요소 제외) */
+.chip, .badge, [class$="-chip"], [class*="-chip "] { border-radius: 999px; }
 button:focus-visible, a:focus-visible, [role="tab"]:focus-visible {
   outline: 2px solid var(--nx2-accent); outline-offset: 2px;
 }
 ::selection { background: var(--nx2-glow); }
 @media (prefers-reduced-motion: reduce) {
-  .card, .nx-card, .nx-panel, .nh-card { transition: none !important; }
+  .card, .nx-card, .nh-card, .nx-tile, .cp-card, .of-card { transition: none !important; }
 }

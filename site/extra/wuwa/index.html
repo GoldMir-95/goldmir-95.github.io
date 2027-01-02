@@ -1396,7 +1396,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
             <div class="m1f-code-summary" id="code-summary" role="status"></div>
             <div class="wu-bar" style="margin-bottom:8px"><button type="button" class="wu-btn sm" onclick="copyAllCodes()">활성 코드 전부 복사</button></div>
             <div id="code-active"></div>
-            <p class="wu-note" style="margin-top:10px">만료 확인 중 코드 · 출처마다 판정이 갈려 활성 개수·전부 복사에서는 제외</p>
+            <p class="wu-note" id="code-soft-label" style="margin-top:10px">미검증·만료 확인 중 코드 · 출처마다 판정이 갈려 활성 개수·전부 복사에서는 제외</p>
             <div id="code-soft"></div>
             <ol class="m1f-steps" aria-label="교환 방법">
               <li><b>1</b> 코드 눌러 복사</li>
@@ -3028,6 +3028,8 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     if (!info.dateLabel) return "<span>마감 미공지</span>";
     return "<span>마감 " + esc(info.dateLabel) + " · " + esc(info.label) + "</span>";
   }
+  function shortNote252(n) { var t = String(n || "").split(" · ")[0];
+    return t.length > 64 ? t.slice(0, 64) + "…" : t; }
   function renderCodes(nowOpt) {
     var now = nowOpt instanceof Date ? nowOpt : new Date();
     var g = hubCodes252(now);
@@ -3035,18 +3037,20 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       return '<div class="wu-code-row">' +
         '<button type="button" class="wu-code" id="code-' + esc(c.code) + '" onclick="copyCode(\'' + c.code + '\')" aria-label="' + esc(c.code) + ' 복사">' +
         '<span class="wu-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.reward) + "</span>" +
-        (c.note ? "<span>" + esc(c.note) + "</span>" : "") + codeDeadline252(c, now) + "</span>" +
+        (c.note ? "<span>" + esc(shortNote252(c.note)) + "</span>" : "") + codeDeadline252(c, now) + "</span>" +
         '<span class="wu-code-badge">' + (c.status === "official_active" ? "공식 확인" : "사용 성공 제보") + ' · 복사</span></button>' + hubRedeemLink(c.code) + '</div>';
     }).join("");
     document.getElementById("code-active").innerHTML = act ||
       '<p class="wu-note">지금 활성 상태인 코드가 없습니다.</p>';
 
     var softBox = document.getElementById("code-soft");
+    var softLabel = document.getElementById("code-soft-label");
+    if (softLabel) softLabel.hidden = !g.soft.length;
     if (softBox) softBox.innerHTML = g.soft.map(function (c) {
       return '<div class="wu-code-row">' +
         '<button type="button" class="wu-code" id="code-' + esc(c.code) + '" onclick="copyCode(\'' + c.code + '\')" aria-label="' + esc(c.code) + ' 복사">' +
         '<span class="wu-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.reward) + "</span>" +
-        (c.note ? "<span>" + esc(c.note) + "</span>" : "") + "</span>" +
+        (c.note ? "<span>" + esc(shortNote252(c.note)) + "</span>" : "") + "</span>" +
         '<span class="wu-code-badge">' + (c.status === "verifying_expiry" ? "만료 확인 중" : "미검증") + ' · 복사</span></button>' + hubRedeemLink(c.code) + '</div>';
     }).join("");
 
@@ -3056,7 +3060,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
       var until = info && info.dateLabel ? info.dateLabel + " 만료" : "만료일 미표기";
       return '<div class="wu-code is-dead">' +
         '<span class="wu-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.reward || "") +
-        (c.reward ? " · " : "") + esc(c.note || "") + " · " + esc(until) + "</span></span>" +
+        (c.reward ? " · " : "") + esc(shortNote252(c.note)) + " · " + esc(until) + "</span></span>" +
         '<span class="wu-code-badge">만료</span></div>';
     }).join("");
     document.getElementById("code-expired").innerHTML = exp;

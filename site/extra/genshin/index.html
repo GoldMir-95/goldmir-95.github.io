@@ -3295,12 +3295,14 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     if (c.status === "expired") return "만료";
     return "미검증 · " + when;
   }
+  function shortNote252(n) { var t = String(n || "").split(" · ")[0];
+    return t.length > 64 ? t.slice(0, 64) + "…" : t; }
   function codeRowHtml(c, cls, nowMs) {
     return '<div class="gi-code-row">' +
       '<button type="button" class="gi-code' + (cls ? " " + cls : "") + '" onclick="copyCode(\'' + c.code + '\')"' +
       ' aria-label="' + esc(c.code) + ' 복사">' +
       '<span class="gi-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.reward || "") +
-      (c.reward ? " · " : "") + esc(c.note) + "</span></span>" +
+      (c.reward ? " · " : "") + esc(shortNote252(c.note)) + "</span></span>" +
       '<span class="gi-code-badge">' + esc(codeBadge(c, nowMs)) + "</span>" +
       '<span class="gi-code-copy">복사</span></button>' + hubRedeemLink(c.code) + "</div>";
   }
@@ -3313,22 +3315,22 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     document.getElementById("code-official").innerHTML =
       g.official.map(function (c) { return codeRowHtml(c, "", nowMs); }).join("") ||
       '<p class="gi-note">공식 확인 코드가 없습니다.</p>';
-    document.getElementById("code-confirmed").innerHTML =
-      g.confirmed.map(function (c) { return codeRowHtml(c, "is-soft", nowMs); }).join("") ||
-      '<p class="gi-note">해당 코드가 없습니다.</p>';
-    document.getElementById("code-checking").innerHTML =
-      g.checking.map(function (c) { return codeRowHtml(c, "is-checking", nowMs); }).join("") ||
-      '<p class="gi-note">확인 중인 코드가 없습니다.</p>';
-    document.getElementById("code-soft").innerHTML = g.soft.map(function (c) {
-      return codeRowHtml(c, "is-soft", nowMs);
-    }).join("") || '<p class="gi-note">제보만 된 코드가 없습니다.</p>';
+    var confEl = document.getElementById("code-confirmed");
+    confEl.innerHTML = g.confirmed.map(function (c) { return codeRowHtml(c, "is-soft", nowMs); }).join("");
+    confEl.hidden = confEl.previousElementSibling.hidden = !g.confirmed.length;
+    var chkEl = document.getElementById("code-checking");
+    chkEl.innerHTML = g.checking.map(function (c) { return codeRowHtml(c, "is-checking", nowMs); }).join("");
+    chkEl.hidden = chkEl.previousElementSibling.hidden = !g.checking.length;
+    var softEl = document.getElementById("code-soft");
+    softEl.innerHTML = g.soft.map(function (c) { return codeRowHtml(c, "is-soft", nowMs); }).join("");
+    softEl.hidden = softEl.previousElementSibling.hidden = !g.soft.length;
     document.getElementById("code-expired").innerHTML = g.dead.map(function (c) {
       var C = window.NEXA_CODES;
       var info = C && C.expiryInfo ? C.expiryInfo(c, new Date(nowMs)) : null;
       var until = info && info.dateLabel ? info.dateLabel + " 만료" : "만료일 미표기";
       return '<div class="gi-code is-dead">' +
         '<span class="gi-code-main"><b>' + esc(c.code) + "</b><span>" + esc(c.reward || "") +
-        (c.reward ? " · " : "") + esc(c.note || "") + " · " + esc(until) + "</span></span>" +
+        (c.reward ? " · " : "") + esc(shortNote252(c.note)) + " · " + esc(until) + "</span></span>" +
         '<span class="gi-code-badge">만료</span></div>';
     }).join("");
     document.getElementById("rail-codes").innerHTML = g.active.slice(0, 4).map(function (c) {

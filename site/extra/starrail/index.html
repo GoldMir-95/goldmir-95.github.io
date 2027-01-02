@@ -1348,7 +1348,7 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
             <p class="sr-note" style="margin-bottom:8px">누르면 복사 · 바로 교환은 공식 페이지로 이동합니다.</p>
             <div class="sr-bar" style="margin-bottom:8px"><button type="button" class="sr-btn sm" onclick="copyAllCodes()">활성 코드 전부 복사</button></div>
             <div class="sr-codes" id="code-active"></div>
-            <p class="sr-note" style="margin-top:10px">미검증(제보) 코드 · 공식 게시 확인 전</p>
+            <p class="sr-note" id="code-soft-label" style="margin-top:10px">미검증·만료 확인 중 코드 · 공식 게시 확인 전</p>
             <div class="sr-codes" id="code-soft"></div>
 
             <p class="sr-note" style="margin-top:12px">대소문자 구분 · 보상은 우편함(30일 내 수령).</p>
@@ -3323,6 +3323,8 @@ section[data-sub="table"] > [data-099b-sec]:not([data-099b-sec~="table"]){displa
     }).join("") || '<p class="sr-note">지금 공식 확인된 코드가 없습니다.</p>';
 
     var softBox = document.getElementById("code-soft");
+    var softLabel = document.getElementById("code-soft-label");
+    if (softLabel) softLabel.hidden = !g.soft.length;
     if (softBox) softBox.innerHTML = g.soft.map(function (c) {
       return '<div class="sr-code-row">' +
         '<button type="button" class="sr-code" onclick="copyCode(\'' + c.code + '\')">' +
