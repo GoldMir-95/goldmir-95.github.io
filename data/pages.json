@@ -6,42 +6,42 @@
     "about": {
       "title": {
         "ko": "사이트 소개",
-        "en": "About NEXA",
-        "zh-Hant": "關於 NEXA"
+        "en": "About TIERQ",
+        "zh-Hant": "關於 TIERQ"
       },
       "description": {
-        "ko": "NEXA는 14개 게임 타이틀의 티어표·캐릭터 도감·계산기·지도·가이드와 리딤 코드·게임 캘린더·업데이트 피드·MY NEXA를 한 곳에 모은 비공식 정보 사이트입니다. 다루는 게임과 편집·검증 원칙을 소개합니다.",
-        "en": "NEXA is an unofficial info site that gathers tier lists, character databases, calculators, maps and guides for 14 game titles, plus redeem codes, a game calendar, an update feed and MY NEXA, in one place. Here is what it covers and how it is edited.",
-        "zh-Hant": "NEXA 是將 14 款遊戲的梯度表、角色圖鑑、計算器、地圖與指南，以及兌換碼、遊戲行事曆、更新動態與 MY NEXA 集中於一處的非官方資訊站。以下說明收錄的遊戲與編輯、查核原則。"
+        "ko": "TIERQ는 14개 게임 타이틀의 티어표·캐릭터 도감·계산기·지도·가이드와 리딤 코드·게임 캘린더·업데이트 피드·MY TIERQ를 한 곳에 모은 비공식 정보 사이트입니다. 다루는 게임과 편집·검증 원칙을 소개합니다.",
+        "en": "TIERQ is an unofficial info site that gathers tier lists, character databases, calculators, maps and guides for 14 game titles, plus redeem codes, a game calendar, an update feed and MY TIERQ, in one place. Here is what it covers and how it is edited.",
+        "zh-Hant": "TIERQ 是將 14 款遊戲的梯度表、角色圖鑑、計算器、地圖與指南，以及兌換碼、遊戲行事曆、更新動態與 MY TIERQ 集中於一處的非官方資訊站。以下說明收錄的遊戲與編輯、查核原則。"
       },
       "summary": {
-        "ko": "게임 14개 타이틀을 게임별 허브와 공통 도구(리딤 코드·게임 캘린더·업데이트 피드·MY NEXA)로 정리한 비공식 정보 사이트. 광고로 운영되는 개인 프로젝트입니다.",
-        "en": "An unofficial info site covering 14 game titles through per-game hubs and shared tools — redeem codes, a game calendar, an update feed and MY NEXA. A personal project funded by advertising.",
-        "zh-Hant": "以各遊戲專屬站與共用工具（兌換碼、遊戲行事曆、更新動態、MY NEXA）整理 14 款遊戲的非官方資訊站；由廣告支持的個人專案。"
+        "ko": "게임 14개 타이틀을 게임별 허브와 공통 도구(리딤 코드·게임 캘린더·업데이트 피드·MY TIERQ)로 정리한 비공식 정보 사이트. 현재는 광고 없이 개인이 운영하는 프로젝트입니다.",
+        "en": "An unofficial info site covering 14 game titles through per-game hubs and shared tools — redeem codes, a game calendar, an update feed and MY TIERQ. A personal project that currently runs without advertising.",
+        "zh-Hant": "以各遊戲專屬站與共用工具（兌換碼、遊戲行事曆、更新動態、MY TIERQ）整理 14 款遊戲的非官方資訊站；目前為不刊登廣告、由個人經營的專案。"
       },
       "updated_at": "2026-12-22",
       "sections": [
         {
           "id": "what-nexa-is",
           "title": {
-            "ko": "NEXA가 하는 일",
-            "en": "What NEXA does",
-            "zh-Hant": "NEXA 做的事"
+            "ko": "TIERQ가 하는 일",
+            "en": "What TIERQ does",
+            "zh-Hant": "TIERQ 做的事"
           },
           "blocks": [
             {
               "type": "p",
               "text": {
-                "ko": "NEXA는 게임 14개 타이틀의 정보를 한 곳에 모으는 비공식 정보 사이트입니다. 게임마다 전용 허브가 있고, 그 안에 티어표·캐릭터 도감·계산기·파티 빌더·지도·패치 타임라인 같은 도구가 같은 위치에 놓입니다. 게임을 바꿔도 메뉴와 도구의 자리가 그대로이도록 처음부터 게임 단위로 구조를 나눴습니다. 게임 허브와 별도로 리딤 코드 센터, 게임 캘린더, 업데이트 피드, MY NEXA 네 가지 공통 도구가 있습니다.",
-                "en": "NEXA is an unofficial info site that gathers information on 14 game titles in one place. Every game has its own hub, where tools such as tier lists, character databases, calculators, party builders, maps and patch timelines sit in the same position. The structure was split per game from the start so menus and tools stay where they are when you switch games. Besides the hubs, four shared tools tie the site together: the Redeem Code Center, the Game Calendar, the Update Feed and MY NEXA.",
-                "zh-Hant": "NEXA 是將 14 款遊戲資訊集中於一處的非官方資訊站。每款遊戲都有專屬站，梯度表、角色圖鑑、計算器、隊伍配置、地圖與版本時間軸等工具都位於相同位置；架構自始以遊戲為單位切分，切換遊戲時選單與工具位置維持不變。除各遊戲專屬站外，另有四個共用工具：兌換碼中心、遊戲行事曆、更新動態與 MY NEXA。"
+                "ko": "TIERQ는 게임 14개 타이틀의 정보를 한 곳에 모으는 비공식 정보 사이트입니다. 게임마다 전용 허브가 있고, 그 안에 티어표·캐릭터 도감·계산기·파티 빌더·지도·패치 타임라인 같은 도구가 같은 위치에 놓입니다. 게임을 바꿔도 메뉴와 도구의 자리가 그대로이도록 처음부터 게임 단위로 구조를 나눴습니다. 게임 허브와 별도로 리딤 코드 센터, 게임 캘린더, 업데이트 피드, MY TIERQ 네 가지 공통 도구가 있습니다.",
+                "en": "TIERQ is an unofficial info site that gathers information on 14 game titles in one place. Every game has its own hub, where tools such as tier lists, character databases, calculators, party builders, maps and patch timelines sit in the same position. The structure was split per game from the start so menus and tools stay where they are when you switch games. Besides the hubs, four shared tools tie the site together: the Redeem Code Center, the Game Calendar, the Update Feed and MY TIERQ.",
+                "zh-Hant": "TIERQ 是將 14 款遊戲資訊集中於一處的非官方資訊站。每款遊戲都有專屬站，梯度表、角色圖鑑、計算器、隊伍配置、地圖與版本時間軸等工具都位於相同位置；架構自始以遊戲為單位切分，切換遊戲時選單與工具位置維持不變。除各遊戲專屬站外，另有四個共用工具：兌換碼中心、遊戲行事曆、更新動態與 MY TIERQ。"
               }
             },
             {
               "type": "p",
               "text": {
                 "ko": "지금 다루는 타이틀은 정식 출시 11개(리그 오브 레전드, 포켓몬 챔피언스, 전략적 팀 전투(롤토체스), 실버 팰리스, 명조, 원신, 붕괴: 스타레일, GTA 6, 아크 레이더스, 메이플스토리, 슬레이 더 스파이어 2)와 출시 예정 3개(무한대(ANANTA), 팰월드 모바일, PUBG: DED.NET)입니다. 출시 예정 게임은 공식적으로 확인된 사실과 출처만 모으고, 데이터가 공개되는 대로 캐릭터 DB·계산기·지도가 차례로 열립니다.",
-                "en": "Currently NEXA covers 11 released games (League of Legends, Pokémon Champions, Teamfight Tactics, Silver Palace, Wuthering Waves, Genshin Impact, Honkai: Star Rail, GTA 6, ARC Raiders, MapleStory and Slay the Spire 2) and 3 upcoming titles (ANANTA, Palworld Mobile and PUBG: DED.NET). For upcoming titles we collect only officially confirmed facts with sources; character databases, calculators and maps open as data becomes public.",
+                "en": "Currently TIERQ covers 11 released games (League of Legends, Pokémon Champions, Teamfight Tactics, Silver Palace, Wuthering Waves, Genshin Impact, Honkai: Star Rail, GTA 6, ARC Raiders, MapleStory and Slay the Spire 2) and 3 upcoming titles (ANANTA, Palworld Mobile and PUBG: DED.NET). For upcoming titles we collect only officially confirmed facts with sources; character databases, calculators and maps open as data becomes public.",
                 "zh-Hant": "目前收錄 11 款正式上市的遊戲（英雄聯盟、寶可夢冠軍、聯盟戰棋、白銀之城、鳴潮、原神、崩壞：星穹鐵道、GTA 6、ARC Raiders、新楓之谷、殺戮尖塔 2）與 3 款預定上市的作品（無限大、幻獸帕魯 Mobile、PUBG: DED.NET）。預定上市作品僅整理官方確認的事實與來源；資料公開後，角色資料庫、計算器與地圖將陸續開放。"
               }
             }
@@ -100,17 +100,17 @@
             {
               "type": "p",
               "text": {
-                "ko": "NEXA는 개인이 운영하는 프로젝트이며, 어떤 게임 개발사·퍼블리셔와도 제휴하거나 승인을 받지 않았습니다. 게임 이름과 상표, 공식 이미지의 권리는 각 권리자에게 있습니다.",
-                "en": "NEXA is an individual project. It is not affiliated with, or endorsed by, any game developer or publisher. Game names, trademarks and official imagery belong to their respective owners.",
-                "zh-Hant": "NEXA 為個人專案，與任何遊戲開發商、發行商均無合作或授權關係。遊戲名稱、商標與官方影像之權利屬各自權利人所有。"
+                "ko": "TIERQ는 개인이 운영하는 프로젝트이며, 어떤 게임 개발사·퍼블리셔와도 제휴하거나 승인을 받지 않았습니다. 게임 이름과 상표, 공식 이미지의 권리는 각 권리자에게 있습니다.",
+                "en": "TIERQ is an individual project. It is not affiliated with, or endorsed by, any game developer or publisher. Game names, trademarks and official imagery belong to their respective owners.",
+                "zh-Hant": "TIERQ 為個人專案，與任何遊戲開發商、發行商均無合作或授權關係。遊戲名稱、商標與官方影像之權利屬各自權利人所有。"
               }
             },
             {
               "type": "p",
               "text": {
-                "ko": "사이트 운영과 글 작성에 드는 비용은 광고로 충당합니다. 광고는 콘텐츠와 분리해 표시하며, 광고주가 기사 내용을 정하지 않습니다.",
-                "en": "Advertising covers the cost of running the site and writing the articles. Ads are marked separately from content, and advertisers do not decide what the articles say.",
-                "zh-Hant": "網站營運與撰寫文章的成本由廣告支應。廣告與內容分開標示，廣告主不決定文章內容。"
+                "ko": "사이트 운영과 글 작성에 드는 비용은 운영자 개인이 부담합니다. 현재 사이트에는 광고를 게재하지 않으며, 앞으로 광고를 도입하더라도 콘텐츠와 분리해 표시하고 광고주가 기사 내용을 정하지 않습니다.",
+                "en": "The cost of running the site and writing the articles is covered by the operator personally. The site currently carries no advertising; if advertising is introduced later, it will be marked separately from content and advertisers will not decide what the articles say.",
+                "zh-Hant": "網站營運與撰寫文章的成本由營運者個人負擔。本站目前不刊登廣告；日後若引入廣告，將與內容分開標示，廣告主不決定文章內容。"
               }
             }
           ]
@@ -142,9 +142,9 @@
             {
               "type": "p",
               "text": {
-                "ko": "게임 허브(티어표·도감·계산기 등)와 공통 도구(리딤 코드·게임 캘린더·업데이트 피드·MY NEXA)는 한국어로 먼저 제공하고, 번역 범위를 순차적으로 넓힙니다.",
-                "en": "The game hubs (tier lists, databases, calculators and more) and the shared tools (Redeem Code Center, Game Calendar, Update Feed and MY NEXA) are published in Korean first, with translation being extended in stages.",
-                "zh-Hant": "各遊戲專屬站（梯度表、圖鑑、計算器等）與共用工具（兌換碼中心、遊戲行事曆、更新動態、MY NEXA）先提供韓文，翻譯範圍將逐步擴大。"
+                "ko": "게임 허브(티어표·도감·계산기 등)와 공통 도구(리딤 코드·게임 캘린더·업데이트 피드·MY TIERQ)는 한국어로 먼저 제공하고, 번역 범위를 순차적으로 넓힙니다.",
+                "en": "The game hubs (tier lists, databases, calculators and more) and the shared tools (Redeem Code Center, Game Calendar, Update Feed and MY TIERQ) are published in Korean first, with translation being extended in stages.",
+                "zh-Hant": "各遊戲專屬站（梯度表、圖鑑、計算器等）與共用工具（兌換碼中心、遊戲行事曆、更新動態、MY TIERQ）先提供韓文，翻譯範圍將逐步擴大。"
               }
             }
           ]
@@ -181,9 +181,9 @@
                   "zh-Hant": "在更新動態依遊戲閱讀以官方公告為基礎的改版與更新時間軸"
                 },
                 {
-                  "ko": "MY NEXA에서 내 게임(★), 일일·주간 숙제, 보유 캐릭터·파티, 안 쓴 리딤 코드, 다가오는 일정을 이 브라우저에만 저장해 관리",
-                  "en": "Keep your games (★), daily and weekly quests, owned characters and parties, unused redeem codes and upcoming events in MY NEXA — saved in this browser only",
-                  "zh-Hant": "在 MY NEXA 管理我的遊戲（★）、每日／每週任務、持有角色與隊伍、未用兌換碼與即將到來的行程，紀錄僅儲存在本瀏覽器"
+                  "ko": "MY TIERQ에서 내 게임(★), 일일·주간 숙제, 보유 캐릭터·파티, 안 쓴 리딤 코드, 다가오는 일정을 이 브라우저에만 저장해 관리",
+                  "en": "Keep your games (★), daily and weekly quests, owned characters and parties, unused redeem codes and upcoming events in MY TIERQ — saved in this browser only",
+                  "zh-Hant": "在 MY TIERQ 管理我的遊戲（★）、每日／每週任務、持有角色與隊伍、未用兌換碼與即將到來的行程，紀錄僅儲存在本瀏覽器"
                 },
                 {
                   "ko": "가이드에서 초보 육성·파티 조합·보스 공략·출시 전 체크리스트를 출처와 확인일과 함께 읽기",
@@ -203,9 +203,9 @@
         "zh-Hant": "聯絡我們"
       },
       "description": {
-        "ko": "NEXA에 정정 요청, 데이터 오류, 링크 문제, 제휴·보도 문의를 보내는 방법과 응답 기준을 안내합니다.",
-        "en": "How to send corrections, data errors, broken links or press and partnership questions to NEXA, and when to expect a reply.",
-        "zh-Hant": "向 NEXA 提出更正、資料錯誤、連結問題或合作與媒體洽詢的方式與回覆說明。"
+        "ko": "TIERQ에 정정 요청, 데이터 오류, 링크 문제, 제휴·보도 문의를 보내는 방법과 응답 기준을 안내합니다.",
+        "en": "How to send corrections, data errors, broken links or press and partnership questions to TIERQ, and when to expect a reply.",
+        "zh-Hant": "向 TIERQ 提出更正、資料錯誤、連結問題或合作與媒體洽詢的方式與回覆說明。"
       },
       "summary": {
         "ko": "사이트 내용에 대한 문의는 이메일로 받습니다. 게임 계정·환불 문의는 각 게임사 고객센터로 보내 주세요.",
@@ -286,9 +286,9 @@
             {
               "type": "p",
               "text": {
-                "ko": "NEXA는 게임을 운영하지 않습니다. 게임 계정 복구, 결제 취소·환불, 제재 이의신청, 버그 제보는 각 게임의 공식 고객센터로 보내 주세요. 관련 문의는 게임사에 전달되지 않습니다.",
-                "en": "NEXA does not operate any game. Account recovery, payment cancellation and refunds, ban appeals and bug reports go to the game's official support desk; such messages are not forwarded to the developers.",
-                "zh-Hant": "NEXA 不營運任何遊戲。帳號復原、付款取消與退款、申訴解除處分、錯誤回報請洽各遊戲官方客服；此類訊息不會轉交遊戲公司。"
+                "ko": "TIERQ는 게임을 운영하지 않습니다. 게임 계정 복구, 결제 취소·환불, 제재 이의신청, 버그 제보는 각 게임의 공식 고객센터로 보내 주세요. 관련 문의는 게임사에 전달되지 않습니다.",
+                "en": "TIERQ does not operate any game. Account recovery, payment cancellation and refunds, ban appeals and bug reports go to the game's official support desk; such messages are not forwarded to the developers.",
+                "zh-Hant": "TIERQ 不營運任何遊戲。帳號復原、付款取消與退款、申訴解除處分、錯誤回報請洽各遊戲官方客服；此類訊息不會轉交遊戲公司。"
               }
             },
             {
@@ -328,9 +328,9 @@
         "zh-Hant": "隱私權政策"
       },
       "description": {
-        "ko": "NEXA가 어떤 정보를 처리하고 어떤 정보를 처리하지 않는지, 쿠키·광고·브라우저 저장소 사용과 이용자의 선택권을 정리했습니다.",
-        "en": "What NEXA does and does not collect, how cookies, advertising and browser storage are used, and the choices you have.",
-        "zh-Hant": "說明 NEXA 處理與不處理哪些資訊、Cookie、廣告與瀏覽器儲存的使用方式，以及您的選擇權。"
+        "ko": "TIERQ가 어떤 정보를 처리하고 어떤 정보를 처리하지 않는지, 쿠키·브라우저 저장소 사용과 이용자의 선택권을 정리했습니다.",
+        "en": "What TIERQ does and does not collect, how cookies and browser storage are used, and the choices you have.",
+        "zh-Hant": "說明 TIERQ 處理與不處理哪些資訊、Cookie 與瀏覽器儲存的使用方式，以及您的選擇權。"
       },
       "summary": {
         "ko": "회원가입도, 뉴스레터도 없습니다. 직접 받는 개인정보는 문의 메일뿐이고, 지도 진행률은 이용자 브라우저에만 저장됩니다.",
@@ -366,9 +366,9 @@
                   "zh-Hant": "地圖進度僅存於瀏覽器儲存空間，不會傳送至伺服器。"
                 },
                 {
-                  "ko": "광고를 켜면 Google을 포함한 제3자가 쿠키를 사용해 광고를 게재할 수 있습니다.",
-                  "en": "If advertising is enabled, third parties including Google may use cookies to serve ads.",
-                  "zh-Hant": "若啟用廣告，包含 Google 在內的第三方可能使用 Cookie 放送廣告。"
+                  "ko": "현재 사이트에는 광고를 게재하지 않습니다. 광고를 켜는 경우에만 Google을 포함한 제3자가 쿠키를 사용해 광고를 게재할 수 있습니다.",
+                  "en": "The site currently carries no advertising. Only if advertising is switched on may third parties including Google use cookies to serve ads.",
+                  "zh-Hant": "本站目前不刊登廣告。僅在啟用廣告時，包含 Google 在內的第三方才會使用 Cookie 放送廣告。"
                 }
               ]
             },
@@ -393,17 +393,17 @@
             {
               "type": "p",
               "text": {
-                "ko": "NEXA는 정적 사이트로, 이용자 계정이나 데이터베이스에 개인정보를 저장하지 않습니다. 사이트가 직접 수집하는 정보는 없습니다.",
-                "en": "NEXA is a static site and does not store personal data in user accounts or a database. The site itself collects no personal information.",
-                "zh-Hant": "NEXA 為靜態網站，不以使用者帳號或資料庫儲存個人資料；網站本身不收集個人資訊。"
+                "ko": "TIERQ는 정적 사이트로, 이용자 계정이나 데이터베이스에 개인정보를 저장하지 않습니다. 사이트가 직접 수집하는 정보는 없습니다.",
+                "en": "TIERQ is a static site and does not store personal data in user accounts or a database. The site itself collects no personal information.",
+                "zh-Hant": "TIERQ 為靜態網站，不以使用者帳號或資料庫儲存個人資料；網站本身不收集個人資訊。"
               }
             },
             {
               "type": "p",
               "text": {
-                "ko": "다만 호스팅 제공자(GitHub Pages)는 서비스 운영·보안을 위해 접속 IP 주소, 브라우저 종류, 요청 시각 같은 접속 기록을 자체 정책에 따라 처리할 수 있습니다. 이 기록은 NEXA가 별도로 내려받아 보관하지 않습니다.",
-                "en": "The hosting provider (GitHub Pages) may process access logs — IP address, browser type, request time — under its own policy for operation and security. NEXA does not separately download or keep those logs.",
-                "zh-Hant": "託管服務商（GitHub Pages）可能依其政策處理 IP 位址、瀏覽器類型、請求時間等存取紀錄，用於營運與安全；NEXA 不會另行下載或保存這些紀錄。"
+                "ko": "다만 호스팅 제공자(GitHub Pages)는 서비스 운영·보안을 위해 접속 IP 주소, 브라우저 종류, 요청 시각 같은 접속 기록을 자체 정책에 따라 처리할 수 있습니다. 이 기록은 TIERQ가 별도로 내려받아 보관하지 않습니다.",
+                "en": "The hosting provider (GitHub Pages) may process access logs — IP address, browser type, request time — under its own policy for operation and security. TIERQ does not separately download or keep those logs.",
+                "zh-Hant": "託管服務商（GitHub Pages）可能依其政策處理 IP 位址、瀏覽器類型、請求時間等存取紀錄，用於營運與安全；TIERQ 不會另行下載或保存這些紀錄。"
               }
             },
             {
@@ -435,17 +435,17 @@
             {
               "type": "p",
               "text": {
-                "ko": "Google을 포함한 제3자 공급업체는 쿠키를 사용해 이용자가 이 사이트나 다른 사이트를 이전에 방문한 기록에 기반한 광고를 게재할 수 있습니다. Google이 광고 쿠키를 사용함에 따라 Google과 그 파트너는 이 사이트 및 인터넷의 다른 사이트 방문 기록에 기반해 광고를 게재할 수 있습니다.",
-                "en": "Third-party vendors, including Google, may use cookies to serve ads based on your prior visits to this site or other sites. Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this and other sites on the internet.",
-                "zh-Hant": "包含 Google 在內的第三方供應商可能使用 Cookie，根據您先前造訪本站或其他網站的紀錄放送廣告。Google 使用廣告 Cookie 後，Google 及其合作夥伴可根據您造訪本站與網際網路其他網站的紀錄向您放送廣告。"
+                "ko": "광고를 도입하면 Google을 포함한 제3자 공급업체가 쿠키를 사용해 이용자가 이 사이트나 다른 사이트를 이전에 방문한 기록에 기반한 광고를 게재할 수 있습니다. Google이 광고 쿠키를 사용함에 따라 Google과 그 파트너는 이 사이트 및 인터넷의 다른 사이트 방문 기록에 기반해 광고를 게재할 수 있습니다.",
+                "en": "If advertising is introduced, third-party vendors, including Google, may use cookies to serve ads based on your prior visits to this site or other sites. Google's use of advertising cookies would enable it and its partners to serve ads to you based on your visits to this and other sites on the internet.",
+                "zh-Hant": "日後若引入廣告，包含 Google 在內的第三方供應商可能使用 Cookie，根據您先前造訪本站或其他網站的紀錄放送廣告。Google 使用廣告 Cookie 後，Google 及其合作夥伴可根據您造訪本站與網際網路其他網站的紀錄向您放送廣告。"
               }
             },
             {
               "type": "p",
               "text": {
-                "ko": "개인 맞춤 광고는 Google 광고 설정(https://www.google.com/settings/ads)에서 끌 수 있고, 제3자 공급업체의 맞춤 광고 쿠키는 https://www.aboutads.info/choices/ 에서 해제할 수 있습니다. Google이 파트너 사이트의 정보를 사용하는 방식은 https://policies.google.com/technologies/partner-sites 에 설명되어 있습니다. 브라우저 설정에서 쿠키를 차단하거나 삭제해도 사이트의 정보 페이지는 그대로 볼 수 있습니다.",
-                "en": "You can opt out of personalised advertising in Google Ads Settings (https://www.google.com/settings/ads), and opt out of third-party vendors' use of cookies for personalised ads at https://www.aboutads.info/choices/. How Google uses information from partner sites is described at https://policies.google.com/technologies/partner-sites. Blocking or deleting cookies in your browser does not stop you reading the site's information pages.",
-                "zh-Hant": "您可在 Google 廣告設定（https://www.google.com/settings/ads）關閉個人化廣告，並於 https://www.aboutads.info/choices/ 退出第三方供應商的個人化廣告 Cookie。Google 如何使用合作網站資訊，請見 https://policies.google.com/technologies/partner-sites。即使在瀏覽器封鎖或刪除 Cookie，仍可閱讀本站資訊頁面。"
+                "ko": "광고를 도입하면 개인 맞춤 광고는 Google 광고 설정(https://www.google.com/settings/ads)에서 끌 수 있고, 제3자 공급업체의 맞춤 광고 쿠키는 https://www.aboutads.info/choices/ 에서 해제할 수 있습니다. Google이 파트너 사이트의 정보를 사용하는 방식은 https://policies.google.com/technologies/partner-sites 에 설명되어 있습니다. 브라우저 설정에서 쿠키를 차단하거나 삭제해도 사이트의 정보 페이지는 그대로 볼 수 있습니다.",
+                "en": "If advertising is introduced, you can opt out of personalised advertising in Google Ads Settings (https://www.google.com/settings/ads), and opt out of third-party vendors' use of cookies for personalised ads at https://www.aboutads.info/choices/. How Google uses information from partner sites is described at https://policies.google.com/technologies/partner-sites. Blocking or deleting cookies in your browser does not stop you reading the site's information pages.",
+                "zh-Hant": "日後若引入廣告，您可在 Google 廣告設定（https://www.google.com/settings/ads）關閉個人化廣告，並於 https://www.aboutads.info/choices/ 退出第三方供應商的個人化廣告 Cookie。Google 如何使用合作網站資訊，請見 https://policies.google.com/technologies/partner-sites。即使在瀏覽器封鎖或刪除 Cookie，仍可閱讀本站資訊頁面。"
               }
             }
           ]
@@ -487,9 +487,9 @@
             {
               "type": "p",
               "text": {
-                "ko": "공식 사이트, 보도 자료, 스팀 페이지 같은 외부 링크를 누르면 그 사이트의 개인정보처리방침이 적용됩니다. NEXA는 그 사이트의 처리 방식을 통제하지 않습니다.",
-                "en": "Following a link to an official site, press release or Steam page puts you under that site's privacy policy. NEXA does not control how those sites handle data.",
-                "zh-Hant": "點選官方網站、新聞稿或 Steam 頁面等外部連結後，將適用該網站的隱私權政策；NEXA 無法控制這些網站的資料處理方式。"
+                "ko": "공식 사이트, 보도 자료, 스팀 페이지 같은 외부 링크를 누르면 그 사이트의 개인정보처리방침이 적용됩니다. TIERQ는 그 사이트의 처리 방식을 통제하지 않습니다.",
+                "en": "Following a link to an official site, press release or Steam page puts you under that site's privacy policy. TIERQ does not control how those sites handle data.",
+                "zh-Hant": "點選官方網站、新聞稿或 Steam 頁面等外部連結後，將適用該網站的隱私權政策；TIERQ 無法控制這些網站的資料處理方式。"
               }
             },
             {
@@ -565,9 +565,9 @@
         "zh-Hant": "使用條款"
       },
       "description": {
-        "ko": "NEXA를 이용할 때 적용되는 조건 — 정보의 성격, 보증의 범위, 지식재산권, 금지 행위, 책임의 한계를 정리했습니다.",
-        "en": "The terms that apply when you use NEXA — the nature of the information, the scope of any warranty, intellectual property, prohibited use and limits of liability.",
-        "zh-Hant": "使用 NEXA 時適用的條款：資訊性質、保證範圍、智慧財產權、禁止行為與責任限制。"
+        "ko": "TIERQ를 이용할 때 적용되는 조건 — 정보의 성격, 보증의 범위, 지식재산권, 금지 행위, 책임의 한계를 정리했습니다.",
+        "en": "The terms that apply when you use TIERQ — the nature of the information, the scope of any warranty, intellectual property, prohibited use and limits of liability.",
+        "zh-Hant": "使用 TIERQ 時適用的條款：資訊性質、保證範圍、智慧財產權、禁止行為與責任限制。"
       },
       "summary": {
         "ko": "정보 제공 사이트입니다. 정확성을 위해 노력하지만 보증하지 않으며, 게임사와 무관한 비공식 사이트입니다.",
@@ -587,9 +587,9 @@
             {
               "type": "p",
               "text": {
-                "ko": "NEXA를 방문하거나 내용을 이용하면 이 약관에 동의한 것으로 봅니다. 동의하지 않으면 이용을 중단해 주세요.",
-                "en": "By visiting NEXA or using its content you agree to these terms. If you do not agree, please stop using the site.",
-                "zh-Hant": "造訪或使用 NEXA 內容即視為同意本條款；如不同意，請停止使用。"
+                "ko": "TIERQ를 방문하거나 내용을 이용하면 이 약관에 동의한 것으로 봅니다. 동의하지 않으면 이용을 중단해 주세요.",
+                "en": "By visiting TIERQ or using its content you agree to these terms. If you do not agree, please stop using the site.",
+                "zh-Hant": "造訪或使用 TIERQ 內容即視為同意本條款；如不同意，請停止使用。"
               }
             }
           ]
@@ -605,9 +605,9 @@
             {
               "type": "p",
               "text": {
-                "ko": "NEXA는 게임에 관한 정보를 정리해 보여 주는 비공식 사이트입니다. 게임을 판매하거나 서비스하지 않고, 어떤 개발사·퍼블리셔와도 제휴·후원·승인 관계가 없습니다.",
-                "en": "NEXA is an unofficial site that gathers and presents information about games. It does not sell or operate any game and has no partnership, sponsorship or endorsement relationship with any developer or publisher.",
-                "zh-Hant": "NEXA 為整理並呈現遊戲資訊的非官方網站，不販售或營運任何遊戲，與任何開發商、發行商均無合作、贊助或授權關係。"
+                "ko": "TIERQ는 게임에 관한 정보를 정리해 보여 주는 비공식 사이트입니다. 게임을 판매하거나 서비스하지 않고, 어떤 개발사·퍼블리셔와도 제휴·후원·승인 관계가 없습니다.",
+                "en": "TIERQ is an unofficial site that gathers and presents information about games. It does not sell or operate any game and has no partnership, sponsorship or endorsement relationship with any developer or publisher.",
+                "zh-Hant": "TIERQ 為整理並呈現遊戲資訊的非官方網站，不販售或營運任何遊戲，與任何開發商、發行商均無合作、贊助或授權關係。"
               }
             },
             {
@@ -649,9 +649,9 @@
             {
               "type": "p",
               "text": {
-                "ko": "게임 이름, 상표, 로고, 공식 이미지와 영상의 권리는 각 게임사와 권리자에게 있습니다. NEXA가 직접 쓴 설명과 편집한 데이터베이스 구성에는 NEXA의 편집 권리가 있습니다.",
-                "en": "Game names, trademarks, logos and official images or videos belong to the respective game companies and rights holders. The explanatory text NEXA writes and the way it structures its databases are NEXA's own editorial work.",
-                "zh-Hant": "遊戲名稱、商標、標誌與官方影像之權利屬各遊戲公司與權利人所有；NEXA 自行撰寫的說明文字與資料庫編排則屬 NEXA 的編輯成果。"
+                "ko": "게임 이름, 상표, 로고, 공식 이미지와 영상의 권리는 각 게임사와 권리자에게 있습니다. TIERQ가 직접 쓴 설명과 편집한 데이터베이스 구성에는 TIERQ의 편집 권리가 있습니다.",
+                "en": "Game names, trademarks, logos and official images or videos belong to the respective game companies and rights holders. The explanatory text TIERQ writes and the way it structures its databases are TIERQ's own editorial work.",
+                "zh-Hant": "遊戲名稱、商標、標誌與官方影像之權利屬各遊戲公司與權利人所有；TIERQ 自行撰寫的說明文字與資料庫編排則屬 TIERQ 的編輯成果。"
               }
             },
             {
@@ -681,14 +681,14 @@
                   "zh-Hant": "對網站造成過度負荷的自動擷取或反覆請求"
                 },
                 {
-                  "ko": "사이트를 사칭하거나 NEXA 이름으로 오해를 일으키는 행위",
-                  "en": "Impersonating the site or using the NEXA name to mislead others",
-                  "zh-Hant": "冒充本站或以 NEXA 名義造成誤解"
+                  "ko": "사이트를 사칭하거나 TIERQ 이름으로 오해를 일으키는 행위",
+                  "en": "Impersonating the site or using the TIERQ name to mislead others",
+                  "zh-Hant": "冒充本站或以 TIERQ 名義造成誤解"
                 },
                 {
-                  "ko": "광고·제휴 표시를 제거하거나 정보를 왜곡해 재배포하는 행위",
-                  "en": "Stripping ad or disclosure notices, or redistributing the information distorted",
-                  "zh-Hant": "移除廣告或揭露標示，或扭曲資訊後再散布"
+                  "ko": "출처·제휴 표시를 제거하거나 정보를 왜곡해 재배포하는 행위",
+                  "en": "Stripping source or disclosure notices, or redistributing the information distorted",
+                  "zh-Hant": "移除來源或揭露標示，或扭曲資訊後再散布"
                 },
                 {
                   "ko": "법령을 위반하거나 타인의 권리를 침해하는 목적의 이용",
@@ -702,17 +702,17 @@
         {
           "id": "ads-links",
           "title": {
-            "ko": "광고와 외부 링크",
-            "en": "Advertising and external links",
-            "zh-Hant": "廣告與外部連結"
+            "ko": "외부 링크",
+            "en": "External links",
+            "zh-Hant": "外部連結"
           },
           "blocks": [
             {
               "type": "p",
               "text": {
-                "ko": "사이트에는 광고가 표시될 수 있고, 광고 내용은 광고주가 정합니다. NEXA는 광고된 제품·서비스의 품질이나 거래를 보증하지 않습니다. 외부 링크로 이동한 뒤의 거래와 책임은 해당 사이트와 이용자에게 있습니다.",
-                "en": "The site may show advertising, and advertisers decide what it says. NEXA does not vouch for the quality of advertised products or services or for any transaction. Once you follow an external link, the transaction and its risks are between you and that site.",
-                "zh-Hant": "本站可能顯示廣告，內容由廣告主決定；NEXA 不保證廣告商品或服務的品質與交易。點選外部連結後的交易與責任，由該網站與您自行承擔。"
+                "ko": "사이트는 현재 광고를 게재하지 않습니다. 앞으로 광고를 도입하더라도 광고 내용은 광고주가 정하며, TIERQ는 광고된 제품·서비스의 품질이나 거래를 보증하지 않습니다. 외부 링크로 이동한 뒤의 거래와 책임은 해당 사이트와 이용자에게 있습니다.",
+                "en": "The site currently carries no advertising. If advertising is introduced, advertisers will decide what it says, and TIERQ does not vouch for the quality of advertised products or services or for any transaction. Once you follow an external link, the transaction and its risks are between you and that site.",
+                "zh-Hant": "本站目前不刊登廣告。日後若引入廣告，內容由廣告主決定；TIERQ 不保證廣告商品或服務的品質與交易。點選外部連結後的交易與責任，由該網站與您自行承擔。"
               }
             }
           ]
@@ -728,9 +728,9 @@
             {
               "type": "p",
               "text": {
-                "ko": "사이트 이용이나 이용 불가로 생긴 손해, 정보의 오류로 생긴 손해에 대해 NEXA는 고의 또는 중대한 과실이 없는 한 책임을 지지 않습니다. 사이트는 사전 예고 없이 내용이 바뀌거나 운영이 중단될 수 있습니다.",
-                "en": "NEXA is not liable for loss caused by using or being unable to use the site, or by errors in the information, except where the loss comes from intent or gross negligence. Content may change or the site may stop operating without notice.",
-                "zh-Hant": "除故意或重大過失外，NEXA 對因使用或無法使用本站、或因資訊錯誤所造成的損害不負責任。網站內容可能未經預告變更，營運亦可能中止。"
+                "ko": "사이트 이용이나 이용 불가로 생긴 손해, 정보의 오류로 생긴 손해에 대해 TIERQ는 고의 또는 중대한 과실이 없는 한 책임을 지지 않습니다. 사이트는 사전 예고 없이 내용이 바뀌거나 운영이 중단될 수 있습니다.",
+                "en": "TIERQ is not liable for loss caused by using or being unable to use the site, or by errors in the information, except where the loss comes from intent or gross negligence. Content may change or the site may stop operating without notice.",
+                "zh-Hant": "除故意或重大過失外，TIERQ 對因使用或無法使用本站、或因資訊錯誤所造成的損害不負責任。網站內容可能未經預告變更，營運亦可能中止。"
               }
             }
           ]
