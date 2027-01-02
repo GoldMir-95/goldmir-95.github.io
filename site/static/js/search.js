@@ -813,13 +813,22 @@
       '<b>' + escapeHtml((entry.title || "?").trim().charAt(0)) + "</b></span>";
   }
 
-  function resultHtml(entry, query, labelMine, labelUpdated, index) {
+  /* 263-B: arc/maple 배지 폴백 언어 분기 (en/zh는 EMPTY_ALT_TOOLS 표기와 동일, 그 외 ko 기존값) */
+  function catBadgeLabel(cat, lang) {
+    var key = String(lang || "").indexOf("zh") === 0 ? "zh"
+      : String(lang || "").indexOf("en") === 0 ? "en" : "ko";
+    if (cat === "arc") return key === "ko" ? "ARC 레이더스" : "ARC Raiders";
+    if (cat === "maple") return key === "ko" ? "메이플스토리" : "MapleStory";
+    return "";
+  }
+
+  function resultHtml(entry, query, labelMine, labelUpdated, index, lang) {
     /* 072-A Alt+1~9 바로 열기(066-A)를 결과 행에 그대로 보여 줍니다(데스크톱만 CSS). */
     var keyHint = query && typeof index === "number" && index >= 0 && index < 9
       ? '<kbd class="quick-result-key" aria-hidden="true">Alt+' + (index + 1) + "</kbd>"
       : "";
     var cat = entryCat(entry);
-    var badge = entry.badge || (cat === "arc" ? "ARC 레이더스" : cat === "maple" ? "메이플스토리" : "");
+    var badge = entry.badge || catBadgeLabel(cat, lang || entry.lang);
     var href = entry.url || entry.href || "";
     var sub = entry.sub || "";
     if (entry.kind === "game" && entry.state) sub = sub ? sub + " · " + entry.state : entry.state;
@@ -1030,7 +1039,7 @@
           cats.map(function (cat) {
             var badge = "";
             allEntries.forEach(function (e) { if (!badge && entryCat(e) === cat) badge = e.badge || ""; });
-            return chip(cat, catLabels[cat] || badge || (cat === "arc" ? "ARC 레이더스" : cat === "maple" ? "메이플스토리" : cat), counts[cat]);
+            return chip(cat, catLabels[cat] || badge || catBadgeLabel(cat, lang) || cat, counts[cat]);
           }).join("") : "") +
         (showMore
           ? '<button type="button" class="quick-filter-chip quick-more-chip" data-search-more>' +
@@ -1123,7 +1132,7 @@
         li.setAttribute("aria-selected", "false");
         var star = favHtml(entry, labelFav, labelFavOn, !!(entry.slug && favSet[entry.slug]));
         if (star) li.className = "has-fav";
-        li.innerHTML = resultHtml(entry, lastQuery, labelMy, labelUpdated, idx) + star;
+        li.innerHTML = resultHtml(entry, lastQuery, labelMy, labelUpdated, idx, lang) + star;
         list.appendChild(li);
       });
       setActive(current.length ? 0 : -1);

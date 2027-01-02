@@ -40,6 +40,12 @@
       valTitle: "출시 정보 확인", gachaTitle: "가챠 확률 확인",
       valSubFallback: "이 페이지에 적힌 내용만 확인했어요. 공식 공지를 대신하지는 않아요.",
       gachaSub: "직접 입력한 값으로만 계산합니다. 매회 확률이 일정하고 서로 독립이라는 가정이며, 소프트 천장·픽업 확률 같은 게임별 규칙은 반영되지 않습니다. 게임별 확률·천장은 공식 공지를 확인해 입력하세요.",
+      typeBadges: {
+        champion: "LoL 챔피언", duo: "LoL 듀오", deck: "TFT 메타 덱",
+        item: "TFT 아이템", mission: "실버 팰리스 임무",
+        character: "실버 팰리스 캐릭터", coupon: "쿠폰", tool: "도구",
+        arc: "ARC 레이더스", maple: "메이플스토리"
+      },
       rate: "1회 확률(%)", pity: "천장(회)", pulls: "뽑을 횟수", guaranteed: "천장에서 확정 획득",
       prob: "최소 1회 획득 확률", pass: "통과", warn: "주의", fail: "실패", pending: "미확인",
       checks: {
@@ -64,6 +70,12 @@
       valTitle: "Release info check", gachaTitle: "Gacha probability check",
       valSubFallback: "No automated verification result is connected yet, so this only checks what this page itself states. It does not replace official confirmation.",
       gachaSub: "Calculated only from values you enter, assuming a constant, independent rate per pull. Game-specific rules such as soft pity or featured rates are not reflected. Check official notices for each game's rates and pity.",
+      typeBadges: {
+        champion: "LoL champion", duo: "LoL duo", deck: "TFT meta deck",
+        item: "TFT item", mission: "Silver Palace mission",
+        character: "Silver Palace character", coupon: "Coupon", tool: "Tool",
+        arc: "ARC Raiders", maple: "MapleStory"
+      },
       rate: "Rate per pull (%)", pity: "Pity (pulls)", pulls: "Pulls", guaranteed: "Guaranteed at pity",
       prob: "Chance of at least one", pass: "Pass", warn: "Check", fail: "Fail", pending: "Not checked",
       checks: {
@@ -88,6 +100,12 @@
       valTitle: "上市資訊驗證", gachaTitle: "抽卡機率驗證",
       valSubFallback: "自動驗證結果尚未連接，因此只檢查本頁標示的內容，不能取代官方確認。",
       gachaSub: "只用你輸入的數值計算，並假設每抽機率固定且互相獨立；軟保底、UP 機率等各遊戲規則未納入。各遊戲機率與保底請查官方公告後輸入。",
+      typeBadges: {
+        champion: "LoL 英雄", duo: "LoL 雙人", deck: "TFT 陣容",
+        item: "TFT 裝備", mission: "白銀之城任務",
+        character: "白銀之城角色", coupon: "優惠券", tool: "工具",
+        arc: "ARC Raiders", maple: "新楓之谷"
+      },
       rate: "單抽機率(%)", pity: "保底(抽)", pulls: "抽數", guaranteed: "保底必得",
       prob: "至少獲得一次的機率", pass: "通過", warn: "注意", fail: "失敗", pending: "未確認",
       checks: {
@@ -183,7 +201,13 @@
     if (Array.isArray(payload.data)) return payload.data;
     return null;
   }
-  function sanitizeApiResults(payload) {
+  function sanitizeApiResults(payload, lang) {
+    /* 263-B: 배지는 표시 언어(STRINGS.typeBadges)로. lang 생략 시 문서 언어, 없으면 ko(기존 동작). */
+    var badges = STRINGS[pickLang(lang ||
+      (typeof document !== "undefined" && document.body &&
+       document.body.getAttribute && document.body.getAttribute("data-lang")) ||
+      (typeof document !== "undefined" && document.documentElement &&
+       document.documentElement.lang) || "ko")].typeBadges;
     var rows = apiResultRows(payload) || [];
     var out = [];
     rows.slice(0, 24).forEach(function (r) {
@@ -201,17 +225,12 @@
          유일한 배지 공급원이다. arc만 처리해 232-A에서 신설된 maple 행과
          champion/duo/deck/item/mission/character/coupon/tool 행까지 전부
          빈 배지였다. 서버 UNIFIED_TYPE_LABELS를 그대로 미러링한다
-         (r.type === "arc" → "ARC 레이더스", r.type === "maple" → "메이플스토리"). */
-      var TYPE_BADGES = {
-        champion: "LoL 챔피언", duo: "LoL 듀오", deck: "TFT 메타 덱",
-        item: "TFT 아이템", mission: "실버 팰리스 임무",
-        character: "실버 팰리스 캐릭터", coupon: "쿠폰", tool: "도구",
-        arc: "ARC 레이더스", maple: "메이플스토리"
-      };
+         (r.type === "arc" → "ARC 레이더스", r.type === "maple" → "메이플스토리").
+         263-B: 그 한국어 10종은 STRINGS[lang].typeBadges로 옮겨 언어별 분기(ko 동일). */
       var badge = typeof r.badge === "string" && r.badge.trim() ? r.badge.trim()
-        : (TYPE_BADGES[r.type] ||
-           (r.game === "arc-raiders" ? "ARC 레이더스"
-            : r.game === "maplestory" ? "메이플스토리" : ""));
+        : (badges[r.type] ||
+           (r.game === "arc-raiders" ? badges.arc
+            : r.game === "maplestory" ? badges.maple : ""));
       out.push({ title: title.trim().slice(0, 200), url: url, sub: sub.trim().slice(0, 300),
                  game: typeof r.game === "string" ? r.game : "",
                  type: typeof r.type === "string" ? r.type : "", badge: badge });
@@ -460,7 +479,7 @@
           if (killer) clearTimeout(killer);
           if (mine !== seq) return;
           if (!isUsableApiPayload(payload)) throw new Error("bad payload");
-          render(sanitizeApiResults(payload), t.srcApi);
+          render(sanitizeApiResults(payload, lang), t.srcApi);
         })
         .catch(function () {
           if (killer) clearTimeout(killer);

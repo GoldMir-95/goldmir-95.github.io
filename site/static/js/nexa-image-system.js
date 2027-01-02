@@ -34,6 +34,18 @@
     });
   }
 
+  // 263-B: 초상 aria-label 단어는 페이지 언어(documentElement.lang)로 분기
+  function portraitWord() {
+    var lang = "";
+    try {
+      var doc = global && global.document;
+      lang = String((doc && doc.documentElement && doc.documentElement.lang) || "ko").toLowerCase();
+    } catch (e) {}
+    return lang.indexOf("zh") === 0 ? "肖像"
+      : lang.indexOf("en") === 0 ? "portrait"
+      : "초상";
+  }
+
   function hash(str) {
     var h = 2166136261;
     str = String(str == null ? "" : str);
@@ -355,7 +367,7 @@
   // opts: {name, color|hue, emblem, role, rarity, shape('human'|'creature'|'item'), variant, label}
   function portraitSvg(o) {
     o = o || {};
-    var key = [o.name, o.color, o.emblem, o.role, o.rarity, o.shape, o.variant].join("|");
+    var key = [o.name, o.color, o.emblem, o.role, o.rarity, o.shape, o.variant, portraitWord()].join("|");
     var tpl = cache[key];
     if (!tpl) { tpl = cache[key] = buildPortraitTpl(o); }
     // 12-26: 같은 초상이 여러 번 그려질 때 SVG gradient id(gn1 등)가 문서 안에서 겹치던 문제.
@@ -378,7 +390,7 @@
     var label = o.label || o.name || "";
     var par = o.par || "xMidYMid meet";
 
-    var svg = '<svg xmlns="' + NS + '" viewBox="0 0 96 96" width="96" height="96" preserveAspectRatio="' + par + '" role="img" aria-label="' + esc(label) + ' 초상" focusable="false">' +
+    var svg = '<svg xmlns="' + NS + '" viewBox="0 0 96 96" width="96" height="96" preserveAspectRatio="' + par + '" role="img" aria-label="' + esc(label) + " " + portraitWord() + '" focusable="false">' +
       '<defs>' +
       '<linearGradient id="g' + id + '" x1="0" y1="0" x2="1" y2="1">' +
       '<stop offset="0" stop-color="hsl(' + hue + ' 58% 34%)"/>' +
@@ -420,7 +432,7 @@
     var label = o.label || o.name || "";
     return '<span class="nxs' + sizeClass(o.size) + (o.round ? " nxs--round" : "") + (o.cls ? " " + o.cls : "") + '"' +
       ' style="--nxs-h:' + hueOf(o.color, 220) + '"' +
-      ' role="img" aria-label="' + esc(label ? label + " 초상" : "초상") + '"' +
+      ' role="img" aria-label="' + esc(label ? label + " " + portraitWord() : portraitWord()) + '"' +
       ' data-nxs-portrait="1" data-nxs-name="' + esc(o.name) + '" data-nxs-emblem="' + esc(o.emblem || o.role || "") + '">' +
       portraitSvg(o) + "</span>";
   }
