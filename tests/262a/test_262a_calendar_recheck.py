@@ -5,7 +5,7 @@
     python3 tests/262a/test_262a_calendar_recheck.py
 
 검증 범위
-  1) EVENTS 26건 전부 checked 형식 유효 · 2027-01-01 재점검 23건이 `2027-01-01 18:05 KST` 로 갱신 ·
+  1) EVENTS 27건 전부 checked 형식 유효 · 2027-01-01 재점검 23건이 `2027-01-01 18:05 KST` 로 갱신 ·
      기준일 2027-01-01 기준 7일 초과 경고 0건 (auto_refresh.freshness_warnings_detailed 실호출)
   2) 공식 공지로 정정한 핵심 날짜·출처 (원신 7.3 종료 2027-01-26 14:59, 스타레일 4.8 공식 시각·종료,
      포켓몬 M-9/Global Challenge/GO 캠페인, LoL 27.1·시즌3, ANANTA, 실버 팰리스 등)
@@ -60,7 +60,7 @@ def _events() -> dict[str, dict]:
 
 def test_checked_all_fresh_after_recheck():
     ev = _events()
-    assert len(ev) == 26
+    assert len(ev) == 27  # 271-A: k-ny2027(checked 2027-01-02) 추가로 26 → 27
     assert all(re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} KST", e["checked"]) for e in ev.values())
     reviewed = [k for k, e in ev.items() if e["checked"] == REVIEWED_AT]
     assert len(reviewed) == 23, (len(reviewed), sorted(set(ev) - set(reviewed)))
@@ -174,7 +174,8 @@ def test_recheck_doc_has_23_rows():
     rows = [ln for ln in text.splitlines() if re.match(r"^\| \d+ \| `", ln)]
     assert len(rows) == 23, len(rows)
     ids = set(_events())
-    for eid in ids - {"k-code", "g-code2", "g-quest"}:
+    # 271-A: k-ny2027 은 262-A 재점검 이후(2027-01-02) 등록된 신규 일정 — 262-A 문서 범위 밖
+    for eid in ids - {"k-code", "g-code2", "g-quest", "k-ny2027"}:
         assert f"`{eid}`" in text, eid
     assert "WARNINGS 1 → 0" in text
     assert "2027-01-01 18:05 KST" in text

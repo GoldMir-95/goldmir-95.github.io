@@ -210,7 +210,7 @@ def test_real_ssot() -> None:
     r = ca.audit_coupons(data, AS_OF, events)
     ds = r["dataset"]
 
-    check("real: 캘린더 EVENTS 파싱 26건 · g-quest 존재", len(events) == 26
+    check("real: 캘린더 EVENTS 파싱 27건 · g-quest 존재", len(events) == 27  # 271-A: k-ny2027 추가로 26 → 27
           and any(e.get("id") == "g-quest" for e in events), str(len(events)))
     check("real: 구조 오류(error) 0", r["summary"]["errors"] == 0, str([f for f in r["findings"] if f["level"] == "error"]))
     check("real: 활성 40 · 만료 기록 37", ds["active_total"] == 40 and ds["expired_total"] == 37,

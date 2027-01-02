@@ -71,5 +71,16 @@ check("dist: 빌드 산출물에도 같은 마크업 반영",
       'class="cal-tools"' in cal and 'class="ev-info"' in cal and "12px 미만 메타 금지" in cal
       and "ev-state" in cal)
 
-print(f"\n{passed} passed, {failed} failed")
-raise SystemExit(0 if failed == 0 else 1)
+# 271-A: 스크립트형 테스트를 pytest 가 수집해도 INTERNALERROR(SystemExit) 없이 실행되도록
+#   결과 출력·종료 코드는 __main__ 에서만 내고, pytest 진입점은 서브프로세스로 본 스크립트를 돌린다(064f·265-A 방식).
+if __name__ == "__main__":
+    print(f"\n{passed} passed, {failed} failed")
+    raise SystemExit(0 if failed == 0 else 1)
+
+
+def test_calendar_085b_static() -> None:
+    import subprocess
+    import sys
+    res = subprocess.run([sys.executable, str(Path(__file__).resolve())], capture_output=True, text=True)
+    assert res.returncode == 0, (res.stdout[-2000:] + res.stderr[-500:])
+    assert "failed" in res.stdout and " 0 failed" in res.stdout, res.stdout[-500:]

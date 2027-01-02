@@ -251,24 +251,24 @@ def test_calendar_ssot_zero_drift():
     assert problems == [], problems
 
     events, cal_sha = ssot.load_calendar_events()
-    assert len(events) == 26
+    assert len(events) == 27  # 271-A: k-ny2027(포켓몬 뉴이어 캠페인) 추가로 26 → 27
     assert hashlib.sha256(CAL_PATH.read_bytes()).hexdigest() == cal_sha
 
     # data/generated/calendar-events.json == 정본 추출
     gen = json.loads(EVENTS_JSON.read_text(encoding="utf-8"))
-    assert gen["kind"] == "tierq-calendar-events" and gen["count"] == 26
+    assert gen["kind"] == "tierq-calendar-events" and gen["count"] == 27
     assert gen["source_sha256"] == cal_sha
     assert [e["id"] for e in gen["events"]] == [e["id"] for e in events]
     for g, e in zip(gen["events"], events):
         for k in ("g", "t", "short", "title", "start", "checked"):
             assert g[k] == e[k], (g["id"], k)
 
-    # /my/ EVENTS == 정본 투영(드리프트 0 · 26건)
+    # /my/ EVENTS == 정본 투영(드리프트 0 · 27건)
     my_html = MY_PATH.read_text(encoding="utf-8")
     m = re.search(r"/\* calendar-ssot:start key=my-events[^*]*\*/\n(.*?)\n\s*/\* calendar-ssot:end \*/", my_html, re.S)
     assert m, "my-events 마커 블록 없음"
     my_ids = re.findall(r'id: "([^"]+)"', m.group(1))
-    assert my_ids == [e["id"] for e in events] and len(my_ids) == 26
+    assert my_ids == [e["id"] for e in events] and len(my_ids) == 27
     assert 'lol: "LoL"' in my_html  # EVENT_GAMES — l-next 표시용
     # my EVENTS 에 checked · title · short · start 가 정본과 같은지(투영 비교)
     want_rows = ssot.project_events(events, ssot.MY_FIELD_ORDER)
@@ -285,11 +285,12 @@ def test_calendar_ssot_zero_drift():
         got = [re.sub(r"^\s+", "", ln) for ln in mk.group(2).splitlines() if ln.strip()]
         assert got == fn(events, ref), f"{key} 가 calendar EVENTS(ref={ref})와 드리프트"
 
-    # ref 2027-01-02 레일에는 1월 1주차 4건이 들어 있다
+    # ref 2027-01-02 레일에는 1월 1주차 4건 + 271-A k-ny2027(01-14 마감)까지 5건이 마감 순으로 들어 있다
     rail = re.search(r"calendar-ssot:start key=feed-rail ref=2027-01-02.*?-->\n(.*?)\n\s*<!-- calendar-ssot:end", feed_html, re.S)
     assert rail, "feed-rail ref=2027-01-02 블록 없음"
-    for needle in ("신데렐라 픽업 종료", "배틀패스 M-9 종료", "TFT 다음 패치", "LoL 27.1 패치"):
+    for needle in ("신데렐라 픽업 종료", "배틀패스 M-9 종료", "TFT 다음 패치", "LoL 27.1 패치", "뉴이어 캠페인 종료"):
         assert needle in rail.group(1), needle
+    assert rail.group(1).rstrip().splitlines()[-1].strip().startswith('<li data-until="2027-01-14T10:59"><b>01-14</b>')
 
     # /feed/ ITEMS checked — EVENTS 공통 id 전부 캘린더 checked 와 동일
     assert ssot._feed_checked_drift(feed_html, events) == []
@@ -320,12 +321,12 @@ def test_build_injection_follows_build_date():
         m = re.search(r"calendar-ssot:start key=feed-rail ref=\d{4}-\d{2}-\d{2}[^>]*-->\n(.*?)\n\s*<!-- calendar-ssot:end", out, re.S)
         return len(re.findall(r"<li", m.group(1)))
 
-    assert rail_count(html) == 4          # ref 2027-01-02: p-banner·k-bp·t-next·l-next
-    assert rail_count(ssot.inject_feed(html, "2027-01-05")) == 3   # p-banner(1/4) 지남
-    assert rail_count(ssot.inject_feed(html, "2027-01-08")) == 1   # a-release(1/15)만
+    assert rail_count(html) == 5          # ref 2027-01-02: p-banner·k-bp·t-next·l-next·k-ny2027(01-14)
+    assert rail_count(ssot.inject_feed(html, "2027-01-05")) == 4   # p-banner(1/4) 지남
+    assert rail_count(ssot.inject_feed(html, "2027-01-08")) == 2   # k-ny2027(1/14)·a-release(1/15)
     assert "예정된 일정이 없습니다" in ssot.inject_feed(html, "2027-01-20")
     my_out = ssot.inject_my(MY_PATH.read_text(encoding="utf-8"), "2027-01-08")
-    assert len(re.findall(r'id: "', my_out.split("/* calendar-ssot:end */")[0].split("key=my-events")[1])) == 26
+    assert len(re.findall(r'id: "', my_out.split("/* calendar-ssot:end */")[0].split("key=my-events")[1])) == 27
 
 
 def test_dist_build_has_injected_blocks_if_built():
@@ -338,7 +339,7 @@ def test_dist_build_has_injected_blocks_if_built():
     assert not any('checked: "2026-12-17 09:20 KST"' in ln for ln in f.splitlines() if 'id: "' in ln and "maple-1422" not in ln)
     m = dist_my.read_text(encoding="utf-8")
     assert "calendar-ssot:start key=my-events" in m
-    assert len(re.findall(r'id: "', m.split("/* calendar-ssot:end */")[0].split("key=my-events")[1])) == 26
+    assert len(re.findall(r'id: "', m.split("/* calendar-ssot:end */")[0].split("key=my-events")[1])) == 27
 
 
 # --------------------------------------------------------------------------- #
@@ -387,7 +388,7 @@ def test_my_events_block_is_valid_js_with_node():
     res = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
     assert res.returncode == 0, res.stderr
     data = json.loads(res.stdout.strip().splitlines()[-1])
-    assert data["n"] == 26 and data["ids"][0] == "g-maint"
+    assert data["n"] == 27 and data["ids"][0] == "g-maint"
 
 
 # --------------------------------------------------------------------------- #
