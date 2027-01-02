@@ -58,6 +58,7 @@ import os
 import re
 import shutil
 import sys
+import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
@@ -1748,6 +1749,36 @@ class Guide:
 
 
 # --------------------------------------------------------------------------- #
+# 278-A: 검색 스니펫 '표시 폭' 눈금 — 전각(한글·한자·가나)=2, 영문·숫자·기호=1.
+#   277-A 감사(scripts/audit_seo_growth.py)의 80(하한)·200(상한)폭 기준과 같은 단위입니다.
+# --------------------------------------------------------------------------- #
+DESC_MIN_DISPLAY_WIDTH = 80
+DESC_SENTENCE_END = ".!?…。！？"
+DESC_SENTENCE_CLOSE = "”’\"'」』】）)]"
+DESC_CJK_SENTENCE_END = "。！？"
+DESC_TERMINAL_PUNCT = (".", "!", "?", "…", "。", "！", "？", "”", "’", "\"", "'",
+                       "」", "』", "】", ")", "）", "]")
+DESC_TRAILING_TRIM = ",;:·—–-、/（「『《〈([{“‘，：；・"
+
+
+def _desc_has_han_only(text: str) -> bool:
+    """278-A: 한자·가나 글(띄어쓰기로 단어가 나뉘지 않는 CJK) 문장이고 한글이 없는가."""
+    has_cjk = any("\u3040" <= c <= "\u30ff" or "\u3400" <= c <= "\u4dbf" or "\u4e00" <= c <= "\u9fff"
+                  for c in text)
+    has_hangul = any("\uac00" <= c <= "\ud7a3" or "\u1100" <= c <= "\u11ff" for c in text)
+    return has_cjk and not has_hangul
+
+
+def _desc_cut_splits_word(left: str, right: str) -> bool:
+    """278-A: 글자 경계가 영문 단어·한글 어절의 중간인가."""
+    if left.isascii() and right.isascii() and left.isalnum() and right.isalnum():
+        return True
+    hangul_l = "\uac00" <= left <= "\ud7a3" or "\u1100" <= left <= "\u11ff"
+    hangul_r = "\uac00" <= right <= "\ud7a3" or "\u1100" <= right <= "\u11ff"
+    return hangul_l and hangul_r
+
+
+# --------------------------------------------------------------------------- #
 # 사이트
 # --------------------------------------------------------------------------- #
 class Site:
@@ -2516,7 +2547,9 @@ class Site:
         # 071-F: 설명 상한(160자, 058-B)을 호출부마다가 아니라 여기서 강제합니다.
         # 가이드만 meta_description 을 거치고 허브·정적 페이지는 163~192자까지
         # 새어 나가 검색 스니펫이 임의 위치에서 잘렸습니다.
-        description = self.meta_description(description)
+        # 278-A: 상한을 '표시 폭 160'으로 바꿨습니다. 도구 페이지(data/tool-pages.json) 설명은
+        # 235-A 가 원문 일치를 요구하는 수기 문구(최대 193폭)라 200폭 상한만 적용해 보존합니다.
+        description = self.meta_description(description, 200 if page == "tool" else 160)
         urls = urls or self.url_by_lang(lambda other: self.url(other, game, page))
         canonical = f"{self.origin}{urls[lang]}"
         og_image = self.og_image_path(og_slug or (game.slug if game else ""))
@@ -2538,7 +2571,8 @@ class Site:
             # 143-B: 소셜 카드 미리보기에서 잘리지 않게 og/twitter 전용 길이 상한.
             "OG_TITLE": esc(title if len(title) <= 60 else title[:59].rstrip() + "…"),
             # 197-B: og:description 말줄임(…) 금지 — 문장/단어 경계에서 깨끗이 자릅니다.
-            "OG_DESC": esc(self.meta_description(description, 110)),
+            # 278-A: 표시 폭 전환 뒤에도 143-B 의 "소셜 카드 110자 상한"을 글자 수 그대로 지킵니다.
+            "OG_DESC": esc(self.meta_description_social(description, 110)),
             "RSS_URL": self.rss_url(lang),
             "OG_LOCALE": OG_LOCALES.get(lang, "en_US"),
             # 069-A: 다른 언어판 locale 을 alternate 로 알려 공유·검색 미리보기 언어 선택을 돕습니다.
@@ -5702,18 +5736,120 @@ class Site:
         return f"{title} · {self.site_name}"
 
     @staticmethod
+    def desc_display_width(text: str) -> int:
+        """278-A: 검색 스니펫 표시 폭 — 전각(한글·한자·가나) 2, 그 밖(영문·숫자·기호) 1."""
+        return sum(2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1 for ch in text)
+
+    @staticmethod
+    def meta_description_social(text: str, chars: int = 110) -> str:
+        """143-B: 소셜 카드(og:description 용) — 글자 수 110자 상한을 표시 폭으로 환산해 넘깁니다.
+
+        278-A 로 meta_description 의 limit 이 표시 폭 단위가 되면서 한글·한자 설명이
+        110폭(≈ 55자)로 반토막 나는 것을 막습니다. 영문은 110폭 = 110자로 그대로입니다.
+        """
+        norm = " ".join(text.split())
+        return Site.meta_description(text, max(chars, Site.desc_display_width(norm[:chars])))
+
+    @staticmethod
     def meta_description(text: str, limit: int = 160) -> str:
-        """검색 결과용 설명 — 긴 요약은 문장 경계에서 잘라 160자 안으로 맞춥니다(058-B)."""
+        """검색 결과용 설명 — 278-A: 글자 수가 아닌 '표시 폭' 기준으로 문장/단어 경계에서 자릅니다.
+
+        058-B 의 글자 수 160 상한은 한글 160자(≈ 표시 폭 320)를 허용해 구글·네이버 SERP
+        (200폭)에서 스니펫이 임의로 잘렸습니다(277-A 감사: too_long 44 · truncated 29).
+        이제 limit 은 표시 폭 상한입니다(한글 80자 ≈ 영문 160자).
+        - 문장 경계(종결부호+공백)가 상한 안에 있고 최소 폭(80) 이상이면 그 문장까지 자릅니다.
+        - 없으면 단어 경계에서 자르고 종결부호로 마감합니다(197-B: 말줄임 … 금지 유지).
+        """
         text = " ".join(text.split())
-        if len(text) <= limit:
+        if Site.desc_display_width(text) <= limit:
             return text
-        cut = text[:limit]
-        for sep in (". ", "。", "다. ", "요. "):
-            idx = cut.rfind(sep)
-            if idx >= limit * 0.5:
-                return cut[:idx + len(sep)].strip()
-        # 197-B: 말줄임(…)을 붙이지 않습니다(og:description 포함).
-        return cut.rsplit(" ", 1)[0].rstrip(",·—-")
+        widths: list[int] = []
+        acc = 0
+        for ch in text:
+            acc += 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
+            widths.append(acc)
+        n = len(text)
+        best_end = 0
+        i = 0
+        while i < n:
+            ch = text[i]
+            if ch not in DESC_SENTENCE_END:
+                i += 1
+                continue
+            j = i + 1
+            while j < n and text[j] in DESC_SENTENCE_CLOSE:
+                j += 1
+            i = j
+            if j < n and not text[j].isspace() and ch not in DESC_CJK_SENTENCE_END:
+                continue  # 소수점·버전·약어(7.2 · v0.111.1)는 문장 끝이 아닙니다.
+            end = j
+            while end > 0 and text[end - 1].isspace():
+                end -= 1
+            if widths[end - 1] <= limit:
+                best_end = end
+            else:
+                break  # 표시 폭은 뒤로 갈수록 커지므로 이후 문장 끝은 모두 상한 초과
+        if best_end and widths[best_end - 1] >= DESC_MIN_DISPLAY_WIDTH:
+            return text[:best_end]
+        # 문장 경계가 없거나 너무 짧음(80폭 미만): 단어 경계에서 자르고 종결부호로 마감.
+        budget = limit - 2  # 종결부호(전각 。 = 2폭)까지 상한 안에 들어오도록 2폭 예약
+        token_cut = 0
+        start = 0
+        for tok in text.split(" "):
+            end = start + len(tok)
+            if widths[end - 1] <= budget:
+                token_cut = end
+            else:
+                break
+            start = end + 1
+        # 공백 단위(영문 단어·한글 어절) 경계가 예산의 75% 이상을 채우면 그 경계를 씁니다.
+        # 아니면(띄어쓰기가 드문 한자·가나 문장) 표시 폭 예산을 꽉 채우는 글자 경계로 갑니다.
+        if token_cut and widths[token_cut - 1] >= int(budget * 0.75):
+            cut = token_cut
+        else:
+            cut = 0
+            for idx in range(1, n + 1):
+                if widths[idx - 1] <= budget:
+                    cut = idx
+                else:
+                    break
+            cut = cut or 1
+            # 영문 단어·한글 어절(공백으로 나뉘는 단어) 중간이면 직전 공백 경계로 후퇴합니다.
+            if cut < n and _desc_cut_splits_word(text[cut - 1], text[cut]):
+                space = text.rfind(" ", 0, cut)
+                cut = space if space > 0 else cut
+        # 다음 토큰이 숫자(단위·수치)로 이어지면 꼬리에 붙은 서양 문자 토막을 덜어냅니다.
+        #   예) "…5 星基礎機率 0.8%、UP" | "0.4%…" → "…5 星基礎機率 0.8%"
+        if 0 < cut < n and text[cut + 1:cut + 2].isdigit():
+            tail_word = re.search(r"[A-Za-z]+$", text[:cut])
+            if tail_word:
+                cut = tail_word.start()
+        # 한자·가나 문장이 숫자 뒤에 붙을 명사를 잃고 숫자만 남으면(예 "…附上 10") 앞 토큰으로 후퇴합니다.
+        if 0 < cut < n and text[cut:cut + 1] == " ":
+            last_tok = text[:cut].rsplit(" ", 1)[-1]
+            if re.fullmatch(r"[0-9][0-9.,%:：]*", last_tok):
+                back = text.rfind(" ", 0, cut - len(last_tok))
+                probe_back = text[:back] if back > 0 else ""
+                if (probe_back and Site.desc_display_width(probe_back) >= DESC_MIN_DISPLAY_WIDTH
+                        and _desc_has_han_only(probe_back)):
+                    cut = back
+        # 닫히지 않은 괄호가 걸린 채 끝나면 괄호 바로 앞까지 후퇴합니다.
+        while cut > 0:
+            probe = text[:cut]
+            if probe.count("(") <= probe.count(")") and probe.count("（") <= probe.count("）"):
+                break
+            opener = max(probe.rfind("("), probe.rfind("（"))
+            if opener <= 0:
+                break
+            cut = opener
+        seg = text[:cut].rstrip().rstrip(DESC_TRAILING_TRIM).rstrip()
+        if not seg:
+            seg = text[:cut]
+        if not seg.endswith(DESC_TERMINAL_PUNCT):
+            has_hangul = any("\uac00" <= c <= "\ud7a3" or "\u1100" <= c <= "\u11ff" for c in seg)
+            has_han = any("\u3400" <= c <= "\u4dbf" or "\u4e00" <= c <= "\u9fff" for c in seg)
+            seg += "。" if (has_han and not has_hangul) else "."
+        return seg
 
     def page_description(self, game: Game | None, page: str, lang: str) -> str:
         if game is None:
