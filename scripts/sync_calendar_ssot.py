@@ -8,7 +8,7 @@
     python3 scripts/sync_calendar_ssot.py --diff    # 무엇이 다른지 출력(--write 예정 목록)
 
 정본(바꾸지 않는다)
-  - `site/extra/calendar/index.html` `var EVENTS = [...]` (262-A 재점검본, 26건).
+  - `site/extra/calendar/index.html` `var EVENTS = [...]` (271-A 반영, 27건).
   - 이 스크립트는 calendar/index.html 을 **읽기만** 한다. 다른 파일(뮤즈 동결 영역)도 건드리지 않는다.
 
 만드는 것
@@ -225,17 +225,20 @@ def _event_last_day(ev: dict) -> str:
     return (ev.get("end") or ev["start"])[:10]
 
 
-def _sort_key(ev: dict) -> tuple[str, str]:
-    """시각 없는 날짜 일정은 그날 23:59 로 보고 정렬한다(같은 날 시각 일정이 먼저)."""
-    start = ev["start"]
-    return (start if _has_time(start) else start + "T23:59", ev["id"])
+def _deadline_key(ev: dict) -> tuple[str, str]:
+    """마감(종료) 시각 순 — 다일 일정은 종료 시각, 시작일만 있으면 그날 23:59 로 본다.
+
+    271-A: 다일 일정(기간 캠페인 등)이 시작일 순서로 앞에 오면 경과한 날짜가 표시돼
+    레일·noscript 목록이 마감 순서와 어긋났습니다. `_until`(data-until 과 같은 값) 기준으로 정렬합니다.
+    단일 시점 일정은 `_until` = 시작 시각이므로 기존 순서와 같습니다."""
+    return (_until(ev), ev["id"])
 
 
 def upcoming_events(events: list[dict], today: str) -> list[dict]:
-    """기준일(today, KST 날짜)에 아직 끝나지 않은 일정 — 시작 시각 순."""
+    """기준일(today, KST 날짜)에 아직 끝나지 않은 일정 — 마감 시각 순."""
     d = _day(today)
     rows = [ev for ev in events if _day(_event_last_day(ev)) >= d]
-    return sorted(rows, key=_sort_key)
+    return sorted(rows, key=_deadline_key)
 
 
 def _until(ev: dict) -> str:
@@ -279,8 +282,9 @@ def rail_items(events: list[dict], today: str) -> list[str]:
     for ev in picked:
         label = game_label(ev["g"])
         checked_day = ev["checked"][:10]
+        # 271-A: 표시 날짜는 마감일(end 또는 start) — data-until 과 같은 날짜로 맞춘다.
         lines.append(
-            f'<li data-until="{_until(ev)}"><b>{_mmdd(ev["start"])}</b>'
+            f'<li data-until="{_until(ev)}"><b>{_mmdd(_event_last_day(ev))}</b>'
             f'<span>{html_lib.escape(label)} · {html_lib.escape(ev["short"])}'
             f'<small>{html_lib.escape(_time_detail(ev))} · 캘린더 확인 {checked_day}</small></span></li>'
         )
@@ -294,9 +298,16 @@ def noscript_items(events: list[dict], today: str) -> list[str]:
     lines: list[str] = []
     for ev in up:
         label = game_label(ev["g"])
-        time_txt = f" ({ev['start'][11:16]} KST)" if _has_time(ev["start"]) else ""
+        end = ev.get("end")
+        if end and _day(end) != _day(ev["start"]):
+            # 271-A: 여러 날 일정은 시작일만 쓰면 '종료' 문구와 시각이 그날 끝나는 것처럼 읽힌다 → 기간으로 표기.
+            day_txt = f'{_mmdd(ev["start"])}~{_mmdd(end)}'
+            time_txt = f" ({end[11:16]} KST까지)" if _has_time(end) else ""
+        else:
+            day_txt = _mmdd(ev["start"])
+            time_txt = f" ({ev['start'][11:16]} KST)" if _has_time(ev["start"]) else ""
         lines.append(
-            f'<li><b>{_mmdd(ev["start"])} {html_lib.escape(label)} · {html_lib.escape(ev["short"])}</b>'
+            f'<li><b>{day_txt} {html_lib.escape(label)} · {html_lib.escape(ev["short"])}</b>'
             f' — {html_lib.escape(ev["title"])}{html_lib.escape(time_txt)}</li>'
         )
     return lines

@@ -170,8 +170,8 @@ class HubDateStatus104A(unittest.TestCase):
         self.assertIn("버전 2.12.0 · 티어 2.9.0 기준", arc)
         self.assertEqual(I18N["hub.arc-raiders.release"]["ko"], "버전 2.12.0 · 티어 2.9.0 기준")
         self.assertNotIn("2.10.0", I18N["hub.arc-raiders.release"]["ko"])
-        self.assertEqual(len(calendar_events()), 26)
-        self.assertIn("일정 26건", I18N["hub.calendar.card"]["ko"])
+        self.assertEqual(len(calendar_events()), 27)  # 271-A: k-ny2027 추가로 26 → 27
+        self.assertIn("일정 27건", I18N["hub.calendar.card"]["ko"])
         self.assertNotIn("23건", I18N["hub.calendar.card"]["ko"])
 
 
