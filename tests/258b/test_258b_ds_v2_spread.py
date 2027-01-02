@@ -61,6 +61,23 @@ def test_privacy_no_adsense_wording():
     assert "광고를 게재하지 않습니다" in pages
 
 
+def test_accent_contrast_light_dark_pairs():
+    # 126f04b6 보존: 라이트 tft는 #8a6a00(4.77:1), 라이트 12종 전부 4.5:1 이상
+    block = CSS.split("258-B Design System v2", 1)[1]
+    assert 'html[data-theme="light"][data-nxs-game="tft"] { --nx2-accent: #8a6a00; }' in block
+    def lum(h):
+        h = h.lstrip("#"); r, g, b = [int(h[i:i+2], 16) / 255 for i in (0, 2, 4)]
+        f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+    def cr(a, b):
+        la, lb = lum(a), lum(b); return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+    for g in HUBS:
+        m = re.search(rf'html\[data-nxs-game="{re.escape(g)}"\] \{{ --nx2-accent: (#[0-9a-fA-F]{{6}});', block)
+        assert m and cr(m.group(1), "#0b0d12") >= 4.5, (g, "dark")
+        m = re.search(rf'html\[data-theme="light"\]\[data-nxs-game="{re.escape(g)}"\] \{{ --nx2-accent: (#[0-9a-fA-F]{{6}});', block)
+        assert m and cr(m.group(1), "#f7f8fa") >= 4.5, (g, "light")
+
+
 def main():
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
